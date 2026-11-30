@@ -30,3 +30,6 @@ target/
 *.swo
 logs/
 *.log
+
+.playwright-mcp/
+.playwright-cli/
