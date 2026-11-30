@@ -1,0 +1,29 @@
+# fin-agent-framework 本地容器化部署编排（mac 开发环境，bridge 网络）
+# 生产 compose 用 host 网络（Linux 服务器）；mac 上 host 网络不可用，这里用 bridge + 服务名互访。
+#
+# 前置：
+#   1. 上游制品已 install 到 ~/.m2（agent-core-java 0.1.14 / agent-runtime-java 0.1.1）
+#   2. 已执行 tools/deploy/build-images-local.sh（mvn package 出各 jar + npm build 出 static）
+#   3. 根目录 .env 已配置（API_KEY 等；DB_URL 留空走 H2 内存库）
+#
+# 启动：docker compose -f tools/deploy/docker-compose.local.yml up -d --build
+# 停止：docker compose -f tools/deploy/docker-compose.local.yml down
+
+services:
+  # ── lead-agent（中枢，8080）──
+  lead-agent:
+    build:
+      context: ../../agents/lead-agent
+    image: fin-lead-agent:0.1.0-local
+    ports:
+      - "8080:8080"
+    env_file: ../../.env
+    environment:
+      STATIC_DIR: /app/static            # 镜像内已 COPY 前端到 /app/static
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-}
+    volumes:
+      - uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  uploads:

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "intent-agent-builder",
+  "version": "0.1.1",
+  "updated_at": "2026-08-31T00:00:00Z",
+  "description": "A composable toolchain for validating intent catalogs, preparing data, building, evaluating, and operating Intent Agents.",
+  "author": {
+    "name": "Finance Builder Maintainers"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["financial", "intent-classification", "agent-builder", "evaluation", "a2a"],
+  "category": "financial"
+}

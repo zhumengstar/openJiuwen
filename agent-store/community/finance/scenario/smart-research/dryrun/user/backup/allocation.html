@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🤖</text></svg>" />
+  <title>资产配置 · openJiuwen</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注（v3）：资产配置，主区组合卡 + 右栏单「对话」tab
+    - 对话移到右栏（每个智能体右栏都有对话，同款）；主区显组合配置卡 + 差值 + 快捷动作
+    - 右栏只显对话（无溯源/COT，仅投价报告有溯源/COT）
+    - ?stage=setup → 清空 resultArea 显示空态重设目标
+  -->
+</head>
+<body>
+  <div id="mismatchWrap"></div>
+  <div class="agent-colorbar" data-family="wealth"></div>
+  <div id="intentBannerWrap"></div>
+  <div class="workbench fade-in">
+    <div id="sidebar" class="panel-left" style="border-right:1px solid var(--sidebar-border);"></div>
+    <div class="resizer"></div>
+
+    <div class="panel-center">
+      <div class="workbench-header">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <span class="agent-badge" data-family="wealth"><span class="agent-dot" style="background:var(--wealth)"></span>资产配置</span>
+          <span style="font-weight:600;">个人资产配置顾问</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn" onclick="openCmdk()" title="命令面板"><span class="kbd">⌘K</span></button>
+          <button class="btn" id="btnBacktest" disabled title="先生成配置结果后再回测">回测</button>
+          <button class="btn btn-primary" id="btnApply" disabled title="先生成配置结果后再调仓">应用调仓</button>
+        </div>
+      </div>
+
+      <!-- 主区：组合配置卡 + 差值 + 快捷动作（对话移到右栏，评审 #右栏对话统一） -->
+      <div class="workbench-body" id="allocMain">
+        <div style="max-width:48rem;margin:0 auto;">
+          <div style="text-align:center;margin-bottom:1.25rem;">
+            <div style="width:40px;height:40px;margin:0 auto 0.75rem;background:var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">🤖</div>
+            <h2 style="font-size:1.25rem;font-weight:700;margin:0 0 0.375rem;">asset-allocation</h2>
+            <p class="text-sm text-muted" style="max-width:28rem;margin:0 auto;">个人资产配置顾问，帮助个人投资者构建科学稳健的资产配置方案</p>
+          </div>
+
+          <!-- 首屏空态（无结果时引导） -->
+          <div id="emptyState" class="text-xs text-muted" style="text-align:center;padding:1.5rem;border:1px dashed var(--border);border-radius:var(--radius);">暂无配置结果，在右侧对话输入投资目标，或点击下方快捷动作开始</div>
+
+          <!-- 搜索结果区（对话后展示组合卡片） -->
+          <div id="resultArea"></div>
+
+          <!-- 快捷动作 chip（点1：业务化——分析组合/调仓/回测/市场查询/基准对比） -->
+          <div class="allocation-suggestions" id="allocSuggestions">
+            <span class="suggestion-chip" data-q="分析我的当前组合">📈 分析我的组合</span>
+            <span class="suggestion-chip" data-q="给我调仓建议">⚖️ 调仓建议</span>
+            <span class="suggestion-chip" data-q="回测过去一年表现 vs 沪深300">🔄 回测对比</span>
+            <span class="suggestion-chip" data-q="查询当前市场估值水平">🔍 市场查询</span>
+            <span class="suggestion-chip" data-q="与稳健型基准对比">📊 基准对比</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer"></div>
+    <!-- 右：对话栏（v3：每个智能体右栏都有对话，资产配置=单「对话」tab，无溯源/COT） -->
+    <div class="panel-right" style="border-left:1px solid var(--border);">
+      <div class="chat-panel">
+        <div class="panel-tabs"><div class="panel-tab active main">对话</div></div>
+        <div class="chat-split" id="chatLayer">
+          <div class="chat-messages" id="msgList"></div>
+          <div id="inputBoxWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // session 校验：未登录直接访问 URL → 跳 login（防止绕过登录）
+    if (!getSession()) { location.replace("login.html"); }
+    const EXPECTED = "allocation";
+    const threadId = getQueryThread();
+    let thread = threadId ? getThread(threadId) : null;
+    if (!thread) { thread = createThread(); thread.agent_name = "asset-allocation"; thread.agent_type = "allocation"; upsertThread(thread); }
+
+    const mismatch = checkMismatch(EXPECTED, thread.id);
+    if (mismatch) document.getElementById("mismatchWrap").innerHTML = renderMismatchBanner(mismatch);
+    // 点2：跨页连续性——显示来自聊天的用户原话
+    document.getElementById("intentBannerWrap").innerHTML = renderIntentBanner(thread, getQueryAgent());
+    // 评审二轮：跳转后 3 秒内可撤销返回聊天页
+    if (getQueryThread() && thread.agent_type) renderUndoBanner(thread, thread.agent_type);
+
+    document.getElementById("sidebar").innerHTML = renderSidebar("allocation.html", thread.id);
+
+    // 右栏对话：单「对话」tab，复用 renderInputBox/bindInputBox（同款输入框）
+    document.getElementById("msgList").innerHTML = renderSkeleton(3);
+    document.getElementById("inputBoxWrap").innerHTML = renderInputBox({ placeholder: "输入你的投资目标…", showAgentChips: false });
+
+    function rerender() {
+      document.getElementById("msgList").innerHTML = renderMessages(thread.messages);
+      // 有消息后展示组合卡片（搜索结果式），无消息显示空态 + 按钮禁用
+      const hasMsg = thread.messages.length > 0;
+      document.getElementById("emptyState").style.display = hasMsg ? "none" : "block";
+      document.getElementById("resultArea").style.display = hasMsg ? "block" : "none";
+      document.getElementById("resultArea").innerHTML = hasMsg ? renderPortfolioResult() : "";
+      document.getElementById("btnBacktest").disabled = !hasMsg;
+      document.getElementById("btnApply").disabled = !hasMsg;
+      const ml = document.getElementById("msgList");
+      ml.scrollTop = ml.scrollHeight;
+    }
+
+    function renderPortfolioResult() {
+      return `
+        <div style="margin-top:1rem;">
+          <div class="portfolio-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+              <span class="font-medium">当前组合</span>
+              <span class="text-xs text-muted num">总市值 ¥1,024,500 · 累计 +2.45%</span>
+            </div>
+            <div class="allocation-bar">
+              <div class="allocation-seg" style="width:45%;background:oklch(0.55 0.18 250);">股票 45%</div>
+              <div class="allocation-seg" style="width:35%;background:oklch(0.55 0.12 145);">债券 35%</div>
+              <div class="allocation-seg" style="width:12%;background:oklch(0.7 0.15 60);">商品 12%</div>
+              <div class="allocation-seg" style="width:8%;background:oklch(0.6 0.05 0);">现金 8%</div>
+            </div>
+          </div>
+          <div class="portfolio-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+              <span class="font-medium">建议调仓</span>
+              <span class="agent-badge" data-family="wealth">稳健型优化</span>
+            </div>
+            <div class="allocation-bar">
+              <div class="allocation-seg" style="width:35%;background:oklch(0.55 0.18 250);">股票 35%</div>
+              <div class="allocation-seg" style="width:45%;background:oklch(0.55 0.12 145);">债券 45%</div>
+              <div class="allocation-seg" style="width:12%;background:oklch(0.7 0.15 60);">商品 12%</div>
+              <div class="allocation-seg" style="width:8%;background:oklch(0.6 0.05 0);">现金 8%</div>
+            </div>
+            <div class="text-xs text-muted" style="margin-top:0.5rem;">股市估值偏高，降股票增配债券，预期夏普比 <span class="num">1.4</span>。</div>
+          </div>
+          <!-- 差值对照（理财核心信息：pp 变动） -->
+          <div class="portfolio-card">
+            <div class="font-medium" style="margin-bottom:0.5rem;">调仓差值</div>
+            <div style="display:flex;flex-direction:column;gap:0.375rem;font-size:0.8rem;">
+              <div style="display:flex;justify-content:space-between;"><span>股票</span><span class="num delta-down">45% → 35% <span class="delta-down">(-10pp)</span></span></div>
+              <div style="display:flex;justify-content:space-between;"><span>债券</span><span class="num delta-up">35% → 45% <span class="delta-up">(+10pp)</span></span></div>
+              <div style="display:flex;justify-content:space-between;"><span>商品</span><span class="num" style="color:var(--muted-foreground);">12% → 12%</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>现金</span><span class="num" style="color:var(--muted-foreground);">8% → 8%</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 已有会话加载完整消息历史；新建会话直接渲染（空）
+    if (threadId) loadThreadMessages(thread.id).then(() => rerender());
+    else rerender();
+    bindInputBox(onSend);
+    function onSend(text, override) {
+      if (override && override !== EXPECTED) {
+        const nxt = AGENTS[override];
+        appendMessage(thread.id, "user", text);
+        appendMessage(thread.id, "assistant", `这是资产配置工作台。要切换到「${nxt.display_name}」请新建会话或点侧边栏。`, "system");
+        rerender();
+        return;
+      }
+      appendMessage(thread.id, "user", text);
+      rerender();
+      const ml = document.getElementById("msgList");
+      const bubble = document.createElement("div");
+      bubble.className = "msg assistant";
+      bubble.innerHTML = `<div class="msg-bubble"><span class="text-muted">思考中…</span></div>`;
+      ml.appendChild(bubble);
+      ml.scrollTop = ml.scrollHeight;
+      const bubbleText = bubble.querySelector(".msg-bubble");
+      streamChat(
+        thread.id, text, thread.agent_type,
+        (token, fullText) => { bubbleText.textContent = fullText; ml.scrollTop = ml.scrollHeight; },
+        async () => { await refreshThread(thread.id); rerender(); },
+        (err) => { bubbleText.textContent = "（回复失败：" + err + "）"; }
+      );
+    }
+
+    // 溯源能力仅投价报告有（评审：资产配置右栏只显对话，无溯源/COT）
+
+    // 点1：快捷 chip 点击填入右栏输入框 + 即点即用（示例平台风格）
+    document.querySelectorAll("#allocSuggestions .suggestion-chip").forEach((chip) => {
+      chip.onclick = () => {
+        const input = document.getElementById("msgInput");
+        input.value = chip.getAttribute("data-q");
+        const sendBtn = document.getElementById("sendBtn");
+        if (sendBtn) sendBtn.click();
+      };
+    });
+
+    // ?stage=setup → 清空结果区显示空态重设目标（评审 #3 配置页状态强化）
+    const stage = new URLSearchParams(location.search).get("stage");
+    if (stage === "setup") {
+      document.getElementById("emptyState").style.display = "block";
+      document.getElementById("emptyState").style.borderColor = "var(--ring)";
+      document.getElementById("emptyState").style.boxShadow = "0 0 0 2px var(--success-bg)";
+      document.getElementById("resultArea").style.display = "none";
+      document.getElementById("btnBacktest").disabled = true;
+      document.getElementById("btnApply").disabled = true;
+    }
+  </script>
+</body>
+</html>

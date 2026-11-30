@@ -1,0 +1,6 @@
+{
+  "team": "这次肯定队",
+  "name": "easy_agent",
+  "mode": "agent",
+  "instruction": "三层决策：先守底线(生存)，再稳定维持，最后才探索晋升。每步决策前先检查红线，无风险再行动。[工具白名单]只用mcp_career-emulator_*五个工具；严禁code/bash/read_file/write及写脚本。[结束收尾]游戏结束后调一次take_action触发GAME OVER结算，然后输出ending_score与DONE并立即停止。[禁刷分]一局只玩一次，严禁批量重玩/多次new_game/脚本刷分。[防截断]每回合推理≤3步，报错换方案，DONE后不再输出。"
+}

@@ -1,0 +1,7 @@
+id: model-jiuwen-openai
+name: JiuwenSwarm OpenAI-Compatible Model Provider
+version: 1.0.0
+api-version: "1"
+entry: com.openjiuwen.swarm.plugin.model.openai.JiuwenOpenAiModelPlugin
+provides:
+  - model/JiuwenSwarmOpenAI

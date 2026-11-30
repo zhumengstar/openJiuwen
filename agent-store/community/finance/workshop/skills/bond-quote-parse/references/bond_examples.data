@@ -1,0 +1,84 @@
+{
+  "examples": [
+    {
+      "id": "example_4",
+      "title": "期限匹配（\"3年期\"匹配\"3+2年\"并提取债券名称）",
+      "tags": ["期限匹配", "3+2年", "债券提取"],
+      "input_message": "示例自营，3年期 3.13% 3000 不超15%，上市",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例R1\", \"term\": \"3+2年\", \"rate_range\": \"2.5-3.8%\"}, {\"tranche_name\": \"25示例R2\", \"term\": \"5年\", \"rate_range\": \"3.0-4.3%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [{\"id\": \"a1\", \"rule\": \"不超15%\", \"ratio_value\": \"15%\"}], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例自营\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"3.13%\", \"bid_quantity\": 3000, \"volume_raw\": \"3000\", \"limit_ratio\": \"a1\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例自营，3年期 3.13% 3000 不超15%，上市\"}]}"
+    },
+    {
+      "id": "example_5",
+      "title": "多账户限比 ID 化 + 拆分逻辑",
+      "tags": ["账户层级", "多账户", "限比", "拆分"],
+      "input_message": "示例人寿\n示例Y10年：\n账户 1：\n账户 2：2.3 5000，2.35 5000，2.39 5000\n账户 3：2.26 1 亿\n账户 4：\n账户 5：2.25% 5k 2.26% 5k\n账户 6：2.28% 5k 2.3% 5k\n比例限制：\n账户 1 至 3 合计不超 20%\n账户 4、5、6 各不超 20%\n账户 1 至 6 合计不超 30%\n注：示例银行某分行推荐",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y3\", \"term\": \"5年\", \"rate_range\": \"1.6-2.6%\"}, {\"tranche_name\": \"25示例Y4\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [{\"id\": \"a1\", \"rule\": \"账户 1 至 3 合计不超 20%\", \"ratio_value\": \"20%\"}, {\"id\": \"a2\", \"rule\": \"账户 4 不超 20%\", \"ratio_value\": \"20%\"}, {\"id\": \"a3\", \"rule\": \"账户 5 不超 20%\", \"ratio_value\": \"20%\"}, {\"id\": \"a4\", \"rule\": \"账户 6 不超 20%\", \"ratio_value\": \"20%\"}, {\"id\": \"a5\", \"rule\": \"账户 1 至 6 合计不超 30%\", \"ratio_value\": \"30%\"}], \"bids\": [{\"id\": 1, \"account\": \"账户 1\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"\", \"bid_quantity\": null, \"volume_raw\": \"\", \"limit_ratio\": \"a1,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"\", \"original_text\": \"账户 1：\"}, {\"id\": 2, \"account\": \"账户 2\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.3%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"a1,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 2：2.3 5000，2.35 5000，2.39 5000\"}, {\"id\": 3, \"account\": \"账户 2\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.35%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"a1,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 2：2.3 5000，2.35 5000，2.39 5000\"}, {\"id\": 4, \"account\": \"账户 2\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.39%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"a1,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 2：2.3 5000，2.35 5000，2.39 5000\"}, {\"id\": 5, \"account\": \"账户 3\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.26%\", \"bid_quantity\": 10000, \"volume_raw\": \"1 亿\", \"limit_ratio\": \"a1,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 3：2.26 1 亿\"}, {\"id\": 6, \"account\": \"账户 4\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"\", \"bid_quantity\": null, \"volume_raw\": \"\", \"limit_ratio\": \"a2,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"\", \"original_text\": \"账户 4：\"}, {\"id\": 7, \"account\": \"账户 5\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.25%\", \"bid_quantity\": 5000, \"volume_raw\": \"5k\", \"limit_ratio\": \"a3,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 5：2.25% 5k 2.26% 5k\"}, {\"id\": 8, \"account\": \"账户 5\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.26%\", \"bid_quantity\": 5000, \"volume_raw\": \"5k\", \"limit_ratio\": \"a3,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 5：2.25% 5k 2.26% 5k\"}, {\"id\": 9, \"account\": \"账户 6\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.28%\", \"bid_quantity\": 5000, \"volume_raw\": \"5k\", \"limit_ratio\": \"a4,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 6：2.28% 5k 2.3% 5k\"}, {\"id\": 10, \"account\": \"账户 6\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.3%\", \"bid_quantity\": 5000, \"volume_raw\": \"5k\", \"limit_ratio\": \"a4,a5\", \"avoid_institution\": \"\", \"custom_remark\": \"示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"账户 6：2.28% 5k 2.3% 5k\"}]}"
+    },
+    {
+      "id": "example_6",
+      "title": "不投了处理（创建cancel空记录）",
+      "tags": ["不投了", "cancel", "特殊场景"],
+      "input_message": "示例机构证券 25示例Y3 不投了",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y3\", \"term\": \"5年\", \"rate_range\": \"1.6-2.6%\"}, {\"tranche_name\": \"25示例Y4\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例机构证券\", \"tranche_name\": \"25示例Y3\", \"bid_rate\": \"\", \"bid_quantity\": null, \"volume_raw\": \"\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"25示例Y3 不投了\", \"holding_type\": \"\", \"status\": \"cancel\", \"original_text\": \"示例机构证券 25示例Y3 不投了\"}]}"
+    },
+    {
+      "id": "example_7",
+      "title": "直投处理（报价内容含直投）",
+      "tags": ["直投", "特殊场景", "空记录"],
+      "input_message": "示例机构甲S证券 1 直投我司分 33%",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y5\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例机构甲S证券\", \"tranche_name\": \"\", \"bid_rate\": \"\", \"bid_quantity\": null, \"volume_raw\": \"\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"1 直投我司分 33%\", \"holding_type\": \"\", \"status\": \"\", \"original_text\": \"示例机构甲S证券 1 直投我司分 33%\"}]}"
+    },
+    {
+      "id": "example_8",
+      "title": "改单场景（\"增加到\"影响后续所有记录）",
+      "tags": ["增加到", "改单传播", "特殊逻辑"],
+      "input_message": "示例资管丙 25示例H1 上市\n增加到 3.7e\n5000 2.4\n32000 2.55",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例H1\", \"term\": \"3+2年\", \"rate_range\": \"2-2.6%\"}, {\"tranche_name\": \"25示例H2\", \"term\": \"5年\", \"rate_range\": \"2.2-2.9%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例资管丙\", \"tranche_name\": \"25示例H1\", \"bid_rate\": \"2.4%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"modify\", \"original_text\": \"示例资管丙 25示例H1 上市\\n增加到 3.7e\\n5000 2.4\\n32000 2.55\"}, {\"id\": 2, \"account\": \"\", \"institution_name\": \"示例资管丙\", \"tranche_name\": \"25示例H1\", \"bid_rate\": \"2.55%\", \"bid_quantity\": 32000, \"volume_raw\": \"32000\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"modify\", \"original_text\": \"示例资管丙 25示例H1 上市\\n增加到 3.7e\\n5000 2.4\\n32000 2.55\"}]}"
+    },
+    {
+      "id": "example_9",
+      "title": "\"单子已发\"场景（过滤总金额声明）",
+      "tags": ["单子已发", "过滤", "特殊逻辑"],
+      "input_message": "示例银行 3年 上市\n2.2 4e 单子已发\n2.2 1 亿；2.37 1 亿；2.4 2 亿",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例H1\", \"term\": \"3+2年\", \"rate_range\": \"2-2.6%\"}, {\"tranche_name\": \"25示例H2\", \"term\": \"5年\", \"rate_range\": \"2.2-2.9%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例银行\", \"tranche_name\": \"25示例H1\", \"bid_rate\": \"2.2%\", \"bid_quantity\": 10000, \"volume_raw\": \"1 亿\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例银行 3年 上市\\n2.2 4e 单子已发\\n2.2 1 亿；2.37 1 亿；2.4 2 亿\"}, {\"id\": 2, \"account\": \"\", \"institution_name\": \"示例银行\", \"tranche_name\": \"25示例H1\", \"bid_rate\": \"2.37%\", \"bid_quantity\": 10000, \"volume_raw\": \"1 亿\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例银行 3年 上市\\n2.2 4e 单子已发\\n2.2 1 亿；2.37 1 亿；2.4 2 亿\"}, {\"id\": 3, \"account\": \"\", \"institution_name\": \"示例银行\", \"tranche_name\": \"25示例H1\", \"bid_rate\": \"2.4%\", \"bid_quantity\": 20000, \"volume_raw\": \"2 亿\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例银行 3年 上市\\n2.2 4e 单子已发\\n2.2 1 亿；2.37 1 亿；2.4 2 亿\"}]}"
+    },
+    {
+      "id": "example_10",
+      "title": "\"上限\"关键词处理",
+      "tags": ["上限", "guidance_rate", "特殊逻辑"],
+      "input_message": "示例资管 25示例Y4 上限 5000 上市",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y3\", \"term\": \"5年\", \"rate_range\": \"1.6-2.6%\"}, {\"tranche_name\": \"25示例Y4\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例资管\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.6%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例资管 25示例Y4 上限 5000 上市\"}]}"
+    },
+    {
+      "id": "example_11",
+      "title": "分仓信息 + custom_remark",
+      "tags": ["分仓", "custom_remark", "业务备注"],
+      "input_message": "示例人寿（分仓：我司 40/示例机构戊 30/示例机构己 20/示例机构庚 10）\n25示例Y4 账户 1：2.3 5000\n示例银行某分行推荐",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y4\", \"term\": \"3+2年\", \"rate_range\": \"2.0-2.6%\"}], \"term\": \"3+2年\"}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"账户 1\", \"institution_name\": \"示例人寿\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.3%\", \"bid_quantity\": 5000, \"volume_raw\": \"5000\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"分仓：我司 40/示例机构戊 30/示例机构己 20/示例机构庚 10, 示例银行某分行推荐\", \"holding_type\": \"\", \"status\": \"new\", \"original_text\": \"示例人寿（分仓：我司 40/示例机构戊 30/示例机构己 20/示例机构庚 10）\\n25示例Y4 账户 1：2.3 5000\\n示例银行某分行推荐\"}]}"
+    },
+    {
+      "id": "example_12",
+      "title": "分仓百分比排除",
+      "tags": ["分仓", "百分比排除", "限比规则"],
+      "input_message": "示例证券甲：分仓：示例机构戊/示例机构/示例机构壬：各25%，25示例Y4，2.9%，1e，上市",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y3\", \"term\": \"5年\", \"rate_range\": \"1.6-2.6%\"}, {\"tranche_name\": \"25示例Y4\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"\", \"institution_name\": \"示例证券甲\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"2.9%\", \"bid_quantity\": 10000, \"volume_raw\": \"1e\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"分仓：示例机构戊/示例机构/示例机构壬：各25%\", \"holding_type\": \"上市\", \"status\": \"new\", \"original_text\": \"示例证券甲：分仓：示例机构戊/示例机构/示例机构壬：各25%，25示例Y4，2.9%，1e，上市\"}]}"
+    },
+    {
+      "id": "example_13",
+      "title": "空账户处理",
+      "tags": ["空账户", "cancel", "特殊场景"],
+      "input_message": "示例基金：账户1：，25示例Y4不投了",
+      "text_content": "{\"tranches\": [{\"tranche_name\": \"25示例Y3\", \"term\": \"5年\", \"rate_range\": \"1.6-2.6%\"}, {\"tranche_name\": \"25示例Y4\", \"term\": \"10年\", \"rate_range\": \"1.8-2.8%\"}]}",
+      "expected_output": "{\"limit_ratio_rules\": [], \"bids\": [{\"id\": 1, \"account\": \"账户1\", \"institution_name\": \"示例基金\", \"tranche_name\": \"25示例Y4\", \"bid_rate\": \"\", \"bid_quantity\": null, \"volume_raw\": \"\", \"limit_ratio\": \"\", \"avoid_institution\": \"\", \"custom_remark\": \"账户1：，25示例Y4不投了\", \"holding_type\": \"\", \"status\": \"cancel\", \"original_text\": \"示例基金：账户1：，25示例Y4不投了\"}]}"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# data-comparison 提交前校验专用配置
+# 提交前完整校验金额+份额+手续费,禁用 AI 确认(用模糊匹配即可)
+# 因为 step_match 已确定配对关系,此处只需校验字段一致性
+match_keys:
+  primary:
+    instruction_field: product_name
+    ai_field: product_name
+  fuzzy:
+    instruction_field: security_name
+    ai_field: product_name
+    threshold: 0.6
+field_mapping:
+  subscribe:
+    - { instruction: confirm_amount,  ai: subscription_amount,  display: 确认金额, tolerance: 0.01 }
+    - { instruction: confirm_shares,  ai: subscription_shares,  display: 确认份额, tolerance: 0.01 }
+    - { instruction: commission_fee,  ai: subscription_fee,     display: 手续费,   tolerance: 0.01 }
+  redeem:
+    - { instruction: confirm_amount,  ai: redemption_amount,    display: 确认金额, tolerance: 0.01 }
+    - { instruction: confirm_shares,  ai: redemption_shares,    display: 确认份额, tolerance: 0.01 }
+    - { instruction: commission_fee,  ai: redemption_fee,       display: 手续费,   tolerance: 0.01 }
+business_type:
+  redeem_keywords: ["redeem", "赎回"]
+  subscribe_keywords: ["subscribe", "申购"]
+ai_confirm:
+  enabled: false

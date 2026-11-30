@@ -1,0 +1,143 @@
+"""Launch Claw Manager backend and Manager Web with one command."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+
+from manager_server.infrastructure.config import settings
+
+PKG_ROOT = Path(__file__).resolve().parents[2]
+UI_DIST = PKG_ROOT.parent / "manager_web" / "dist"
+logger = logging.getLogger("claw-manager-launcher")
+
+
+class LaunchProfile(str, Enum):
+    ALL = "all"
+    API = "manager"
+    UI = "web"
+
+
+@dataclass(frozen=True)
+class ServiceLaunchPlan:
+    key: str
+    argv: list[str]
+
+
+def resolve_api_relay_url() -> str:
+    host = settings.rest_host
+    if host in {"0.0.0.0", "::"}:
+        host = "127.0.0.1"
+    return f"http://{host}:{settings.rest_port}"
+
+
+def compose_launch_plan(profile: LaunchProfile) -> list[ServiceLaunchPlan]:
+    py = sys.executable
+    plan: list[ServiceLaunchPlan] = []
+
+    if profile in {LaunchProfile.ALL, LaunchProfile.API}:
+        plan.append(ServiceLaunchPlan("manager-api", [py, "-m", "manager_server.main"]))
+
+    if profile in {LaunchProfile.ALL, LaunchProfile.UI}:
+        if not UI_DIST.is_dir():
+            raise RuntimeError(
+                f"manager web dist not found: {UI_DIST}; "
+                "run `npm run build` under applications/manager/manager_web first."
+            )
+        relay = settings.manager_web_proxy_target or resolve_api_relay_url()
+        ui_argv = [
+            py,
+            "-m",
+            "manager_server.manager_web",
+            "--dist",
+            str(UI_DIST),
+            "--proxy-target",
+            relay,
+            "--host",
+            settings.manager_web_host,
+            "--port",
+            str(settings.manager_web_port),
+        ]
+        plan.append(ServiceLaunchPlan("manager-ui", ui_argv))
+
+    return plan
+
+
+class ProcessGroupRunner:
+    def __init__(self, plan: list[ServiceLaunchPlan]) -> None:
+        self._plan = plan
+        self._children: dict[str, subprocess.Popen[bytes]] = {}
+
+    def run_until_exit(self) -> int:
+        if not self._plan:
+            logger.warning("nothing to launch")
+            return 2
+
+        exit_code = 0
+        try:
+            for item in self._plan:
+                logger.info("exec %s: %s", item.key, " ".join(item.argv))
+                self._children[item.key] = subprocess.Popen(item.argv)
+
+            while True:
+                time.sleep(0.5)
+                for key, proc in self._children.items():
+                    rc = proc.poll()
+                    if rc is not None:
+                        logger.warning("%s stopped (rc=%s)", key, rc)
+                        exit_code = rc
+                        return exit_code
+        except KeyboardInterrupt:
+            logger.info("interrupted")
+            return 130
+        finally:
+            self.shutdown()
+
+    def shutdown(self) -> None:
+        for key, proc in self._children.items():
+            if proc.poll() is not None:
+                continue
+            logger.info("SIGTERM -> %s (pid=%s)", key, proc.pid)
+            proc.terminate()
+
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            if all(proc.poll() is not None for proc in self._children.values()):
+                return
+            time.sleep(0.2)
+
+        for key, proc in self._children.items():
+            if proc.poll() is None:
+                logger.warning("SIGKILL -> %s (pid=%s)", key, proc.pid)
+                proc.kill()
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+    )
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    parser = argparse.ArgumentParser(description="Launch Claw Manager API and Web UI.")
+    parser.add_argument(
+        "profile",
+        nargs="?",
+        default=LaunchProfile.ALL.value,
+        choices=[item.value for item in LaunchProfile],
+        help="all: API+UI (default); manager: API only; web: UI only.",
+    )
+    args = parser.parse_args()
+
+    plan = compose_launch_plan(LaunchProfile(args.profile))
+    raise SystemExit(ProcessGroupRunner(plan).run_until_exit())
+
+
+if __name__ == "__main__":
+    main()

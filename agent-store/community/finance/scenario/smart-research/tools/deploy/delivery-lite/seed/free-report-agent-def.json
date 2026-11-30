@@ -1,0 +1,31 @@
+{
+  "agentId": "free_report_v1",
+  "agentName": "自由写作",
+  "description": "自由写作模式：无固定模板、不预设大纲与章节，骨架由你与 AI 对话确定。用户要就某个课题、行业或公司写研究报告、行业分析、市场分析、竞争分析、投资研究，且未指定固定报告模板时用它。已属尽调、投价、EDD 等既有模板场景的写作请求不要用它。",
+  "model": null,
+  "freeWriting": true,
+  "template": {
+    "sections": []
+  },
+  "workflow": {
+    "nodes": [],
+    "phases": [
+      {"phase": 0, "type": "chapter_writing", "parallel": false, "chapters": []}
+    ]
+  },
+  "skills": ["consulting-analysis"],
+  "commonSkills": ["consulting-quality", "consulting-analysis"],
+  "mcp": [],
+  "kb": [],
+  "capabilities": {
+    "retrieval": ["rag", "mcp-websearch"],
+    "arbitration": [],
+    "trusted_sites": [],
+    "traceability": ["web_link", "kb_cid"],
+    "quality_gate": true,
+    "thought_chain": true,
+    "rating": true
+  },
+  "tools": [],
+  "sopDescription": "自由写作模式：无固定模板、不预设大纲与章节，骨架由用户与 AI 对话确定后逐章撰写。"
+}

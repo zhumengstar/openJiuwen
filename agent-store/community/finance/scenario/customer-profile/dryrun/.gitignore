@@ -1,0 +1,33 @@
+# Credentials, runtime data and local tool output must not be committed.
+.env
+.env.*
+!.env.example
+local_llm.bat
+*.db
+*.db-wal
+*.db-shm
+*.coverage
+.coverage*
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+.pytest_cache/
+.mypy_cache/
+*.log
+
+# Runtime databases and local-only tool output
+var/
+
+# OpenJiuwen agent runtime memory/logs (regenerated per real LLM run; not business truth source)
+sub_agents/
+logs/
+memory/
+coding_memory/
+context/
+
+# Local pytest/junit output
+pytest_out.txt
+junit_*.xml
+test-results-*.xml

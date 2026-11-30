@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "required": [
+    "match",
+    "action",
+    "text",
+    "hitl_required",
+    "disclaimer"
+  ],
+  "properties": {
+    "product_name": {
+      "type": "string"
+    },
+    "investor_risk_level": {
+      "type": "integer"
+    },
+    "product_risk_level": {
+      "type": "integer"
+    },
+    "match": {
+      "type": "boolean"
+    },
+    "action": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "hitl_required": {
+      "type": "boolean"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

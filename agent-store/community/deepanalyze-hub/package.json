@@ -1,0 +1,48 @@
+{
+  "name": "deepanalyze-hub",
+  "version": "1.0.6",
+  "description": "DeepAnalyze Hub — central server for Worker management, config distribution, and resource marketplace",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/main.ts",
+    "start": "bun run src/main.ts",
+    "db:migrate": "bun run src/store/migrate.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+
+    "test": "bun test tests/domain tests/e2e/helpers tests/helpers tests/middleware tests/migrations tests/routes tests/scripts tests/services",
+    "test:unit": "bun test tests/domain tests/migrations tests/routes tests/scripts tests/helpers",
+    "test:slow": "RUN_SLOW=1 bun test tests/domain tests/e2e/helpers tests/helpers tests/middleware tests/migrations tests/routes tests/scripts tests/services",
+    "test:e2e-tier": "RUN_E2E_TIER=1 bun test tests/domain tests/e2e/helpers tests/helpers tests/middleware tests/migrations tests/routes tests/scripts tests/services",
+    "test:all": "RUN_SLOW=1 RUN_E2E_TIER=1 bun test tests/domain tests/e2e/helpers tests/helpers tests/middleware tests/migrations tests/routes tests/scripts tests/services",
+
+    "test:e2e": "playwright test --reporter=list",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:slow": "RUN_SLOW=1 playwright test --reporter=list",
+    "test:e2e:all": "RUN_SLOW=1 RUN_E2E_TIER=1 playwright test --reporter=list",
+
+    "vision:aggregate": "bun run scripts/aggregate-vision.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.3",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "hono": "^4.7.0",
+    "jsonwebtoken": "^9.0.0",
+    "pg": "^8.14.0",
+    "ssh2": "^1.17.0",
+    "uuid": "^11.0.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/bun": "^1.2.0",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/ssh2": "^1.15.5",
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5.7.0"
+  }
+}

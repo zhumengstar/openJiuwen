@@ -1,0 +1,11 @@
+{
+  "requestCount" : 2,
+  "paths" : [ "/chat/completions", "/chat/completions" ],
+  "requests" : [ {
+    "toolNames" : [ "ask_user", "todo_create", "todo_list", "todo_get", "todo_modify", "workflow_run", "delegate_task", "task_output", "send_message", "subagent_transcript", "workflow_status", "grep", "sleep", "structured_output", "push_content", "push_file", "list_pushed_content", "glob", "list_files", "edit_file", "read_file", "write_file", "notebook_read", "bash", "tool_create", "skill_search", "list_skills", "skill_invoke", "skill_create", "skill_update", "skill_delete", "skill_hub_search", "skill_hub_install", "expand", "kb_search", "reload_original_context_messages" ],
+    "messageRoles" : [ "system", "system", "user" ]
+  }, {
+    "toolNames" : [ "ask_user", "todo_create", "todo_list", "todo_get", "todo_modify", "workflow_run", "delegate_task", "task_output", "send_message", "subagent_transcript", "workflow_status", "grep", "sleep", "structured_output", "push_content", "push_file", "list_pushed_content", "glob", "list_files", "edit_file", "read_file", "write_file", "notebook_read", "bash", "tool_create", "skill_search", "list_skills", "skill_invoke", "skill_create", "skill_update", "skill_delete", "skill_hub_search", "skill_hub_install", "expand", "kb_search", "reload_original_context_messages" ],
+    "messageRoles" : [ "system", "system", "user", "assistant", "tool" ]
+  } ]
+}

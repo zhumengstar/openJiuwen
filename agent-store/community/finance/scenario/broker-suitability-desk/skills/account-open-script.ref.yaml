@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/broker-suitability-desk/account-open-script
+kind: workshop-skill
+name: account-open-script
+source:
+  path: community/finance/workshop/skills/broker-suitability-desk/account-open-script

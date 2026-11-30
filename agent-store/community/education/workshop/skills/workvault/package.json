@@ -1,0 +1,37 @@
+{
+  "name": "workvault",
+  "version": "0.3.0",
+  "description": "通用的「数据/资料 → Markdown 知识库」工具：JSON/CSV/API + Handlebars 模板 → 带 frontmatter 与双链的笔记，LLM 编译 wiki、基于 wiki 问答、内置 Agent 会话记忆（写入/检索/提炼/确认）。任意 Markdown 目录即 vault（Obsidian 可选），支持 CLI/HTTP/MCP。",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "build:cli": "node esbuild.cli.mjs",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "knowledge-base",
+    "notes",
+    "wiki",
+    "memory",
+    "mcp",
+    "obsidian",
+    "handlebars",
+    "template"
+  ],
+  "author": "workvault",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "handlebars": "^4.7.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.21.5",
+    "obsidian": "^1.5.7",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

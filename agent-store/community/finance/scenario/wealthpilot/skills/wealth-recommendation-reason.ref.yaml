@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/wealthpilot/wealth-recommendation-reason
+kind: workshop-skill
+name: wealth-recommendation-reason
+source:
+  path: community/finance/workshop/skills/wealthpilot/wealth-recommendation-reason

@@ -1,0 +1,194 @@
+/* =============================================================================
+   DeepAnalyze Theme Definitions
+   浅色(默认) + 深色(可选切换)
+   ============================================================================= */
+
+/* ---- 浅色主题 (Light) - 默认 ---- */
+:root,
+[data-theme='light'] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary: #f1f5f9;
+  --bg-hover: #f1f5f9;
+  --bg-active: #e2e8f0;
+  --bg-inverse: #0f172a;
+
+  --surface-primary: #ffffff;
+  --surface-secondary: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --surface-elevated: #ffffff;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #94a3b8;
+  --text-disabled: #cbd5e1;
+  --text-inverse: #ffffff;
+
+  --brand-primary: #334155;
+  --brand-hover: #1e293b;
+  --brand-light: #f1f5f9;
+  --brand-foreground: #ffffff;
+
+  --interactive: #3b82f6;
+  --interactive-hover: #2563eb;
+  --interactive-light: #eff6ff;
+
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --success-dark: #065f46;
+
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --warning-dark: #78350f;
+
+  --error: #ef4444;
+  --error-light: #fef2f2;
+  --error-dark: #7f1d1d;
+
+  --info: #0ea5e9;
+  --info-light: #f0f9ff;
+  --info-dark: #0c4a6e;
+
+  --border-primary: #e2e8f0;
+  --border-secondary: #cbd5e1;
+  --border-focus: #334155;
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+
+  --overlay-bg: rgba(0, 0, 0, 0.3);
+
+  /* v0.9.4+ 交错式推理时间线令牌
+     设计目标：参考 DeepSeek 智深 3.0 的「冷静工具型」质感，
+     用浅灰主区背景让卡片自然浮起，状态色仅作点缀，整体克制。 */
+
+  /* 对话主区背景（比 --bg-secondary 更明确语义）：
+     让 AI 卡片（白底）和工具卡片（白底）在浅灰背景上「浮起」，
+     不再依赖边框分割，提升层次感。 */
+  --chat-canvas: #f8fafc;
+
+  /* 时间线竖向连接线和节点默认色 */
+  --event-track: #e2e8f0;          /* 时间线主轴竖线 */
+  --event-node: #cbd5e1;           /* 节点默认色 */
+  --event-node-active: #3b82f6;    /* 进行中节点 */
+  --event-node-done: #10b981;      /* 完成节点 */
+  --event-node-error: #ef4444;     /* 错误节点 */
+  --event-node-cancelled: #94a3b8; /* 取消节点 */
+
+  /* 思考/正文/工具事件的强调色（仅作左侧细条 + 图标点缀） */
+  --event-thinking: #94a3b8;       /* 思考段装饰条（中性灰） */
+  --event-content: #3b82f6;        /* 正文段装饰条（品牌蓝） */
+  --event-tool-default: #64748b;   /* 工具默认色 */
+
+  /* 思考文字色（介于 secondary 和 tertiary 之间，避免太突出） */
+  --thinking-text: #64748b;
+
+  /* 时间线卡片轻阴影（比 --shadow-sm 更轻，避免视觉重量过重） */
+  --shadow-float: 0 1px 2px rgba(15, 23, 42, 0.04),
+                  0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-event: 0 1px 2px rgba(15, 23, 42, 0.03);
+
+  /* 状态徽章浅底色（v0.9.4+ 矩形徽章用） */
+  --badge-neutral-bg: #f1f5f9;
+  --badge-neutral-fg: #475569;
+
+  color-scheme: light;
+}
+
+/* ---- 深色主题 (Dark) ---- */
+/* Color philosophy: same hue family as the light theme (blue/emerald/red/amber),
+   only lightness lifted and saturation slightly reduced for dark backgrounds.
+   No neon/cyan pinks — keep the two themes reading as the same product. */
+[data-theme='dark'] {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #0e1422;
+  --bg-tertiary: #131b2c;
+  --bg-hover: #1a2235;
+  --bg-active: #1e2d45;
+  --bg-inverse: #f0f4f8;
+
+  --surface-primary: #0e1422;
+  --surface-secondary: #131b2c;
+  --surface-hover: #1a2235;
+  --surface-elevated: #131b2c;
+
+  --text-primary: #d0e8f0;
+  --text-secondary: #7a9ab0;
+  /* Lifted from #4a6578 (≈3.4:1 on bg-primary) to meet WCAG AA (4.5:1).
+     Used for timestamps, metadata, counts, hints. */
+  --text-tertiary: #7d96aa;
+  --text-disabled: #2d4050;
+  --text-inverse: #0a0e1a;
+
+  /* Brand unified with interactive in the blue family — gives the product a
+     single color identity across both themes (see issue #75 §5). */
+  --brand-primary: #60a5fa;
+  --brand-hover: #93c5fd;
+  --brand-light: rgba(96, 165, 250, 0.10);
+  --brand-foreground: #0a0e1a;
+
+  --interactive: #3b82f6;
+  --interactive-hover: #60a5fa;
+  --interactive-light: rgba(59, 130, 246, 0.10);
+
+  --success: #34d399;
+  --success-light: rgba(52, 211, 153, 0.10);
+  --success-dark: #065f46;
+
+  --warning: #fbbf24;
+  --warning-light: rgba(251, 191, 36, 0.10);
+  --warning-dark: #78350f;
+
+  --error: #f87171;
+  --error-light: rgba(248, 113, 113, 0.10);
+  --error-dark: #7f1d1d;
+
+  --info: #38bdf8;
+  --info-light: rgba(56, 189, 248, 0.10);
+  --info-dark: #0c4a6e;
+
+  --border-primary: #152035;
+  --border-secondary: #1e2d45;
+  --border-focus: #60a5fa;
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #1e2d45;
+  --scrollbar-thumb-hover: #2d4050;
+
+  --overlay-bg: rgba(0, 0, 0, 0.6);
+
+  /* v0.9.4+ 时间线令牌（深色对应）：
+     亮化 chat-canvas 让深色卡片浮起，状态色用半透明保持可读性。 */
+  --chat-canvas: #0e1422;
+  --event-track: #1e293b;
+  --event-node: #475569;
+  --event-node-active: #60a5fa;
+  --event-node-done: #34d399;
+  --event-node-error: #f87171;
+  --event-node-cancelled: #64748b;
+
+  --event-thinking: #475569;
+  --event-content: #60a5fa;
+  --event-tool-default: #94a3b8;
+
+  --thinking-text: #94a3b8;
+
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.25),
+                  0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-event: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  --badge-neutral-bg: rgba(148, 163, 184, 0.10);
+  --badge-neutral-fg: #cbd5e1;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3),
+    0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.35),
+    0 4px 6px -4px rgba(0, 0, 0, 0.2);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4),
+    0 8px 10px -6px rgba(0, 0, 0, 0.3);
+
+  color-scheme: dark;
+}

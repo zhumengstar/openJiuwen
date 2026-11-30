@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "skill": "memory-recall",
+  "tool": "memory_recall",
+  "script": "scripts/memory_recall.py",
+  "runtime_owner": "主 Case Agent",
+  "entrypoint": {
+    "python": "compute(payload)",
+    "cli": "python scripts/memory_recall.py --input payload.json"
+  },
+  "payload": {
+    "raw": {
+      "type": "any",
+      "required": false,
+      "description": "调用方提供的数据切片；由平台适配器从案件状态读取"
+    },
+    "args": {
+      "type": "object",
+      "required": true,
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "required": true,
+          "description": "案件编号"
+        },
+        "query": {
+          "type": "string",
+          "required": true,
+          "description": "召回查询（自然语言）"
+        },
+        "topK": {
+          "type": "integer",
+          "required": false,
+          "description": "返回条数，默认 5"
+        }
+      }
+    }
+  },
+  "required_args": [
+    "caseId",
+    "query"
+  ],
+  "returns": {
+    "ok": {
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "data": {
+      "type": "object",
+      "description": "结构化结果",
+      "fields": [
+        "caseId",
+        "query",
+        "topK"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "description": "ok=false 时返回 code/message",
+      "codes": [
+        "INVALID_INPUT",
+        "NO_DATA",
+        "MISSING_FIELD",
+        "INVALID_ENUM",
+        "UNSUPPORTED"
+      ]
+    }
+  },
+  "exit_codes": {
+    "0": "success",
+    "2": "invalid input",
+    "3": "validation failed",
+    "4": "no data"
+  },
+  "data_dependency": "adapter",
+  "migration": {
+    "reusable": [
+      "SKILL.md",
+      "scripts/memory_recall.py",
+      "references/tool-contract.json"
+    ],
+    "must_implement": [
+      "数据切片注入（按 payload.raw 契约）",
+      "业务落库（证据/状态/审计）",
+      "同名工具注册（可选，亦可用脚本 CLI）"
+    ],
+    "forbidden": [
+      "脚本内 import 目标项目业务模块",
+      "脚本内访问数据库或网络"
+    ]
+  }
+}

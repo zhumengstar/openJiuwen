@@ -1,0 +1,27 @@
+{
+  "request": {
+    "message": "请推荐话术",
+    "customer": "E2E客户",
+    "stage": "约访",
+    "diag_history": [
+      {
+        "stage": "约访",
+        "saler": "你好，我是一名保险销售人员。",
+        "customer": "你好",
+        "next_rule": "了解客户需求"
+      }
+    ],
+    "Keypoint": "[]",
+    "knowledge_id": "0",
+    "stage_history": [
+      {
+        "stage": "约访",
+        "saler": "你好，我是一名保险销售人员。",
+        "customer": "你好",
+        "next_rule": "了解客户需求"
+      }
+    ],
+    "next_rule": "了解客户需求"
+  },
+  "conversation_id": "e2e-conv-006"
+}

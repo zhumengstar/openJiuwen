@@ -1,0 +1,22 @@
+DeepAnalyze Hub
+Copyright 2025-2026 唐承文 (leotangcw) <tangchengwen@163.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+See LICENSE file for full license text.
+
+== Third-Party Components ==
+
+All direct dependencies use permissive licenses (MIT/BSD/ISC/Apache-2.0).
+See package.json for the full dependency list.
+
+== Security Notes ==
+
+- Default admin password is randomly generated on first run (check console output).
+  Set ADMIN_PASSWORD environment variable to use a custom password.
+- JWT secrets must be set via environment variables in production
+  (JWT_SECRET, JWT_REFRESH_SECRET). Production startup fails if not set.

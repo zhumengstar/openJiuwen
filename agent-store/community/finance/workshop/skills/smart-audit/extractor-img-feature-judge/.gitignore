@@ -1,0 +1,5 @@
+# Python 测试覆盖率产物
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/

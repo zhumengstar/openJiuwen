@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  registry-discovery-center — Agent Registry & Discovery Center plane.
+
+  Derived from spring-ai-ascend/agent-bus (Stage 4 registry/discovery runtime,
+  ADR-0160). This module retains only the registry/discovery feature set:
+    - com.openjiuwen.rdc.spi.registry          — transport-agnostic SPI
+    - com.openjiuwen.rdc.registry.runtime.*     — Spring Boot runtime
+      (api controller, discovery service, health probe scheduler,
+       JDBC repository, Flyway migration, tenant context)
+
+  Forwarding / ingress / s2c / federation / engine substrates from the
+  original agent-bus module are intentionally NOT shipped here.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.openjiuwen</groupId>
+    <artifactId>agent-solution-parent</artifactId>
+    <version>${revision}</version>
+    <relativePath>../../../pom.xml</relativePath>
+  </parent>
+  <artifactId>registry-discovery-center</artifactId>
+  <name>registry-discovery-center</name>
+  <description>Agent Registry &amp; Discovery Center — registry SPI + Spring Boot runtime (JDBC repository, Flyway migration, probe scheduler, discovery service, tenant isolation).</description>
+
+  <url>https://gitcode.com/openJiuwen/agent-solution</url>
+  <licenses>
+    <license>
+      <name>Apache License 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>liubin</id>
+      <name>liubin</name>
+      <email>nickylba.liubin@huawei.com</email>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://gitcode.com/openJiuwen/agent-solution.git</connection>
+    <developerConnection>scm:git:git@gitcode.com:openJiuwen/agent-solution.git</developerConnection>
+    <url>https://gitcode.com/openJiuwen/agent-solution</url>
+  </scm>
+
+  <properties>
+    <junitParallel>false</junitParallel>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <!--
+      Nacos client for the FEAT-048 unified-registry nacos backend
+      (backend=nacos). Pinned to the same implementation-verification
+      baseline as agent-registry-nacos (3.2.4) — see 048 L2 §6.4 gate.
+    -->
+    <nacos.client.version>3.2.4</nacos.client.version>
+  </properties>
+  <!-- Import this group's dependency platforms and preserve its transitive version overrides. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>tools.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson-2-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit-jupiter.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-bom</artifactId>
+        <version>${mockito.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+          <groupId>com.openjiuwen</groupId>
+          <artifactId>agent-runtime-java</artifactId>
+          <version>${agent-runtime-java.version}</version>
+          <type>pom</type>
+          <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-core</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-el</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.tomcat.embed</groupId>
+        <artifactId>tomcat-embed-websocket</artifactId>
+        <version>${tomcat.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio</artifactId>
+        <version>${okio.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio-jvm</artifactId>
+        <version>${okio.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.zonky.test.postgres</groupId>
+        <artifactId>embedded-postgres-binaries-linux-amd64</artifactId>
+        <version>${embedded-postgres-binaries.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.tngtech.archunit</groupId>
+        <artifactId>archunit</artifactId>
+        <version>${archunit.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>${assertj.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy</artifactId>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy-agent</artifactId>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-compress</artifactId>
+        <version>${commons-compress.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!--
+      Registry persistence — Spring JdbcTemplate against the
+      agent_registry_mvp table (V2 Flyway migration). Confined to
+      com.openjiuwen.rdc.registry.runtime.persistence.jdbc by
+      AgentBusRegistryJdbcPurityTest.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+    <!--
+      Registry API + probe scheduler runtime — @SpringBootApplication
+      (AgentBusApplication) + @RestController (MvpRegistryController) +
+      @Scheduled (MvpHealthProbeScheduler). Compile scope so registry-discovery-center
+      boots standalone. Confined to registry.runtime.{api,discovery,health}
+      by AgentBusRegistryJdbcPurityTest.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!--
+      Micrometer Counter / Timer APIs used by RegistryObservabilityConfig.
+      Compile scope (was: provided) because registry-discovery-center boots standalone and
+      must bundle micrometer-core for the observability facade to work
+      without a separate actuator dependency.
+    -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+      <version>${flyway.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-database-postgresql</artifactId>
+      <version>${flyway.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!--
+      A2A SDK spec — provides org.a2aproject.sdk.spec.AgentCard record type
+      embedded as a field on AgentRegistryEntry. REQ-2026-001: registry entry
+      now carries the A2A standard card as metadata so discovery callers can
+      reach the A2A entry without a separate /.well-known/agent-card.json
+      fetch. Pure-Java record (no Jackson annotations) — does not violate
+      ADR-0160 decision 1 (spi.registry stays pure Java, no Jackson annotation
+      crosses the SPI boundary).
+    -->
+    <dependency>
+      <groupId>org.a2aproject.sdk</groupId>
+      <artifactId>a2a-java-sdk-spec</artifactId>
+      <version>${a2a-sdk.version}</version>
+    </dependency>
+    <!--
+      OpenAPI 3.1 documentation + Swagger UI (REQ-2026-007).
+      springdoc-openapi-starter-webmvc-ui 3.0.x autoconfigures three endpoints:
+        /swagger-ui.html (302 → /swagger-ui/index.html)
+        /v3/api-docs      (OpenAPI 3.1 JSON)
+        /v3/api-docs.yaml (OpenAPI 3.1 YAML)
+      No Spring Security / actuator / profile gate / project-level toggle is
+      added — registry API is unauthenticated and the doc endpoints add no
+      real attack surface (VR-10, prod-exposure decision A). OpenApiConfig
+      provides @Bean OpenAPI metadata; controllers stay annotation-free
+      (springdoc reflects over @RequestMapping at runtime).
+    -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>${springdoc.version}</version>
+    </dependency>
+    <!--
+      Nacos client (AiService / ConfigService) backing the unified-registry
+      nacos backend (FEAT-048 L2 §3.5/§4.5). Confined to
+      com.openjiuwen.rdc.backend.nacos by AgentRdcRegistryJdbcPurityTest —
+      the API/service layers stay backend-agnostic.
+    -->
+    <dependency>
+      <groupId>com.alibaba.nacos</groupId>
+      <artifactId>nacos-client</artifactId>
+      <version>${nacos.client.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <version>${archunit.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!--
+      MockWebServer simulates agent HTTP endpoints for the registry probe
+      scheduler and end-to-end registry IT — same "in-process HTTP server"
+      pattern as embedded-postgres for SQL. Version explicit: not reliably
+      covered by spring-boot-dependencies BOM management; 4.12.0 matches
+      the okhttp already on the classpath.
+    -->
+    <dependency>
+      <groupId>com.squareup.okhttp3</groupId>
+      <artifactId>mockwebserver</artifactId>
+      <version>${mockwebserver.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!--
+      Real-SQL verification. The execution host's Docker daemon pulls every
+      registry through a proxy that requires authentication; embedded-postgres
+      runs the real PostgreSQL binary in-process — same SQL semantics under test
+      (FOR UPDATE SKIP LOCKED, RLS, partial index, CHECK, ON CONFLICT).
+    -->
+    <dependency>
+      <groupId>io.zonky.test</groupId>
+      <artifactId>embedded-postgres</artifactId>
+      <version>${embedded-postgres.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.zonky.test.postgres</groupId>
+      <artifactId>embedded-postgres-binaries-linux-arm64v8</artifactId>
+      <version>${embedded-postgres-binaries.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!--
+      Legacy jar basename: artifactId is registry-discovery-center, but
+      finalName stays agent-rdc-${project.version} so existing deployment
+      scripts that reference agent-rdc-0.1.0.jar keep working.
+    -->
+    <finalName>agent-rdc-${project.version}</finalName>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven-clean-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
+          <configuration>
+            <release>${java.version}</release>
+            <parameters>true</parameters>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>${maven-install-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>${maven-deploy-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>${maven-dependency-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-maven-plugin</artifactId>
+          <version>${spring-boot.version}</version>
+          <configuration>
+            <jvmArguments>-Djdk.httpclient.allowRestrictedHeaders=host</jvmArguments>
+            <excludes>
+              <exclude>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+              </exclude>
+            </excludes>
+          </configuration>
+          <executions>
+            <execution>
+              <goals>
+                <goal>repackage</goal>
+              </goals>
+            </execution>
+          </executions>
+        </plugin>
+        <!--
+          Parallel test execution:
+          - forkCount=1 + reuseForks=true keeps a single JVM per module so
+            Spring's ApplicationContext cache survives across test classes.
+          - junit.jupiter.execution.parallel.* runs test CLASSES concurrently
+            inside each JVM (methods stay same_thread to avoid intra-class
+            shared-state races).
+          - Local opt-out: -DjunitParallel=false reverts to sequential.
+        -->
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven-surefire-plugin.version}</version>
+          <configuration>
+            <!-- JDK caches restricted headers on first HTTP initialization; set this before tests start. -->
+            <argLine>-Djdk.httpclient.allowRestrictedHeaders=host</argLine>
+            <forkCount>1</forkCount>
+            <reuseForks>true</reuseForks>
+            <properties>
+              <configurationParameters>
+                junit.jupiter.execution.parallel.enabled=${junitParallel}
+                junit.jupiter.execution.parallel.mode.default=same_thread
+                junit.jupiter.execution.parallel.mode.classes.default=concurrent
+                junit.jupiter.execution.parallel.config.strategy=fixed
+                junit.jupiter.execution.parallel.config.fixed.parallelism=4
+                junit.jupiter.execution.parallel.config.fixed.max-pool-size=4
+              </configurationParameters>
+            </properties>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven-resources-plugin.version}</version>
+          <configuration>
+            <propertiesEncoding>UTF-8</propertiesEncoding>
+            <delimiters>
+              <delimiter>@</delimiter>
+            </delimiters>
+            <useDefaultDelimiters>false</useDefaultDelimiters>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven-jar-plugin.version}</version>
+          <configuration>
+            <archive>
+              <manifest>
+                <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+              </manifest>
+            </archive>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <!-- default repackage: the executable fat-jar REPLACES the main artifact
+             (registry-discovery-center-0.1.0.jar) — deployment jar name unchanged. -->
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <!-- Publish a plain (library) jar with the 'lib' classifier so sibling modules
+                 (FEAT-013/014 §7.5 Option A: agent-bus-relay test-scope dep) can depend on
+                 registry-discovery-center and see com.openjiuwen.rdc.* on the compile classpath.
+                 The main artifact stays the executable fat-jar; this lib jar is attached separately.
+                 db/migration + application config are EXCLUDED so the registry's Flyway scripts and
+                 app config do not leak onto a sibling's classpath (avoids Flyway V3 collisions and
+                 stray application.yml). No source/interface change — build-packaging only. -->
+            <id>lib-jar</id>
+            <phase>package</phase>
+            <goals><goal>jar</goal></goals>
+            <configuration>
+              <classifier>lib</classifier>
+              <excludes>
+                <exclude>db/migration/**</exclude>
+                <exclude>application*.yml</exclude>
+                <exclude>application*.properties</exclude>
+              </excludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+    <resources>
+      <resource>
+        <directory>${project.basedir}/src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>**/application*.yml</include>
+          <include>**/application*.yaml</include>
+          <include>**/application*.properties</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>${project.basedir}/src/main/resources</directory>
+        <excludes>
+          <exclude>**/application*.yml</exclude>
+          <exclude>**/application*.yaml</exclude>
+          <exclude>**/application*.properties</exclude>
+        </excludes>
+      </resource>
+    </resources>
+  </build>
+</project>

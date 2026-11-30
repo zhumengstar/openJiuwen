@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "conflict_count": 1,
+  "required_keys": [
+    "summary",
+    "disclaimer",
+    "company"
+  ],
+  "skill_id": "disclosure-cross-check"
+}

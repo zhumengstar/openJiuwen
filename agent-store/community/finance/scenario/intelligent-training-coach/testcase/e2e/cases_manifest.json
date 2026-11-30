@@ -1,0 +1,69 @@
+{
+  "description": "E2E 用例：覆盖智能陪练核心业务场景",
+  "base_url": "http://127.0.0.1:5000",
+  "cases": [
+    {
+      "case_id": "001",
+      "module": "客户画像",
+      "difficulty": "简单",
+      "title": "客户画像 CRUD 全流程",
+      "endpoint": "GET/POST/PUT/DELETE /api/customer_profiles"
+    },
+    {
+      "case_id": "002",
+      "module": "聊天记录保存",
+      "difficulty": "简单",
+      "title": "全量保存聊天记录",
+      "endpoint": "POST /api/save_chat_history"
+    },
+    {
+      "case_id": "003",
+      "module": "聊天记录获取",
+      "difficulty": "简单",
+      "title": "读取已保存的聊天记录",
+      "endpoint": "GET /api/get_chat_history"
+    },
+    {
+      "case_id": "004",
+      "module": "AI对话",
+      "difficulty": "中等",
+      "title": "exam_chat 流式响应验证",
+      "endpoint": "POST /api/exam_chat"
+    },
+    {
+      "case_id": "005",
+      "module": "话术推荐",
+      "difficulty": "中等",
+      "title": "recommend_chat SSE 流式推荐",
+      "endpoint": "POST /api/recommend_chat"
+    },
+    {
+      "case_id": "006",
+      "module": "阶段点评",
+      "difficulty": "中等",
+      "title": "异步阶段点评 + 状态轮询",
+      "endpoint": "POST /api/stage_feedback"
+    },
+    {
+      "case_id": "007",
+      "module": "配置管理",
+      "difficulty": "简单",
+      "title": "NLP 配置保存→回读验证",
+      "endpoint": "POST /api/save_nlp_config + GET /api/get_nlp_config"
+    },
+    {
+      "case_id": "008",
+      "module": "聊天分析保存",
+      "difficulty": "简单",
+      "title": "聊天分析结果保存到 history_chat",
+      "endpoint": "POST /api/save_chat_analysis"
+    },
+    {
+      "case_id": "009",
+      "module": "知识文件管理",
+      "difficulty": "简单",
+      "title": "知识文件保存→读取验证",
+      "endpoint": "POST /api/save_knowledge_file + GET /api/get_knowledge_file_content"
+    }
+  ]
+}

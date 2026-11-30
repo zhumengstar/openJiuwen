@@ -1,0 +1,388 @@
+/* 股票组合风险评估与计量 - 样式 */
+
+/* ---------- 全局 ---------- */
+:root {
+    --primary: #2F5496;
+    --primary-light: #4472C4;
+    --success: #008000;
+    --warning: #CC6600;
+    --danger: #CC0000;
+    --bg-light: #f8f9fa;
+    --border: #e0e0e0;
+    --text-muted: #6c757d;
+}
+
+body {
+    background: #f5f6fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 顶部导航 ---------- */
+.app-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1a3a6e 100%);
+    color: #fff;
+    padding: 16px 0;
+    margin-bottom: 16px;
+}
+
+.app-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+    display: inline-block;
+}
+
+.app-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-left: 16px;
+}
+
+/* ---------- 面板 ---------- */
+.panel-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.panel-card .card-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    font-weight: 600;
+}
+
+/* ---------- 指标卡片 ---------- */
+.metric-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.metric-card:hover {
+    border-color: var(--primary-light);
+    box-shadow: 0 4px 12px rgba(47,84,150,0.15);
+}
+
+.metric-card.positive { border-color: var(--success); background: #f0fff0; }
+.metric-card.negative { border-color: var(--danger); background: #fff0f0; }
+.metric-card.optimal { border-color: var(--success); }
+.metric-card.warning { border-color: var(--warning); }
+
+.metric-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.metric-desc {
+    font-size: 0.7rem;
+    color: #999;
+    margin-top: 2px;
+}
+
+/* ---------- 评分 ---------- */
+.score-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.score-excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+.score-qualified { background: linear-gradient(135deg, #fd7e14, #ffc107); color: #333; }
+.score-poor { background: linear-gradient(135deg, #dc3545, #e83e8c); }
+
+.score-rating {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.score-rating.score-excellent { color: #28a745; }
+.score-rating.score-qualified { color: #fd7e14; }
+.score-rating.score-poor { color: #dc3545; }
+
+.score-item {
+    background: var(--bg-light);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.score-label { font-size: 0.7rem; color: var(--text-muted); }
+.score-val { font-size: 1rem; font-weight: 700; color: var(--primary); }
+
+/* ---------- 风险拆解 ---------- */
+.risk-bar-container { margin-bottom: 8px; }
+
+.risk-bar {
+    height: 16px;
+    background: #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.risk-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s ease;
+}
+
+.risk-bar-fill.sys { background: linear-gradient(90deg, #2F5496, #4472C4); }
+.risk-bar-fill.idio { background: linear-gradient(90deg, #CC6600, #fd7e14); }
+
+.risk-stats span {
+    display: inline-block;
+}
+
+/* ---------- 调仓建议 ---------- */
+.diagnosis-box {
+    background: #fff8e1;
+    border-left: 4px solid var(--warning);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.strategy-title {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 4px;
+}
+
+.strategy-list li {
+    margin-bottom: 2px;
+    color: #444;
+}
+
+/* ---------- 个股操作建议 ---------- */
+.stock-recs-table { margin-bottom: 8px; }
+
+.stock-rec-row {
+    border-left: 3px solid #ccc;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    background: #fafbfc;
+    border-radius: 0 4px 4px 0;
+}
+
+.stock-rec-row.rec-hold { border-left-color: #28a745; }
+.stock-rec-row.rec-warn { border-left-color: #fd7e14; background: #fffaf5; }
+.stock-rec-row.rec-sell { border-left-color: #dc3545; background: #fff5f5; }
+
+.rec-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.rec-symbol {
+    font-family: monospace;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.85rem;
+}
+
+.rec-weight { font-size: 0.75rem; color: #888; }
+
+.rec-action {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 10px;
+}
+
+.rec-action.rec-hold { background: #d4edda; color: #155724; }
+.rec-action.rec-warn { background: #fff3cd; color: #856404; }
+.rec-action.rec-sell { background: #f8d7da; color: #721c24; }
+
+.rec-reason { margin-bottom: 2px; }
+.rec-suggestion { color: #555; }
+
+.rec-analysis { margin-top: 4px; }
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 6px 8px;
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+/* ---------- 个股诊断表格 ---------- */
+.stock-diag-table { width: 100%; }
+
+.diag-header, .diag-row {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr 0.7fr 0.9fr 0.9fr 1fr;
+    gap: 4px;
+    padding: 3px 4px;
+    font-size: 0.72rem;
+}
+
+.diag-header {
+    font-weight: 600;
+    color: #555;
+    border-bottom: 2px solid #d0d4da;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+}
+
+.diag-row {
+    border-bottom: 1px solid #f0f0f0;
+    align-items: center;
+}
+
+.diag-row:hover { background: #f8f9fa; }
+
+.diag-issue {
+    font-size: 0.7rem;
+    color: #dc3545;
+    padding: 0 4px 2px 16px;
+}
+
+/* ---------- 持仓输入 ---------- */
+.holding-header {
+    padding: 0 0 4px;
+    border-bottom: 2px solid #d0d4da;
+    margin-bottom: 6px;
+}
+
+.holding-header span {
+    display: block;
+    line-height: 1.4;
+}
+
+.holding-row input {
+    font-size: 0.85rem;
+}
+
+.holding-row .input-group-text {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    background: #e9ecef;
+    color: #666;
+}
+
+.holding-name {
+    display: block;
+    font-size: 0.7rem;
+    color: #888;
+    margin-top: 1px;
+    line-height: 1.2;
+    min-height: 14px;
+}
+
+.holding-cost {
+    font-size: 0.75rem !important;
+    text-align: center;
+    cursor: default;
+}
+
+.holding-return {
+    display: block;
+    font-size: 0.7rem;
+    text-align: center;
+    font-weight: 600;
+    min-height: 14px;
+    margin-top: 1px;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    color: var(--text-muted);
+}
+
+/* ---------- 实时行情看板 ---------- */
+.quotes-panel {
+    background: #fafbfc;
+    border: 1px solid #e8eaed;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.quote-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 6px;
+    border-bottom: 2px solid #d0d4da;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 2px;
+}
+
+.quote-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.78rem;
+}
+
+.quote-row:last-child { border-bottom: none; }
+.quote-row:hover { background: #f5f7fa; }
+
+.quote-symbol {
+    font-family: monospace;
+    font-weight: 600;
+    color: var(--primary);
+    min-width: 70px;
+}
+
+.quote-name {
+    color: #555;
+    min-width: 48px;
+}
+
+.quote-price {
+    color: #333;
+    min-width: 72px;
+}
+
+.quote-prev {
+    color: #888;
+    min-width: 70px;
+}
+
+.quote-change {
+    font-weight: 600;
+    min-width: 52px;
+    text-align: right;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 768px) {
+    .app-title { font-size: 1.1rem; }
+    .app-subtitle { display: block; margin-left: 0; margin-top: 4px; font-size: 0.75rem; }
+    .metric-value { font-size: 1.2rem; }
+    .score-circle { width: 60px; height: 60px; font-size: 1.4rem; }
+}

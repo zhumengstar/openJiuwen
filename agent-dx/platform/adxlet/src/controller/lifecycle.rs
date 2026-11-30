@@ -1,0 +1,1067 @@
+use super::*;
+use crate::{
+    checkpoint::{now, validate_operation},
+    upgrade::ExecutionLease,
+};
+use adx_core::{CompletedOperation, LifecycleKind, RestorePoint};
+use std::{path::Path, time::Duration};
+
+// Keep the failing stage local to a resume attempt. Error::Unavailable also
+// describes unreadable checkpoints and rejected/failed runtime restores, which
+// must not opt an automatic recovery into repeated backend execution.
+struct ResumeFailure {
+    error: Error,
+    retry_admission: bool,
+}
+
+impl ResumeFailure {
+    fn admission(error: Error) -> Self {
+        Self {
+            retry_admission: matches!(
+                error,
+                Error::Unavailable(_) | Error::VolumeBusy(_) | Error::NoCapacity
+            ),
+            error,
+        }
+    }
+}
+
+impl From<Error> for ResumeFailure {
+    fn from(error: Error) -> Self {
+        Self {
+            error,
+            retry_admission: false,
+        }
+    }
+}
+
+impl Controller {
+    pub(super) async fn auto_pause(
+        &mut self,
+        request: PauseRequest,
+        stamp: (String, u64, u64),
+        demand: u64,
+        origin: super::PauseOrigin,
+    ) -> Result<()> {
+        if !self
+            .services
+            .routes
+            .quiesce(&self.record, &stamp.0, stamp.1)
+            .await?
+        {
+            return Ok(());
+        }
+        let result = async {
+            let activity = self.services.readiness.activity(&self.record).await?;
+            if activity != (stamp.2, 0)
+                || self.demand.load(std::sync::atomic::Ordering::Acquire) != demand
+            {
+                return Ok(());
+            }
+            self.auto_pause_guard = Some(super::AutoPauseGuard {
+                stamp,
+                demand,
+                origin,
+            });
+            let trace = adx_observability::trace::Trace::child("environment.auto_pause");
+            trace.attribute("environment.id", self.record.spec.id.clone());
+            trace.run_result(self.pause(request)).await.map(|_| ())
+        }
+        .await;
+        self.auto_pause_guard = None;
+        if self.record.state == EnvironmentState::Running {
+            if let Err(error) = self.services.reopen_route(&self.record).await {
+                // The route stays quiesced while the environment keeps
+                // running. Arm the retrying admission recovery: no further
+                // high signal may ever ring once the pressure subsides.
+                self.events.reopen_idle = true;
+                return Err(error);
+            }
+        }
+        result
+    }
+    pub(super) async fn reload(
+        &mut self,
+        operation_id: String,
+        expected_revision: u64,
+    ) -> Result<OperationResult> {
+        let services = self.services.clone();
+        let mut attempt = services
+            .metrics
+            .operation_attempt("reload", adx_core::observation::OperationIntent::User);
+        let result = self.reload_inner(operation_id, expected_revision).await;
+        let cleared = self.clear_operation_intent().await;
+        let result = match (result, cleared) {
+            (Ok(value), Ok(())) => Ok(value),
+            (Err(error), _) | (_, Err(error)) => Err(error),
+        };
+        attempt.finish(&result);
+        result
+    }
+    async fn reload_inner(
+        &mut self,
+        operation_id: String,
+        expected_revision: u64,
+    ) -> Result<OperationResult> {
+        if self.replay_operation(&operation_id, expected_revision, LifecycleKind::Reload)? {
+            return self.replay_or_sync().await;
+        }
+        if self.record.state != EnvironmentState::Running {
+            return Err(Error::Conflict);
+        }
+        let _execution = self.services.execution(&self.record, "resume").await?;
+        let checkpoint = self
+            .record
+            .checkpoint
+            .as_ref()
+            .ok_or_else(|| Error::Unavailable("reload recovery point is unavailable".into()))?;
+        if checkpoint.expired(now()?) {
+            return Err(Error::Invalid("reload recovery point expired".into()));
+        }
+        self.services
+            .checkpoint
+            .as_ref()
+            .ok_or_else(|| Error::Unavailable("checkpoint storage is unavailable".into()))?
+            .store
+            .validate_artifact(&checkpoint.artifact)
+            .await?;
+        self.intent_retry = Some(CompletedOperation {
+            id: operation_id.clone(),
+            expected_revision,
+            kind: LifecycleKind::Reload,
+        });
+        self.operation_intent(adx_core::observation::OperationIntent::User);
+        self.publish_operation_intent().await?;
+        self.cleanup().await?;
+        self.transition(Event::Fail)?;
+        self.start_attempt(
+            true,
+            true,
+            Some((operation_id, expected_revision, LifecycleKind::Reload)),
+        )
+        .await
+    }
+
+    pub(super) async fn update_network_policy(
+        &mut self,
+        policy: Option<adx_core::execution::NetworkPolicy>,
+        operation_id: String,
+        expected_revision: u64,
+    ) -> Result<OperationResult> {
+        if self.replay_operation(&operation_id, expected_revision, LifecycleKind::Network)? {
+            return self.replay_or_sync().await;
+        }
+        if self.record.state != EnvironmentState::Running {
+            return Err(Error::Conflict);
+        }
+        if let Some(policy) = &policy {
+            policy.validate()?;
+        }
+        self.record
+            .spec
+            .execution
+            .validate_tunnel_network(policy.as_ref())?;
+        let mut proposed = self.record.spec.clone();
+        proposed.execution.network = policy.clone();
+        crate::sandboxd::validate_protected_ingress(&proposed)?;
+        self.services
+            .runtime
+            .set_network_policy(
+                &self.record.runtime.id,
+                policy.as_ref(),
+                &self.record.spec.execution.ports,
+                self.record.spec.execution.tunnel_http_port,
+            )
+            .await?;
+        self.record.spec.execution.network = policy;
+        self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        self.completed(operation_id, expected_revision, LifecycleKind::Network);
+        self.durability = None;
+        self.sync().await
+    }
+
+    pub(super) async fn expire_checkpoint(&mut self, now: u64) -> Result<Option<OperationResult>> {
+        let Some(cp) = self.record.checkpoint.clone().filter(|cp| cp.expired(now)) else {
+            return Ok(None);
+        };
+        if !matches!(
+            self.record.state,
+            EnvironmentState::Paused | EnvironmentState::Running | EnvironmentState::Failed
+        ) {
+            return Ok(None);
+        }
+        let trace = adx_observability::trace::Trace::child("environment.checkpoint_expired");
+        trace.attribute("environment.id", self.record.spec.id.clone());
+        trace.run_result(self.expire_checkpoint_inner(cp)).await
+    }
+
+    async fn expire_checkpoint_inner(
+        &mut self,
+        cp: RestorePoint,
+    ) -> Result<Option<OperationResult>> {
+        if self.record.state == EnvironmentState::Paused {
+            self.operation_intent(adx_core::observation::OperationIntent::Policy);
+            return self.delete(false).await.map(Some);
+        }
+        if self.record.state != EnvironmentState::Running
+            && self.record.state != EnvironmentState::Failed
+        {
+            return Ok(None);
+        }
+        // An expired restore point is no longer usable, but the live execution
+        // can still read its state/memory files. Persist that reference until stop.
+        self.obsolete_checkpoints.push(cp.artifact);
+        self.record.checkpoint = None;
+        self.record.last_operation = None;
+        self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        self.durability = None;
+        self.sync().await?;
+        Ok(None)
+    }
+
+    pub(super) fn replay_operation(
+        &self,
+        id: &str,
+        revision: u64,
+        kind: LifecycleKind,
+    ) -> Result<bool> {
+        validate_operation(id, revision)?;
+        if let Some(pending) = &self.snapshot_publication {
+            let request = &pending.request;
+            return if request.operation_id == id
+                && request.expected_revision == revision
+                && kind == LifecycleKind::Snapshot
+            {
+                Ok(false)
+            } else {
+                Err(Error::Conflict)
+            };
+        }
+        if let Some((op, _)) = &self.capture_preparation {
+            return if op.id == id && op.expected_revision == revision && op.kind == kind {
+                Ok(false)
+            } else {
+                Err(Error::Conflict)
+            };
+        }
+        if self
+            .record
+            .last_operation
+            .as_ref()
+            .is_some_and(|op| op.id == id && op.kind == kind && op.expected_revision == revision)
+        {
+            return Ok(true);
+        }
+        if self
+            .intent_retry
+            .as_ref()
+            .is_some_and(|op| op.id == id && op.expected_revision == revision && op.kind == kind)
+        {
+            return Ok(false);
+        }
+        if self.record.revision != revision {
+            return Err(Error::Conflict);
+        }
+        Ok(false)
+    }
+    pub(super) async fn capture_directory(
+        &mut self,
+        store: &dyn crate::checkpoint::CheckpointAccess,
+        id: &str,
+        revision: u64,
+        kind: LifecycleKind,
+    ) -> Result<std::path::PathBuf> {
+        if let Some((op, path)) = &self.capture_preparation {
+            if op.id == id && op.expected_revision == revision && op.kind == kind {
+                return Ok(path.clone());
+            }
+            return Err(Error::Conflict);
+        }
+        let path = store.begin_capture().await?;
+        self.capture_preparation = Some((
+            CompletedOperation {
+                id: id.into(),
+                expected_revision: revision,
+                kind,
+            },
+            path.clone(),
+        ));
+        Ok(path)
+    }
+    pub(super) fn completed(&mut self, id: String, expected_revision: u64, kind: LifecycleKind) {
+        self.intent_retry = None;
+        self.record.last_operation = Some(CompletedOperation {
+            id,
+            expected_revision,
+            kind,
+        });
+    }
+    fn pause_intent(&self) -> adx_core::observation::OperationIntent {
+        if self
+            .run_timer
+            .as_ref()
+            .is_some_and(|timer| timer.deadline <= tokio::time::Instant::now())
+        {
+            adx_core::observation::OperationIntent::Policy
+        } else if let Some(guard) = &self.auto_pause_guard {
+            match guard.origin {
+                super::PauseOrigin::Idle => adx_core::observation::OperationIntent::Idle,
+                super::PauseOrigin::Pressure => adx_core::observation::OperationIntent::Pressure,
+            }
+        } else {
+            adx_core::observation::OperationIntent::User
+        }
+    }
+    pub(super) async fn pause(&mut self, request: PauseRequest) -> Result<OperationResult> {
+        let intent = self.pause_intent();
+        let services = self.services.clone();
+        let mut attempt = services.metrics.operation_attempt("pause", intent);
+        let result = self.pause_inner(request).await;
+        let cleared = self.clear_operation_intent().await;
+        let result = match (result, cleared) {
+            (Ok(value), Ok(())) => Ok(value),
+            (Err(error), _) | (_, Err(error)) => Err(error),
+        };
+        attempt.finish(&result);
+        result
+    }
+    async fn pause_inner(&mut self, request: PauseRequest) -> Result<OperationResult> {
+        if request.operation_id.starts_with("task:") {
+            self.services.upgrade.management_grant(
+                &self.record.spec.id,
+                self.record.assignment.generation,
+                "pause",
+                &request.operation_id,
+            )?;
+        }
+        if self.replay_operation(
+            &request.operation_id,
+            request.expected_revision,
+            LifecycleKind::Pause,
+        )? {
+            return self.replay_or_sync().await;
+        }
+        if self.record.state != EnvironmentState::Running {
+            return Err(Error::Conflict);
+        }
+        let execution = self.services.execution(&self.record, "pause").await?;
+        request.retention.validate()?;
+        if request.timeout_seconds == 0 || request.timeout_seconds > 3600 {
+            return Err(Error::Invalid(
+                "positive checkpoint TTL and timeout (at most 3600 seconds) required".into(),
+            ));
+        }
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(request.timeout_seconds);
+        let planned = request.operation_id.starts_with("task:");
+        let idle_revision = if planned {
+            match self.wait_upgrade_idle(deadline).await {
+                Ok(revision) => Some(revision),
+                Err(error) => {
+                    self.services.reopen_route(&self.record).await?;
+                    return Err(error);
+                }
+            }
+        } else {
+            None
+        };
+        let result = self
+            .pause_checkpoint(request, &execution, deadline, idle_revision)
+            .await;
+        if planned && self.record.state == EnvironmentState::Running {
+            self.services.reopen_route(&self.record).await?;
+        }
+        result
+    }
+
+    async fn wait_upgrade_idle(&mut self, deadline: tokio::time::Instant) -> Result<u64> {
+        tokio::time::timeout_at(deadline, async {
+            loop {
+                let (runtime_revision, requests) =
+                    self.services.readiness.activity(&self.record).await?;
+                let (session, revision, streams) =
+                    self.services.routes.activity(&self.record).await?;
+                if requests == 0
+                    && streams == 0
+                    && self
+                        .services
+                        .routes
+                        .quiesce(&self.record, &session, revision)
+                        .await?
+                {
+                    return Ok(runtime_revision);
+                }
+                // Observe without closing admission: long-running clients and
+                // reusable CONNECTs must not block unrelated new requests.
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .map_err(|_| {
+            Error::Unavailable("upgrade execution did not become idle before deadline".into())
+        })?
+    }
+
+    async fn pause_checkpoint(
+        &mut self,
+        request: PauseRequest,
+        execution: &ExecutionLease,
+        deadline: tokio::time::Instant,
+        idle_revision: Option<u64>,
+    ) -> Result<OperationResult> {
+        if tokio::time::Instant::now() >= deadline {
+            return Err(Error::Unavailable(
+                "pause deadline exceeded before capture".into(),
+            ));
+        }
+        let recovery_profile = self.services.runtime.recovery_profile(&self.record.spec)?;
+        let expires_at = request.retention.expires_at(now()?)?;
+        let services = self
+            .services
+            .checkpoint
+            .clone()
+            .ok_or_else(|| Error::Invalid("checkpoint storage is not configured".into()))?;
+        let spec_storage = self
+            .record
+            .spec
+            .lifecycle
+            .pause
+            .clone()
+            .unwrap_or_default()
+            .storage;
+        let storage = request.resolve_storage(spec_storage)?;
+        services.store.validate_policy(storage)?;
+        self.services
+            .runtime
+            .checkpoint_supported(&self.record.spec.runtime_class)
+            .await?;
+        let staged = self
+            .capture_directory(
+                services.store.as_ref(),
+                &request.operation_id,
+                request.expected_revision,
+                LifecycleKind::Pause,
+            )
+            .await?;
+        // Preparation errors can be ambiguous: abort is valid only before the backend call.
+        let idle_revision =
+            idle_revision.or_else(|| self.auto_pause_guard.as_ref().map(|guard| guard.stamp.2));
+        let preparation = tokio::time::timeout_at(deadline, async {
+            match idle_revision {
+                Some(revision) => {
+                    services
+                        .cooperation
+                        .prepare_idle(&self.record, &request.operation_id, revision)
+                        .await
+                }
+                None => {
+                    services
+                        .cooperation
+                        .prepare(&self.record, &request.operation_id)
+                        .await
+                }
+            }
+        })
+        .await
+        .map_err(|_| Error::Unavailable("pause preparation timed out".into()))
+        .and_then(|result| result);
+        if let Err(error) = preparation {
+            if idle_revision.is_some() && error == Error::Conflict {
+                // A definitive idle-barrier rejection has not changed runtime
+                // state. In particular, do not abort another workload checkpoint.
+                services.store.discard_staged(&staged).await?;
+                self.capture_preparation = None;
+                return if self.auto_pause_guard.is_some() {
+                    self.sync().await
+                } else {
+                    Err(error)
+                };
+            }
+            let abort = services
+                .cooperation
+                .abort_unstarted(&self.record, &request.operation_id)
+                .await;
+            services.store.discard_staged(&staged).await?;
+            self.capture_preparation = None;
+            if let Err(abort) = abort {
+                self.transition(Event::Fail)?;
+                let retire = self.services.routes.retire(&self.record).await;
+                let commit = self.sync().await;
+                let commit_status = if commit.is_ok() {
+                    "accepted"
+                } else {
+                    "unavailable"
+                };
+                return Err(Error::Unavailable(format!(
+                    "prepare failed: {error}; abort failed: {abort}; route retirement: \
+                     {retire:?}; state commit: {commit_status}"
+                )));
+            }
+            return Err(error);
+        }
+        if let Some(guard) = &self.auto_pause_guard {
+            let proxy = self.services.routes.activity(&self.record).await;
+            if self.demand.load(std::sync::atomic::Ordering::Acquire) != guard.demand
+                || !matches!(proxy, Ok((ref session, revision, 0)) if session == &guard.stamp.0 && revision == guard.stamp.1)
+            {
+                let abort = services
+                    .cooperation
+                    .abort_unstarted(&self.record, &request.operation_id)
+                    .await;
+                services.store.discard_staged(&staged).await?;
+                self.capture_preparation = None;
+                if let Err(error) = abort {
+                    self.transition(Event::Fail)?;
+                    self.services.routes.retire(&self.record).await?;
+                    self.sync().await?;
+                    return Err(error);
+                }
+                return self.sync().await;
+            }
+        }
+        for reference in services
+            .store
+            .capture_references(&staged)?
+            .into_iter()
+            .filter(|a| {
+                storage != adx_core::lifecycle::CheckpointStorage::Local || a.storage == "local"
+            })
+        {
+            if !self.record.execution_artifacts.contains(&reference) {
+                self.record.execution_artifacts.push(reference);
+            }
+        }
+        self.operation_intent(self.pause_intent());
+        self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        match self.sync().await {
+            Ok(result) if result.durability == Durability::Published => {}
+            _ => {
+                services
+                    .cooperation
+                    .abort_unstarted(&self.record, &request.operation_id)
+                    .await?;
+                return Err(Error::Unavailable(
+                    "capture input reservation publication pending".into(),
+                ));
+            }
+        }
+        self.capture_preparation = None;
+        self.transition(Event::Pause)?;
+        let retired = self
+            .services
+            .routes
+            .retire(&self.record)
+            .await
+            .and_then(|()| {
+                if tokio::time::Instant::now() >= deadline {
+                    Err(Error::Unavailable(
+                        "pause deadline exceeded before checkpoint".into(),
+                    ))
+                } else {
+                    Ok(())
+                }
+            });
+        if let Err(error) = retired {
+            let abort = services
+                .cooperation
+                .abort_unstarted(&self.record, &request.operation_id)
+                .await;
+            services.store.discard_staged(&staged).await?;
+            self.capture_preparation = None;
+            if let Err(abort) = abort {
+                self.transition(Event::Fail)?;
+                self.sync().await?;
+                return Err(Error::Unavailable(format!(
+                    "route retirement failed: {error}; abort failed: {abort}"
+                )));
+            }
+            self.transition(Event::Rollback)?;
+            if let Err(activate) = self.services.activate_route(&self.record).await {
+                self.transition(Event::Fail)?;
+                self.sync().await?;
+                return Err(activate);
+            }
+            self.sync().await?;
+            return Err(error);
+        }
+        // This accepted call runs to settlement even if the HTTP caller disconnects.
+        if let Err(error) = self
+            .services
+            .runtime
+            .checkpoint(
+                &self.record.runtime.id,
+                &staged,
+                deadline.saturating_duration_since(tokio::time::Instant::now()),
+            )
+            .await
+        {
+            // The backend may have started checkpointing. Never tell EXECD to cancel an
+            // "unstarted" checkpoint here, and never advertise the execution as ready.
+            let cleanup = self.cleanup().await;
+            self.transition(Event::Fail)?;
+            self.sync().await?;
+            cleanup?;
+            services.store.discard_staged(&staged).await?;
+            self.capture_preparation = None;
+            return Err(error);
+        }
+        // Checkpoint success confirms the artifact, not completion of the backend's
+        // asynchronous exit notification. Idempotent remove is the stop barrier.
+        // Source deletion must be confirmed before releasing local resources.
+        if let Err(error) = self.services.runtime.remove(&self.record.runtime.id).await {
+            self.transition(Event::Fail)?;
+            self.sync().await?;
+            return Err(error);
+        }
+        if let Some(control) = &self.services.runtime_control {
+            control.retire(&self.record);
+        }
+        self.record_stopped_runtime();
+        // The stop barrier has completed; pre-pause usage is no longer current.
+        self.services.metrics.remove(&self.metrics_registration);
+        self.recovery_files = None;
+        self.execution_files.clear();
+        self.record.execution_artifacts.clear();
+        self.release_capacity()?;
+        self.record.runtime.ip = None;
+        let artifact = match services.store.publish_with_policy(&staged, storage).await {
+            Ok(artifact) => artifact,
+            Err(error) => {
+                // Staging contains the complete local recovery point, even if upload
+                // failed. Restore it with a fresh execution identity before reporting failure.
+                let artifact = match services.store.retain_staged(&staged).await {
+                    Ok(artifact) => artifact,
+                    Err(local_error) => {
+                        self.transition(Event::Fail)?;
+                        self.sync().await?;
+                        return Err(local_error);
+                    }
+                };
+                if let Some(old) = self.record.checkpoint.take() {
+                    self.obsolete_checkpoints.push(old.artifact);
+                }
+                self.record.snapshot_source = None;
+                self.record.checkpoint = Some(RestorePoint {
+                    recovery_profile: recovery_profile.clone(),
+                    origin: None,
+                    id: request.operation_id.clone(),
+                    artifact,
+                    expires_at_unix_seconds: expires_at,
+                    source_runtime_id: self.record.runtime.id.clone(),
+                });
+                self.transition(Event::Checkpointed)?;
+                let artifact = self
+                    .record
+                    .checkpoint
+                    .as_ref()
+                    .ok_or(Error::Conflict)?
+                    .artifact
+                    .clone();
+                let path = services.store.prepare_restore(&artifact).await?;
+                let rollback = self
+                    .restore_execution(&path, execution)
+                    .await
+                    .map_err(|failure| failure.error);
+                if self.held
+                    && (rollback.is_err()
+                        || self
+                            .services
+                            .runtime
+                            .retains_checkpoint_files(&self.record.spec.runtime_class))
+                {
+                    self.hold_artifact(artifact.clone(), path);
+                }
+                if rollback.is_err() && self.record.state != EnvironmentState::Failed {
+                    self.transition(Event::Fail)?;
+                }
+                self.sync().await?;
+                rollback?;
+                return Err(error);
+            }
+        };
+        if let Some(previous) = self.record.checkpoint.take() {
+            self.obsolete_checkpoints.push(previous.artifact);
+        }
+        self.record.snapshot_source = None;
+        self.record.checkpoint = Some(RestorePoint {
+            recovery_profile,
+            origin: None,
+            id: request.operation_id.clone(),
+            artifact,
+            // Retention starts after the storage publication, including remote upload.
+            expires_at_unix_seconds: request.retention.expires_at(now()?)?,
+            source_runtime_id: self.record.runtime.id.clone(),
+        });
+        self.transition(Event::Checkpointed)?;
+        self.completed(
+            request.operation_id,
+            request.expected_revision,
+            LifecycleKind::Pause,
+        );
+        self.sync().await
+    }
+    async fn restore_execution(
+        &mut self,
+        path: &Path,
+        _accepted: &ExecutionLease,
+    ) -> std::result::Result<(), ResumeFailure> {
+        // An admitted pause/resume settles under its original lease, including
+        // rollback after new execution grants have been revoked.
+        let previous_runtime_id = self.record.runtime.id.clone();
+        let next_revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        let runtime_id = adx_core::runtime_id_for_revision(
+            &self.record.spec.id,
+            self.record.assignment.generation,
+            next_revision,
+        );
+        self.services
+            .admission
+            .lock()
+            .expect("shared state lock poisoned")
+            .reserve(&runtime_id, &self.record.spec, &self.record.assignment)
+            .map_err(ResumeFailure::admission)?;
+        self.record.runtime.id = runtime_id;
+        self.held = true;
+        self.record.resources_held = true;
+        self.transition(Event::Resume)?;
+        self.record.failure = None;
+        let initialization_timeout = if self.record.spec.execution.init_timeout_seconds > 0 {
+            Duration::from_secs(self.record.spec.execution.init_timeout_seconds)
+        } else {
+            self.services.operation_timeout
+        };
+        let restore_started = Instant::now();
+        let mut execution_admitted = false;
+        let submissions = self.submissions.clone();
+        let initialization = async {
+            self.services.readiness.expect_runtime(&self.record)?;
+            let execution = self
+                .services
+                .sink
+                .prepare_execution(&self.record, &previous_runtime_id)
+                .await
+                .map_err(ResumeFailure::admission)?;
+            execution_admitted = true;
+            let runtime_started = Instant::now();
+            self.record.runtime.ip = Some(
+                self.services
+                    .runtime
+                    .restore_from(
+                        &execution,
+                        &self.record.runtime.id,
+                        self.record.assignment.generation,
+                        &self.record.assignment.devices,
+                        path,
+                        self.record
+                            .checkpoint
+                            .as_ref()
+                            .or(self.record.snapshot_source.as_ref())
+                            .and_then(|cp| cp.origin.as_ref()),
+                    )
+                    .await?,
+            );
+            let runtime_ms = runtime_started.elapsed().as_secs_f64() * 1_000.0;
+            let ready_started = Instant::now();
+            self.services.readiness.wait_ready(&self.record).await?;
+            let readiness_ms = ready_started.elapsed().as_secs_f64() * 1_000.0;
+            let route_started = Instant::now();
+            self.services.activate_route(&self.record).await?;
+            adx_observability::info!(
+                event = "environment_restore_execution_stages",
+                environment_id = %self.record.spec.id, runtime_id = %self.record.runtime.id,
+                runtime_ms, readiness_ms,
+                route_activate_ms = route_started.elapsed().as_secs_f64() * 1_000.0,
+                total_ms = restore_started.elapsed().as_secs_f64() * 1_000.0,
+                "environment restore execution stages completed"
+            );
+            Ok(())
+        };
+        let attempt = tokio::select! {
+            biased;
+            _ = submissions.cancelled() => Err(ResumeFailure::from(Error::Unavailable(
+                "restore interrupted by accepted deletion".into(),
+            ))),
+            result = tokio::time::timeout(initialization_timeout, initialization) => result.unwrap_or_else(|_| {
+            let error = Error::Unavailable("restore initialization timed out".into());
+            Err(if execution_admitted {
+                error.into()
+            } else {
+                ResumeFailure::admission(error)
+            })
+            }),
+        };
+        if let Err(failure) = attempt {
+            let error = &failure.error;
+            if let Error::ProbeFailed(failure) = error {
+                self.record.failure = Some(failure.clone().into());
+            }
+            match self.cleanup().await {
+                Ok(()) => {
+                    self.record.runtime.ip = None;
+                    if !execution_admitted
+                        && matches!(error, Error::VolumeBusy(_) | Error::NoCapacity)
+                    {
+                        // Admission refused before granting this attempt. Keep
+                        // the previous identity for the next Paused retry.
+                        self.record.runtime.id = previous_runtime_id;
+                    }
+                    self.transition(Event::Rollback)?;
+                }
+                Err(cleanup) => {
+                    self.transition(Event::Fail)?;
+                    return Err(Error::Unavailable(format!(
+                        "restore failed: {error}; cleanup failed: {cleanup}"
+                    ))
+                    .into());
+                }
+            }
+            return Err(failure);
+        }
+        self.transition(Event::Ready)?;
+        Ok(())
+    }
+    pub(super) async fn recover(&mut self, mut request: ResumeRequest) -> Result<OperationResult> {
+        self.services.upgrade.check(
+            &self.record.spec.id,
+            self.record.assignment.generation,
+            "recover",
+        )?;
+        if matches!(
+            self.record.state,
+            EnvironmentState::Failed | EnvironmentState::Deleted
+        ) {
+            return self.replay_or_sync().await;
+        }
+        // A Coordinator retry can carry a newer published Paused progress
+        // revision. This generation's admitted operation keeps its original
+        // identity, including while its input hold or Running result awaits ack.
+        // Explicit resume still validates the caller's revision unchanged.
+        if let Some(operation) = self
+            .capture_preparation
+            .as_ref()
+            .map(|(operation, _)| operation)
+            .or(self.record.last_operation.as_ref())
+            .filter(|operation| {
+                operation.id == request.operation_id && operation.kind == LifecycleKind::Resume
+            })
+        {
+            if request.expected_revision != operation.expected_revision {
+                let (trace_id, span_id) = adx_observability::trace::log_context();
+                let mut event = serde_json::json!({
+                    "event": "checkpoint recovery operation reused",
+                    "environment_id": self.record.spec.id,
+                    "operation_id": request.operation_id,
+                    "progress_revision": request.expected_revision,
+                    "operation_expected_revision": operation.expected_revision,
+                });
+                if !trace_id.is_empty() {
+                    event["trace_id"] = trace_id.into();
+                    event["span_id"] = span_id.into();
+                }
+                eprintln!("{event}");
+            }
+            request.expected_revision = operation.expected_revision;
+        }
+        let attempt = self.resume_attempt(request).await;
+        let retry_admission = attempt
+            .as_ref()
+            .is_err_and(|failure| failure.retry_admission);
+        let result = attempt.map_err(|failure| failure.error);
+        if self.submissions.deleting() || self.capture_preparation.is_some() || retry_admission {
+            // Retry only local capacity refusal or a temporary execution-admission
+            // error before restore_from was called. Input/Running publication and
+            // uncertain cleanup retain their existing state/hold protections.
+            return result;
+        }
+        if let Err(error) = &result {
+            // Paused plus no local reservation proves this attempt did not leave
+            // an execution. A Running result whose publication failed is retried
+            // through the operation record, never by starting another runtime.
+            if self.record.state == EnvironmentState::Paused
+                && !self.held
+                && !self.record.resources_held
+            {
+                let (trace_id, span_id) = adx_observability::trace::log_context();
+                if trace_id.is_empty() {
+                    eprintln!("checkpoint recovery failed: {error}");
+                } else {
+                    eprintln!(
+                        "checkpoint recovery failed: {error} trace_id={trace_id} span_id={span_id}"
+                    );
+                }
+                self.transition(Event::Fail)?;
+                return self.sync().await;
+            }
+        }
+        result
+    }
+    pub(super) async fn resume(&mut self, request: ResumeRequest) -> Result<OperationResult> {
+        self.resume_attempt(request)
+            .await
+            .map_err(|failure| failure.error)
+    }
+
+    async fn resume_attempt(
+        &mut self,
+        mut request: ResumeRequest,
+    ) -> std::result::Result<OperationResult, ResumeFailure> {
+        // Pinning a restore input advances the record before publication. A
+        // retry may confirm that revision while the same resume is still pending.
+        if request.operation_id.starts_with("task:")
+            && request.expected_revision == self.record.revision
+        {
+            if let Some((op, _)) = &self.capture_preparation {
+                if op.kind == LifecycleKind::Resume && op.id == request.operation_id {
+                    request.expected_revision = op.expected_revision;
+                }
+            }
+        }
+        if self.replay_operation(
+            &request.operation_id,
+            request.expected_revision,
+            LifecycleKind::Resume,
+        )? {
+            return self.replay_or_sync().await.map_err(Into::into);
+        }
+        if self.record.state != EnvironmentState::Paused {
+            return Err(Error::Conflict.into());
+        }
+        if let Some(seconds) = request.run_timeout_seconds {
+            let mut policy =
+                self.record.spec.run_policy.clone().ok_or_else(|| {
+                    Error::Invalid("run policy required for resume duration".into())
+                })?;
+            policy.timeout_seconds = seconds;
+            policy.validate()?;
+        }
+        let task = request
+            .operation_id
+            .starts_with("task:")
+            .then_some(request.operation_id.as_str());
+        let execution = self.services.upgrade.enter_scoped(
+            &self.record.spec.id,
+            self.record.assignment.generation,
+            "resume",
+            task,
+        )?;
+        let cp = self
+            .record
+            .checkpoint
+            .clone()
+            .or_else(|| self.record.snapshot_source.clone())
+            .ok_or(Error::Conflict)?;
+        if cp.expired(now()?) {
+            return Err(Error::Invalid("checkpoint expired".into()).into());
+        }
+        let transferred = cp.origin.as_ref().is_some_and(|origin| {
+            origin.environment_id == self.record.spec.id
+                && origin.ownership_generation != self.record.assignment.generation
+        });
+        if (transferred || !cp.recovery_profile.is_empty())
+            && (cp.recovery_profile.is_empty()
+                || self.services.runtime.recovery_profile(&self.record.spec)?
+                    != cp.recovery_profile)
+        {
+            return Err(Error::Invalid(
+                "checkpoint recovery profile is unavailable or incompatible".into(),
+            )
+            .into());
+        }
+        let services = self.services.checkpoint.clone().ok_or(Error::Conflict)?;
+        let resume_started = Instant::now();
+        let prepare_started = Instant::now();
+        let submissions = self.submissions.clone();
+        let path = tokio::select! {
+            biased;
+            _ = submissions.cancelled() => {
+                return Err(Error::Unavailable(
+                    "restore interrupted by accepted deletion".into(),
+                ).into());
+            }
+            path = services.store.prepare_restore(&cp.artifact) => path?,
+        };
+        let prepare_restore_ms = prepare_started.elapsed().as_secs_f64() * 1_000.0;
+        let input_started = Instant::now();
+        let already_held = self.record.execution_artifacts.contains(&cp.artifact);
+        if !already_held {
+            self.capture_preparation = Some((
+                CompletedOperation {
+                    id: request.operation_id.clone(),
+                    expected_revision: request.expected_revision,
+                    kind: LifecycleKind::Resume,
+                },
+                path.to_path_buf(),
+            ));
+            self.record.execution_artifacts.push(cp.artifact.clone());
+            self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        }
+        if self.capture_preparation.is_some()
+            && self.sync().await?.durability != Durability::Published
+        {
+            return Err(Error::Unavailable("restore input publication pending".into()).into());
+        }
+        self.capture_preparation = None;
+        let input_commit_ms = input_started.elapsed().as_secs_f64() * 1_000.0;
+        let execution_started = Instant::now();
+        let restored = self.restore_execution(&path, &execution).await;
+        let restore_execution_ms = execution_started.elapsed().as_secs_f64() * 1_000.0;
+        if matches!(&restored, Err(failure) if failure.error == Error::NoCapacity) && !already_held
+        {
+            self.record
+                .execution_artifacts
+                .retain(|a| a != &cp.artifact);
+            self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        }
+        if self.held
+            && (restored.is_err()
+                || self
+                    .services
+                    .runtime
+                    .retains_checkpoint_files(&self.record.spec.runtime_class))
+        {
+            self.hold_artifact(cp.artifact.clone(), path);
+        }
+        if let Err(mut failure) = restored {
+            if let Err(commit) = self.sync().await {
+                failure.error = Error::Unavailable(format!(
+                    "{}; result commit failed: {commit}",
+                    failure.error
+                ));
+            }
+            return Err(failure);
+        }
+        // Install after successful restore, before Running can establish its timer.
+        // Replays and failed admissions must not stage a duration for a later run.
+        if let Some(seconds) = request.run_timeout_seconds {
+            self.next_run_timeout = Some(seconds);
+        }
+        if !already_held
+            && !self
+                .services
+                .runtime
+                .retains_checkpoint_files(&self.record.spec.runtime_class)
+        {
+            self.record
+                .execution_artifacts
+                .retain(|a| a != &cp.artifact);
+        }
+        // Keep the artifact through commit: a lost result must never leave Redis
+        // pointing at a deleted recovery point. Expiry/delete performs later cleanup.
+        self.completed(
+            request.operation_id,
+            request.expected_revision,
+            LifecycleKind::Resume,
+        );
+        let commit_started = Instant::now();
+        let result = self.sync().await;
+        adx_observability::info!(
+            event = "environment_resume_stages",
+            environment_id = %self.record.spec.id, runtime_id = %self.record.runtime.id,
+            prepare_restore_ms, input_commit_ms, restore_execution_ms,
+            result_commit_ms = commit_started.elapsed().as_secs_f64() * 1_000.0,
+            total_ms = resume_started.elapsed().as_secs_f64() * 1_000.0,
+            published = result.as_ref().is_ok_and(|result| result.durability == Durability::Published),
+            "environment resume stages completed"
+        );
+        result.map_err(Into::into)
+    }
+}

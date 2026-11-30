@@ -1,0 +1,11 @@
+# Local-only docs (not published in repo)
+MODULE-GUIDE.md
+PACKAGES.md
+PYTHON-1TO1-PORT.md
+PYTHON-NODE-COVERAGE.md
+WORKFLOW-COMPLETION-MATRIX.md
+WORKFLOW-NODE-CASES.md
+WORKFLOW-STATUS.md
+
+# Codecheck / linter export dumps (do not commit)
+codecheck_*.json

@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+log/
+logs/
+*.log
+.backend.pid
+.agent.pid
+
+# Frontend third-party (download via scripts/download_vendor_js.sh)
+frontend/common/js/vendor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / local env
+.env
+backend/config/secrets.py
+mcp/**/.env
+upstream.local.yaml
+upstream.local.env
+.workshop-cache/
+
+# Temporary
+*.tmp
+*.bak
+scripts/_tmp_*
+scripts/_ref_local_e2e_out/
+scripts/_verify_cleanup.txt
+scripts/_redact_verify.txt
+scripts/_cleanup_redact.py
+sql/_generated_seed.sql
+sql/_xlsx_analysis.txt
+testcase/e2e/_out/
+
+# Agent Checkpointer SQLite
+data/*.db
+data/*.db-*
+
+# Skills 本地配置与打包产物
+skills/**/references/config.local.env
+**/workshop/skills/bond-quote-parse/references/config.local.env
+backend/config/bond_runtime.json
+skills/dist/
+mcp/dist/
+skills/test_export/excel/*.xlsx
+!skills/test_export/excel/_manifest.xlsx
+# Packaging
+*.egg-info/

@@ -1,0 +1,2 @@
+change_id,family,batch,configuration,sequence_min,sequence_max,approved_at,notice_hours,technical_effective_at,execution_approved_at,execution_recorded_at,execution_valid_from,execution_valid_to,recorded_at
+EC01,模块化检测装置,B01,标准配置,1,4,2026-09-12T08:00:00Z,168,2026-09-18T08:00:00Z,2026-09-19T15:00:00Z,2026-09-19T15:00:00Z,2026-09-20T08:00:00Z,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z

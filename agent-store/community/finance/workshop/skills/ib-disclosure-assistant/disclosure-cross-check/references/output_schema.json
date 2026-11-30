@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "disclaimer",
+    "company"
+  ],
+  "properties": {
+    "company": {
+      "type": "string"
+    },
+    "conflict_count": {
+      "type": "integer"
+    },
+    "conflicts": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

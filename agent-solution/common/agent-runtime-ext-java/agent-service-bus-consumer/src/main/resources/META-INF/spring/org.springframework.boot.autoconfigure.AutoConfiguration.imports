@@ -1,0 +1,2 @@
+com.openjiuwen.service.bus.consumer.autoconfigure.BusConsumerAutoConfiguration
+com.openjiuwen.service.bus.consumer.autoconfigure.RuntimeRegistryAutoConfiguration

@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "title": "资金归集（低码适配版）— 输出",
+  "type": "object",
+  "required": ["conversationId", "workflowStatus"],
+  "properties": {
+    "conversationId": { "type": "string" },
+    "assistantMessage": {
+      "type": "string",
+      "description": "意图阶段 reply；工作流阶段话术多在 pageCards"
+    },
+    "workflowStatus": {
+      "type": "string",
+      "enum": ["REPLY_ONLY", "WAITING_CONFIRM", "COMPLETED", "FAILED"]
+    },
+    "resultStatus": {
+      "type": "string",
+      "description": "COLLECTION_* 终态，见 terminal-states.json"
+    },
+    "replySource": {
+      "type": "string",
+      "enum": ["llm", "rule"]
+    },
+    "confirmCards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nodeId", "confirmType"],
+        "properties": {
+          "nodeId": { "type": "string" },
+          "confirmType": {
+            "type": "string",
+            "enum": ["COLLECTION_PROMPT", "PLAN", "TRANSFER", "TRANSFER_RECOVERY", "AMOUNT_ADJUSTMENT"]
+          },
+          "guidanceText": { "type": "string" },
+          "promptText": { "type": "string" },
+          "plans": { "type": "array" }
+        }
+      }
+    },
+    "pageCards": {
+      "type": "array",
+      "description": "guidance、bankCardList、balanceCard、transferReceipt 等"
+    },
+    "handoffState": {
+      "type": "object",
+      "description": "仅 COLLECTION_SUCCESS 时输出",
+      "properties": {
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "targetAmount": { "type": "string", "pattern": "^\\d+\\.\\d{2}元$" },
+        "collectionSuccess": { "type": "boolean" },
+        "finalWealthBalance": { "type": "string", "pattern": "^\\d+\\.\\d{2}元$" },
+        "conversationId": { "type": "string" }
+      }
+    },
+    "collectionStatus": {
+      "type": "object",
+      "properties": {
+        "needed": { "type": "boolean" },
+        "gapAmount": { "type": "string", "pattern": "^\\d+\\.\\d{2}元$" },
+        "collectedAmount": { "type": "string", "pattern": "^\\d+\\.\\d{2}元$" },
+        "finalWealthBalance": { "type": "string", "pattern": "^\\d+\\.\\d{2}元$" },
+        "transferCount": { "type": "integer" }
+      }
+    },
+    "workflowLogs": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

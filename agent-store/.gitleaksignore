@@ -1,0 +1,21 @@
+# Synthetic encryption sample, not a usable private key.
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/docs/superpowers/plans/2026-07-03-hub-distribution-collaboration.md:private-key:2392
+
+# Explicitly fake SSH key material used by encryption and deployment tests.
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/docs/superpowers/plans/2026-08-12-hub-p1-infrastructure.md:private-key:752
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/routes/host-servers-ssh-key.test.ts:private-key:21
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/routes/workers-deploy.test.ts:private-key:64
+
+# Deliberately invalid token used by the negative authentication test.
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/e2e-test.sh:curl-auth-header:123
+
+# Synthetic provider key used to verify invalid-provider error handling.
+babedd6823f9a5f6911041c4f999a7e4a96deb7a:community/DeepAnalyze/tests/e2e/t49-error-boundary.mjs:generic-api-key:97
+
+# GitCode secret reference, not an embedded credential.
+a63df6be1501d17349577a583824ecd95ea4ca2e:.gitcode/workflows/codecheck.yml:generic-api-key:13
+
+# Synthetic values used by config-template flattening tests.
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/routes/workers-deploy-config-template.test.ts:generic-api-key:145
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/routes/workers-deploy-config-template.test.ts:generic-api-key:149
+048852448a2695abd61be38767ed9eb15729d9cc:community/deepanalyze-hub/tests/routes/workers-deploy-config-template.test.ts:generic-api-key:88

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>财报目录提取工具</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <!--
+      注意：Bootstrap 5 和 Font Awesome 从 CDN 加载，内网/离线环境请将以下资源本地化：
+      1. 下载 bootstrap.min.css / bootstrap.bundle.min.js 放入 frontend/
+      2. 下载 fontawesome CSS/webfonts 放入 frontend/
+      3. 修改下方 link/script 的 href/src 为本地路径
+    -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="core.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="app-header">
+        <div class="app-header-brand">
+            <i class="fas fa-file-invoice"></i>
+            <div>
+                <strong>财报目录提取工具</strong>
+                <span>上传PDF财报，自动提取目录结构</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="app-main">
+        <!-- 左侧：上传区 -->
+        <div class="app-left">
+            <div class="section-card upload-card">
+                <div class="section-card-header">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>上传PDF财报</span>
+                </div>
+                <div class="section-card-body">
+                    <!-- 拖拽上传区域 -->
+                    <div class="upload-dropzone" id="uploadDropzone">
+                        <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+                        <div class="upload-dropzone-content">
+                            <i class="fas fa-file-pdf upload-icon"></i>
+                            <p class="upload-text">拖拽PDF文件到此处，或点击选择文件</p>
+                            <p class="upload-hint">支持单个PDF文件，最大50MB</p>
+                        </div>
+                    </div>
+
+                    <!-- 已选文件信息 -->
+                    <div class="file-info" id="fileInfo" style="display:none;">
+                        <div class="file-info-card">
+                            <i class="fas fa-file-pdf file-pdf-icon"></i>
+                            <div class="file-info-detail">
+                                <span class="file-name" id="fileName">-</span>
+                                <span class="file-size" id="fileSize">-</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" id="removeFileBtn" title="移除文件">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 分析选项 -->
+                    <div class="extract-options" id="extractOptions" style="display:none;">
+                        <div class="option-row">
+                            <label class="option-label">提取方式：</label>
+                            <div class="option-toggle">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="useLlmToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="toggle-text" id="toggleText">AI智能提取（混合模式，自动补充页码）</span>
+                            </div>
+                        </div>
+                        <div class="option-row">
+                            <label class="option-label">提取层级：</label>
+                            <select class="depth-select" id="maxDepthSelect">
+                                <option value="1">1 层</option>
+                                <option value="2" selected>2 层</option>
+                                <option value="3">3 层</option>
+                                <option value="4">4 层</option>
+                                <option value="5">5 层</option>
+                            </select>
+                            <span class="option-hint">层级越深，解析耗时越长</span>
+                        </div>
+                    </div>
+
+                    <!-- 缓存提示 -->
+                    <div class="cache-notice" id="cacheNotice" style="display:none;">
+                        <div class="cache-notice-card">
+                            <i class="fas fa-clock"></i>
+                            <span id="cacheNoticeText"></span>
+                            <button class="btn btn-sm btn-outline-primary" id="reparseBtn">
+                                <i class="fas fa-sync-alt"></i> 重新解析
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 提取按钮 -->
+                    <button class="btn-extract" id="extractBtn" style="display:none;">
+                        <i class="fas fa-magic"></i> 开始提取目录
+                    </button>
+
+                    <!-- 加载状态 -->
+                    <div class="extract-loading" id="extractLoading" style="display:none;">
+                        <div class="spinner"></div>
+                        <p id="loadingText">正在分析PDF目录结构...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 章节搜索 -->
+            <div class="section-card search-card" id="searchCard" style="display:none;">
+                <div class="section-card-header">
+                    <i class="fas fa-search"></i>
+                    <span>搜索章节</span>
+                </div>
+                <div class="section-card-body">
+                    <div class="search-row">
+                        <input type="text" class="search-input" id="searchInput"
+                               placeholder="输入章节关键词，如：主营业务、财务数据...">
+                        <button class="btn btn-sm btn-primary" id="searchBtn">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </div>
+                    <div class="search-results" id="searchResults" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- PDF元信息 -->
+            <div class="section-card meta-card" id="metaCard" style="display:none;">
+                <div class="section-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <span>文档信息</span>
+                </div>
+                <div class="section-card-body">
+                    <table class="meta-table" id="metaTable"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：目录树展示 -->
+        <div class="app-right">
+            <div class="section-card result-card">
+                <div class="section-card-header">
+                    <i class="fas fa-sitemap"></i>
+                    <span>目录结构</span>
+                    <span class="chapter-count" id="chapterCount" style="display:none;"></span>
+                    <span class="selected-count" id="selectedCount" style="display:none;"></span>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-primary" id="extractTablesBtn" title="提取选中章节的表格">
+                            <i class="fas fa-table"></i> 提取表格
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="selectAllBtn" title="全选">
+                            <i class="fas fa-check-square"></i> 全选
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="deselectAllBtn" title="取消全选">
+                            <i class="fas fa-square"></i> 取消
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="expandAllBtn" title="全部展开">
+                            <i class="fas fa-expand-alt"></i> 展开
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="collapseAllBtn" title="全部折叠">
+                            <i class="fas fa-compress-alt"></i> 折叠
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="exportJsonBtn" title="导出已选章节JSON">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="section-card-body result-body" id="resultBody">
+                    <div class="placeholder-state" id="placeholderState">
+                        <i class="fas fa-arrow-left placeholder-icon"></i>
+                        <p class="placeholder-text">请先上传PDF文件并点击"开始提取目录"</p>
+                        <p class="placeholder-hint">支持自动识别章节、小节层级关系，以树形结构展示</p>
+                    </div>
+                    <div class="tree-container" id="treeContainer" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- 表格提取结果 -->
+            <div class="section-card tables-card" id="tablesCard" style="display:none;">
+                <div class="section-card-header">
+                    <i class="fas fa-table"></i>
+                    <span>提取的表格</span>
+                    <span class="table-count" id="tableCount"></span>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-outline-secondary" id="collapseTablesBtn" title="折叠全部表格">
+                            <i class="fas fa-compress-alt"></i> 折叠
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="expandTablesBtn" title="展开全部表格">
+                            <i class="fas fa-expand-alt"></i> 展开
+                        </button>
+                    </div>
+                </div>
+                <div class="section-card-body tables-body" id="tablesBody">
+                    <div class="tables-loading" id="tablesLoading" style="display:none;">
+                        <div class="spinner"></div>
+                        <p>正在提取表格...</p>
+                    </div>
+                    <div class="tables-container" id="tablesContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部状态栏 -->
+    <footer class="app-footer">
+        <span>财报目录提取工具 v1.0</span>
+        <span class="footer-sep">|</span>
+        <span id="statusText">就绪</span>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

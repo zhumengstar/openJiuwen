@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen</groupId>
+        <artifactId>fin-agent-framework</artifactId>
+        <version>${revision}</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>search-sdk</artifactId>
+    <packaging>jar</packaging>
+    <name>search-sdk</name>
+    <description>Search SDK — 网页搜索能力（博查2/Petal provider），纯 JDK HttpClient + Spring Boot 自动配置，消费方引依赖即生效</description>
+
+    <dependencies>
+        <!-- Spring Boot：@Component/@Value/@ConditionalOnProperty/@AutoConfiguration（轻量，不含 web） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <!-- BaseWebSearchClient 的 ObjectMapper/JsonNode，版本由 spring-boot-starter-parent 管理 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- 运行时溯源落库：BaseWebSearchClient.search() 把搜索结果接 RuntimeCitationRecorder
+             （单向依赖，无环：SDK 用 DriverManager，不依赖 search-sdk）
+             E4b：SDK 已收成单坐标 frc-sdk（R5 单 jar 化 2026-10-26）——原直依 framework-citation
+                  且**不写 <version>**（靠根 pom depMgmt 补）；根 pom 一收单坐标，此处就会报
+                  'dependencies.dependency.version' for com.openjiuwen:framework-citation:jar is missing -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>frc-sdk</artifactId>
+        </dependency>
+        <!-- 单测：JUnit5 + Mockito + AssertJ（SearchRouter 路由逻辑） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

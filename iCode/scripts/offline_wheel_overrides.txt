@@ -1,0 +1,11 @@
+# Wheels the Linux offline distribution installs instead of PyPI's, for locked
+# versions that publish no manylinux_2_17 (glibc 2.17) wheel. build_offline_dist.sh
+# swaps each one's hash in for the requirement's PyPI hashes, so the version here
+# must match uv.lock: bump both together.
+#
+# pillow: built by .github/workflows/pillow-manylinux2014.yml and published as a
+# release whose tag carries the rebuild number.
+#
+# project  version  machine  sha256  url
+pillow 13.0.0 x86_64 6a7c2c108e13fd5a99b2767d9d5e8c9ea814b3e03ca0876f69abbc21d8328f51 https://github.com/openJiuwen-ai/iCode/releases/download/pillow-13.0.0-manylinux2014.1/pillow-13.0.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+pillow 13.0.0 aarch64 0c5e559a1736852e3f225668fdd2b39c51538309f3535c23b783338ebd6c9946 https://github.com/openJiuwen-ai/iCode/releases/download/pillow-13.0.0-manylinux2014.1/pillow-13.0.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl

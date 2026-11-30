@@ -1,0 +1,48 @@
+{
+  "collateral": {
+    "CS-2026-001": {
+      "collaterals": [
+        {
+          "type": "工业厂房+生产线设备",
+          "appraised_value": 32000000,
+          "lien_status": "他项权证已办理",
+          "duplicate_lien": false
+        }
+      ],
+      "note": "授信敞口对评估值抵押率 62.5%，高于审批政策上限 60%（本次评估未见更高审批上限或例外授权依据），需关注估值稳定性与补足要求"
+    },
+    "CS-2026-002": {
+      "collaterals": [
+        {
+          "type": "应收账款质押（单一平台客户回款池）",
+          "appraised_value": 7500000,
+          "lien_status": "中登网质押登记已办理",
+          "duplicate_lien": false
+        }
+      ],
+      "note": "质押池高度依赖头部平台回款，归集率下滑将同步侵蚀质押有效性"
+    },
+    "CS-2026-003": {
+      "collaterals": [
+        {
+          "type": "实控人个人房产",
+          "appraised_value": 10000000,
+          "lien_status": "他项权证已办理，无查封",
+          "duplicate_lien": false
+        }
+      ],
+      "note": "抵押率 80%，个人资产与企业经营绑定度高"
+    },
+    "CS-2026-004": {
+      "collaterals": [
+        {
+          "type": "厂区土地厂房",
+          "appraised_value": 7200000,
+          "lien_status": "他项权证已办理",
+          "duplicate_lien": false
+        }
+      ],
+      "note": "抵押率 83.3% 偏紧，且环保整改不确定或影响资产变现"
+    }
+  }
+}

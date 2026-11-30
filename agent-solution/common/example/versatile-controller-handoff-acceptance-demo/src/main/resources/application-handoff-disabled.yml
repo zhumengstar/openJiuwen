@@ -1,0 +1,10 @@
+# 回归 profile：handoff.enabled=false，不装配 ControllerHandoffAgentHandler，
+# 由基线 VersatileAgentHandler 提供服务。用于 §7.2 场景15 "普通 Versatile 兼容"。
+# agent-id 复用 agent_card_l1，url-template 指向同实例 mock 控制器。
+openjiuwen:
+  service:
+    agent-id: agent_card_l1
+    versatile:
+      url-template: http://127.0.0.1:${SERVER_PORT:18093}/v1/proj/agents/agent_L1_controller/conversations/${versatile-demo.conversation-id-placeholder}
+      handoff:
+        enabled: false

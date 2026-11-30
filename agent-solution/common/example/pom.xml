@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.openjiuwen.example</groupId>
+    <artifactId>agent-solution-examples</artifactId>
+    <version>0.1.2</version>
+    <packaging>pom</packaging>
+    <name>OpenJiuwen Java examples build aggregator</name>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
+    <modules>
+        <module>agent-bus-consumer-demo</module>
+        <module>agent-client-demo</module>
+        <module>agent-gateway-demo</module>
+        <module>agentcore-ext-client-tool-deepagent-demo</module>
+        <module>agentcore-ext-structured-compact-demo</module>
+        <module>agentcore-ext-deepagent-remote-a2a-demo</module>
+        <module>agentcore-ext-multi-agent-runtime</module>
+        <module>agentcore-ext-remote-a2a-tool-demo</module>
+        <module>agentcore-instance-customizer-verify-demo</module>
+        <module>agentcore-instance-secondary-development</module>
+        <module>agentscope-a2a-interrupt-demo</module>
+        <module>bank-intent-acceptance-demo</module>
+        <module>bank-intent-routing-a2a-demo</module>
+        <module>concurrency-throttling-acceptance-demo</module>
+        <module>edp-agent-config-driven-demo</module>
+        <module>edp-agent-integration-demo</module>
+        <module>edp-agent-multipart-demo</module>
+        <module>fast-intent-versatile-routing-demo</module>
+        <module>instance-route-query-demo</module>
+        <module>logging-desensitize-demo</module>
+        <module>personal-assistant-deepagent-demo</module>
+        <module>personal-assistant-reactagent-demo</module>
+        <module>personal-assistant-workflowagent-demo</module>
+        <module>multi-deep-research-demo</module>
+        <module>multi_deep_research_hosted_demo</module>
+        <module>multi_deep_research_collaboration_demo</module>
+        <module>multi-modal-audit-demo</module>
+        <module>multi-modal-tools-demo</module>
+        <module>multi-react-travel-demo</module>
+        <module>multi_react_travel_hosted_demo</module>
+        <module>skillhub-runtime-demo</module>
+        <module>studio-dsl-ir-a2a-bridge-demo</module>
+        <module>studio-dsl-ir-father-subworkflow-demo</module>
+        <module>studio-dsl-ir-runtime-demo</module>
+        <module>toolguardrail-verify-demo</module>
+        <module>versatile-a2a-adapter-demo</module>
+        <module>versatile-controller-handoff-acceptance-demo</module>
+        <module>versatile-controller-handoff-demo</module>
+        <module>versatile-intent-boot</module>
+        <module>versatile-orchestration-demo</module>
+        <module>multi-deep-research-demo/agent-mcp-docserver</module>
+    </modules>
+</project>

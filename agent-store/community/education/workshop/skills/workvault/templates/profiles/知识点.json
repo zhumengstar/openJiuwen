@@ -1,0 +1,13 @@
+{
+  "name": "知识点",
+  "primaryKey": "name",
+  "outputDir": "wiki/知识点",
+  "filenameTemplate": "{{record.name}}",
+  "template": "---\ntype: concept\nmastery: {{record.mastery}}\nweak_students: [{{join record.weak_students \", \"}}]\n---\n# {{record.name}}\n\n## 班级掌握度\n{{record.mastery}}\n\n## 薄弱学生\n{{#each record.weak_students}}\n- [[{{this}}]]\n{{/each}}\n\n## 关联知识点\n{{#each record.related}}\n- [[{{this}}]]\n{{/each}}\n",
+  "frontmatter": [
+    "name",
+    "mastery"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

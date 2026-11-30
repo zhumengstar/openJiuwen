@@ -1,0 +1,8 @@
+actrule:
+  max_subtasks: 6
+  max_steps: 8
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - call_mcp
+    - tscript_tail

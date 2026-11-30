@@ -1,0 +1,102 @@
+/* ========== CSS 变量 ========== */
+:root {
+  --primary: #1a73e8;
+  --success: #0f9d58;
+  --warning: #f4b400;
+  --danger: #db4437;
+  --bg: #f8f9fa;
+  --card-shadow: 0 1px 3px rgba(0,0,0,.12);
+  --radius: 8px;
+}
+
+/* ========== 步骤指示器 ========== */
+.steps-bar { display: flex; align-items: center; padding: 12px 0; }
+.step { display: flex; align-items: center; gap: 8px; opacity: 0.4; }
+.step.active { opacity: 1; }
+.step.done .step-num { background: var(--success); color: #fff; border-color: var(--success); }
+.step.active .step-num { background: var(--primary); color: #fff; border-color: var(--primary); }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid #ccc; display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 14px; transition: all .3s;
+}
+.step-label { font-size: 14px; font-weight: 500; }
+.step-connector { flex: 1; height: 2px; background: #dee2e6; margin: 0 12px; min-width: 30px; }
+.step.done + .step-connector { background: var(--success); }
+
+/* ========== 状态徽章 ========== */
+.status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+.status-ok { background: #e6f4ea; color: var(--success); }
+.status-error { background: #fce8e6; color: var(--danger); }
+.status-loading { background: #e8f0fe; color: var(--primary); }
+
+/* ========== 指标卡片 ========== */
+.metric-card {
+  text-align: center; padding: 16px 8px; border-radius: var(--radius);
+  background: var(--bg); box-shadow: var(--card-shadow); height: 100%;
+}
+.metric-value { font-size: 22px; font-weight: 700; }
+.metric-label { font-size: 12px; color: #666; margin-top: 4px; }
+
+/* ========== 图表卡片 ========== */
+.chart-card { padding: 12px; border-radius: var(--radius); background: var(--bg); box-shadow: var(--card-shadow); }
+.chart-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.chart-card img { max-height: 380px; object-fit: contain; width: 100%; }
+
+/* ========== 表格 ========== */
+.table th { font-size: 13px; white-space: nowrap; }
+.table td { font-size: 13px; }
+
+/* ========== 分析报告 ========== */
+.report-text h3 { font-size: 20px; font-weight: 700; }
+.report-text h4 { font-size: 17px; font-weight: 600; border-bottom: 2px solid #e8e8e8; padding-bottom: 6px; }
+.report-text h5 { font-size: 15px; font-weight: 600; }
+.report-text ul { padding-left: 20px; }
+.report-text li { margin-bottom: 4px; }
+.report-text blockquote { border-left: 3px solid #1a73e8; padding: 8px 16px; background: #f0f6ff; margin: 12px 0; }
+.report-text hr { opacity: 0.3; }
+
+/* ========== 结构化报告（章节 + 表格 + 解读） ========== */
+.report-section { max-width: 960px; margin: 0 auto; }
+.report-sec-title {
+  font-size: 16px; font-weight: 700; color: var(--primary);
+  border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 12px;
+}
+.report-analysis { font-size: 14px; line-height: 1.9; color: #444; margin-bottom: 8px; text-align: justify; }
+.report-analysis p { margin-bottom: 8px; }
+.report-table-wrap { margin-top: 4px; }
+.report-table-title { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+.report-table { font-size: 13px; margin-bottom: 0; }
+.report-table th { background: #f1f5fb; white-space: nowrap; font-size: 12px; }
+.report-table td { font-size: 12.5px; }
+
+/* ========== 批量情景仿真 ========== */
+.batch-section { max-width: 960px; margin: 0 auto; }
+.batch-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 8px; }
+.batch-matrix { font-size: 13px; margin-bottom: 0; }
+.batch-matrix th, .batch-matrix td { text-align: center; }
+.batch-matrix th { background: #f1f5fb; white-space: nowrap; }
+.batch-pos { color: var(--success); font-weight: 600; }
+.batch-neg { color: var(--danger); font-weight: 600; }
+.batch-movers { font-size: 12.5px; margin-bottom: 0; }
+
+/* ========== 计算过程追溯 ========== */
+.trace-section { max-width: 960px; margin: 0 auto; }
+.trace-sec-title {
+  font-size: 14px; font-weight: 700; color: #333;
+  background: #eef3fb; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px;
+}
+.trace-table { font-size: 12.5px; margin-bottom: 0; }
+.trace-table th.trace-key { width: 200px; font-weight: 600; color: #333; background: #fafafa; white-space: normal; }
+.trace-table td { word-break: break-all; }
+
+/* ========== 卡片 ========== */
+.card { box-shadow: var(--card-shadow); border: none; }
+.card-header { background: #fff; font-size: 15px; }
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .steps-bar { flex-wrap: wrap; }
+  .step-connector { display: none; }
+  .metric-card { margin-bottom: 8px; }
+}

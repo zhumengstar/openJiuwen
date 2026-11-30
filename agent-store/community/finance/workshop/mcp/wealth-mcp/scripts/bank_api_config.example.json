@@ -1,0 +1,92 @@
+{
+  "_说明": "行内 API 适配配置样例：复制为 bank_api_config.json，按行内接口文档调整后，设 WEALTH_BANK_API_CONFIG 指向它。未配置的项回落到 wealth_mcp/datasource/bank_api.py 的 DEFAULT_CONFIG（与本文件结构一致，ESB 风格）。",
+  "base_url": "http://127.0.0.1:9000/esb",
+  "auth": { "type": "bearer", "token": "__YOUR_TOKEN__", "header_name": "" },
+  "timeout_s": 30,
+  "endpoints": {
+    "customer_list": { "method": "POST", "path": "/cust/list" },
+    "customer_detail": { "method": "POST", "path": "/cust/detail" },
+    "product_list": { "method": "POST", "path": "/prd/list" },
+    "product_detail": { "method": "POST", "path": "/prd/detail" },
+    "fund_info": { "method": "POST", "path": "/fund/info" },
+    "nav_history": { "method": "POST", "path": "/fund/nav" },
+    "market_news": { "method": "POST", "path": "/news/list" }
+  },
+  "request": {
+    "page_field": "pageNum",
+    "page_size_field": "pageSize",
+    "search_field": "keyword",
+    "customer_id_field": "curNo",
+    "product_id_field": "prdNo",
+    "extra": { "sysId": "WP", "channel": "MCP" }
+  },
+  "unwrap": { "code_field": "retCode", "success_values": ["000000"], "data_field": "retBody" },
+  "list_fields": { "customer_list": "custInfos", "product_list": "prdInfos", "news": "newsList" },
+  "detail_sections": {
+    "customer": "custInfo",
+    "activityInfo": "custActivity",
+    "assetInfo": "astInfo",
+    "heldProducts": "holdList",
+    "maturedProducts": "dueList",
+    "recommendations": "recList"
+  },
+  "field_mapping": {
+    "customer_list_item": {
+      "curNo": "CUST_NO", "custNm": "CUST_NAME", "mblNo": "CUST_PHONE_NO",
+      "age": "AGE", "gndCd": "GNDR_CD", "ntvPlc": "NTV_PLC", "occup": "occupation",
+      "lvlCd": "CUST_LVL_CD", "opnAccDt": "OPN_ACC_DT", "mrstCd": "MRG_ST", "eduCd": "HGHST_EDU"
+    },
+    "customer": {
+      "curNo": "CUST_NO", "custNm": "CUST_NAME", "mblNo": "CUST_PHONE_NO",
+      "ntvPlc": "NTV_PLC", "gndCd": "GNDR_CD", "age": "AGE", "occup": "occupation",
+      "mrstCd": "MRG_ST", "eduCd": "HGHST_EDU", "opnAccDt": "OPN_ACC_DT",
+      "mngrNo": "CUST_MNGR_NO", "lvlCd": "CUST_LVL_CD", "wrkUnt": "WRK_UNT_DESC",
+      "rskLvlCd": "CUSTM_RSK_LVL_CD", "rskVldDt": "CUST_RSK_RT_VLD_DT"
+    },
+    "asset": {
+      "dpstBalFen": "DPST_CNY_BAL", "trmDpstBalFen": "TRM_DPST_CNY_BAL",
+      "fincAstBalFen": "FINC_AST_CNY_BAL", "chremBalFen": "GNR_PIN_CHREM_CNY_BAL"
+    },
+    "activity": { "curNo": "CUST_NO", "hldPrdNum": "HLD_PRD_CTLG_NUM", "mauInd": "MAU_CUST_IND" },
+    "held_product": {
+      "curNo": "cust_no", "prdNo": "prd_no", "typ": "typ", "prdNm": "prd_nm",
+      "balFen": "BAL", "hldShare": "hld_share", "hldDt": "hld_dt"
+    },
+    "matured_product": {
+      "curNo": "CUST_NO", "prdNo": "PRD_NO", "prdNm": "PRD_NM",
+      "dueDt": "DUE_DT", "dueAmtFen": "DUE_AMT", "limtUnt": "LIMT_UNT", "lmt": "LMT"
+    },
+    "recommendation": { "curNo": "cust_no", "prdNo": "prd_no", "score": "score", "prio": "priority" },
+    "product_list_item": {
+      "prdNo": "prd_no", "prdNm": "prd_nm", "admnrNm": "prd_admnr_nm",
+      "rskLvlCd": "rsk_lvl_cd", "prdTypCd": "prd_typ_cd", "typNm": "type_name",
+      "prchsStrtAmtFen": "prchs_strt_amt", "netVal": "unt_net_val"
+    },
+    "product": {
+      "prdNo": "prd_no", "prdNm": "prd_nm", "admnrNm": "prd_admnr_nm",
+      "cmprBss": "prfrc_cmpr_bss", "rskLvlCd": "rsk_lvl_cd", "prdTypCd": "prd_typ_cd",
+      "typNm": "type_name", "rsStrtDt": "rs_strt_dt", "rsEndDt": "rs_end_dt",
+      "prdFndDt": "prd_fnd_dt", "cyclDueDt": "cycl_due_dt", "cyclDay": "cycl_day",
+      "prchsStrtAmtFen": "prchs_strt_amt", "netVal": "unt_net_val", "netValDt": "net_val_dt",
+      "chrgCd": "chrg_ctgry_cd", "prftPtrnCd": "prft_ptrn_cd",
+      "yrAnlzRt": "lst_1_y_anlz_rtrn_rt", "hldAnlzRt": "hld_anlz_rtrn_rt"
+    },
+    "fund_basic": {
+      "fundCd": "fundCode", "fundNm": "fundName", "fundTyp": "fundType",
+      "rskLvl": "riskLevel", "estDt": "establishDate", "scaleFen": "scale", "mgrNm": "managerName"
+    },
+    "nav": { "navDt": "nav_dt", "navVal": "nav" },
+    "news": { "ttl": "title", "cnt": "content", "src": "source", "pubTm": "publishTime" }
+  },
+  "value_converters": {
+    "fen_to_yuan": [
+      "DPST_CNY_BAL", "TRM_DPST_CNY_BAL", "FINC_AST_CNY_BAL", "GNR_PIN_CHREM_CNY_BAL",
+      "BAL", "DUE_AMT", "prchs_strt_amt", "scale"
+    ],
+    "date_compact": [
+      "OPN_ACC_DT", "DUE_DT", "rs_strt_dt", "rs_end_dt", "prd_fnd_dt",
+      "cycl_due_dt", "net_val_dt", "hld_dt", "establishDate"
+    ],
+    "risk_code_1to5": ["CUSTM_RSK_LVL_CD"]
+  }
+}

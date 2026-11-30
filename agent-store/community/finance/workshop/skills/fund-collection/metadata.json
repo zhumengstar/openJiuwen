@@ -1,0 +1,19 @@
+{
+  "name": "fund-collection",
+  "displayName": "资金归集（低码适配版）",
+  "version": "1.0.0",
+  "schema_version": "1.0",
+  "description": "查询理财余额，不足时从银行卡归集并输出 Handoff；不含理财申购。",
+  "category": "cash-management",
+  "tags": ["fund-collection", "versatile-client", "hitl", "handoff", "finance"],
+  "permissions": ["readFile", "versatile.http"],
+  "entry": {
+    "skill": "SKILL.md",
+    "cli": "tests/fund_collection_cli_test.py"
+  },
+  "resources": {
+    "data": "resources/data/",
+    "schemas": "resources/schemas/",
+    "contracts": "resources/contracts/"
+  }
+}

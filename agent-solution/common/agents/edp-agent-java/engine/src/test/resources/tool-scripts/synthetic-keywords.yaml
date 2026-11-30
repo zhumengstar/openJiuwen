@@ -1,0 +1,16 @@
+# Synthetic public test data. This is not a copy or version of a business scenario.
+scriptconfig:
+  query_intent_tool_text:
+    sample_flow:
+      tool_start: DEFAULT_START
+      tool_end: DEFAULT_END
+      description_keywords:
+        - keyword: KEY_FIRST
+          tool_start: FIRST_START
+          tool_end: FIRST_END
+        - keyword: KEY_SECOND
+          tool_start: SECOND_START
+          tool_end: SECOND_END
+    sample_other:
+      tool_start: OTHER_START
+      tool_end: OTHER_END

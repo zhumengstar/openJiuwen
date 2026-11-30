@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 考试</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏（时间+信号+Wi-Fi+电池）- 紧贴屏幕上缘，移除原有margin-top */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 130px); /* 调整高度，为底部导航栏和按钮留出空间 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 问候语和激励提示 */
+        .greeting {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .greeting-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 10px;
+        }
+
+        .motivational-text {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        /* 考试列表 */
+        .practice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .practice-item {
+            background-color: #ffffff;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .practice-item:hover {
+            background-color: #f5f0ff;
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+            transform: translateY(-2px);
+            border-color: #7B61FF; /* 强调主色 */
+        }
+
+        .practice-item.selected {
+            background-color: #e3f2fd;
+            border: 2px solid #7B61FF; /* 强调主色 */
+        }
+
+        .practice-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 5px;
+        }
+
+        .practice-details {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+                .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* 微信风格弹窗样式 */
+        .wechat-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .wechat-modal {
+            width: 270px;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-content {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .modal-message {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 16px 0;
+            border: none;
+            background: none;
+            font-size: 17px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .modal-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .modal-btn.cancel {
+            color: #666;
+            border-right: 1px solid #e5e5e5;
+        }
+
+        .modal-btn.confirm {
+            color: #7B61FF;
+            font-weight: 500;
+        }
+
+        /* 确保弹窗在手机屏幕内 */
+        .phone-screen .wechat-modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 25px;
+        }
+
+        .phone-screen .wechat-modal {
+            position: relative;
+            margin: auto;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div id="time" class="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">考模块</div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- <div class="page-title">考模块</div> -->
+                
+                <!-- AI模式内容 -->
+                <div id="aiModeContent">
+                    <div class="greeting">
+                        <div class="greeting-text">你好，学员甲！</div>
+                        <div class="motivational-text">今日特训，成就明日之星</div>
+                    </div>
+                    
+                    <!-- 将原来的蓝保险项目部分替换为动态加载区域 -->
+                    <div class="practice-list">
+                        <div class="section-title">考试科目（共 <span id="practiceCount">0</span> 个）</div>
+                        <div id="dynamicSubjectsContainer">
+                            <!-- 动态加载的考试科目将在这里显示 -->
+                        </div>
+                        <div id="noSubjectsMessage" style="display: none; text-align: center; padding: 20px; color: #666;">
+                            暂无考试科目
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="location.href='../index.html'">
+                    <i class="fas fa-home"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../learn/index.html'">
+                    <i class="fas fa-book"></i>
+                    <span>学</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-pen-alt"></i>
+                    <span>考</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../evaluate/index.html'">
+                    <i class="fas fa-star"></i>
+                    <span>评</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../manage/index.html'">
+                    <i class="fas fa-cog"></i>
+                    <span>管</span>
+                </div>
+            </div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <style>
+        /* 历史知识点列表样式 */
+        .point-item {
+            background-color: #ffffff;
+            border: 1px solid #C8D8FF;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .point-item:hover {
+            background-color: #f5f0ff;
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+            transform: translateY(-2px);
+            border-color: #7B61FF;
+        }
+
+        .point-item.selected {
+            background-color: #f5f0ff;
+            border: 2px solid #7B61FF;
+        }
+
+        .point-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF;
+            margin-bottom: 5px;
+            margin-right: 30px; /* 为删除按钮留出空间 */
+        }
+
+        .point-timestamp {
+            font-size: 12px;
+            color: #666;
+            margin-right: 30px; /* 为删除按钮留出空间 */
+        }
+        
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #B0A8C8; /* 改为项目强调主色 */
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+        
+        .delete-btn:hover {
+            background-color: #f5f0ff; /* 使用浅紫色背景 */
+            color: #5a42d4; /* 悬停时稍微深一点的颜色 */
+        }
+
+        /* Toast提示框 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+    </style>
+
+    <!-- Toast提示框 -->
+    <div class="toast" id="toastMessage"></div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 显示Toast消息
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toastMessage');
+            if (toast) {
+                toast.textContent = message;
+                toast.style.display = 'block';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, duration);
+            }
+        }
+
+        // 返回上一页
+        function goBack() {
+            // 清除保存的考试模式设置
+            localStorage.removeItem('examMode');
+            window.location.href = '/index.html'; // 修改为返回两级目录，确保正确跳转到根目录
+        }
+
+        // 生成UUID v4
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        
+        // 修改格式化时间戳函数，添加错误处理
+        function formatTimestamp(timestamp) {
+            try {
+                // 确保timestamp是数字
+                const time = parseInt(timestamp);
+                if (isNaN(time)) {
+                    console.error("Invalid timestamp:", timestamp);
+                    return "未知时间";
+                }
+                
+                // 如果时间戳是秒格式（10位），转换为毫秒格式（13位）
+                let dateTimestamp = time;
+                if (time.toString().length === 10) {
+                    dateTimestamp = time * 1000;
+                }
+                
+                const date = new Date(dateTimestamp);
+                return date.toLocaleString('zh-CN');
+            } catch (e) {
+                console.error("Error formatting timestamp:", e);
+                return "格式错误";
+            }
+        }
+        
+        // 修改displayPointsList函数，添加DOM元素检查
+        function displayPointsList(pointsList) {
+            // 使用延迟确保DOM已加载
+            setTimeout(() => {
+                const pointsListContainer = document.getElementById('dynamicSubjectsContainer');
+                const noPointsMessage = document.getElementById('noSubjectsMessage');
+                
+                if (!pointsListContainer || !noPointsMessage) {
+                    console.error("Required DOM elements not found");
+                    console.log("dynamicSubjectsContainer:", document.getElementById('dynamicSubjectsContainer'));
+                    console.log("noSubjectsMessage:", document.getElementById('noSubjectsMessage'));
+                    return;
+                }
+                
+                if (!pointsList || pointsList.length === 0) {
+                    noPointsMessage.style.display = 'block';
+                    pointsListContainer.innerHTML = ''; // 清空容器
+                    updatePracticeCount(0);
+                    return;
+                }
+                
+                noPointsMessage.style.display = 'none';
+                
+                // 清空现有内容
+                pointsListContainer.innerHTML = '';
+                
+                // 按时间倒序排列（最新的在前面）
+                pointsList.sort((a, b) => b.timestamp - a.timestamp);
+                
+                // 添加知识点到列表
+                pointsList.forEach(point => {
+                    const pointElement = document.createElement('div');
+                    pointElement.className = 'point-item';
+                    pointElement.dataset.pointId = point.id;
+                    pointElement.dataset.productName = point.fileName; // 存储产品名称
+                    // 存储原始文件名
+                    pointElement.dataset.originalFileName = point.originalFileName || point.fileName + '.json';
+                    
+                    pointElement.innerHTML = `
+                        <div class="point-title">${escapeHtml(point.fileName)}</div>
+                        <div class="point-timestamp">${formatTimestamp(point.timestamp)}</div>
+                        <button class="delete-btn" onclick="deleteExamSubject(event, '${point.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                    
+                    // 添加点击事件来选择知识点并直接跳转
+                    pointElement.addEventListener('click', function(e) {
+                        // 如果点击的是删除按钮，则不执行选择逻辑
+                        if (e.target.closest('.delete-btn')) {
+                            return;
+                        }
+                        
+                        // 移除其他项的选中状态
+                        document.querySelectorAll('.point-item').forEach(item => {
+                            item.classList.remove('selected');
+                        });
+                        
+                        // 添加当前项的选中状态
+                        this.classList.add('selected');
+                        
+                        // ⚠️ 直接跳转到客户选择页面，不需要点击"开始考试"按钮
+                        // 保存选中的知识点信息
+                        localStorage.setItem('selectedProductName', this.dataset.productName);
+                        localStorage.setItem('selectedExamSubject', this.dataset.productName);
+                        
+                        console.log('✅ 已选中科目:', this.dataset.productName);
+                        
+                        // 直接跳转到客户选择页面
+                        window.location.href = './select_customer.html';
+                    });
+                    
+                    pointsListContainer.appendChild(pointElement);
+                });
+                
+                // 更新练习数量
+                updatePracticeCount(pointsList.length);
+            }, 0); // 使用0延迟确保在下一个事件循环中执行
+        }
+
+        // 修改loadHistoryPoints函数，从learn_knowledge文件夹加载
+        async function loadHistoryPoints() {
+            console.log("Loading subjects from learn_knowledge folder");
+            
+            try {
+                // 从后端API获取learn_knowledge文件夹中的文件列表
+                const response = await fetch('/api/get_knowledge_files');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const result = await response.json();
+                
+                if (result.success && result.files && result.files.length > 0) {
+                    // 转换文件列表为显示格式
+                    const pointsList = result.files.map((file, index) => {
+                        // 从文件名中提取产品名称（去除时间戳部分）
+                        const productName = extractProductName(file.name);
+                        // 确保时间戳是毫秒格式
+                        let timestamp = new Date(file.timestamp).getTime();
+                        return {
+                            id: `file_${index}`,
+                            fileName: productName,  // 这里使用提取的产品名称
+                            originalFileName: file.name, // 保存原始文件名用于删除操作
+                            timestamp: timestamp // 确保是毫秒时间戳
+                        };
+                    });
+                    
+                    console.log("Parsed files list:", pointsList);
+                    displayPointsList(pointsList);
+                    updatePracticeCount(pointsList.length);
+                } else {
+                    console.log("No files found in learn_knowledge folder");
+                    displayPointsList([]);
+                    updatePracticeCount(0);
+                }
+            } catch (error) {
+                console.error('获取learn_knowledge文件列表失败:', error);
+                
+                // 如果API调用失败，尝试从localStorage获取旧数据作为备用
+                const allPointsData = localStorage.getItem('allGeneratedPoints');
+                if (allPointsData) {
+                    try {
+                        const pointsList = JSON.parse(allPointsData);
+                        console.log("Using fallback data from localStorage:", pointsList);
+                        displayPointsList(pointsList);
+                        updatePracticeCount(pointsList.length);
+                    } catch (e) {
+                        console.error('解析历史知识点列表失败:', e);
+                        displayPointsList([]);
+                        updatePracticeCount(0);
+                    }
+                } else {
+                    displayPointsList([]);
+                    updatePracticeCount(0);
+                }
+            }
+        }
+
+        // 从文件名中提取产品名称（去除时间戳和扩展名部分）
+        function extractProductName(fileName) {
+            // 假设文件名为 "产品名称_扩展名_YYYY-MM-DDTHH:MM:SS-SSSZ.json" 或类似格式
+            // 例如: "示例保险示例产品C产品介绍_docx_2026-01-06T02-18-40-891Z.json"
+            const regex = /^(.+?)(?:_(\w+))?(?:_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z))?\.\w+$/;
+            const match = fileName.match(regex);
+            
+            if (match) {
+                // 只返回产品名称部分，不包含扩展名和时间戳
+                return match[1];
+            } else {
+                // 如果不匹配预期格式，返回原文件名（去掉扩展名）
+                const lastDotIndex = fileName.lastIndexOf('.');
+                if (lastDotIndex > 0) {
+                    return fileName.substring(0, lastDotIndex);
+                }
+                return fileName;
+            }
+        }
+
+        // 修改删除考试科目的函数
+        function deleteExamSubject(event, pointId) {
+            event.stopPropagation(); // 阻止事件冒泡，防止触发选择事件
+
+            // 至少保留一个考试科目，最后一个不允许删除
+            const totalCount = document.querySelectorAll('.point-item').length;
+            if (totalCount <= 1) {
+                showWechatConfirm('提示', '至少保留一个考试科目，无法删除', null, null);
+                return;
+            }
+            
+            // 从文件名中提取原始文件名（通过DOM元素）
+            const elementToDelete = event.target.closest('.point-item');
+            if (!elementToDelete) return;
+            
+            // 获取原始文件名
+            const originalFileName = elementToDelete.dataset.originalFileName;
+            if (!originalFileName) return;
+            
+            // 显示微信风格确认弹窗
+            showWechatConfirm(
+                '删除确认',
+                '确定要删除这个考试科目吗？',
+                () => {
+                    // 确认删除
+                    deleteKnowledgeFile(originalFileName, elementToDelete);
+                },
+                () => {
+                    // 取消删除
+                    console.log('删除已取消');
+                }
+            );
+        }
+
+                // 显示微信风格确认弹窗
+        function showWechatConfirm(title, message, onConfirm, onCancel) {
+            // 创建弹窗遮罩层
+            const overlay = document.createElement('div');
+            overlay.className = 'wechat-modal-overlay';
+            
+            // 创建弹窗内容
+            const modal = document.createElement('div');
+            modal.className = 'wechat-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-title">${escapeHtml(title)}</div>
+                    <div class="modal-message">${escapeHtml(message)}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel">取消</button>
+                    <button class="modal-btn confirm">确定</button>
+                </div>
+            `;
+            
+            // 添加事件监听器
+            const cancelBtn = modal.querySelector('.modal-btn.cancel');
+            const confirmBtn = modal.querySelector('.modal-btn.confirm');
+            
+            const closeModal = () => {
+                document.body.removeChild(overlay);
+            };
+            
+            cancelBtn.addEventListener('click', () => {
+                closeModal();
+                if (onCancel) onCancel();
+            });
+            
+            confirmBtn.addEventListener('click', () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            });
+            
+            // 点击遮罩层也可以取消
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                    if (onCancel) onCancel();
+                }
+            });
+            
+            // 将弹窗添加到页面
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+            
+            // 添加键盘支持
+            const handleKeyDown = (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    if (onCancel) onCancel();
+                    document.removeEventListener('keydown', handleKeyDown);
+                } else if (e.key === 'Enter') {
+                    closeModal();
+                    if (onConfirm) onConfirm();
+                    document.removeEventListener('keydown', handleKeyDown);
+                }
+            };
+            
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // 移除键盘事件监听器当弹窗关闭时
+            const originalCloseModal = closeModal;
+            closeModal = () => {
+                originalCloseModal();
+                document.removeEventListener('keydown', handleKeyDown);
+            };
+        }
+
+        // 通过API删除知识文件
+        async function deleteKnowledgeFile(fileName, elementToDelete) {
+            try {
+                const response = await fetch('/api/delete_knowledge_file', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ fileName: fileName })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // 从DOM中移除当前元素
+                    elementToDelete.remove();
+                    
+                    // 更新考试计数
+                    const remainingItems = document.querySelectorAll('.point-item');
+                    updatePracticeCount(remainingItems.length);
+                    
+                    // 检查是否还有其他项目，如果没有则显示"暂无考试科目"消息
+                    if (remainingItems.length === 0) {
+                        document.getElementById('noSubjectsMessage').style.display = 'block';
+                    }
+                    
+                    console.log(`成功删除考试科目文件: ${fileName}`);
+                } else {
+                    console.error('删除考试科目失败:', result.error);
+                    showToast('删除考试科目失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('删除考试科目时出错:', error);
+                showToast('删除考试科目时发生错误');
+            }
+        }
+        
+        // 转义HTML特殊字符，防止XSS攻击
+        function escapeHtml(text) {
+            if (!text) return '';
+            
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+        
+        // 检查开始按钮的状态（启用/禁用）
+        function checkStartButtonState() {
+            const startButton = document.getElementById('startButton');
+            if (!startButton) return;
+            const selectedPoint = document.querySelector('.point-item.selected');
+            
+            // 如果选中了某个知识点，则启用按钮
+            if (selectedPoint) {
+                startButton.classList.remove('disabled');
+            } else {
+                // 否则禁用按钮
+                startButton.classList.add('disabled');
+            }
+        }
+        
+        // 修改updatePracticeCount函数（移除示例保险产品A的固定计数）
+        function updatePracticeCount(historyPointsCount) {
+            // 不再固定加1（因为移除了示例保险产品A）
+            const totalCount = historyPointsCount;
+            const countElement = document.getElementById('practiceCount');
+            if (countElement) {
+                countElement.textContent = totalCount;
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 确保DOM完全加载后再执行
+            setTimeout(async () => {
+                // 加载历史知识点（从learn_knowledge文件夹）
+                await loadHistoryPoints();
+                
+                // 检查是否有保存的模式设置
+                const savedMode = localStorage.getItem('examMode');
+                if (savedMode) {
+                    // 根据保存的模式切换显示
+                    switchMode(savedMode);
+                }
+                
+                // 初始化检查按钮状态
+                checkStartButtonState();
+            }, 100); // 延迟100毫秒确保DOM完全加载
+        });
+
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            document.getElementById('time').textContent = timeString;
+        }
+
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

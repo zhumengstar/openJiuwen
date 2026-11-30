@@ -1,0 +1,4 @@
+kind: workshop-skill
+name: gap-detect
+source:
+  path: community/finance/workshop/skills/question-chain-visualization/gap-detect

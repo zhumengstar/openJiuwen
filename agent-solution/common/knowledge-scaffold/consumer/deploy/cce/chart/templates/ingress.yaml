@@ -1,0 +1,101 @@
+{{- $name := include "consumer.name" . -}}
+{{- $external := dict "frontend" (dict "suffix" "frontend" "port" 80) "mcp" (dict "suffix" "mcp" "port" 7488) -}}
+{{- $protocolsEnabled := dig "protocols" "enabled" false .Values.global.access -}}
+{{- $ids := dict -}}
+{{- $protocolHosts := dict -}}
+{{- range .Values.global.access.routes -}}
+{{- if hasKey $ids .id -}}{{ fail "Web route ids must be unique" }}{{- end -}}
+{{- $_ := set $ids .id true -}}
+{{- end -}}
+{{- if .Values.global.access.routes }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+  annotations:
+    kubernetes.io/elb.class: {{ .Values.consumer.ingress.elbClass | quote }}
+    kubernetes.io/ingress.class: cce
+    kubernetes.io/elb.id: {{ .Values.global.access.elb.id | quote }}
+    kubernetes.io/elb.port: {{ .Values.global.access.listenerPort | quote }}
+spec:
+  ingressClassName: cce
+  {{- if eq .Values.global.access.protocol "HTTPS" }}
+  tls:
+    - secretName: {{ .Values.global.access.tlsSecretName | quote }}
+      {{- $hosts := list }}
+      {{- range .Values.global.access.routes }}
+      {{- if .host }}{{ $hosts = append $hosts .host }}{{ end }}
+      {{- end }}
+      {{- if $hosts }}
+      hosts: {{ $hosts | uniq | toJson }}
+      {{- end }}
+  {{- end }}
+  rules:
+    {{- range .Values.global.access.routes }}
+    - {{ if .host }}host: {{ .host | quote }}{{ end }}
+      http:
+        paths:
+          {{- if and $protocolsEnabled (eq .endpointId "frontend") (not (hasKey $protocolHosts .host)) }}
+          {{- $_ := set $protocolHosts .host true }}
+          {{- range $route := list (dict "path" "/.well-known/agent-card.json" "pathType" "Exact") (dict "path" "/.well-known/a2a/agent-card.json" "pathType" "Exact") (dict "path" "/a2a" "pathType" "Prefix") (dict "path" "/acp" "pathType" "Prefix") }}
+          - path: {{ $route.path | quote }}
+            pathType: {{ $route.pathType }}
+            backend:
+              service:
+                name: {{ $name }}-backend
+                port: {number: 5055}
+          {{- end }}
+          {{- end }}
+          - path: {{ .path | quote }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{ $name }}-{{ (index $external .endpointId).suffix }}
+                port: {number: {{ (index $external .endpointId).port }}}
+    {{- end }}
+{{- end }}
+{{- if .Values.global.access.mcp.enabled }}
+{{- if not .Values.global.access.mcp.routes }}{{ fail "MCP routes are required when MCP is enabled" }}{{- end }}
+---
+{{- $mcpIds := dict -}}
+{{- range .Values.global.access.mcp.routes -}}
+{{- if hasKey $mcpIds .id -}}{{ fail "MCP route ids must be unique" }}{{- end -}}
+{{- $_ := set $mcpIds .id true -}}
+{{- end -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}-mcp
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+  annotations:
+    kubernetes.io/elb.class: {{ .Values.consumer.ingress.elbClass | quote }}
+    kubernetes.io/ingress.class: cce
+    kubernetes.io/elb.id: {{ .Values.global.access.elb.id | quote }}
+    kubernetes.io/elb.port: {{ .Values.global.access.mcp.listenerPort | quote }}
+spec:
+  ingressClassName: cce
+  tls:
+    - secretName: {{ .Values.global.access.mcp.tlsSecretName | quote }}
+      {{- $mcpHosts := list }}
+      {{- range .Values.global.access.mcp.routes }}
+      {{- if .host }}{{ $mcpHosts = append $mcpHosts .host }}{{ end }}
+      {{- end }}
+      {{- if $mcpHosts }}
+      hosts: {{ $mcpHosts | uniq | toJson }}
+      {{- end }}
+  rules:
+    {{- range .Values.global.access.mcp.routes }}
+    - {{ if .host }}host: {{ .host | quote }}{{ end }}
+      http:
+        paths:
+          - path: {{ .path | quote }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{ $name }}-mcp
+                port: {number: 7488}
+    {{- end }}
+{{- end }}

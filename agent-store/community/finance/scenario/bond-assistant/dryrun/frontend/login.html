@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 债券报价助手</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <link href="/common/js/vendor/bootstrap.min.css" rel="stylesheet">
+    <link href="/common/js/vendor/font-awesome/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/common/css/core.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-background"></div>
+        <div class="login-box">
+            <div class="text-center mb-4">
+                <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                <h2>债券报价助手</h2>
+                <p class="text-muted">请登录后选择使用模式</p>
+            </div>
+            <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="username" class="form-label"><i class="fas fa-user me-1"></i>用户名</label>
+                    <input type="text" class="form-control" id="username" autocomplete="username" required value="">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>密码</label>
+                    <input type="password" class="form-control" id="password" autocomplete="current-password" required value="">
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning text-dark py-2" id="loginDryrun" data-mode="dryrun">
+                        <i class="fas fa-desktop me-2"></i>登录 dryrun 模式
+                    </button>
+                    <button type="button" class="btn btn-primary py-2" id="loginAgent" data-mode="agent">
+                        <i class="fas fa-robot me-2"></i>登录 agent 模式
+                    </button>
+                </div>
+            </form>
+            <p class="text-muted small mt-3 mb-0 text-center">
+                dryrun模式：群聊演示解析模式<br>
+                agent模式：agent对话解析模式
+            </p>
+        </div>
+    </div>
+    <script src="/common/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/common/js/auth.js"></script>
+    <script>
+        var errEl = document.getElementById('loginError');
+        var dryrunBtn = document.getElementById('loginDryrun');
+        var agentBtn = document.getElementById('loginAgent');
+
+        function setBusy(busy) {
+            dryrunBtn.disabled = busy;
+            agentBtn.disabled = busy;
+        }
+
+        function targetForMode(mode) {
+            return mode === 'agent' ? 'agent.html' : 'index.html';
+        }
+
+        function doLogin(mode) {
+            errEl.classList.add('d-none');
+            setBusy(true);
+            var user = document.getElementById('username').value.trim();
+            var pass = document.getElementById('password').value;
+            var go = function() {
+                window.location.href = targetForMode(mode);
+            };
+            // 已有会话则可直接进入对应模式
+            BondAuth.login(user, pass)
+                .then(function(res) {
+                    if (res.ok) {
+                        go();
+                        return;
+                    }
+                    errEl.textContent = (res.body && res.body.message) || '登录失败';
+                    errEl.classList.remove('d-none');
+                })
+                .catch(function() {
+                    errEl.textContent = '无法连接服务器，请确认后端已启动';
+                    errEl.classList.remove('d-none');
+                })
+                .finally(function() { setBusy(false); });
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            doLogin('dryrun');
+        });
+        agentBtn.addEventListener('click', function() {
+            doLogin('agent');
+        });
+    </script>
+</body>
+</html>

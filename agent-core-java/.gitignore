@@ -1,0 +1,53 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+*.class
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Local coding-agent configuration ###
+/.claude/settings.local.json
+/.claude/settings.local.*.json
+/.codex/
+
+### Runtime logs ###
+logs/
+
+### Mac OS ###
+.DS_Store
+/logs/run/run.2026-03-15.1.log.gz
+
+logs/
+images/
+memory_files/
+.auto_harness/
+
+# Generated consumer POM
+.flattened-pom.xml

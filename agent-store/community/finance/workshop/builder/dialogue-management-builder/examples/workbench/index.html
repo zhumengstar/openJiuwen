@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外呼对话管理工作台</title>
+<style>
+  :root{
+    --navy:#0d2030; --navy-2:#132c3d; --ink:#17252c; --muted:#6f7b7f;
+    --paper:#f4f2eb; --card:#fffef9; --line:#dcded8;
+    --green:#2f806a; --green-soft:#dcece4; --amber:#b16b21; --amber-soft:#f5ead8;
+    --red:#a54c43; --red-soft:#f5e3e0;
+    --shadow:0 3px 14px rgba(22,45,54,.035); --shadow-lg:0 12px 34px rgba(20,40,48,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:light}
+  body{background:var(--paper);color:var(--ink);
+       font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  button,input,select{font:inherit}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;
+          padding:18px 30px;background:var(--navy);color:#e8efec}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--green);
+              color:#fff;font:700 16px/34px Inter;text-align:center}
+  .brand strong{font-size:15px;display:block}
+  .brand small{color:#8fa89f;font-size:10.5px}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sess-pill{background:rgba(255,255,255,.08);border-radius:99px;padding:6px 14px;
+             font-size:11.5px;color:#cfe0d8}
+  .sess-pill b{color:#9fd6bd}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);
+        gap:18px;max-width:1500px;margin:18px auto;padding:0 22px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;
+        box-shadow:var(--shadow);padding:15px 17px}
+  .card h3{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--green);
+           margin-bottom:10px}
+  .scene-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .scene-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);
+             font-size:11.5px;padding:6px 12px;border-radius:8px;cursor:pointer}
+  .scene-btn:hover{border-color:var(--green);color:var(--green)}
+  .scene-btn:disabled{opacity:.45;cursor:not-allowed}
+  .chat{display:flex;flex-direction:column;gap:10px;max-height:430px;
+        overflow-y:auto;padding:4px 2px}
+  .msg{max-width:82%;padding:9px 13px;border-radius:11px;font-size:13px;
+       line-height:1.6;box-shadow:var(--shadow)}
+  .msg.user{align-self:flex-end;background:var(--navy);color:#eef4f1;
+            border-bottom-right-radius:3px}
+  .msg.sys{align-self:flex-start;background:#fff;border:1px solid var(--line);
+           border-left:4px solid var(--green);border-bottom-left-radius:3px}
+  .msg.sys b{color:var(--green)}
+  .msg.sys .meta{display:block;margin-top:4px;font-size:10.5px;color:var(--muted)}
+  .askbar{display:flex;gap:10px;margin-top:12px}
+  .askbar input{flex:1;padding:10px 14px;border:1px solid var(--line);
+                border-radius:10px;background:#fff}
+  .askbar button{padding:10px 18px;border:0;border-radius:10px;background:var(--green);
+                 color:#fff;font-weight:700;cursor:pointer}
+  .askbar button:disabled{opacity:.5}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:2px}
+  .situation-list{display:flex;flex-direction:column;gap:6px}
+  .intent-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .intent-row .bar{flex:1;height:7px;background:#eef0ea;border-radius:4px;
+                   overflow:hidden}
+  .intent-row .bar i{display:block;height:100%;background:var(--green)}
+  .intent-row.low .bar i{background:#c9a15c}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px}
+  .kv span:nth-child(odd){color:var(--muted)}
+  .cand{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;
+        padding:4px 8px;border-radius:7px;background:#faf9f4;border:1px solid #eee9de}
+  .cand b{font-weight:600}
+  .cand .why{color:var(--amber);font-size:10.5px}
+  .cand.selected{border-color:var(--green);background:var(--green-soft)}
+  .waterfall{display:flex;flex-direction:column;gap:4px}
+  .wf-row{display:flex;align-items:center;gap:8px;font-size:11px}
+  .wf-row .name{width:110px;color:var(--muted)}
+  .wf-row .bar{flex:1;background:#eef0ea;border-radius:4px;overflow:hidden;height:9px}
+  .wf-row .bar i{display:block;height:100%;background:var(--navy-2)}
+  .wf-total{margin-top:6px;font-size:12px;font-weight:700;color:var(--ink)}
+  .degraded{color:var(--amber);font-weight:700}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metric{background:#faf9f4;border:1px solid #eee9de;border-radius:10px;
+          padding:9px;text-align:center}
+  .metric .v{font-size:17px;font-weight:800;color:var(--navy)}
+  .metric .k{font-size:9.5px;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+  .log{background:var(--navy);color:#bcd6c9;font:11.5px/1.7 ui-monospace,Consolas,
+       monospace;border-radius:10px;padding:12px 14px;height:190px;
+       overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+  .empty{color:var(--muted);font-size:12.5px;padding:14px 0;text-align:center}
+  .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:11px;
+        font-weight:700}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">话</span>
+    <div><strong>Dialogue Workbench</strong><small>外呼对话管理 · 可解释仿真工作台</small></div>
+  </div>
+  <div class="top-actions">
+    <span class="sess-pill" id="session-pill">未创建会话</span>
+    <button class="scene-btn" id="new-session">🆕 新会话</button>
+  </div>
+</header>
+
+<main class="grid">
+  <section>
+    <div class="card">
+      <h3>场景与对话</h3>
+      <div class="scene-row" id="scenes"></div>
+      <div class="chat" id="chat"><div class="empty">创建会话后开始对话…</div></div>
+      <div class="askbar">
+        <input id="q" placeholder="输入客户话语（合成样例）…">
+        <button id="send">发 送</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>实时执行日志</h3>
+      <div class="log" id="log">等待会话…</div>
+    </div>
+  </section>
+
+  <aside style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <h3>对话态势</h3>
+      <div id="situation" class="empty">等待提问…</div>
+    </div>
+    <div class="card">
+      <h3>受控决策</h3>
+      <div id="decision" class="empty">等待提问…</div>
+    </div>
+    <div class="card">
+      <h3>时延瀑布</h3>
+      <div id="waterfall" class="empty">等待提问…</div>
+    </div>
+    <div class="card">
+      <h3>运行指标</h3>
+      <div id="metrics" class="empty">等待提问…</div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let SESSION = null;
+let BUSY = false;
+
+async function api(path, body) {
+  const opt = body !== undefined
+    ? {method: "POST", headers: {"Content-Type": "application/json"},
+       body: JSON.stringify(body)}
+    : {};
+  const r = await fetch(path, opt);
+  const d = await r.json();
+  if (!r.ok || d._code) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+
+function log(line) {
+  const box = $("#log");
+  if (box.textContent.startsWith("等待会话")) box.textContent = "";
+  box.textContent += line + "\n";
+  box.scrollTop = box.scrollHeight;
+}
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function addChat(role, text, meta) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = esc(text) + (meta ? `<span class="meta">${esc(meta)}</span>` : "");
+  const chat = $("#chat");
+  if (chat.querySelector(".empty")) chat.innerHTML = "";
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderSituation(turn) {
+  const box = $("#situation");
+  box.className = "situation-list";
+  if (turn.unmatched) {
+    box.innerHTML = `<div class="intent-row"><span>未识别表达（unmatched）</span></div>`;
+    return;
+  }
+  box.innerHTML = turn.candidates_intent.map(c => `
+    <div class="intent-row ${c.confidence < 0.8 ? "low" : ""}">
+      <span style="width:150px">${esc(c.intent_id)}</span>
+      <span class="bar"><i style="width:${Math.round(c.confidence*100)}%"></i></span>
+      <span>${Math.round(c.confidence*100)}%</span>
+    </div>`).join("");
+}
+
+function renderDecision(turn) {
+  const box = $("#decision");
+  const chosen = turn.chosen_script_ref;
+  if (turn.gate_outcome !== "released") {
+    const denial = turn.gate_denial || {};
+    box.innerHTML = `<div class="kv"><span>动作</span><span>${esc(turn.action)}</span>
+      <span>门禁</span><span class="degraded">拒绝 · ${esc(denial.code||"")}</span></div>`;
+    return;
+  }
+  const rows = turn.candidates.map(c => `
+    <div class="cand ${c.reason === "selected" ? "selected" : ""}">
+      <b>${esc(c.script_id)} v${c.version}</b>
+      <span>${esc(c.usage)}</span>
+      <span class="why">${c.reason === "selected" ? "✓ 选用" : esc(c.reason)}</span>
+    </div>`).join("");
+  box.innerHTML = `
+    <div class="kv"><span>动作</span><span>${esc(turn.action)}</span></div>
+    <div style="margin-top:8px">${rows}</div>
+    <div class="kv" style="margin-top:8px"><span>最终话术</span>
+    <span><b>${esc(chosen.asset_id)} v${chosen.version}</b></span></div>`;
+}
+
+function renderWaterfall(turn) {
+  const box = $("#waterfall");
+  box.className = "waterfall";
+  const max = Math.max(...Object.values(turn.latency.phases), 1);
+  box.innerHTML = Object.entries(turn.latency.phases).map(([name, ms]) => `
+    <div class="wf-row"><span class="name">${esc(name)}</span>
+    <span class="bar"><i style="width:${Math.min(100, Math.round(ms / max * 100))}%"></i></span>
+    <span>${ms}ms</span></div>`).join("") +
+    `<div class="wf-total">总时延 ${turn.latency.total_ms}ms · 预算 ${turn.latency.budget_ms ?? "—"}ms
+     ${turn.latency.exceeded ? '<span class="degraded">· 超时</span>' : ""}</div>`;
+}
+
+function renderMetrics(metrics) {
+  const box = $("#metrics");
+  box.className = "metrics";
+  box.innerHTML = `
+    <div class="metric"><div class="v">${metrics.turns}</div><div class="k">轮数</div></div>
+    <div class="metric"><div class="v">${metrics.p50_ms}</div><div class="k">P50 (ms)</div></div>
+    <div class="metric"><div class="v">${metrics.p95_ms}</div><div class="k">P95 (ms)</div></div>
+    <div class="metric"><div class="v">${Math.round(metrics.degradation_rate * 100)}%</div><div class="k">降级率</div></div>`;
+}
+
+function renderTurn(turn, metrics) {
+  addChat("user", turn.utterance);
+  const released = turn.gate_outcome === "released";
+  if (released) {
+    const versions = turn.versions;
+    addChat("sys", turn.rendered_text,
+      `话术 ${turn.chosen_script_ref.asset_id} · ${versions.node} · ${versions.voice}`);
+  } else {
+    addChat("sys", "（本轮无可播放输出）", "门禁拒绝");
+  }
+  renderSituation(turn);
+  renderDecision(turn);
+  renderWaterfall(turn);
+  if (metrics) renderMetrics(metrics);
+  log(`[轮 ${turn.turn_no}] 通道=${turn.channel} 动作=${turn.action} 话术=${turn.chosen_script_ref ? turn.chosen_script_ref.asset_id : "—"} 门禁=${turn.gate_outcome}`);
+}
+
+async function sendTurn(utterance) {
+  if (!SESSION || BUSY) return;
+  BUSY = true;
+  $("#send").disabled = true;
+  try {
+    const d = await api(`/api/session/${SESSION}/turn`, {utterance});
+    renderTurn(d.turn, d.metrics);
+  } catch (e) {
+    addChat("sys", "⚠ " + e.message);
+  } finally {
+    $("#send").disabled = false;
+  }
+}
+
+async function runScenario(id, btn) {
+  if (!SESSION || BUSY) return;
+  BUSY = true;
+  btn.disabled = true;
+  try {
+    const d = await api(`/api/session/${SESSION}/scenario`, {scenario: id});
+    d.turns.forEach(t => renderTurn(t, null));
+    if (d.metrics) renderMetrics(d.metrics);
+  } catch (e) {
+    addChat("sys", "⚠ " + e.message);
+  } finally {
+    btn.disabled = false;
+    BUSY = false;
+  }
+}
+
+async function newSession() {
+  const d = await api("/api/session", {flow_id: "FL-COLLECT"});
+  SESSION = d.session_id;
+  $("#session-pill").innerHTML = `会话 <b>${esc(d.session_id)}</b> · 流程 ${esc(d.flow_id)} v${d.flow_version}`;
+  $("#chat").innerHTML = '<div class="empty">会话已就绪，选择场景或输入话语…</div>';
+  log(`新会话 ${d.session_id}：绑定 ${d.flow_id} v${d.flow_version}`);
+}
+
+(async function init() {
+  $("#send").onclick = () => { const v = $("#q").value.trim(); if (v) { $("#q").value = ""; sendTurn(v); } };
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") $("#send").onclick(); });
+  $("#new-session").onclick = () => newSession().catch(e => log("⚠ " + e.message));
+  const meta = await (await fetch("/api/scenarios")).json();
+  meta.scenarios.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "scene-btn";
+    b.textContent = s.title;
+    b.onclick = () => runScenario(s.id, b);
+    $("#scenes").appendChild(b);
+  });
+  try { await newSession(); } catch (e) { log("⚠ 会话创建失败：" + e.message); }
+})();
+</script>
+</body>
+</html>

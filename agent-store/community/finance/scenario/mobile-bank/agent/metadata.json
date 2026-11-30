@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "mobile-bank-agent",
+  "version": "0.1.0",
+  "updated_at": "2026-09-22T00:00:00Z",
+  "description": "手机银行多智能体与工作流资产：转账汇款、意图识别、多路召回混合检索",
+  "author": {
+    "name": "starry_sky_wst"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "retail-banking"],
+  "category": "financial"
+}

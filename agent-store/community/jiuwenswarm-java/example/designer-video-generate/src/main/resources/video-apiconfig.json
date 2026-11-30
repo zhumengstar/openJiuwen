@@ -1,0 +1,7 @@
+{
+  "API_BASE": "https://api.minimax.cn",
+  "API_KEY": "",
+  "MODEL_PROVIDER": "OpenAI",
+  "MODEL_NAME": "MiniMax-H3",
+  "LLM_SSL_VERIFY": "True"
+}

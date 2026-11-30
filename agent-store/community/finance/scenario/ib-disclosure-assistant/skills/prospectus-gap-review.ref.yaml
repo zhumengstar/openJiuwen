@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/ib-disclosure-assistant/prospectus-gap-review
+kind: workshop-skill
+name: prospectus-gap-review
+source:
+  path: community/finance/workshop/skills/ib-disclosure-assistant/prospectus-gap-review

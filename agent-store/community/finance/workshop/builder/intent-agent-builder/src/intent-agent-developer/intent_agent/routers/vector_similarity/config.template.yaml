@@ -1,0 +1,32 @@
+query_rewrite:
+  model_client:
+    client_provider: __YOUR_LLM_PROVIDER__
+    api_base: __YOUR_BASE_URL__
+    api_key: __YOUR_API_KEY__
+    timeout: 60
+    verify_ssl: true
+    ssl_cert: /path/to/cert.pem
+  model_request:
+    model: __YOUR_MODEL_ID__
+  prompt: "Context: {{context}}\nQuery: {{query}}\nRewrite:"
+knowledge_service:
+  headers:
+    Content-Type: application/json
+    Authorization: __YOUR_TOKEN__
+  retrieval:
+    endpoint: https://knowledge.example.com/retrieve
+    timeout: 30
+    routes:
+      - name: semantic
+        top_k: 20
+    max_candidates: 30
+  reranker:
+    enabled: false
+
+aggregation:
+  evidence_limit_per_intent: 3
+confidence:
+  gate_threshold: 0.85
+  margin_threshold: 0.10
+loop:
+  candidate_limit: 3

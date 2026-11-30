@@ -1,0 +1,130 @@
+{
+  "schema_version": "joint-review-story/v1",
+  "story": {
+    "id": "demo-bank-review-001",
+    "title": "示例银行 × 示例科技公司 联创复盘",
+    "topic": "示例银行与 示例科技公司 合作项目复盘会",
+    "knowledge_mode": "frozen-snapshot",
+    "mode_label": "本地冻结快照 / 概念演示",
+    "steps": [
+      {"id": "knowledge", "label": "人员知识准备", "hint": "多 Sheet 构建并校验人物关系"},
+      {"id": "people", "label": "找人决策", "hint": "用图谱证据确认应该找谁"},
+      {"id": "tasks", "label": "找事衔接", "hint": "查看候选人的相关任务与安排"},
+      {"id": "schedule", "label": "日程交接", "hint": "生成等待接入的参数预览"}
+    ]
+  },
+  "queries": [
+    {
+      "id": "lead-owner",
+      "question": "算法工程部负责人是谁",
+      "kind": "owner",
+      "ambiguous": false,
+      "summary": "负责人关系与组织主数据给出唯一候选。",
+      "candidates": [
+        {
+          "id": "candidate-p015-owner",
+          "person_id": "P015",
+          "name": "员工014",
+          "title": "算法工程部负责人",
+          "reason": "管理者表与员工表共同确认其负责算法工程部。",
+          "path": ["P015", "E-LEADS", "O-ALG"],
+          "task_ids": ["TASK-REVIEW-001", "TASK-REVIEW-002"],
+          "evidence_refs": [
+            {"element_id": "P015", "sheet": "管理者表", "record": "M015", "rule": "负责人身份对齐"},
+            {"element_id": "E-LEADS", "sheet": "管理者表", "record": "M015", "rule": "负责人连接组织"},
+            {"element_id": "O-ALG", "sheet": "部门表", "record": "D009", "rule": "组织编号映射 ORG_UNIT"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-candidates",
+      "question": "算法工程部有哪些联创复盘候选人",
+      "kind": "candidate-set",
+      "ambiguous": true,
+      "summary": "负责人和技术骨干都具备合理证据，需要由行员结合会议目标选择。",
+      "candidates": [
+        {
+          "id": "candidate-p015-review",
+          "person_id": "P015",
+          "name": "员工014",
+          "title": "算法工程部负责人",
+          "reason": "负责算法工程部，适合确认复盘结论和资源安排。",
+          "path": ["P015", "E-LEADS", "O-ALG", "E-PART", "O-TECH"],
+          "task_ids": ["TASK-REVIEW-001", "TASK-REVIEW-002"],
+          "evidence_refs": [
+            {"element_id": "P015", "sheet": "管理者表", "record": "M015", "rule": "负责人身份对齐"},
+            {"element_id": "E-LEADS", "sheet": "管理者表", "record": "M015", "rule": "负责人连接组织"},
+            {"element_id": "E-PART", "sheet": "部门表", "record": "D009", "rule": "部门主数据交叉校验"}
+          ]
+        },
+        {
+          "id": "candidate-p016-review",
+          "person_id": "P016",
+          "name": "员工016",
+          "title": "算法工程师",
+          "reason": "沿直属汇报关系连接部门负责人，适合整理技术验证证据。",
+          "path": ["P016", "E-R1", "P015", "E-LEADS", "O-ALG"],
+          "task_ids": ["TASK-REVIEW-003", "TASK-REVIEW-004"],
+          "evidence_refs": [
+            {"element_id": "P016", "sheet": "员工表", "record": "P016", "rule": "员工编号映射 PERSON"},
+            {"element_id": "E-R1", "sheet": "员工表", "record": "P016", "rule": "直属上级身份对齐"},
+            {"element_id": "E-LEADS", "sheet": "管理者表", "record": "M015", "rule": "负责人连接组织"}
+          ]
+        },
+        {
+          "id": "candidate-p017-review",
+          "person_id": "P017",
+          "name": "员工017",
+          "title": "高级算法工程师",
+          "reason": "属于负责人直属技术骨干，适合复核模型效果对比材料。",
+          "path": ["P017", "E-R2", "P015", "E-LEADS", "O-ALG"],
+          "task_ids": ["TASK-REVIEW-005"],
+          "evidence_refs": [
+            {"element_id": "P017", "sheet": "员工表", "record": "P017", "rule": "员工编号映射 PERSON"},
+            {"element_id": "E-R2", "sheet": "员工表", "record": "P017", "rule": "直属上级身份对齐"},
+            {"element_id": "E-LEADS", "sheet": "管理者表", "record": "M015", "rule": "负责人连接组织"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p016-center-path",
+      "question": "员工016与产品与技术中心是什么关系",
+      "kind": "relationship-path",
+      "ambiguous": false,
+      "summary": "员工016经直属负责人和算法工程部连接到产品与技术中心。",
+      "candidates": [
+        {
+          "id": "candidate-p016-path",
+          "person_id": "P016",
+          "name": "员工016",
+          "title": "算法工程师",
+          "reason": "直属汇报链和组织隶属链共同构成人物到中心的可解释路径。",
+          "path": ["P016", "E-R1", "P015", "E-LEADS", "O-ALG", "E-PART", "O-TECH"],
+          "task_ids": ["TASK-REVIEW-003", "TASK-REVIEW-004"],
+          "evidence_refs": [
+            {"element_id": "P016", "sheet": "员工表", "record": "P016", "rule": "员工编号映射 PERSON"},
+            {"element_id": "E-R1", "sheet": "员工表", "record": "P016", "rule": "直属上级身份对齐"},
+            {"element_id": "E-LEADS", "sheet": "管理者表", "record": "M015", "rule": "负责人连接组织"},
+            {"element_id": "E-PART", "sheet": "组织架构", "record": "O018", "rule": "组织层级连接"},
+            {"element_id": "O-TECH", "sheet": "组织架构", "record": "O018", "rule": "组织层级映射 ORG_UNIT"}
+          ]
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {"id": "TASK-REVIEW-001", "person_id": "P015", "title": "确认联创复盘材料评审人", "status": "待确认", "due": "会前 3 个工作日", "source": "联创复盘筹备清单#T-01"},
+    {"id": "TASK-REVIEW-002", "person_id": "P015", "title": "评审复盘结论与后续资源安排", "status": "待评审", "due": "会前 1 个工作日", "source": "联创复盘筹备清单#T-02"},
+    {"id": "TASK-REVIEW-003", "person_id": "P016", "title": "汇总算法联创问题清单", "status": "进行中", "due": "会前 4 个工作日", "source": "联创周报#W-18"},
+    {"id": "TASK-REVIEW-004", "person_id": "P016", "title": "整理技术验证证据", "status": "待补充", "due": "会前 2 个工作日", "source": "联创月报#M-08"},
+    {"id": "TASK-REVIEW-005", "person_id": "P017", "title": "复核模型效果对比材料", "status": "待复核", "due": "会前 2 个工作日", "source": "联创复盘筹备清单#T-05"}
+  ],
+  "handoff": {
+    "status": "preview-only",
+    "destination": "Scheduling Agent Builder",
+    "fields": ["story_id", "person_id", "topic", "task_ids"],
+    "notice": "等待日程 Builder 接入；尚未创建会议。"
+  }
+}

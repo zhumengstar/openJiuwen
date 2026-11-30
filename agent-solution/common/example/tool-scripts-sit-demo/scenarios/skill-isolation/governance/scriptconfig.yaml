@@ -1,0 +1,8 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "SKILL_SCENE_GENERAL_START {tool_name}"
+    tool_end: "SKILL_SCENE_GENERAL_END {tool_name}"
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "TYPED_SCENE_A_START"
+      tool_end: "TYPED_SCENE_A_END"

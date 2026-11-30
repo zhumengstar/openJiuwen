@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "subject",
+    "peer_count"
+  ],
+  "properties": {
+    "subject": {
+      "type": "string"
+    },
+    "peer_count": {
+      "type": "integer"
+    },
+    "narrative": {
+      "type": "string"
+    },
+    "dimensions": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

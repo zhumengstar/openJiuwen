@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen.example</groupId>
+        <artifactId>runtime-authn-authz-isolation-demo</artifactId>
+        <version>0.1.2</version>
+    </parent>
+
+    <artifactId>authn-authz-verify</artifactId>
+    <name>authn-authz-verify</name>
+    <description>Self-verify runner for the runtime authn/authz/isolation demo: boots both
+        runtimes in one JVM and walks the user1..user10 scenario matrix over real HTTP</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.openjiuwen.example</groupId>
+            <artifactId>agent-a-authn-authz-runtime</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.openjiuwen.example</groupId>
+            <artifactId>agent-b-authn-authz-runtime</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.openjiuwen.example.authflow.verify.AuthflowVerifyDemo</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

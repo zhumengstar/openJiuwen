@@ -1,0 +1,85 @@
+{
+  "description": "10 个 E2E 用例：每个用例 1 条小广告 + 1 条报价，难度从简单到中等",
+  "cases": [
+    {
+      "case_id": "001",
+      "room_id": "room001",
+      "quote_corpus_id": 1,
+      "difficulty": "简单",
+      "title": "示例公募-期限金额上市",
+      "quote_preview": "示例资管甲 3年上市7000万"
+    },
+    {
+      "case_id": "002",
+      "room_id": "room007",
+      "quote_corpus_id": 2,
+      "difficulty": "简单",
+      "title": "JJ示例-极简报价",
+      "quote_preview": "2kw 上市 辛苦"
+    },
+    {
+      "case_id": "003",
+      "room_id": "room002",
+      "quote_corpus_id": 1,
+      "difficulty": "简单",
+      "title": "示例公募二期-机构金额",
+      "quote_preview": "示例基金乙 1kw上市 麻烦啦"
+    },
+    {
+      "case_id": "004",
+      "room_id": "room003",
+      "quote_corpus_id": 1,
+      "difficulty": "简单+",
+      "title": "示例公募二期-机构金额上市",
+      "quote_preview": "示例资管甲：25示例K2 5kw 上市"
+    },
+    {
+      "case_id": "005",
+      "room_id": "room004",
+      "quote_corpus_id": 2,
+      "difficulty": "简单",
+      "title": "示例公募三期-机构金额",
+      "quote_preview": "示例资管甲上市5000"
+    },
+    {
+      "case_id": "006",
+      "room_id": "room018",
+      "quote_corpus_id": 10,
+      "difficulty": "简单+",
+      "title": "示例公募-全字段单行",
+      "quote_preview": "示例资管乙：25示例Y2 2000 2.5% 上市"
+    },
+    {
+      "case_id": "007",
+      "room_id": "room016",
+      "quote_corpus_id": 1,
+      "difficulty": "中等偏易",
+      "title": "示例私募-债券代码",
+      "quote_preview": "示例资管乙，DEMO006.SH 25示例H1 报2000w上市"
+    },
+    {
+      "case_id": "008",
+      "room_id": "room009",
+      "quote_corpus_id": 3,
+      "difficulty": "中等",
+      "title": "示例城投私募-期限利率金额",
+      "quote_preview": "5年 2.52% 2k"
+    },
+    {
+      "case_id": "009",
+      "room_id": "room010",
+      "quote_corpus_id": 2,
+      "difficulty": "中等",
+      "title": "示例公募-多字段",
+      "quote_preview": "示例资产丙，5K 2.2 10Y 上市~"
+    },
+    {
+      "case_id": "010",
+      "room_id": "room021",
+      "quote_corpus_id": 7,
+      "difficulty": "中等",
+      "title": "示例永续-全字段单行",
+      "quote_preview": "示例资管丁 25示例K1 5000w 2.1 上市"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen.example</groupId>
+        <artifactId>concurrency-throttling-acceptance-demo</artifactId>
+        <version>0.1.2</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>concurrency-acceptance-tests</artifactId>
+    <description>
+        DFX-002 黑盒验收测试：SutStack 拉起单服务 SUT Jar 后，经 /a2a JSON-RPC 与
+        /v1/current_active_tasks 公开面，用并发 driver 驱动 F/T/P 用例族。
+        准入/限流用例标注 @Tag("pending")，默认排除，待 DFX-002 合入后启用。
+    </description>
+
+    <properties>
+        <example.acceptance.skip>true</example.acceptance.skip>
+    </properties>
+    <dependencies>
+        <!-- 仅用于 reactor 构建顺序：确保 SUT fat jar 在本模块 test 前完成 package -->
+        <dependency>
+            <groupId>com.openjiuwen.example</groupId>
+            <artifactId>concurrency-agent-runtime</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>${example.acceptance.skip}</skipTests>
+                    <!-- 默认跑 smoke（基础链路），跳过 pending（待 DFX-002 合入的准入/限流用例） -->
+                    <groups>${groups:smoke}</groups>
+                    <excludedGroups>${excludedGroups:pending}</excludedGroups>
+                    <!-- surefire 3.5.5 的 excludedGroups 参数经 convertGroupParameters 写成全小写
+                         key "excludegroups" 才被 JUnitPlatformProvider 读取；显式兜底一份，确保
+                         -DexcludedGroups=pending 真正生效。 -->
+                    <properties>
+                        <excludegroups>${excludedGroups:pending}</excludegroups>
+                    </properties>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+    <profiles>
+        <profile>
+            <id>example-acceptance</id>
+            <properties><example.acceptance.skip>false</example.acceptance.skip></properties>
+        </profile>
+    </profiles>
+</project>

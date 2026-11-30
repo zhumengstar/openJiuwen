@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen</groupId>
+        <artifactId>agent-runtime-ext-java</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>agent-service-spec-ext</artifactId>
+    <packaging>jar</packaging>
+    <name>agent-service-spec-ext</name>
+    <description>OpenJiuwen Agent Service spec extension contracts (SPI + DTO, no Spring)</description>
+    <dependencies>
+        <!-- Pure contract: depends on runtime agent-service-spec (SPI + DTO baseline) -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-service-spec</artifactId>
+            <version>${agent-runtime-java.version}</version>
+        </dependency>
+    </dependencies>
+
+</project>

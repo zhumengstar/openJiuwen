@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "title",
+    "question"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "key_points": {
+      "type": "array"
+    },
+    "obligations": {
+      "type": "array"
+    },
+    "citation": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

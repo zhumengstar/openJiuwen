@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 选择客户</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 100px); /* 调整高度计算以适应页眉 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 标题 */
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 客户列表 */
+        .customer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 客户项 */
+        .customer-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+            position: relative;
+        }
+
+        .customer-item:hover {
+            background-color: #f5f0ff; /* 悬浮时背景色变化 */
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+            transform: translateY(-2px);
+            border-color: #7B61FF; /* 悬浮时边框颜色变化 */
+        }
+
+        .customer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .customer-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .customer-stage {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background-color: #e3f2fd;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .customer-info {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-bottom: 5px;
+        }
+        
+        .customer-price-sensitivity {
+            font-size: 13px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-top: 3px;
+            padding-left: 2px;
+        }
+
+        .customer-footer {
+            display: flex;
+            justify-content: flex-end; /* 右对齐 */
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #B0A8C8;
+            min-height: 30px; /* 确保有足够的空间 */
+        }
+
+        /* 客户操作按钮 */
+        .customer-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-button {
+            background-color: #7B61FF;
+            color: white;
+        }
+
+        .delete-button {
+            background-color: transparent;
+            color: #B0A8C8; /* 改为项目强调主色 */
+            padding: 5px; /* 调整内边距以适应图标大小 */
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-button:hover {
+            background-color: #f5f0ff; /* 使用浅紫色背景 */
+            color: #5a42d4; /* 悬停时稍微深一点的颜色 */
+        }
+
+        /* 新增客户虚线框 */
+        .add-customer {
+            border: 1px dashed #C8D8FF; /* 装饰浅色系 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #B0A8C8; /* 文本辅助色 */
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .add-customer i {
+            margin-right: 10px;
+            font-size: 20px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        /* 新增/编辑客户模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            width: 300px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #7B61FF;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #B0A8C8;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #7B61FF;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #C8D8FF;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel-button {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .save-button {
+            background-color: #7B61FF;
+            color: white;
+        }
+
+        /* 加载指示器 */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        /* 确认删除模态框 */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .confirm-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 320px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .confirm-message {
+            font-size: 16px;
+            font-weight: 500;
+            padding: 26px 16px;
+            text-align: center;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: flex;
+            border-top: 1px solid #ebedf0;
+        }
+
+        .confirm-actions .modal-button {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 0;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 48px;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .confirm-actions .cancel-button {
+            color: #646566;
+        }
+
+        .confirm-actions .cancel-button:hover {
+            background-color: #f7f8fa;
+        }
+
+        .confirm-actions .cancel-button:active {
+            background-color: #ebedf0;
+        }
+
+        .confirm-actions .delete-button {
+            color: #7B61FF;
+            border-left: 1px solid #ebedf0;
+        }
+
+        .confirm-actions .delete-button:hover {
+            background-color: rgba(123, 97, 255, 0.05);
+        }
+
+        .confirm-actions .delete-button:active {
+            background-color: rgba(123, 97, 255, 0.1);
+        }
+
+        /* 微信风格确认弹窗 */
+        .wechat-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wechat-modal {
+            width: 85%;
+            max-width: 320px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .wechat-modal .modal-content {
+            padding: 26px 16px;
+            text-align: center;
+        }
+
+        .wechat-modal .modal-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .wechat-modal .modal-message {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .wechat-modal .modal-actions {
+            display: flex;
+            border-top: 1px solid #ebedf0;
+        }
+
+        .wechat-modal .modal-btn {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            min-height: 48px;
+        }
+
+        .wechat-modal .modal-btn.cancel {
+            color: #646566;
+        }
+
+        .wechat-modal .modal-btn.cancel:hover {
+            background-color: #f7f8fa;
+        }
+
+        .wechat-modal .modal-btn.cancel:active {
+            background-color: #ebedf0;
+        }
+
+        .wechat-modal .modal-btn.confirm {
+            color: #7B61FF;
+            border-left: 1px solid #ebedf0;
+        }
+
+        .wechat-modal .modal-btn.confirm:hover {
+            background-color: rgba(123, 97, 255, 0.05);
+        }
+
+        .wechat-modal .modal-btn.confirm:active {
+            background-color: rgba(123, 97, 255, 0.1);
+        }
+        .label-left {
+        text-align: left;
+         }
+
+        .label-right {
+            text-align: right;
+        }
+        
+        /* 微信风格提示弹窗 */
+        .wechat-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wechat-alert {
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .alert-content {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .alert-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .alert-message {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .alert-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #7B61FF;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+
+        /* Toast提示框 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time">9:30</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">选择陪考的客户画像</div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <div class="customer-list" id="customerList">
+                    <!-- 客户项将通过JavaScript动态加载 -->
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑客户模态框 -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">新增客户</div>
+                <button class="close-button" onclick="closeCustomerModal()">&times;</button>
+            </div>
+            <input type="hidden" id="customerId">
+            <div class="form-group">
+                <label for="customerName">客户姓名</label>
+                <input type="text" id="customerName" placeholder="请输入客户姓名">
+            </div>
+            <div class="form-group">
+                <label for="customerAge">年龄</label>
+                <input type="number" id="customerAge" placeholder="请输入客户年龄">
+            </div>
+
+            <div class="form-group">
+                <label for="customerOccupation">职业</label>
+                <select id="customerOccupation">
+                    <option value="">请选择职业</option>
+                    <option value="IT/金融白领">IT/金融白领</option>
+                    <option value="工薪阶层">工薪阶层</option>
+                    <option value="企业主">企业主</option>
+                    <option value="退休人士">退休人士</option>
+            </select>
+            </div>
+        <div class="form-group">
+            <label for="customerPersonality">性格特点</label>
+            <select id="customerPersonality">
+                <option value="">请选择性格特点</option>
+                <option value="理性分析、自主决策">理性分析、自主决策</option>
+                <option value="犹豫不决、依赖建议型">犹豫不决、依赖建议型</option>
+                <option value="性格果断、自主决策">性格果断、自主决策</option>
+                <option value="犹豫不决、家庭协商">犹豫不决、家庭协商</option>
+            </select>
+        </div>
+            <div class="form-group">
+                <label for="customerStage">客户类型</label>
+                <select id="customerStage">
+                    <option value="新客户">新客户</option>
+                    <option value="老客户">老客户</option>
+                </select>
+            </div>
+            <div class="form-group">   <!--将性别使用于价格敏感度 -->
+                <label class="form-label" for="customerPriceSensitivity">价格敏感度</label>
+                <div class="range-container">
+                    <input type="range" id="customerPriceSensitivity" class="wechat-slider" min="1" max="10" value="5">
+                    <div style="display: flex; justify-content: space-between; margin-top: 2px; padding: 0 2px;">
+                        <span style="font-size: 12px; color: #666;">低</span>
+                        <span style="font-size: 12px; color: #666;">高</span>
+                    </div>
+                </div>
+            </div>        
+            <div class="modal-actions">
+                <button class="modal-button cancel-button" onclick="closeCustomerModal()">取消</button>
+                <button class="modal-button save-button" onclick="saveCustomer()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认删除模态框 -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-content">
+            <div class="confirm-message">
+                <p>确定要删除客户 <strong id="deleteCustomerName"></strong> 吗？</p>
+            </div>
+            <div class="confirm-actions">
+                <button class="modal-button cancel-button" onclick="closeConfirmModal()">取消</button>
+                <button class="modal-button delete-button" onclick="confirmDeleteCustomer()">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示框 -->
+    <div class="toast" id="toastMessage"></div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 显示Toast消息
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toastMessage');
+            if (toast) {
+                toast.textContent = message;
+                toast.style.display = 'block';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, duration);
+            }
+        }
+
+        // 返回上一页
+        function goBack() {
+            window.location.href = './index.html';
+        }
+
+        // 当前正在编辑的客户名称
+        let currentEditingCustomer = null;
+        // 当前要删除的客户名称
+        let currentDeletingCustomer = null;
+
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+
+        // 选择客户
+        function selectCustomer(customerName) {
+            // 保存选中的客户到localStorage
+            localStorage.setItem('selectedCustomer', customerName);
+            
+            // 为每个客户生成固定的对话ID，而不是每次都生成新的
+            // 这样可以确保同一客户始终使用相同的对话ID
+            let conversationId = localStorage.getItem(`${customerName}_conversationId`);
+            if (!conversationId) {
+                // 如果该客户还没有对话ID，则生成一个新的UUID并保存
+                conversationId = generateUUIDv4();
+                localStorage.setItem(`${customerName}_conversationId`, conversationId);
+            }
+            localStorage.setItem('currentConversationId', conversationId);
+            
+            console.log('为客户生成对话ID:', conversationId);
+            
+            // 添加：确保考试科目信息被传递到下一个页面
+            // 这里会从上一个页面（index.html）保存的考试科目信息中获取
+            const selectedExamSubject = localStorage.getItem('selectedExamSubject');
+            if (selectedExamSubject) {
+                localStorage.setItem('selectedExamSubject', selectedExamSubject);
+            }
+            
+            // 跳转到场景选择页面
+            window.location.href = 'select_scene.html';
+        }
+
+        // 显示新增客户模态框
+        function showAddCustomerModal() {
+            currentEditingCustomer = null;
+            //document.getElementById('modalTitle').textContent = '新增客户';
+            document.getElementById('modalTitle').textContent = '客户画像';
+            document.getElementById('customerId').value = '';
+            clearCustomerForm(true); // 传入参数表示是新增模式
+            document.getElementById('customerModal').style.display = 'flex';
+        }
+
+        // 显示编辑客户模态框
+        function showEditCustomerModal(customerName, customerData) {
+            currentEditingCustomer = customerName;
+            document.getElementById('modalTitle').textContent = '编辑客户';
+            document.getElementById('customerId').value = customerName;
+            document.getElementById('customerName').value = customerData.name || '';
+            document.getElementById('customerAge').value = customerData.age ? customerData.age.replace('岁', '') : '';
+            document.getElementById('customerPriceSensitivity').value = customerData.priceSensitivity || '5';  // 价格敏感度默认值
+            document.getElementById('customerOccupation').value = customerData.occupation || '';
+            document.getElementById('customerPersonality').value = customerData.personality || '';
+            document.getElementById('customerStage').value = customerData.stage || '新客户';
+            document.getElementById('customerModal').style.display = 'flex';
+        }
+
+        // 关闭客户模态框
+        function closeCustomerModal() {
+            document.getElementById('customerModal').style.display = 'none';
+            clearCustomerForm(false);
+        }
+
+        // 清空客户表单
+        function clearCustomerForm(isAddMode = false) {
+            document.getElementById('customerName').value = '';
+            // 只有在新增模式下才设置默认值
+            if(isAddMode) {
+                document.getElementById('customerAge').value = '35';  // 设置默认年龄为35
+                document.getElementById('customerPriceSensitivity').value = '5';  // 价格敏感度默认为5
+                document.getElementById('customerOccupation').value = 'IT/金融白领';  // 设置默认职业
+                document.getElementById('customerPersonality').value = '理性分析、自主决策';  // 设置默认性格特点
+                document.getElementById('customerStage').value = '新客户';  // 设置默认客户类型
+            } else {
+                document.getElementById('customerAge').value = '';
+                document.getElementById('customerPriceSensitivity').value = '5';  // 仍设置默认值为5
+                document.getElementById('customerOccupation').value = '';
+                document.getElementById('customerPersonality').value = '';
+                document.getElementById('customerStage').value = '新客户';  // 新客户作为默认选项
+            }
+        }
+
+        // 显示删除确认模态框
+        function showDeleteConfirmModal(customerName) {
+            currentDeletingCustomer = customerName;
+            document.getElementById('deleteCustomerName').textContent = customerName;
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        // 关闭确认删除模态框
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+            currentDeletingCustomer = null;
+        }
+
+        // 确认删除客户
+        function confirmDeleteCustomer() {
+            if (!currentDeletingCustomer) return;
+            
+            fetch(`/api/customer_profiles/${encodeURIComponent(currentDeletingCustomer)}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeConfirmModal();
+                    // 重新加载客户列表
+                    loadCustomerProfiles();
+                    //alert('客户删除成功！');
+                } else {
+                    showToast('删除失败: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('删除过程中出现错误');
+            });
+        }
+
+        // 删除客户
+        function deleteCustomer(customerName) {
+            event.stopPropagation(); // 阻止事件冒泡，防止触发选择客户
+
+            // 使用微信风格的确认弹窗替代浏览器原生confirm
+            showWechatConfirm(
+                '删除确认',
+                `确定要删除客户 "${customerName}" 吗？`,
+                () => {
+                    // 确认删除
+                    fetch(`/api/customer_profiles/${encodeURIComponent(customerName)}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // 重新加载客户列表
+                            loadCustomerProfiles();
+                           // alert('客户删除成功！');
+                        } else {
+                            showToast('删除失败: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showToast('删除过程中出现错误');
+                    });
+                },
+                () => {
+                    // 取消删除
+                    console.log('删除已取消');
+                }
+            );
+        }
+
+        // 显示微信风格确认弹窗
+        function showWechatConfirm(title, message, onConfirm, onCancel) {
+            // 创建弹窗遮罩层
+            const overlay = document.createElement('div');
+            overlay.className = 'wechat-modal-overlay';
+            
+            // 创建弹窗内容
+            const modal = document.createElement('div');
+            modal.className = 'wechat-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-title">${escapeHtml(title)}</div>
+                    <div class="modal-message">${escapeHtml(message)}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel">取消</button>
+                    <button class="modal-btn confirm">确定</button>
+                </div>
+            `;
+            
+            // 添加事件监听器
+            const cancelBtn = modal.querySelector('.modal-btn.cancel');
+            const confirmBtn = modal.querySelector('.modal-btn.confirm');
+            
+            const closeModal = () => {
+                document.body.removeChild(overlay);
+            };
+            
+            cancelBtn.addEventListener('click', () => {
+                closeModal();
+                if (onCancel) onCancel();
+            });
+            
+            confirmBtn.addEventListener('click', () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            });
+            
+            // 点击遮罩层也可以取消
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                    if (onCancel) onCancel();
+                }
+            });
+            
+            // 将弹窗添加到页面
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+            
+            // 添加键盘支持
+            const handleKeyDown = (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    if (onCancel) onCancel();
+                    document.removeEventListener('keydown', handleKeyDown);
+                } else if (e.key === 'Enter') {
+                    closeModal();
+                    if (onConfirm) onConfirm();
+                    document.removeEventListener('keydown', handleKeyDown);
+                }
+            };
+            
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // 移除键盘事件监听器当弹窗关闭时
+            const originalCloseModal = closeModal;
+            closeModal = () => {
+                originalCloseModal();
+                document.removeEventListener('keydown', handleKeyDown);
+            };
+        }
+
+        // 显示微信风格提示弹窗
+        function showWechatAlert(message, title = '提示') {
+            // 创建弹窗遮罩层
+            const overlay = document.createElement('div');
+            overlay.className = 'wechat-alert-overlay';
+            
+            // 创建弹窗内容
+            const alertBox = document.createElement('div');
+            alertBox.className = 'wechat-alert';
+            alertBox.innerHTML = `
+                <div class="alert-content">
+                    <div class="alert-title">${escapeHtml(title)}</div>
+                    <div class="alert-message">${escapeHtml(message)}</div>
+                    <button class="alert-button" onclick="closeWechatAlert()">确定</button>
+                </div>
+            `;
+            
+            // 将弹窗添加到页面
+            overlay.appendChild(alertBox);
+            document.body.appendChild(overlay);
+        }
+
+        // 关闭微信风格提示弹窗
+        function closeWechatAlert() {
+            const overlay = document.querySelector('.wechat-alert-overlay');
+            if (overlay) {
+                document.body.removeChild(overlay);
+            }
+        }
+
+        // 转义HTML特殊字符，防止XSS攻击
+        function escapeHtml(text) {
+            if (!text) return '';
+            
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // 保存客户（新增或编辑）
+        function saveCustomer() {
+            // 获取表单数据
+            const customerId = document.getElementById('customerId').value;
+            const name = document.getElementById('customerName').value.trim();
+            const age = document.getElementById('customerAge').value.trim();
+            const priceSensitivity = document.getElementById('customerPriceSensitivity').value;
+            const occupation = document.getElementById('customerOccupation').value.trim();
+            const personality = document.getElementById('customerPersonality').value.trim();
+            const stage = document.getElementById('customerStage').value;
+
+            // 验证必填字段
+            if (!name) {
+                showWechatAlert('请输入客户姓名');
+                return;
+            }
+
+            // 构造客户信息
+            const customerInfo = {
+                name: name,
+                age: age ? `${age}岁` : '年龄未知',
+                // gender: gender,
+                occupation: occupation || '职业未知',
+                personality: personality || '性格未知',
+                stage: stage,
+                priceSensitivity: priceSensitivity || 2
+            };
+
+            let url = '/api/customer_profiles';
+            let method = 'POST';
+            
+            // 如果是编辑模式，则使用PUT方法
+            if (currentEditingCustomer) {
+                url = `/api/customer_profiles/${encodeURIComponent(currentEditingCustomer)}`;
+                method = 'PUT';
+            }
+
+            // 发送到服务器保存
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ customer: customerInfo })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 关闭模态框
+                    closeCustomerModal();
+                    
+                    // 重新加载客户列表
+                    loadCustomerProfiles();
+                    
+                    showWechatAlert(
+                        currentEditingCustomer ? '客户信息更新成功！' : '客户添加成功！',
+                        '成功'
+                    );
+                } else {
+                    showWechatAlert('保存失败: ' + data.error, '错误');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showWechatAlert('保存过程中出现错误', '错误');
+            });
+        }
+
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            const timeElement = document.querySelector('.time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // 加载客户列表
+        function loadCustomerProfiles() {
+            fetch('/api/customer_profiles')
+                .then(response => response.json())
+                .then(data => {
+                    const customerList = document.getElementById('customerList');
+                    customerList.innerHTML = ''; // 清空现有内容
+                    
+                    if (data.success) {
+                        const profiles = data.profiles;
+                        
+                        // 添加客户项
+                        for (const customerName in profiles) {
+                            if (profiles.hasOwnProperty(customerName)) {
+                                const customerInfo = profiles[customerName];
+                                
+                                const customerItem = document.createElement('div');
+                                customerItem.className = 'customer-item';
+                                customerItem.innerHTML = `
+                                    <div class="customer-header">
+                                        <div class="customer-name">${customerInfo.name}</div>
+                                        <div class="customer-stage">${customerInfo.stage || '约访'}</div>
+                                    </div>
+                                    <div class="customer-info">${customerInfo.age} · ${customerInfo.occupation} · ${customerInfo.personality}</div>
+                                    <div class="customer-price-sensitivity">价格敏感度: ${customerInfo.priceSensitivity ? (() => {
+                                        const score = parseInt(customerInfo.priceSensitivity);
+                                        if (score >= 1 && score <= 3) return '低';
+                                        else if (score >= 4 && score <= 7) return '中';
+                                        else if (score >= 8 && score <= 10) return '高';
+                                        else return customerInfo.priceSensitivity + '分';
+                                    })() : '未设置'}</div>
+                                    <div class="customer-footer">
+                                        <div class="customer-actions">
+                                            <button class="action-button delete-button" onclick="deleteCustomer('${customerInfo.name}')"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                `;
+                                
+                                // 为整个客户项添加双击事件（除了操作按钮）
+                                customerItem.addEventListener('click', (e) => {
+                                    // 防止删除按钮的点击事件触发选择客户
+                                    if (!e.target.closest('.delete-button')) {
+                                        selectCustomer(customerInfo.name);
+                                    }
+                                });
+                                customerList.appendChild(customerItem);
+                            }
+                        }
+                        
+                        // 添加新增客户按钮
+                        const addButton = document.createElement('div');
+                        addButton.className = 'customer-item add-customer';
+                        addButton.onclick = showAddCustomerModal;
+                        addButton.innerHTML = '<i class="fas fa-plus"></i><span>客户画像</span>';
+                        customerList.appendChild(addButton);
+                    } else {
+                        customerList.innerHTML = '<div class="loading">加载失败: ' + data.error + '</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const customerList = document.getElementById('customerList');
+                    customerList.innerHTML = '<div class="loading">加载失败，请刷新页面重试</div>';
+                });
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新时间显示
+            updateTime();
+            
+            // 每秒更新时间
+            setInterval(updateTime, 1000);
+            
+            // 加载客户画像
+            loadCustomerProfiles();
+        });
+    </script>
+</body>
+</html>

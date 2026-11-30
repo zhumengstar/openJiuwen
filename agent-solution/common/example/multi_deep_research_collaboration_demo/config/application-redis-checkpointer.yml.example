@@ -1,0 +1,18 @@
+# Copy this file to config/application-redis-checkpointer.yml on the deployment host.
+# The external file overrides the same Redis profile packaged inside the JAR.
+openjiuwen:
+  service:
+    middleware:
+      checkpointer:
+        type: redis
+        redis-ref: default
+        ttl-seconds: 86400
+      redis:
+        default:
+          type: standalone
+          host: 127.0.0.1
+          port: 6380
+          database: 0
+          timeout-ms: 3000
+          # Runtime's default CredentialDecryptor is passthrough; quote passwords containing YAML symbols.
+          encrypted-password: "REPLACE_WITH_YOUR_REDIS_PASSWORD"

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "id": "dialogue-management-builder",
+  "version": "0.2.1",
+  "updated_at": "2026-10-29T00:00:00Z",
+  "description": "银行外呼合成文本概念机：受审核话术治理、严格流程与自主目标对话，以及双模式工作台。",
+  "author": "Finance Builder Contributors",
+  "licence": "Apache-2.0",
+  "tags": [
+    "dialogue",
+    "outbound-call",
+    "governance",
+    "concept-machine",
+    "finance"
+  ],
+  "category": "builder"
+}

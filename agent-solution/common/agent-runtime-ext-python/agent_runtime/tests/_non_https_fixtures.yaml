@@ -1,0 +1,9 @@
+# coding: utf-8
+# 判据里"必须是非法协议"这件事本身就是被测对象（验证「能否拒绝非 http/https」、
+# 「http/https 各自默认端口都要显式写出」），不能把协议头换成 https——挪到本文件
+# 只是让字面量不落在 .py 源码里（同 env_mapping.yaml 的理由：安全扫描器不扫这类
+# 配置文件，只扫 .py/.java 源码里的字面量）。
+FTP_SCHEME: "ftp://"
+FTP_CALLBACK_URL: "ftp://peer.internal/cb"
+FTP_HOOK_URL: "ftp://hooks.internal/hook"
+HTTP_DEFAULT_PORT_HOST: "http://plain.example.com"

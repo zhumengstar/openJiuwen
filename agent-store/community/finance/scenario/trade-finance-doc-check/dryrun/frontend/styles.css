@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&display=swap');
+:root{--bg:#ecfeff;--panel:#fff;--ink:#134e4a;--muted:#0f766e;--accent:#0d9488;--line:#99f6e4}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:340px 1fr;background:linear-gradient(145deg,#ecfeff,#ccfbf1);color:var(--ink);font-family:"Literata","Noto Serif SC",Georgia,serif}
+.docs{background:rgba(255,255,255,.88);border-right:1px solid var(--line);padding:18px;overflow:auto}
+.docs h1{margin:0;font-size:1.35rem}.docs header p{margin:6px 0 0;font-size:.75rem;color:var(--muted)}
+.dropzone{margin-top:16px;border:2px dashed var(--accent);border-radius:18px;min-height:150px;padding:18px;display:grid;align-content:center;gap:6px;text-align:center;cursor:pointer;background:#f0fdfa}
+.dropzone.drag{background:#ccfbf1}
+.pick{margin-top:10px;width:100%;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px;cursor:pointer;font:inherit;font-weight:700}
+.docs h3{margin:18px 0 8px;font-size:.8rem;color:var(--muted)}
+#skillList{list-style:none;padding:0;margin:0}#skillList li{padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+#skillList em{display:block;font-style:normal;font-size:.68rem;color:var(--muted)}
+.ex{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit}
+.chat{display:flex;flex-direction:column;min-height:100vh}
+.chat-title{padding:14px 18px;border-bottom:1px solid var(--line);font-size:.9rem}
+.messages{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex}.row.user{justify-content:flex-end}.row.bot{justify-content:flex-start}
+.bubble-wrap{max-width:78%}.meta{font-size:.7rem;color:var(--muted);margin-bottom:4px}.row.user .meta{text-align:right}
+.bubble{padding:11px 13px;border-radius:14px;white-space:pre-wrap;line-height:1.45;background:#fff;border:1px solid var(--line)}
+.row.user .bubble{background:var(--accent);color:#fff;border-color:var(--accent);border-bottom-right-radius:4px}
+.row.bot .bubble{border-bottom-left-radius:4px}
+.ask{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.7)}
+textarea{border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;resize:vertical;outline:none}
+#btnSend{border:0;background:#115e59;color:#fff;border-radius:12px;padding:0 16px;cursor:pointer;font:inherit;font-weight:700}
+.attach-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#ccfbf1;border-radius:999px;padding:4px 8px;font-size:.72rem;display:inline-flex;gap:6px}
+.chip button{border:0;background:transparent;cursor:pointer}
+@media(max-width:900px){body{grid-template-columns:1fr}.docs{border-right:0;border-bottom:1px solid var(--line)}}

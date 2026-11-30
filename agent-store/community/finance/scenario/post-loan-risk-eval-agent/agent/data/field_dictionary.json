@@ -1,0 +1,119 @@
+{
+  "_说明": "数据字段字典：英文键 <-> 中文名 <-> 所属模块 <-> 数据来源(外部/内部)。mock 数据采用英文键与引擎 schema 一致，中文名以此字典为准。",
+  "fields": {
+    "name":                          {"cn": "企业名称",           "module": "企业画像",   "source": "外部"},
+    "credit_code":                   {"cn": "统一社会信用代码",    "module": "企业画像",   "source": "外部"},
+    "industry_code":                 {"cn": "行业代码",           "module": "企业画像",   "source": "外部"},
+    "business_status":               {"cn": "经营状态",           "module": "企业画像",   "source": "外部"},
+    "ownership":                     {"cn": "企业性质",           "module": "企业画像",   "source": "外部"},
+    "establish_date":                {"cn": "成立日期",           "module": "企业画像",   "source": "外部"},
+    "company_age":                   {"cn": "企业年龄(年)",       "module": "企业画像",   "source": "外部"},
+    "region_code":                   {"cn": "区域代码",           "module": "企业画像",   "source": "外部"},
+    "region_name":                   {"cn": "所在区域",           "module": "企业画像",   "source": "外部"},
+
+    "lawsuits":                      {"cn": "诉讼记录",           "module": "司法信息",   "source": "外部"},
+    "executed_records":              {"cn": "被执行记录",         "module": "司法信息",   "source": "外部"},
+    "asset_frozen":                  {"cn": "资产是否冻结",       "module": "司法信息",   "source": "外部"},
+    "frozen_amount":                 {"cn": "冻结金额(元)",       "module": "司法信息",   "source": "外部"},
+    "frozen_ratio":                  {"cn": "冻结比例",           "module": "司法信息",   "source": "外部"},
+    "history_frozen_records":        {"cn": "历史冻结记录",       "module": "司法信息",   "source": "外部"},
+
+    "is_dishonest":                  {"cn": "是否失信",           "module": "失信信息",   "source": "外部"},
+    "key_person_dishonest":          {"cn": "关键人是否失信",     "module": "失信信息",   "source": "外部"},
+    "important_shareholder_credit_flaw": {"cn": "重要股东信用瑕疵","module": "失信信息",   "source": "外部"},
+
+    "business_abnormal":             {"cn": "经营异常",           "module": "经营异常",   "source": "外部"},
+
+    "tax_credit_rating":             {"cn": "纳税信用评级",       "module": "税务信息",   "source": "外部"},
+    "is_owing_tax":                  {"cn": "是否欠税",           "module": "税务信息",   "source": "外部"},
+    "owing_tax_amount":              {"cn": "欠税金额(元)",       "module": "税务信息",   "source": "外部"},
+
+    "public_opinion":                {"cn": "舆情信息",           "module": "舆情信息",   "source": "外部"},
+
+    "debt_asset_ratio":              {"cn": "资产负债率",         "module": "财务报表",   "source": "外部"},
+    "dscr":                          {"cn": "偿债备付率(DSCR)",   "module": "财务报表",   "source": "外部"},
+    "current_ratio":                 {"cn": "流动比率",           "module": "财务报表",   "source": "外部"},
+    "interest_coverage":             {"cn": "利息保障倍数",       "module": "财务报表",   "source": "外部"},
+    "working_capital":               {"cn": "营运资本(元)",       "module": "财务报表",   "source": "外部"},
+    "total_assets":                  {"cn": "总资产(元)",         "module": "财务报表",   "source": "外部"},
+    "short_term_debt":               {"cn": "短期借款(元)",       "module": "财务报表",   "source": "外部"},
+    "operating_cf":                  {"cn": "经营现金流(元)",     "module": "财务报表",   "source": "外部"},
+    "net_income":                    {"cn": "净利润(元)",         "module": "财务报表",   "source": "外部"},
+
+    "coverage_ratio":                {"cn": "抵质押覆盖率",       "module": "抵质押信息", "source": "外部"},
+    "initial_value":                 {"cn": "抵质押初始价值(元)", "module": "抵质押信息", "source": "外部"},
+    "current_value":                 {"cn": "抵质押当前价值(元)", "module": "抵质押信息", "source": "外部"},
+    "value_decline":                 {"cn": "价值贬值率",         "module": "抵质押信息", "source": "外部"},
+    "collateral_type":               {"cn": "抵质押类型",         "module": "抵质押信息", "source": "外部"},
+
+    "guarantee_type":                {"cn": "担保方式",           "module": "担保人信息", "source": "外部"},
+    "guarantor_rating":              {"cn": "担保人评级",         "module": "担保人信息", "source": "外部"},
+    "guarantor_dishonest":           {"cn": "担保人是否失信",     "module": "担保人信息", "source": "外部"},
+    "related_guarantee_ratio":       {"cn": "关联担保比例",       "module": "担保人信息", "source": "外部"},
+
+    "controlling_person":            {"cn": "实际控制人",         "module": "控股股东",   "source": "外部"},
+    "equity_pledge_ratio":           {"cn": "股权质押比例",       "module": "控股股东",   "source": "外部"},
+    "controlling_person_missing":    {"cn": "实控人是否失联",     "module": "控股股东",   "source": "外部"},
+    "related_companies":             {"cn": "关联公司",           "module": "控股股东",   "source": "外部"},
+
+    "industry_category":             {"cn": "行业分类",           "module": "行业宏观",   "source": "外部"},
+    "industry_cycle":                {"cn": "行业周期",           "module": "行业宏观",   "source": "外部"},
+    "prosperity_index":              {"cn": "景气指数",           "module": "行业宏观",   "source": "外部"},
+    "industry_npl_ratio":            {"cn": "行业不良率",         "module": "行业宏观",   "source": "外部"},
+    "industry_revenue_decline":      {"cn": "行业收入下降",       "module": "行业宏观",   "source": "外部"},
+    "policy_financing_restriction":  {"cn": "政策融资限制",       "module": "行业宏观",   "source": "外部"},
+    "benchmark_deviation":           {"cn": "基准偏离",           "module": "行业宏观",   "source": "外部"},
+
+    "region_category":               {"cn": "区域分类",           "module": "区域宏观",   "source": "外部"},
+    "gov_debt_ratio":                {"cn": "政府债务比",         "module": "区域宏观",   "source": "外部"},
+    "real_estate_npl_ratio":         {"cn": "房产不良率",         "module": "区域宏观",   "source": "外部"},
+    "dishonest_growth_rate":         {"cn": "失信增长",           "module": "区域宏观",   "source": "外部"},
+    "population_trend":              {"cn": "人口趋势",           "module": "区域宏观",   "source": "外部"},
+
+    "five_level_class":              {"cn": "五级分类",           "module": "贷款账户",   "source": "内部"},
+    "loan_balance":                  {"cn": "贷款余额(元)",       "module": "贷款账户",   "source": "内部"},
+    "credit_limit":                  {"cn": "授信额度(元)",       "module": "贷款账户",   "source": "内部"},
+    "credit_utilization_ratio":      {"cn": "授信使用率",         "module": "贷款账户",   "source": "内部"},
+
+    "overdue_count_6m":              {"cn": "近6月逾期次数",      "module": "还款历史",   "source": "内部"},
+    "max_overdue_days":              {"cn": "最大逾期天数",       "module": "还款历史",   "source": "内部"},
+    "consecutive_normal_months":     {"cn": "连续正常月数",       "module": "还款历史",   "source": "内部"},
+
+    "current_rating":                {"cn": "当前内部评级",       "module": "内部评级",   "source": "内部"},
+    "rating_history":                {"cn": "评级历史",           "module": "内部评级",   "source": "内部"},
+    "rating_downgrade":              {"cn": "评级是否降级",       "module": "内部评级",   "source": "内部"},
+    "rating_consecutive_downgrade":  {"cn": "连续降级次数",       "module": "内部评级",   "source": "内部"},
+
+    "deposit_decline_rate":          {"cn": "存款下降率",         "module": "现金流信息", "source": "内部"},
+    "monthly_revenue_decline":       {"cn": "月收入下降率",       "module": "现金流信息", "source": "内部"},
+    "tax_payment_decline":           {"cn": "纳税下降率",         "module": "现金流信息", "source": "内部"},
+    "financial_asset_balance":       {"cn": "金融资产余额(元)",   "module": "现金流信息", "source": "内部"},
+    "financial_asset_declining":     {"cn": "金融资产是否下降",   "module": "现金流信息", "source": "内部"},
+
+    "interbank_total_amount":        {"cn": "同业融资总额(元)",   "module": "同业融资",   "source": "内部"},
+    "interbank_institution_count":   {"cn": "同业机构数",         "module": "同业融资",   "source": "内部"},
+    "interbank_new_institutions":    {"cn": "新增同业机构数",     "module": "同业融资",   "source": "内部"},
+    "legal_rep_related_financing":   {"cn": "法人关联融资(元)",   "module": "同业融资",   "source": "内部"},
+
+    "personal_overdue_5y":           {"cn": "近5年个人逾期次数",  "module": "个人征信",   "source": "内部"},
+    "current_principal_overdue":     {"cn": "当前本金逾期",       "module": "个人征信",   "source": "内部"},
+    "current_interest_overdue":      {"cn": "当前利息逾期",       "module": "个人征信",   "source": "内部"},
+    "credit_card_cashout":           {"cn": "信用卡套现",         "module": "个人征信",   "source": "内部"},
+    "credit_card_utilization":       {"cn": "信用卡使用率",       "module": "个人征信",   "source": "内部"},
+
+    "short_term_debt_amount":        {"cn": "短期债务金额(元)",   "module": "短期债务",   "source": "内部"},
+    "short_term_debt_ratio":         {"cn": "短期债务比",         "module": "短期债务",   "source": "内部"},
+    "working_capital_ratio":         {"cn": "营运资本比",         "module": "短期债务",   "source": "内部"},
+
+    "building_asset_newness":        {"cn": "建筑物成新度",       "module": "建筑物资产", "source": "内部"},
+    "is_construction_industry":      {"cn": "是否建筑行业",       "module": "建筑物资产", "source": "内部"},
+
+    "bank_total_financing":          {"cn": "本行融资总额(元)",   "module": "本行融资",   "source": "内部"},
+    "bank_credit_used":              {"cn": "本行已用额度(元)",   "module": "本行融资",   "source": "内部"},
+    "bank_credit_total":             {"cn": "本行授信总额(元)",   "module": "本行融资",   "source": "内部"},
+
+    "cash_short_debt_ratio":         {"cn": "现金短债比",         "module": "派生指标",   "source": "派生"},
+    "interbank_to_asset":            {"cn": "同业融资/总资产",    "module": "派生指标",   "source": "派生"},
+    "ocf_to_netincome":              {"cn": "经营现金流/净利润",  "module": "派生指标",   "source": "派生"}
+  }
+}

@@ -1,0 +1,8 @@
+# credential-extractor 依赖的子技能声明
+# 指向独立可复用的子技能位置
+
+sub_skills:
+  - name: credit-letter-extractor
+    path: credit-letter-extractor
+    credential_type: 信用证
+    skill_yaml: scripts/configs/SKILL.yaml

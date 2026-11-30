@@ -1,0 +1,17 @@
+include README.md README_CN.md LICENSE OPEN_SOURCE_SOFTWARE_NOTICE.md
+include setup.py
+include PACKAGING.md
+recursive-include docs *.md
+recursive-include scripts/cloud_build *.py
+include os_adapter/macos/Package.swift
+include os_adapter/macos/Resources/AppIcon.icns
+include os_adapter/linux/pyproject.toml os_adapter/linux/requirements.lock
+recursive-include os_adapter/macos/Sources *.swift
+recursive-include os_adapter/linux/src *.py
+recursive-include os_adapter/windows/Sources *.cs
+recursive-include os_adapter/windows/Build *.cs *.py
+recursive-include os_adapter/windows/Workers *.cs
+recursive-include os_adapter/assets/agent-pointer *.svg *.json
+include computer_use_engine/interaction/read/accessibility/Cargo.toml computer_use_engine/interaction/read/accessibility/Cargo.lock computer_use_engine/interaction/read/accessibility/rust-toolchain.toml
+include computer_use_engine/interaction/read/accessibility/build.rs computer_use_engine/interaction/read/accessibility/build_unicode.py
+recursive-include computer_use_engine/interaction/read/accessibility/src *.rs

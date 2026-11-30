@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:knowledge-scaffold:ontology:EvidenceReceipt:v1",
+  "title": "EvidenceReceipt/v1",
+  "description": "One server-built evidence receipt in tool.finished.output_projection.evidence_receipts. $defs/toolEvidenceProjection describes the ToolEvidenceProjection/v1 wrapper used by tools without a native projection. A serialized receipt must not exceed 4096 UTF-8 bytes.",
+  "$ref": "#/$defs/evidenceReceipt",
+  "$defs": {
+    "evidenceReceipt": {
+      "oneOf": [
+        {"$ref": "#/$defs/runtimeReceipt"},
+        {"$ref": "#/$defs/ontologyReceipt"}
+      ]
+    },
+    "runtimeReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "contract", "evidence_class", "kind", "kind_label", "tool_name", "status", "outcome_code",
+        "persistence_status", "evidence_id", "subject", "grounding_status", "grounding_warnings", "derived_from"
+      ],
+      "properties": {
+        "contract": {"const": "EvidenceReceipt/v1"},
+        "evidence_class": {"const": "runtime"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "kind_label": {"$ref": "#/$defs/kindLabel"},
+        "tool_name": {"$ref": "#/$defs/toolName"},
+        "status": {"enum": ["success", "partial", "failed"]},
+        "outcome_code": {"$ref": "#/$defs/outcomeCode"},
+        "persistence_status": {"enum": ["persisted", "pending", "persist_failed"]},
+        "evidence_id": {"oneOf": [{"$ref": "#/$defs/runtimeEvidenceId"}, {"type": "null"}]},
+        "subject": {"$ref": "#/$defs/subject"},
+        "grounding_status": {"$ref": "#/$defs/groundingStatus"},
+        "grounding_warnings": {"$ref": "#/$defs/groundingWarnings"},
+        "derived_from": {"$ref": "#/$defs/derivedFrom"}
+      },
+      "if": {"properties": {"persistence_status": {"const": "persisted"}}},
+      "then": {"properties": {"evidence_id": {"$ref": "#/$defs/runtimeEvidenceId"}}},
+      "else": {"properties": {"evidence_id": {"type": "null"}}}
+    },
+    "ontologyReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "contract", "evidence_class", "kind", "kind_label", "tool_name", "status", "outcome_code",
+        "persistence_status", "evidence_ids", "subject", "grounding_status", "grounding_warnings", "derived_from"
+      ],
+      "properties": {
+        "contract": {"const": "EvidenceReceipt/v1"},
+        "evidence_class": {"const": "ontology"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "kind_label": {"$ref": "#/$defs/kindLabel"},
+        "tool_name": {"$ref": "#/$defs/toolName"},
+        "status": {"const": "success"},
+        "outcome_code": {"$ref": "#/$defs/outcomeCode"},
+        "persistence_status": {"const": "static"},
+        "evidence_ids": {
+          "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/staticEvidenceId"}
+        },
+        "subject": {"$ref": "#/$defs/subject"},
+        "grounding_status": {"$ref": "#/$defs/groundingStatus"},
+        "grounding_warnings": {"$ref": "#/$defs/groundingWarnings"},
+        "derived_from": {"$ref": "#/$defs/derivedFrom"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "toolEvidenceProjection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contract", "evidence_receipts"],
+      "properties": {
+        "contract": {"const": "ToolEvidenceProjection/v1"},
+        "evidence_receipts": {
+          "type": "array", "minItems": 1, "maxItems": 4,
+          "items": {"$ref": "#/$defs/evidenceReceipt"}
+        }
+      }
+    },
+    "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+    "kindLabel": {"type": "string", "maxLength": 24},
+    "toolName": {"type": "string", "maxLength": 120},
+    "outcomeCode": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,80}$"},
+        {"type": "null"}
+      ]
+    },
+    "subject": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ontology_id", "resource", "key"],
+      "properties": {
+        "ontology_id": {"type": "string", "maxLength": 160},
+        "resource": {"enum": ["object", "operation", "rule", "metric", "script", null]},
+        "key": {"type": "string", "maxLength": 256}
+      }
+    },
+    "groundingStatus": {"enum": ["grounded", "unverified", "not_applicable"]},
+    "groundingWarnings": {
+      "type": "array", "maxItems": 8, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"}
+    },
+    "derivedFrom": {
+      "type": "array", "maxItems": 20, "uniqueItems": true,
+      "items": {"anyOf": [{"$ref": "#/$defs/staticEvidenceId"}, {"$ref": "#/$defs/runtimeEvidenceId"}]}
+    },
+    "staticEvidenceId": {"type": "string", "pattern": "^ont_ev_[A-Za-z0-9_]{16,120}$"},
+    "runtimeEvidenceId": {"type": "string", "pattern": "^ev_[A-Za-z0-9]{16,64}$"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "source_path", "source_content_sha256", "ontology_version", "ontology_epoch",
+        "index_generation", "title", "snippet"
+      ],
+      "properties": {
+        "source_path": {
+          "type": "string", "minLength": 1, "maxLength": 512,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*/$).+$"
+        },
+        "source_content_sha256": {"type": "string", "pattern": "^(?:sha256:)?[0-9a-f]{64}$"},
+        "ontology_version": {"type": "string", "maxLength": 160},
+        "ontology_epoch": {"type": "string", "maxLength": 160},
+        "index_generation": {"type": "string", "maxLength": 160},
+        "title": {"type": "string", "maxLength": 120},
+        "snippet": {"type": "string", "maxLength": 240}
+      }
+    }
+  }
+}

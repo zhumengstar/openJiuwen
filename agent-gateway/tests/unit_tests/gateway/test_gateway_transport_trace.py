@@ -1,0 +1,239 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+
+import asyncio
+import json
+
+import pytest
+from opentelemetry import trace
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+from e2a.models import E2AEnvelope
+from e2a.agent_models import AgentResponse, AgentResponseChunk
+from e2a.wire_codec import encode_agent_response_for_wire, encode_agent_chunk_for_wire
+from agent_gateway import telemetry
+from agent_gateway.routing.agent_client import WebSocketAgentServerClient
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('stream', [False, True])
+@pytest.mark.parametrize('derived', [False, True])
+async def test_wire_context_and_scope_cleanup(monkeypatch, stream, derived):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    parent = telemetry.start_request_trace('parent', 'chat.send', channel='web', connection_id='c')
+    original_traceparent = '00-11111111111111111111111111111111-2222222222222222-01'
+    channel_context = {'business': 'value', 'traceparent': 'business-trace', 'tracestate': 'business-state'}
+    envelope = E2AEnvelope(request_id='child' if derived else 'parent', method='chat.send', channel='web',
+                           channel_context=channel_context.copy(), params={'message': 'hello'},
+                           traceparent=original_traceparent)
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    captured = {}
+
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            captured['wire'] = json.loads(raw)
+            captured['operation'] = telemetry.current_request_trace()
+            if stream:
+                response = AgentResponseChunk(request_id=envelope.request_id, channel_id='web', payload={'content': 'x'})
+                wire = encode_agent_chunk_for_wire(response, response_id=envelope.request_id, sequence=0)
+            else:
+                response = AgentResponse(request_id=envelope.request_id, channel_id='web', ok=True, payload={})
+                wire = encode_agent_response_for_wire(response, response_id=envelope.request_id)
+            client._message_queues[envelope.request_id].put_nowait(wire)
+
+    client._ws = Socket()
+    with telemetry.bind_request_trace(parent):
+        if stream:
+            generator = client.send_request_stream(envelope)
+            await anext(generator)
+            assert telemetry.current_request_trace() is parent
+            await generator.aclose()
+        else:
+            assert (await client.send_request(envelope)).ok
+        assert telemetry.current_request_trace() is parent
+    operation = captured['operation']
+    wire = captured['wire']
+    decoded = E2AEnvelope.from_dict(wire)
+    assert decoded.traceparent == wire['traceparent']
+    remote = trace.get_current_span(TraceContextTextMapPropagator().extract(
+        {'traceparent': wire['traceparent']})).get_span_context()
+    assert remote.trace_id == parent.span.get_span_context().trace_id
+    assert remote.span_id == operation.span.get_span_context().span_id
+    assert (operation is not parent) == derived
+    if derived:
+        assert operation.span.parent.span_id == parent.span.get_span_context().span_id
+        assert operation.finished
+    assert envelope.traceparent == original_traceparent
+    assert envelope.channel_context == channel_context
+    assert wire['channel_context'] == channel_context
+    assert decoded.channel_context == channel_context
+    assert wire['params'] == {'message': 'hello'}
+    assert not client._message_queues
+    parent.finish('success')
+    runtime.provider.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_send_failure_is_not_a_successful_send(monkeypatch):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    operation = telemetry.start_request_trace('r', 'chat.send', channel='web', connection_id='c')
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            raise ValueError('broken')
+    client._ws = Socket()
+    with telemetry.bind_request_trace(operation):
+        with pytest.raises(ValueError, match='broken'):
+            await client.send_request(E2AEnvelope(request_id='r', method='chat.send', channel='web'))
+    names = [event.name for event in operation.span.events]
+    assert 'send.failed' in names and 'send.returned' not in names
+    assert not client._message_queues
+    operation.finish('failed')
+    runtime.provider.shutdown()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('stream', [False, True])
+@pytest.mark.parametrize('traceparent', [None, '00-11111111111111111111111111111111-2222222222222222-01'])
+async def test_disabled_transport_preserves_envelope_and_cleanup(monkeypatch, stream, traceparent):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    captured = {}
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            captured.update(json.loads(raw))
+            if stream:
+                response = AgentResponseChunk(request_id='r', channel_id='web', payload={'content': 'x'})
+                wire = encode_agent_chunk_for_wire(response, response_id='r', sequence=0)
+            else:
+                response = AgentResponse(request_id='r', channel_id='web', ok=True, payload={})
+                wire = encode_agent_response_for_wire(response, response_id='r')
+            client._message_queues['r'].put_nowait(wire)
+    client._ws = Socket()
+    channel_context = {'business': 'value', 'traceparent': 'legacy', 'tracestate': 'business-state'}
+    envelope = E2AEnvelope(request_id='r', method='chat.send', channel='web',
+                           channel_context=channel_context.copy(), traceparent=traceparent)
+    if stream:
+        generator = client.send_request_stream(envelope)
+        await anext(generator)
+        await generator.aclose()
+    else:
+        assert (await client.send_request(envelope)).ok
+    decoded = E2AEnvelope.from_dict(captured)
+    assert captured['traceparent'] == traceparent
+    assert decoded.traceparent == traceparent
+    assert envelope.traceparent == traceparent
+    assert captured['channel_context'] == channel_context
+    assert decoded.channel_context == channel_context
+    assert envelope.channel_context == channel_context
+    assert not client._message_queues
+
+
+@pytest.mark.asyncio
+async def test_unary_timeout_cleans_queue_and_reports_timeout(monkeypatch):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    operation = telemetry.start_request_trace('r', 'chat.send', channel='web', connection_id='c')
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            pass
+    client._ws = Socket()
+    with telemetry.bind_request_trace(operation):
+        with pytest.raises(RuntimeError, match='超时'):
+            await client.send_request(E2AEnvelope(request_id='r', method='chat.send', channel='web'), timeout=0.01)
+        assert telemetry.current_request_trace() is operation
+    assert operation.outcome == 'timeout'
+    assert not client._message_queues
+    operation.finish('timeout')
+    runtime.provider.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_stream_producer_cancelled_error_reaches_consumer(monkeypatch):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    operation = telemetry.start_request_trace('r', 'chat.send', channel='web', connection_id='c')
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            raise asyncio.CancelledError()
+    client._ws = Socket()
+    with telemetry.bind_request_trace(operation):
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(anext(client.send_request_stream(
+                E2AEnvelope(request_id='r', method='chat.send', channel='web'))), 1)
+        assert telemetry.current_request_trace() is operation
+    assert not client._message_queues
+    operation.finish('cancelled')
+    runtime.provider.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_stream_close_cancels_blocked_producer_and_ends_child(monkeypatch):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    parent = telemetry.start_request_trace('parent', 'chat.send', channel='web', connection_id='c')
+    client = WebSocketAgentServerClient()
+    client._server_ready = True
+    observed = {}
+    class Socket:
+        closed = False
+        async def send(self, raw):
+            observed['child'] = telemetry.current_request_trace()
+            for sequence in range(5):
+                chunk = AgentResponseChunk(request_id='child', channel_id='web', payload={'sequence': sequence})
+                client._message_queues['child'].put_nowait(
+                    encode_agent_chunk_for_wire(chunk, response_id='child', sequence=sequence))
+    client._ws = Socket()
+    envelope = E2AEnvelope(request_id='child', method='chat.send', channel='web')
+    with telemetry.bind_request_trace(parent):
+        stream = client.send_request_stream(envelope)
+        await anext(stream)
+        await asyncio.sleep(0)
+        await asyncio.wait_for(stream.aclose(), 1)
+        assert telemetry.current_request_trace() is parent
+    assert observed['child'].finished
+    assert not client._message_queues
+    parent.finish('success')
+    runtime.provider.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_traced_stream_waits_for_consumer_before_advancing(monkeypatch):
+    monkeypatch.setattr(telemetry, '_runtime', None)
+    monkeypatch.delenv('OTEL_ENABLED', raising=False)
+    runtime = telemetry.configure_gateway_telemetry({'telemetry': {'enabled': True, 'exporter': 'none'}})
+    operation = telemetry.start_request_trace('r', 'chat.send', channel='web', connection_id='c')
+    client = WebSocketAgentServerClient()
+    advanced = []
+    async def source(_envelope):
+        for value in range(3):
+            advanced.append(value)
+            yield value
+    monkeypatch.setattr(client, '_send_request_stream_scoped', source)
+    with telemetry.bind_request_trace(operation):
+        stream = client.send_request_stream(E2AEnvelope(request_id='r', method='chat.send', channel='web'))
+        assert await anext(stream) == 0
+        await asyncio.sleep(0)
+        assert advanced == [0]
+        assert await anext(stream) == 1
+        await stream.aclose()
+    operation.finish('success')
+    runtime.provider.shutdown()
+

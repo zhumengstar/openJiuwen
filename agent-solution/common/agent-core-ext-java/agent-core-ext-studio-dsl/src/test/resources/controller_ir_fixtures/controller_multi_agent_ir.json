@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.6.0",
+  "agentId": "multi-controller",
+  "agentVersion": "0.6.0",
+  "agentName": "多 Agent 控制器",
+  "description": "多子控制器",
+  "inputs": [{"name": "q", "type": "string", "required": false}],
+  "configs": {
+    "mode": "Controller",
+    "modelConfig": {"modelName": "glm-4", "modelType": "OpenAI", "hyperParameters": {"temperature": 0.1}},
+    "maxIteration": 30,
+    "chatHistoryMaxTurn": 40,
+    "specify_workflow_order": true,
+    "sysPromptTemplate": "你是多 Agent 控制器",
+    "context": {"enabled": true, "extra": 1},
+    "memory": {"store": "local", "extra": {"k": "v"}},
+    "plugins": [{"id": "p1", "name": "weather"}],
+    "mcps": [{"id": "m1", "name": "search"}],
+    "skills": {"skill_dir": "/opt/skills", "skill_info": [{"name": "s1", "path": "/opt/skills/s1"}]},
+    "global_variables": [{"name": "gv", "type": "string", "default": "x"}],
+    "global_intents": [
+      {"id": "gi-1", "name": "全局意图1", "description": "d", "handler_type": "Workflow",
+       "handler": {"ir_path": "workflow/ir/global_1726123456789", "name": "global-wf"},
+       "action": "Continue"}
+    ],
+    "intent_identification": {
+      "type": "WORKFLOW", "id": "ii-1", "enable_multi_layer_detection": true,
+      "multi_layer_id_cfg": {"llm_matcher_config": {"llm_config": {"model_name": "glm-4"}}}
+    },
+    "agents": [
+      {"id": "child-1", "name": "子1", "description": "子1覆盖", "ir_path": "workflow/ir/child-1_1726123456789"},
+      {"id": "child-2", "name": "子2", "ir_path": "workflow/ir/child-2_1726123456789",
+       "intent": {"name": "intent-2", "description": "子2意图"}}
+    ],
+    "workflows": [
+      {"id": "wf-n", "name": "普通", "ir_path": "workflow/ir/normal_1726123456789",
+       "action_after_completion": "WaitUserInput"}
+    ]
+  }
+}

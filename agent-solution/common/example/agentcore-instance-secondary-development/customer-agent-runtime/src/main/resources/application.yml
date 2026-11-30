@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: customer-agent-runtime
+
+server:
+  port: ${CUSTOMER_AGENT_PORT:18180}
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    agent-id: agent-a
+    concurrency:
+      max-concurrent-tasks: 4
+    query:
+      legacy-path-enabled: true
+    a2a:
+      agent-name: CustomerAgentA
+      agent-description: Product assistant extended with a customer quote workflow
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: customer-quote
+          name: Customer Quote
+          description: Quote a product using its original price and the customer discount workflow
+          tags: ["quote", "example"]
+
+demo:
+  agent-a:
+    api-key: ${DEEPSEEK_API_KEY}
+    api-base: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    workspace: ${AGENT_A_WORKSPACE:target/agent-workspaces}
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    root: WARN
+    com.openjiuwen.example.secondary: INFO

@@ -1,0 +1,4 @@
+com.openjiuwen.da.autoconfigure.DaPromptAssemblyAutoConfiguration
+com.openjiuwen.da.autoconfigure.DaAgentFactoryAutoConfiguration
+com.openjiuwen.da.autoconfigure.DaCompatAutoConfiguration
+com.openjiuwen.da.autoconfigure.DaDataPlaneAutoConfiguration

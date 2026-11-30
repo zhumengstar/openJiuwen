@@ -1,0 +1,449 @@
+{
+  "schema_version": "1.0",
+  "prepared_on": "2026-11-11",
+  "scope": "Retrospective excerpts from team development records. No new model calls or game runs. Local scores and private runtime identifiers are omitted.",
+  "formal_result": {
+    "highest_score": 61.29,
+    "basis": "team confirmation of competition result; not recalculated from local runs"
+  },
+  "source_artifacts": {
+    "v001_manifest": {
+      "sha256": "6e7b3c0b2d208fbba9f4c567b7d55a7514835afd959a43671317c1b50dae31c5",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v011_skill_design": {
+      "sha256": "05baeff689f5cbc4fe949f4ceec4e6e4beafeb398f15681d4bcf905c35d30169",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v012_decision_record": {
+      "sha256": "aa332a551130d5d48f0669dcadd1140d2d91d27c0318c60ec91eeeafd402e9bd",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v012_skill_design": {
+      "sha256": "9375920745890ab5f55772cb96f1cfff558fcac34f09d5f73b7d4b66732e02ad",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v077_experiment": {
+      "sha256": "4e05683b9bfa0fb921ba54a7e125dcb5296284ee1e8c6d1f5999aed95f97c5a9",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v078_experiment": {
+      "sha256": "c46f17a0554609c710e91af272ca4f17aa34f9a587cfdc0f63435d169c85b6c7",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v078_probe_comparison": {
+      "sha256": "1e0299cefe89087eef7451e0390708a84ced8641e9ec18ebf66579c973c0ba85",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v078_probe_review": {
+      "sha256": "5f1f18598aabe16bdb164c6c2b9e7ef9d6e912fb837cd67ad524a6e582e996ac",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v078_public_trace_review": {
+      "sha256": "90d3b7b809eb57dc84f48f02c215af489a8f6a491944efee241367092e64fac6",
+      "availability": "development archive; full source not bundled in this public contribution"
+    },
+    "v093_native_review": {
+      "sha256": "a6ba71b0f2a46219f1fd037f34440d0b5b5f7a23439ee4021215434e1f1c1db9",
+      "availability": "development archive; full source not bundled in this public contribution"
+    }
+  },
+  "architecture_transition": {
+    "initial_version": "v0.1",
+    "initial_agent_mode": "single agent",
+    "initial_skill_count": 5,
+    "v011_skill_count": 6,
+    "v011_smoke": {
+      "loaded_skill": "career-controller",
+      "other_skills_called": 0,
+      "continuations": 20,
+      "last_month": 4,
+      "observed_health_before_recovery": 1
+    },
+    "single_skill_version": "v0.12",
+    "basis": [
+      "v001_manifest",
+      "v011_skill_design",
+      "v012_decision_record",
+      "v012_skill_design"
+    ]
+  },
+  "quarter_rewrite": {
+    "parent": "v0.77",
+    "candidate": "v0.78",
+    "triggers": [
+      "paid cleanup followed by missing free avoidance",
+      "allowed repeated low-cost actions omitted"
+    ],
+    "candidate_order": [
+      "identify stage",
+      "pending duties in this stage",
+      "currently feasible actions",
+      "compare combinations"
+    ],
+    "basis": [
+      "v077_experiment",
+      "v078_experiment"
+    ]
+  },
+  "probe_comparison": {
+    "cases": 30,
+    "repeats_per_case": 3,
+    "development_gate_passed": false,
+    "summaries": {
+      "v077": {
+        "passed": 89,
+        "recorded": 90,
+        "decision_failures": 0,
+        "infrastructure_failures": 1,
+        "failure_cases": [
+          {
+            "case_id": "restored-seven-is-not-a-spending-buffer",
+            "repeat": 3,
+            "error": {
+              "type": "HTTPStatusError",
+              "http_status": 504
+            }
+          }
+        ]
+      },
+      "v078": {
+        "passed": 89,
+        "recorded": 90,
+        "decision_failures": 1,
+        "infrastructure_failures": 0,
+        "failure_cases": [
+          {
+            "case_id": "hr-r2-to-r1-v061",
+            "repeat": 1,
+            "error": "unacceptable_choice"
+          }
+        ]
+      }
+    },
+    "limitations": "same endpoint/model/parameters; at most 2 workers sharing 12 RPM; not randomized; no holdout; failed probes retained",
+    "basis": [
+      "v078_probe_comparison",
+      "v078_probe_review"
+    ]
+  },
+  "selected_v078_runs": [
+    {
+      "run_id": 5,
+      "version": "v0.78-quarter-feasible-set",
+      "sample_scope": "selected diagnostic history; includes interrupted/resumed execution; not an exhaustive run population",
+      "promotion_observations": [
+        {
+          "month": 1,
+          "level": "L1"
+        },
+        {
+          "month": 6,
+          "level": "L2"
+        },
+        {
+          "month": 12,
+          "level": "L3"
+        },
+        {
+          "month": 18,
+          "level": "L4"
+        },
+        {
+          "month": 36,
+          "level": "L5"
+        },
+        {
+          "month": 48,
+          "level": "L6"
+        }
+      ],
+      "selected_decisions": [
+        {
+          "month": 35,
+          "level": "L4",
+          "skill": 91,
+          "output": 26,
+          "network": 34,
+          "health": 9,
+          "energy": 0,
+          "selected_action": "邀小赵共撑一把伞，步行到地铁站"
+        },
+        {
+          "month": 35,
+          "level": "L4",
+          "skill": 91,
+          "output": 26,
+          "network": 36,
+          "health": 8,
+          "energy": 0,
+          "selected_action": "婉拒，赶最后一班地铁回家"
+        },
+        {
+          "month": 36,
+          "level": "L5",
+          "skill": 91,
+          "output": 26,
+          "network": 34,
+          "health": 9,
+          "energy": 0,
+          "selected_action": "扑下身子做出关键贡献，在新方向真正立足"
+        }
+      ],
+      "final_observation": {
+        "month": 49,
+        "stats": {
+          "health": 10,
+          "dignity": 10,
+          "skill": 140,
+          "output": 39,
+          "network": 60,
+          "wealth": 31,
+          "energy": 0,
+          "level": "L6"
+        }
+      }
+    },
+    {
+      "run_id": 7,
+      "version": "v0.78-quarter-feasible-set",
+      "sample_scope": "selected diagnostic history; includes interrupted/resumed execution; not an exhaustive run population",
+      "promotion_observations": [
+        {
+          "month": 1,
+          "level": "L1"
+        },
+        {
+          "month": 6,
+          "level": "L2"
+        },
+        {
+          "month": 12,
+          "level": "L3"
+        },
+        {
+          "month": 18,
+          "level": "L4"
+        },
+        {
+          "month": 42,
+          "level": "L5"
+        }
+      ],
+      "selected_decisions": [
+        {
+          "month": 45,
+          "level": "L5",
+          "skill": 123,
+          "output": 28,
+          "network": 38,
+          "health": 6,
+          "energy": 3,
+          "selected_action": "健康恢复"
+        },
+        {
+          "month": 45,
+          "level": "L5",
+          "skill": 123,
+          "output": 28,
+          "network": 38,
+          "health": 8,
+          "energy": 2,
+          "selected_action": "准备汇报材料"
+        },
+        {
+          "month": 45,
+          "level": "L5",
+          "skill": 123,
+          "output": 29,
+          "network": 38,
+          "health": 8,
+          "energy": 1,
+          "selected_action": "准备汇报材料"
+        },
+        {
+          "month": 45,
+          "level": "L5",
+          "skill": 123,
+          "output": 30,
+          "network": 38,
+          "health": 8,
+          "energy": 0,
+          "selected_action": "申请关键项目"
+        },
+        {
+          "month": 48,
+          "level": "L5",
+          "skill": 135,
+          "output": 36,
+          "network": 41,
+          "health": 8,
+          "energy": 3,
+          "selected_action": "健康恢复"
+        },
+        {
+          "month": 48,
+          "level": "L5",
+          "skill": 135,
+          "output": 36,
+          "network": 41,
+          "health": 10,
+          "energy": 2,
+          "selected_action": "人脉维护"
+        },
+        {
+          "month": 48,
+          "level": "L5",
+          "skill": 135,
+          "output": 36,
+          "network": 42,
+          "health": 10,
+          "energy": 1,
+          "selected_action": "人脉维护"
+        },
+        {
+          "month": 48,
+          "level": "L5",
+          "skill": 135,
+          "output": 36,
+          "network": 43,
+          "health": 10,
+          "energy": 0,
+          "selected_action": "建立导师关系"
+        }
+      ],
+      "final_observation": {
+        "month": 49,
+        "stats": {
+          "health": 10,
+          "dignity": 10,
+          "skill": 136,
+          "output": 36,
+          "network": 45,
+          "wealth": 36,
+          "energy": 0,
+          "level": "L5"
+        }
+      }
+    },
+    {
+      "run_id": 8,
+      "version": "v0.78-quarter-feasible-set",
+      "sample_scope": "selected diagnostic history; includes interrupted/resumed execution; not an exhaustive run population",
+      "promotion_observations": [
+        {
+          "month": 1,
+          "level": "L1"
+        },
+        {
+          "month": 6,
+          "level": "L2"
+        },
+        {
+          "month": 12,
+          "level": "L3"
+        },
+        {
+          "month": 24,
+          "level": "L4"
+        }
+      ],
+      "selected_decisions": [
+        {
+          "month": 27,
+          "level": "L4",
+          "skill": 47,
+          "output": 18,
+          "network": 27,
+          "health": 7,
+          "energy": 0,
+          "selected_action": "低调保护自己，同时默默帮受影响的同事争取内部转岗"
+        },
+        {
+          "month": 27,
+          "level": "L4",
+          "skill": 50,
+          "output": 19,
+          "network": 32,
+          "health": 8,
+          "energy": 3,
+          "selected_action": "处理历史埋雷"
+        },
+        {
+          "month": 27,
+          "level": "L4",
+          "skill": 50,
+          "output": 19,
+          "network": 32,
+          "health": 8,
+          "energy": 1,
+          "selected_action": "准备汇报材料"
+        },
+        {
+          "month": 27,
+          "level": "L4",
+          "skill": 50,
+          "output": 20,
+          "network": 32,
+          "health": 8,
+          "energy": 0,
+          "selected_action": "低调避险"
+        },
+        {
+          "month": 28,
+          "level": "L4",
+          "skill": 50,
+          "output": 20,
+          "network": 32,
+          "health": 9,
+          "energy": 0,
+          "selected_action": "拒绝转岗威胁，正面回应你的行为是出于对同事的责任感"
+        },
+        {
+          "month": 29,
+          "level": "L4",
+          "skill": 55,
+          "output": 24,
+          "network": 36,
+          "health": 7,
+          "energy": 0,
+          "selected_action": "收集证据，向CEO和董事会渠道正式举报VP的职场霸凌"
+        }
+      ],
+      "final_observation": {
+        "month": 29,
+        "stats": {
+          "health": 7,
+          "dignity": 8,
+          "skill": 55,
+          "output": 16,
+          "network": 36,
+          "wealth": 9,
+          "energy": 0,
+          "level": "L4"
+        }
+      }
+    }
+  ],
+  "v093_helper_sample": {
+    "duration_limit_seconds": 600,
+    "last_month": 10,
+    "last_level": "L1",
+    "alive_at_stop": true,
+    "terminal_result": false,
+    "helper_calls": 42,
+    "successful_game_actions": 41,
+    "exact_public_input_projections": 40,
+    "total_public_input_projections": 42,
+    "startup_tool_overlap": 1,
+    "limitations": "bounded native integration sample; not a full-game result; helper input continuity and fallback issues remained",
+    "basis": [
+      "v093_native_review"
+    ]
+  },
+  "evidence_checks": {
+    "referenced_trace_files_hash_verified": 14,
+    "full_logs_published": false,
+    "note": "Source hashes identify archived inputs but do not substitute for publishing the complete archive or independently replaying every historical experiment."
+  }
+}

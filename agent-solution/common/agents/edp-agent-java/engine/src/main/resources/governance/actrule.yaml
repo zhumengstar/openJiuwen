@@ -1,0 +1,53 @@
+# 定位：定义Agent的任务执行约束与行为边界
+#
+# 作用：
+# - 回答Agent如何执行任务
+# - 控制执行过程中的步数限制、子任务数量上限
+# - 约束Agent可调用的工具集合
+
+actrule:
+  # 限制单层最大子任务数量
+  max_subtasks: 50
+
+  # 限制最大执行步数（从 framework.options.maxIterations 迁移）
+  max_steps: 100
+
+  # 是否启用任务循环（从 framework.options.enableTaskLoop 迁移）
+  enable_task_loop: true
+
+  # Skill 加载模式（从 skills.mode 迁移）
+  # - all: 列出所有 Skill，Agent 直接判断匹配
+  # - auto_list: 动态搜索 Skill，Agent 先调用 list_tool 查询
+  # - none: 关闭 Skill 系统
+  skill_mode: all
+
+  # 允许调用的工具列表
+  allowed_tools:
+      - bash
+      - skill_tool
+      - call_versatile
+      - call_subagent
+      - call_mcp
+      - ask_user
+      - todo_create
+      - todo_modify
+      - todo_list
+      - todo_get
+      - cancel_task
+
+  # 单个工具调用次数上限（key: 工具名, value: 上限值）
+  tool_limits:
+    call_versatile: 50
+    call_subagent: 50
+    call_mcp: 50
+    ask_user: 50
+    execute_cmd: 50
+
+  # 工具安全护栏权限配置不在本文件（SF-002）。
+  #
+  # 护栏配置在命名空间 openjiuwen.service.guardrail 下：基线层 governance/guardrail-base.yml 由
+  # application.yml 的 spring.config.import 导入；场景差异层按部署需要自行追加到该列表末尾，
+  # 平台配置机制按导入顺序完成合并。
+  #
+  # 护栏的白名单闸门直接取本文件合并后的 allowed_tools，护栏配置里不得再写一份（写了启动失败）。
+  # 注意：护栏开启时，不在 allowed_tools 里的工具会被闸门拒绝，包括框架原生工具（如 code、list_skill）。

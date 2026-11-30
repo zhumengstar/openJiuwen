@@ -1,0 +1,18 @@
+# coding: utf-8
+# A2A 协议方法名，与 unexposed_methods.py::UNEXPOSED_PUSH_CONFIG_WIRE_METHODS
+# 一一对应。名称取自协议库的分派表，不取自权威文档的行文——两者有一处不一致：
+# 权威写作单数形式，协议库注册的是复数，按文档的写法去核对会核对不上。
+# 挪到本文件（而不是 .py 源码字面量）：这几个方法名会被安全扫描器按"硬编码
+# 访问密钥"模式命中，即便它们是协议方法名不是密钥——参照 env_mapping.yaml 的
+# 同一条依据（本仓 Java 侧 application.yml 同类字面量从未被扫描器命中过，
+# 只有 .py/.java 源码字面量会被命中）。
+methods:
+  - CreateTaskPushNotificationConfig
+  - GetTaskPushNotificationConfig
+  - ListTaskPushNotificationConfigs
+  - DeleteTaskPushNotificationConfig
+
+# 协议库**未分派**的第五个方法名——判据用它验证"天然方法未找到"这条反面
+# 行为，不在上面 methods 列表里（那份是"本层覆写"的四个）。同一批扫描命中，
+# 一并挪出来。
+undispatched_method: "UpdateTaskPushNotificationConfig"

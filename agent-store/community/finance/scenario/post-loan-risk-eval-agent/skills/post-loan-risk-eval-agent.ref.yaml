@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/post-loan-risk-eval-agent
+kind: workshop-skill
+name: post-loan-risk-eval-agent
+source:
+  path: community/finance/workshop/skills/post-loan-risk-eval-agent

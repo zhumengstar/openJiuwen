@@ -1,0 +1,7 @@
+{"sample_id":"fund-info-001","intent_name":"基金业务.咨询","content":"我想了解基金产品、申购规则和相关费用"}
+{"sample_id":"fund-info-002","intent_name":"基金业务.咨询","content":"这只基金的风险等级和历史表现怎么样"}
+{"sample_id":"fund-buy-001","intent_name":"基金业务.购买","content":"我想购买一只基金"}
+{"sample_id":"fund-buy-002","intent_name":"基金业务.购买","content":"帮我申购指数基金产品"}
+{"sample_id":"balance-001","intent_name":"账户业务.余额查询","content":"帮我查询账户余额还有多少钱"}
+{"sample_id":"domestic-transfer-001","intent_name":"资金业务.转账.境内转账","content":"我要给国内银行卡转账"}
+{"sample_id":"cross-border-transfer-001","intent_name":"资金业务.转账.跨境转账","content":"我要向境外银行账户汇款"}

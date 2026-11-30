@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+backend/data/tasks/
+backend/data/*.tmp
+*.pid
+logs/

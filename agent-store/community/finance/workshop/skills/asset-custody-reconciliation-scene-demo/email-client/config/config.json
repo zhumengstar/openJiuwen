@@ -1,0 +1,28 @@
+{
+  "imap": {
+    "host": "imap.126.com",
+    "port": 993,
+    "ssl": true,
+    "timeout": 30
+  },
+  "pop3": {
+    "host": "pop.126.com",
+    "port": 995,
+    "ssl": true,
+    "timeout": 30
+  },
+  "coremail": {
+    "base_url": "http://localhost:18082",
+    "timeout": 30
+  },
+  "output_dir": "./output",
+  "date_format": "%Y-%m-%d",
+  "search": {
+    "limit": 10000,
+    "has_attachment": true
+  },
+  "attachments": {
+    "auto_unzip": true,
+    "subdir": "attachments"
+  }
+}

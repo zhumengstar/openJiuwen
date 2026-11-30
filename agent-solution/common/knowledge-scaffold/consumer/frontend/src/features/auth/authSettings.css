@@ -1,0 +1,49 @@
+/* Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved. */
+.settings-password-form {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-password-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink, #1f2937);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-password-form input {
+  border: 1px solid var(--line, #d8dbe2);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #1f2937);
+}
+
+.settings-password-rules ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.settings-password-rules li {
+  display: flex;
+  gap: 7px;
+  color: var(--ink2, #667085);
+}
+
+.settings-password-rules li.is-met { color: var(--status-success-fg); }
+.settings-password-rules li.is-unmet { color: var(--status-error-fg); }
+.settings-password-server,
+.settings-auth-error {
+  border-radius: 8px;
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--status-error-fg) 38%, var(--border-default));
+  background: var(--status-error-bg);
+  color: var(--status-error-fg);
+  font-size: 13px;
+}

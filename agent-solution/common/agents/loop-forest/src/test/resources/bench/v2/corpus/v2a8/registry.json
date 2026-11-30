@@ -1,0 +1,112 @@
+{
+ "stations": {
+  "st-00": {
+   "stream_class": "primary"
+  },
+  "st-01": {
+   "stream_class": "primary"
+  },
+  "st-02": {
+   "stream_class": "primary"
+  },
+  "st-03": {
+   "stream_class": "primary"
+  },
+  "st-04": {
+   "stream_class": "primary"
+  },
+  "st-05": {
+   "stream_class": "primary"
+  },
+  "st-06": {
+   "stream_class": "primary"
+  },
+  "st-07": {
+   "stream_class": "primary"
+  },
+  "st-08": {
+   "stream_class": "primary"
+  },
+  "st-09": {
+   "stream_class": "primary"
+  },
+  "st-10": {
+   "stream_class": "primary"
+  },
+  "st-11": {
+   "stream_class": "primary"
+  },
+  "st-12": {
+   "stream_class": "secondary"
+  },
+  "st-13": {
+   "stream_class": "secondary"
+  },
+  "st-14": {
+   "stream_class": "secondary"
+  },
+  "st-15": {
+   "stream_class": "secondary"
+  },
+  "st-16": {
+   "stream_class": "secondary"
+  },
+  "st-17": {
+   "stream_class": "secondary"
+  },
+  "st-18": {
+   "stream_class": "secondary"
+  },
+  "st-19": {
+   "stream_class": "secondary"
+  },
+  "st-20": {
+   "stream_class": "secondary"
+  },
+  "st-21": {
+   "stream_class": "secondary"
+  },
+  "st-22": {
+   "stream_class": "secondary"
+  },
+  "st-23": {
+   "stream_class": "secondary"
+  },
+  "st-24": {
+   "stream_class": "tertiary"
+  },
+  "st-25": {
+   "stream_class": "tertiary"
+  },
+  "st-26": {
+   "stream_class": "tertiary"
+  },
+  "st-27": {
+   "stream_class": "tertiary"
+  },
+  "st-28": {
+   "stream_class": "tertiary"
+  },
+  "st-29": {
+   "stream_class": "tertiary"
+  },
+  "st-30": {
+   "stream_class": "tertiary"
+  },
+  "st-31": {
+   "stream_class": "tertiary"
+  },
+  "st-32": {
+   "stream_class": "tertiary"
+  },
+  "st-33": {
+   "stream_class": "tertiary"
+  },
+  "st-34": {
+   "stream_class": "tertiary"
+  },
+  "st-35": {
+   "stream_class": "tertiary"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "maintenance_ratio",
+    "level"
+  ],
+  "properties": {
+    "maintenance_ratio": {
+      "type": "number"
+    },
+    "level": {
+      "type": "string"
+    },
+    "script": {
+      "type": "string"
+    },
+    "actions": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

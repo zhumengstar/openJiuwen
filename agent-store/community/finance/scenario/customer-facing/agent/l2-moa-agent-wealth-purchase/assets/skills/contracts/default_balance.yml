@@ -1,0 +1,25 @@
+input:
+  type: object
+  properties:
+    action: {type: string, enum: [default_balance]}
+  required: [action]
+  additionalProperties: false
+
+result:
+  type: object
+  properties:
+    bank_card: {type: string, maxLength: 32}
+    balance: {type: string, maxLength: 32}
+    currency: {type: string, enum: [CNY]}
+    selection_version: {type: integer, minimum: 1}
+  required: [bank_card, balance, currency, selection_version]
+  additionalProperties: false
+
+summary:
+  type: object
+  properties:
+    card_tail: {type: string, minLength: 4, maxLength: 4}
+    balance: {type: string, maxLength: 32}
+    currency: {type: string, enum: [CNY]}
+  required: [card_tail, balance, currency]
+  additionalProperties: false

@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/ib-disclosure-assistant/roadshow-qa-draft
+kind: workshop-skill
+name: roadshow-qa-draft
+source:
+  path: community/finance/workshop/skills/ib-disclosure-assistant/roadshow-qa-draft

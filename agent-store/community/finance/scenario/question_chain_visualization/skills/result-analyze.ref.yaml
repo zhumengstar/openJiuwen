@@ -1,0 +1,4 @@
+kind: workshop-skill
+name: result-analyze
+source:
+  path: community/finance/workshop/skills/question-chain-visualization/result-analyze

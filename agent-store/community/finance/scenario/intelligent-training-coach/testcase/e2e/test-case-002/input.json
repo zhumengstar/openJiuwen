@@ -1,0 +1,23 @@
+{
+  "request": {
+    "customer_name": "E2E测试客户",
+    "stage": "约访",
+    "conversation_id": "e2e-conv-001",
+    "chat_data": [
+      {
+        "stage": "约访",
+        "saler": "您好，我是保险顾问。",
+        "customer": "你好",
+        "next_rule": "了解客户需求"
+      },
+      {
+        "stage": "约访",
+        "saler": "请问您对资产保全有需求吗？",
+        "customer": "有一些兴趣",
+        "next_rule": "介绍产品"
+      }
+    ],
+    "is_finished": false,
+    "is_incremental": false
+  }
+}

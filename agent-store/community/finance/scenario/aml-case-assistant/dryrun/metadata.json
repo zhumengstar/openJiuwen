@@ -1,0 +1,7 @@
+{
+  "name": "aml-case-assistant",
+  "title": "反洗钱案例研判助手",
+  "title_en": "aml-case-assistant",
+  "port": 8140,
+  "demo_mode": true
+}

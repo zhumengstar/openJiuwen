@@ -1,0 +1,453 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "${LOG_MAX_SIZE:-50m}"
+    max-file: "${LOG_MAX_FILE:-5}"
+
+services:
+  postgres:
+    build:
+      context: ../..
+      dockerfile: config/pg-zhparser.Dockerfile
+    image: ${POSTGRES_IMAGE:-deepanalyze-remote-postgres:local}
+    command:
+      - postgres
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-200}
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-deepanalyze}
+      POSTGRES_USER: ${PG_USER:-deepanalyze}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD must be set}
+      HUB_PG_DATABASE: ${HUB_PG_DATABASE:-deepanalyze_hub}
+      HUB_PG_USER: ${HUB_PG_USER:-deepanalyze_hub}
+      HUB_PG_PASSWORD: ${HUB_PG_PASSWORD:?HUB_PG_PASSWORD must be set}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init/01-create-hub-database.sh:/docker-entrypoint-initdb.d/01-create-hub-database.sh:ro
+    networks:
+      - deepanalyze-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+    logging: *logging
+    cpus: "${POSTGRES_CPUS:-2}"
+    mem_limit: "${POSTGRES_MEM:-4g}"
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+    volumes:
+      - redis-data:/data
+    networks:
+      - deepanalyze-internal
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    logging: *logging
+    cpus: "${REDIS_CPUS:-1}"
+    mem_limit: "${REDIS_MEM:-1g}"
+
+  deepanalyze:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.prod
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        PIP_INDEX: ${PIP_INDEX:-https://pypi.org/simple}
+        APT_MIRROR: ${APT_MIRROR:-}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+        INSTALL_PLAYWRIGHT_BROWSERS: ${INSTALL_PLAYWRIGHT_BROWSERS:-true}
+    image: ${DEEPANALYZE_IMAGE:-deepanalyze-remote:local}
+    ports:
+      - "${DEEPANALYZE_PORT:-21000}:21000"
+    environment:
+      NODE_ENV: production
+      DA_SCHEMA_MODE: verify
+      PORT: 21000
+      DATA_DIR: /app/data
+      DA_DATA_DIR: /app/data
+      DA_REMOTE_PROFILE: ${DA_REMOTE_PROFILE:-knowledge}
+      KNOWLEDGE_SERVICE_SECRET: ${KNOWLEDGE_SERVICE_SECRET:?required}
+      TOOL_PLATFORM_DELEGATION_SECRET: ${TOOL_PLATFORM_DELEGATION_SECRET:?required}
+      DA_WS_ALLOWED_ORIGINS: ${DA_WS_ALLOWED_ORIGINS:?required}
+      DEEPANALYZE_PLUGIN_ROOT: /app/data/plugins
+      DA_UPLOAD_MAX_MEDIA_MB: ${DA_UPLOAD_MAX_MEDIA_MB:-500}
+      KNOWLEDGE_ATTACHMENT_MAX_TOTAL_MB: ${KNOWLEDGE_ATTACHMENT_MAX_TOTAL_MB:-500}
+      AGENT_ENGINE_MODE: remote
+      AGENT_ENGINE_URL: http://agent:8192
+      AGENT_ENGINE_TIMEOUT: ${AGENT_ENGINE_TIMEOUT:-300000}
+      AGENT_ENGINE_SECRET: ${AGENT_ENGINE_SECRET:?AGENT_ENGINE_SECRET must be set}
+      KNOWLEDGE_SERVICE_URL: http://tool-knowledge:8082
+      TOOL_PLATFORM_URL: http://tool-main:8080
+      CRON_TENANT_IDS: ${CRON_TENANT_IDS:-default-user}
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE:-deepanalyze}
+      PG_USER: ${PG_USER:-deepanalyze}
+      PG_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD must be set}
+      PG_POOL_MAX: ${PG_POOL_MAX:-20}
+      EMBEDDING_HOST: ${EMBEDDING_HOST:-172.17.0.1}
+      EMBEDDING_SHARED_HOST: ${EMBEDDING_SHARED_HOST:-172.17.0.1}
+      EMBEDDING_PORT: ${EMBEDDING_PORT:-11435}
+      MINERU_HOST: mineru
+      MINERU_API_URL: http://mineru:8001
+      MINERU_SHARED_API_URL: ${MINERU_SHARED_API_URL:-http://mineru:8001}
+      MINERU_HEALTH_BASE_URL: http://mineru:8001
+      MINERU_HEALTH_TIMEOUT_MS: ${MINERU_HEALTH_TIMEOUT_MS:-180000}
+      DA_AUTH_MODE: ${DA_AUTH_MODE:-none}
+      DA_HUB_URL: ${DA_HUB_URL:-}
+      DA_HUB_WORKER_TOKEN: ${DA_HUB_WORKER_TOKEN:-}
+      DA_SERVER_URL: ${DA_SERVER_URL:-}
+      DA_WORKER_TOKEN: ${DA_WORKER_TOKEN:-}
+      DA_SSO_ALLOW_HTTP: ${DA_SSO_ALLOW_HTTP:-0}
+      TZ: UTC
+    volumes:
+      - deepanalyze-data:/app/data
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      agent:
+        condition: service_started
+      tool-main:
+        condition: service_started
+      tool-knowledge:
+        condition: service_started
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${DEEPANALYZE_CPUS:-2}"
+    mem_limit: "${DEEPANALYZE_MEM:-4g}"
+
+  agent:
+    build:
+      context: ${AGENT_SOURCE:-../../../../../agent-solution}/common/agents/deepanalyze-java
+      dockerfile: deploy/Dockerfile
+    image: ${AGENT_IMAGE:-deepanalyze-remote-agent:local}
+    # 以 root 运行：会话目录由 TS 后端（root）在共享卷里创建，镜像缺省的 da 用户写不进去
+    user: "0:0"
+    environment:
+      SERVER_PORT: 8192
+      LLM_API_KEY: ${LLM_API_KEY:?LLM_API_KEY must be set}
+      DA_MODEL_PROVIDER: ${DA_MODEL_PROVIDER:-openai}
+      DA_MODEL_BASE_URL: ${DA_MODEL_BASE_URL:?DA_MODEL_BASE_URL must be set}
+      DA_MODEL_NAME: ${DA_MODEL_NAME:?DA_MODEL_NAME must be set}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+      OPENJIUWEN_SERVICE_MIDDLEWARE_REDIS_DEFAULT_DATABASE: ${REDIS_DATABASE:-0}
+      DA_ENGINE_SECRET: ${DA_ENGINE_SECRET:?DA_ENGINE_SECRET must be set}
+      DEEPANALYZE_AUTH_ENABLED: "true"
+      DA_REMOTE_PROFILE: ${DA_REMOTE_PROFILE:-knowledge}
+      TOOL_PLATFORM_AGENT_DELEGATION_SECRET: ${TOOL_PLATFORM_AGENT_DELEGATION_SECRET:?required}
+      KNOWLEDGE_SERVICE_SECRET: ${KNOWLEDGE_SERVICE_SECRET:?required}
+      DA_PG_JDBC_URL: jdbc:postgresql://postgres:5432/${PG_DATABASE:-deepanalyze}
+      DA_PG_USER: ${PG_USER:-deepanalyze}
+      DA_PG_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD must be set}
+      DEEPANALYZE_DATA_PG_ENABLED: ${DEEPANALYZE_DATA_PG_ENABLED:-true}
+      # 与 TS 后端同一个数据目录：DATA_DIR=/app/data，会话工作区在 DATA_DIR/sessions，
+      # push_file 的下载文件、会话附件才能被 TS 后端取到
+      DA_DATA_DIR: /app/data
+      DA_WORKSPACE_ROOT: /app/data/sessions
+      DEEPANALYZE_PLUGINS_ROOT: /app/data/plugins
+      # 引擎按这两个地址挂载工具组服务、知识服务的工具（graph_build、web_search、reprocess_document 等），为空就不挂载
+      DA_TOOL_PLATFORM_URL: http://tool-main:8080
+      DA_KNOWLEDGE_SERVICE_URL: ${DA_KNOWLEDGE_SERVICE_URL:-http://tool-knowledge:8082}
+      OPENJIUWEN_SERVICE_A2A_REMOTE_INVOCATION_MAX_CONCURRENCY: ${AGENT_REMOTE_MAX_CONCURRENCY:-16}
+      OPENJIUWEN_SERVICE_A2A_REMOTE_INVOCATION_MAX_QUEUE_SIZE: ${AGENT_REMOTE_MAX_QUEUE_SIZE:-256}
+      OPENJIUWEN_SERVICE_A2A_REMOTE_INVOCATION_QUEUE_TIMEOUT_SECONDS: ${AGENT_REMOTE_QUEUE_TIMEOUT_SECONDS:-30}
+      DEEPANALYZE_COMPAT_MAX_CONCURRENT_TASKS: ${AGENT_COMPAT_MAX_CONCURRENT_TASKS:-64}
+      TZ: UTC
+    volumes:
+      - deepanalyze-data:/app/data
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${AGENT_CPUS:-4}"
+    mem_limit: "${AGENT_MEM:-8g}"
+
+  tool-main:
+    build:
+      # 工具组服务与知识服务的源码在 agent-solution 仓内，与 Java Agent 同一个提交
+      context: ${AGENT_SOURCE:-../../../../../agent-solution}/common/agents/deepanalyze-java/DeepAnalyze
+      dockerfile: deploy/main-service.Dockerfile
+      args:
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+    image: ${TOOL_MAIN_IMAGE:-deepanalyze-remote-tool-main:local}
+    environment:
+      DATA_DIR: /app/data
+      DA_DATA_DIR: /app/data
+      TOOL_PLATFORM_BIND_HOST: 0.0.0.0
+      TOOL_PLATFORM_PORT: 8080
+      TOOL_PLATFORM_DELEGATION_SECRET: ${TOOL_PLATFORM_DELEGATION_SECRET:?required}
+      TOOL_PLATFORM_AGENT_DELEGATION_SECRET: ${TOOL_PLATFORM_AGENT_DELEGATION_SECRET:?required}
+      KNOWLEDGE_SERVICE_SECRET: ${KNOWLEDGE_SERVICE_SECRET:?required}
+      TOOL_PLATFORM_CRON_TICKER: ${TOOL_PLATFORM_CRON_TICKER:-on}
+      TOOL_PLATFORM_LOG_LEVEL: ${TOOL_PLATFORM_LOG_LEVEL:-info}
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE:-deepanalyze}
+      PG_USER: ${PG_USER:-deepanalyze}
+      PG_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD must be set}
+      DA_AUTH_MODE: ${DA_AUTH_MODE:-none}
+      DA_AUTH_DIR: /app/data/auth
+      DA_HUB_URL: ${DA_HUB_URL:-}
+      SEARCH_BACKEND: ${SEARCH_BACKEND:-}
+      SEARXNG_URL: ${SEARXNG_URL:-}
+      SERPER_API_KEY: ${SERPER_API_KEY:-}
+      SEMANTIC_SCHOLAR_API_KEY: ${SEMANTIC_SCHOLAR_API_KEY:-}
+      DOCLING_BACKEND_URL: ${DOCLING_BACKEND_URL:-}
+      DOCLING_BACKEND_API_KEY: ${DOCLING_BACKEND_API_KEY:-}
+      # 库里没有 mineru_config 时用这两项；install.sh 按是否部署 MinerU 设置，缺省不启用（文档不外发）
+      MINERU_ENABLED: ${MINERU_ENABLED:-false}
+      MINERU_API_URL: ${MINERU_API_URL:-http://mineru:8001}
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+      TZ: UTC
+    volumes:
+      - deepanalyze-data:/app/data
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${TOOL_MAIN_CPUS:-1}"
+    mem_limit: "${TOOL_MAIN_MEM:-1g}"
+
+  tool-knowledge:
+    build:
+      context: ${AGENT_SOURCE:-../../../../../agent-solution}/common/agents/deepanalyze-java/DeepAnalyze
+      dockerfile: deploy/knowledge-service.Dockerfile
+      args:
+        # 空值取 knowledge-service.Dockerfile 的缺省镜像源；走官方源时显式填官方地址
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-http://mirrors.huaweicloud.com}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple}
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://mirror.sjtu.edu.cn/pytorch-wheels/cpu}
+        INSTALL_PADDLEOCR: ${INSTALL_PADDLEOCR:-1}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+    image: ${TOOL_KNOWLEDGE_IMAGE:-deepanalyze-remote-tool-knowledge:local}
+    environment:
+      DATA_DIR: /app/data
+      DA_DATA_DIR: /app/data
+      TOOL_PLATFORM_BIND_HOST: 0.0.0.0
+      TOOL_PLATFORM_PORT: 8082
+      KNOWLEDGE_SERVICE_SECRET: ${KNOWLEDGE_SERVICE_SECRET:?required}
+      DA_UPLOAD_MAX_MEDIA_MB: ${DA_UPLOAD_MAX_MEDIA_MB:-500}
+      KNOWLEDGE_ATTACHMENT_MAX_TOTAL_MB: ${KNOWLEDGE_ATTACHMENT_MAX_TOTAL_MB:-500}
+      KNOWLEDGE_EMBEDDING_TIMEOUT_MS: ${KNOWLEDGE_EMBEDDING_TIMEOUT_MS:-120000}
+      TOOL_PLATFORM_LOG_LEVEL: ${TOOL_PLATFORM_LOG_LEVEL:-info}
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE:-deepanalyze}
+      PG_USER: ${PG_USER:-deepanalyze}
+      PG_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD must be set}
+      DA_AUTH_MODE: ${DA_AUTH_MODE:-none}
+      DA_AUTH_DIR: /app/data/auth
+      DA_HUB_URL: ${DA_HUB_URL:-}
+      KNOWLEDGE_QUEUE_CONCURRENCY: ${KNOWLEDGE_QUEUE_CONCURRENCY:-5}
+      KNOWLEDGE_QUEUE_RECOVERY: ${KNOWLEDGE_QUEUE_RECOVERY:-on}
+      KNOWLEDGE_LOCAL_WHISPER: ${KNOWLEDGE_LOCAL_WHISPER:-on}
+      KNOWLEDGE_ENTITY_EXTRACTION: ${KNOWLEDGE_ENTITY_EXTRACTION:-off}
+      # Ingestion tuning (tool platform knowledge service; empty = the service default)
+      KNOWLEDGE_EMBEDDING_MAX_INPUT_CHARS: ${KNOWLEDGE_EMBEDDING_MAX_INPUT_CHARS:-}
+      KNOWLEDGE_MINERU_MAX_INFLIGHT: ${KNOWLEDGE_MINERU_MAX_INFLIGHT:-}
+      KNOWLEDGE_MINERU_SEGMENT_PAGES: ${KNOWLEDGE_MINERU_SEGMENT_PAGES:-}
+      KNOWLEDGE_MINERU_INLINE_IMAGES: ${KNOWLEDGE_MINERU_INLINE_IMAGES:-}
+      KNOWLEDGE_PDF_TEXT_PAGES: ${KNOWLEDGE_PDF_TEXT_PAGES:-}
+      JOB_TIMEOUT_MS: ${JOB_TIMEOUT_MS:-}
+      JOB_TIMEOUT_PDF_MS: ${JOB_TIMEOUT_PDF_MS:-}
+      DOCLING_BACKEND_URL: ${DOCLING_BACKEND_URL:-}
+      DOCLING_BACKEND_API_KEY: ${DOCLING_BACKEND_API_KEY:-}
+      MINERU_VLM_SERVER_URL: ${MINERU_VLM_SERVER_URL:-}
+      MINERU_ENABLED: ${MINERU_ENABLED:-false}
+      MINERU_API_URL: ${MINERU_API_URL:-http://mineru:8001}
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+      TZ: UTC
+    volumes:
+      - deepanalyze-data:/app/data
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${TOOL_KNOWLEDGE_CPUS:-4}"
+    mem_limit: "${TOOL_KNOWLEDGE_MEM:-12g}"
+
+  mineru:
+    profiles:
+      - mineru
+    build:
+      context: ../../mineru-service
+      dockerfile: Dockerfile
+      args:
+        DEVICE: ${MINERU_DEVICE:-cpu}
+        BASE_IMAGE: ${MINERU_BASE_IMAGE:-python:3.11-slim}
+    image: ${MINERU_IMAGE:-da/mineru:3.4.5-cpu}
+    volumes:
+      - ./data/models:/app/models:ro
+      - mineru-cache:/root/.cache
+      - /usr/local/Ascend:/usr/local/Ascend:ro
+    environment:
+      PORT: 8001
+      MINERU_MODEL_SOURCE: ${MINERU_MODEL_SOURCE:-auto}
+      MINERU_DEVICE_MODE: ${MINERU_DEVICE:-cpu}
+      MINERU_MODELS_DIR: /app/models
+      # Workers behind mineru-router: cards come from install.sh (MINERU_NPU_DEVICES), CPU workers from here
+      MINERU_DEVICES: ${MINERU_DEVICES:-}
+      MINERU_CPU_WORKERS: ${MINERU_CPU_WORKERS:-1}
+      MINERU_WORKER_CONCURRENCY: ${MINERU_WORKER_CONCURRENCY:-}
+    networks:
+      - deepanalyze-internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    restart: unless-stopped
+    logging: *logging
+    cpus: "${MINERU_CPUS:-4}"
+    mem_limit: "${MINERU_MEM:-8g}"
+    shm_size: "${MINERU_SHM_SIZE:-2g}"
+
+  searxng:
+    profiles:
+      - searxng
+    image: ${SEARXNG_IMAGE:-searxng/searxng:2026.10.19-81371861f}
+    environment:
+      # install.sh 自动生成
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-}
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1}
+      TZ: UTC
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${SEARXNG_CPUS:-1}"
+    mem_limit: "${SEARXNG_MEM:-1g}"
+
+  hub:
+    profiles:
+      - hub
+    build:
+      context: ../../../deepanalyze-hub
+      dockerfile: Dockerfile.prod
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        APT_MIRROR: ${APT_MIRROR:-}
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,redis,agent,tool-main,tool-knowledge,mineru,hub,searxng}
+    image: ${HUB_IMAGE:-deepanalyze-remote-hub:local}
+    ports:
+      - "${HUB_PORT:-22000}:22000"
+    environment:
+      NODE_ENV: production
+      PORT: 22000
+      DATA_DIR: /app/data
+      DA_DATA_DIR: /app/data
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${HUB_PG_DATABASE:-deepanalyze_hub}
+      PG_USER: ${HUB_PG_USER:-deepanalyze_hub}
+      PG_PASSWORD: ${HUB_PG_PASSWORD:?HUB_PG_PASSWORD must be set}
+      PG_POOL_SIZE: ${HUB_PG_POOL_SIZE:-10}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET must be set}
+      HUB_DATA_KEY: ${HUB_DATA_KEY:?HUB_DATA_KEY must be set}
+      HUB_EXTERNAL_URL: ${HUB_EXTERNAL_URL:-http://localhost:22000}
+      HUB_MODEL_REPO_DIR: /app/data/model-repo
+      HUB_BUNDLE_IMAGES_DIR: /app/data/bundle/images
+      HUB_BUNDLE_DIR: /app/data/bundle
+      HUB_BACKUP_DIR: /app/data/backups
+      TZ: UTC
+    volumes:
+      - hub-data:/app/data
+    networks:
+      - deepanalyze-edge
+      - deepanalyze-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cpus: "${HUB_CPUS:-1}"
+    mem_limit: "${HUB_MEM:-2g}"
+
+networks:
+  deepanalyze-edge:
+    driver: bridge
+  deepanalyze-internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  deepanalyze-data:
+    name: ${DATA_VOLUME_NAME:-deepanalyze-remote-data}
+  postgres-data:
+    name: ${POSTGRES_VOLUME_NAME:-deepanalyze-remote-pgdata}
+  redis-data:
+    name: ${REDIS_VOLUME_NAME:-deepanalyze-remote-redis}
+  hub-data:
+    name: ${HUB_VOLUME_NAME:-deepanalyze-remote-hubdata}
+  mineru-cache:
+    name: ${MINERU_CACHE_VOLUME_NAME:-deepanalyze-remote-mineru-cache}

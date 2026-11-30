@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "strong_intent_threshold": 0.8,
+  "max_consecutive_unmatched": 2,
+  "data_marker": "synthetic",
+  "intents": [
+    {
+      "intent_id": "INT-COMPLAINT",
+      "priority": 20,
+      "action": "handle_complaint",
+      "cluster_id": "CL-COMPLAINT",
+      "profile_tag": "complaining",
+      "patterns": [
+        {"pattern": "投诉", "confidence": 0.9},
+        {"pattern": "别老打电话", "confidence": 0.85},
+        {"pattern": "烦死", "confidence": 0.8}
+      ]
+    },
+    {
+      "intent_id": "INT-REPAY-PROMISE",
+      "priority": 10,
+      "action": "remind",
+      "cluster_id": "CL-REMINDER",
+      "profile_tag": "cooperative",
+      "patterns": [
+        {"pattern": "周五之前还", "confidence": 0.9, "evidence": "承诺还款时间"},
+        {"pattern": "还上", "confidence": 0.85, "evidence": "还款表达"},
+        {"pattern": "把钱处理", "confidence": 0.8, "evidence": "还款表达"}
+      ]
+    },
+    {
+      "intent_id": "INT-FINANCIAL-HARDSHIP",
+      "priority": 5,
+      "action": "clarify",
+      "cluster_id": "CL-CLARIFY",
+      "profile_tag": "hardship",
+      "patterns": [
+        {"pattern": "没钱", "confidence": 0.7},
+        {"pattern": "还不上", "confidence": 0.7},
+        {"pattern": "困难", "confidence": 0.6}
+      ]
+    },
+    {
+      "intent_id": "INT-DEFER",
+      "priority": 5,
+      "action": "clarify",
+      "cluster_id": "CL-CLARIFY",
+      "profile_tag": "deferring",
+      "patterns": [
+        {"pattern": "再说吧", "confidence": 0.7},
+        {"pattern": "过段时间", "confidence": 0.65}
+      ]
+    }
+  ]
+}

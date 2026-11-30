@@ -1,0 +1,9 @@
+# 应用配置
+app:
+  name: 金融AI应用风险治理平台
+  subtitle: 基于五维风险评估框架的AI应用风险分类分级与监管报送
+  version: "1.0"
+
+host: __YOUR_HOST_IP__
+port: __YOUR_PORT_NUMBER__
+debug: false

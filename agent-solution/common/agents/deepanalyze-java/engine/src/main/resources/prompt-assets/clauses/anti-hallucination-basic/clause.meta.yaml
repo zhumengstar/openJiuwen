@@ -1,0 +1,11 @@
+asset-version: "1.0.0"
+injection-target: "system-prompt"
+enable-flag: "deepanalyze.prompt-assembly.system-prompt.enabled"
+base-core-template-version: "not-applicable"
+base-core-template-not-applicable-reason: "system prompt has no core template base; clause migrated from DA anti-hallucination.ts"
+strength: "hard"
+dual-ecology-reviewed: "passed 2026-09-18: migrated from DA anti-hallucination.ts verbatim (date as {{current_date}} placeholder, injected by assembly layer at assembly time); standard skill-file terminology only."
+presence-markers:
+  - "零幻觉底线"
+  - "输出前自校验"
+  - "禁止使用模型自身记忆补充事实"

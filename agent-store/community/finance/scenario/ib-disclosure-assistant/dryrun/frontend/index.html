@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>投行信息披露助手</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="layout-ib">
+  <aside class="navrail">
+    <div class="logo">IBD</div>
+    <h2>投行信息披露助手</h2>
+    <p id="healthMeta" class="meta-line"></p>
+    <h3>能力</h3>
+    <ul id="skillList"></ul>
+    <h3>快捷</h3>
+    <button type="button" class="nav-q" data-q="请交叉核验招股书与年报中关于客户集中度口径是否一致。">口径核验</button>
+    <button type="button" class="nav-q" data-q="审阅招股书风险因素章节是否存在明显缺漏。">招股书缺漏</button>
+  </aside>
+  <section class="work">
+    <div id="messages" class="messages"></div>
+    <div class="composer-card">
+      <div id="attachBar" class="attach-bar" hidden></div>
+      <textarea id="input" rows="2" placeholder="描述披露核验任务…"></textarea>
+      <button type="button" class="send" id="btnSend">发送</button>
+    </div>
+  </section>
+  <aside class="dock">
+    <h3>工作底稿</h3>
+    <div id="dropZone" class="drop">将招股书 / 反馈意见 / 路演材料拖入此处<br/><small>支持批量 · txt/md/pdf/docx</small></div>
+    <button type="button" class="ghost" id="btnAttach">选择文件</button>
+    <input id="fileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.pdf,.docx,.log" />
+  </aside>
+  <script src="/static/app.js"></script>
+</body>
+</html>

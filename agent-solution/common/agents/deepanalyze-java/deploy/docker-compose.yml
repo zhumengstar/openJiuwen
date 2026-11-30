@@ -1,0 +1,73 @@
+# deepanalyze-java 与 DA 前端（remote 模式）、平台仓一起部署时的引擎容器，三方都跑在容器里。用法见同目录 README.md。
+#
+# 三方怎么接（按容器名互访，不经宿主端口）：
+#   - 网络 da-platform-shared：前端 docker-compose.remote.yml 与平台仓 compose 建的内部网络。引擎接入后
+#     按 tool-platform-main / tool-platform-knowledge 调平台（22 个服务化工具），按 da-postgres 连库；
+#     前端后端按 da-engine 访问引擎。
+#   - 数据卷（缺省 da-data，由前端建）：挂到 /app/data。DA_DATA_DIR=/app/data 就是前端后端的 DATA_DIR，
+#     工作区 DA_WORKSPACE_ROOT=/app/data/sessions 就是前端后端的 DATA_DIR/sessions，push_file 的下载链接、
+#     会话附件才对得上；平台用 --backend 对接前端后端时挂的也是这个卷。
+#
+# 部署顺序：前端（建库、数据卷、网络）→ 平台（bash deploy/platform.sh --backend da-backend）→ 本文件。
+# 前置：jar 已打好（engine/target/deepanalyze-engine-*-exec.jar，见 README）。
+# 口令、模型 Key、模型地址只经命令行环境传入，然后在仓根执行：
+#   export PG_PASSWORD=<与前端同一个库口令> LLM_API_KEY=<模型接入密钥>
+#   export DA_MODEL_BASE_URL=https://<模型端点>/v1 DA_MODEL_NAME=<模型名>
+#   docker compose -f common/agents/deepanalyze-java/deploy/docker-compose.yml up -d --build
+#   curl -s http://127.0.0.1:8192/ready     # toolServices 两项为 up、dataDir 为 up 即接好了
+#
+# 与 deploy-dev/ 手册的差别：不部署 Redis 和 jiuwenbox 沙箱（command 前两项），文件与命令类工具都在引擎容器里执行；
+# 引擎端口只发布到宿主回环地址，没开服务间认证（对外暴露前按 deploy-dev 手册开启）。
+name: da-engine
+
+services:
+  da-engine:
+    container_name: da-engine
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    image: deepanalyze-java:latest
+    # 以 root 运行：会话目录由前端后端（root）建，镜像缺省的 da 用户写不进共享卷
+    user: "0:0"
+    ports:
+      - "127.0.0.1:${DA_ENGINE_PUBLISH_PORT:-8192}:8192"
+    environment:
+      DA_MODEL_PROVIDER: ${DA_MODEL_PROVIDER:-openai}
+      DA_MODEL_BASE_URL: ${DA_MODEL_BASE_URL:?先 export DA_MODEL_BASE_URL（带 /v1）}
+      DA_MODEL_NAME: ${DA_MODEL_NAME:?先 export DA_MODEL_NAME}
+      LLM_API_KEY: ${LLM_API_KEY:?先 export LLM_API_KEY}
+      # 服务化工具：工具组服务 20 个；知识服务 reprocess_document。没配时引擎照样能起，但模型少了这些工具
+      DA_TOOL_PLATFORM_URL: ${DA_TOOL_PLATFORM_URL:-http://tool-platform-main:8080}
+      DA_KNOWLEDGE_SERVICE_URL: ${DA_KNOWLEDGE_SERVICE_URL:-http://tool-platform-knowledge:8082}
+      # 与前端后端同一个数据目录（见文件头）
+      DA_WORKSPACE_ROOT: /app/data/sessions
+      DA_DATA_DIR: /app/data
+      # 共享库：会话记忆、执行记录、技能列表
+      DA_PG_JDBC_URL: ${DA_PG_JDBC_URL:-jdbc:postgresql://da-postgres:5432/deepanalyze}
+      DA_PG_USER: ${DA_PG_USER:-deepanalyze}
+      DA_PG_PASSWORD: ${PG_PASSWORD:?先 export PG_PASSWORD}
+      # 与前端后端、平台两个服务保持同一个时区，否则定时作业整体偏移
+      TZ: ${TZ:-Asia/Shanghai}
+    command:
+      # 不部署 Redis、jiuwenbox 沙箱时这两项必须加（沙箱开关缺省已关，这里显式写明）
+      - --openjiuwen.service.middleware.checkpointer.type=in_memory
+      - --openjiuwen.service.external.sandbox.enabled=false
+      - --deepanalyze.workflow.enabled=true
+      - --deepanalyze.data.pg.enabled=true
+    volumes:
+      - da-data:/app/data
+    networks: [default, platform-shared]
+    restart: unless-stopped
+
+volumes:
+  da-data:
+    name: ${DA_DATA_VOLUME:-da-data}
+    external: true
+
+networks:
+  # 前端或平台部署时建好的内部网络（与它们的 compose 同一个名字）；引擎总在前端之后部署，按 external 接入
+  platform-shared:
+    name: "da-platform-shared"
+    external: true

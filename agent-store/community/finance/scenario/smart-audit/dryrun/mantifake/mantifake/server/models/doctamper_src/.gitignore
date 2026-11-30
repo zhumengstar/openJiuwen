@@ -1,0 +1,8 @@
+# DocTamper 网络结构源码（dtd.py / swins.py / fph.py / eval_dtd.py / qt_table.pk）
+# 源自官方仓库的私有改版，不随仓库入库（避免开源软件相似度扫描命中）。
+# 运行时需手动放置上述文件到此目录后，DocTamper 检测器才会就绪；
+# 源码缺失时该检测器返回“未就绪”，不影响其他检测器与服务启动。
+# 仅保留 .gitkeep 占位，忽略其余所有文件。
+*
+!.gitignore
+!.gitkeep

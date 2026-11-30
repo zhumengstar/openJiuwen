@@ -1,0 +1,6 @@
+{
+  "team": "乃龙",
+  "name": "career-strategy",
+  "mode": "agent",
+  "instruction": "单局制：先检查系统提示、台账与现有会话；确认确实没有会话时才允许调用一次 new_game；已经拿到 session_id 之后绝不重开。\n每轮固定顺序：observe -> 按 skills/career-strategy/SKILL.md 的协议判定决策类型 -> 一次 take_action。\n台账写在本技能目录下的 state/ledger.md（相对 SKILL.md 所在目录），目录不存在就先创建；文件写不进去时退化为把摘要写进 notes。台账不必每轮写：每季度末必写一次，另外在晋升或未晋升、拿到绩效结果、风险档位变化、状态创新低、以及收到“继续游戏”类提示时立即写。\n明牌行动（季度体力分配与季度主行动）必须依据 observe 返回的 energy_cost 与 status_updates 决策，不要凭记忆。\n只有主 Agent 执行 take_action；派出去的子代理只做只读分析。\n红线优先：出现明确的警告信号时先止损，再谈晋升。\n游戏结束信号出现后，输出完整 ending_score，然后输出 DONE 并停止调用工具。"
+}

@@ -1,0 +1,23 @@
+# D5：同时开启总开关 + auth + tls(mTLS)，验证双向 TLS 与鉴权组合生效
+# 证书由 scripts/generate-tls-material.ps1 生成到 ./tls/
+#  - key-store:    服务端自身身份证书（server.p12）
+#  - trust-store:  服务端信任库，导入客户端证书（server-trust.p12，由脚本生成）
+server:
+  port: ${EDPA_TLS_SERVER_PORT:8443}
+
+openjiuwen:
+  service:
+    security:
+      enabled: true
+      auth:
+        enabled: true
+      tls:
+        enabled: true
+        client-auth: need           # need = mTLS（强制校验客户端证书）
+        key-store: file:./tls/server.p12
+        key-store-password: demo-tls-pass
+        key-store-type: PKCS12
+        trust-store: file:./tls/server-trust.p12
+        trust-store-password: demo-tls-pass
+        trust-store-type: PKCS12
+        certificate-expiry-policy: warn

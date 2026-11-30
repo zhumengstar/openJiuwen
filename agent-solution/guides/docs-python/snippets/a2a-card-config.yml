@@ -1,0 +1,10 @@
+openjiuwen:
+  service:
+    a2a_access:
+      description: Contract test agent
+      public_url: http://127.0.0.1:8080
+      capabilities:
+        streaming: true
+      skills: []
+    a2a:
+      push_notifications: false

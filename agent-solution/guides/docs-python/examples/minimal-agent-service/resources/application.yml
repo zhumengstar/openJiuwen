@@ -1,0 +1,24 @@
+runtime:
+  server:
+    host: 127.0.0.1
+    port: 18091
+  model:
+    name: gpt-4o-mini
+    provider: openai
+
+openjiuwen:
+  service:
+    a2a_access:
+      description: "文本分析 Agent"
+      version: "1.0.0"
+      capabilities:
+        streaming: true
+      skills:
+        - id: analyze_text
+          name: analyze_text
+          description: "分析文本并按需调用统计工具"
+          tags: ["react", "text"]
+      default_input_modes: ["text"]
+      default_output_modes: ["text"]
+    lifecycle:
+      shutdown_timeout_s: 30

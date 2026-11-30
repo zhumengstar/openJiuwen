@@ -1,0 +1,36 @@
+version: '3.3'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: onto-agent-frontend:${TAG:-latest}
+    container_name: onto-agent-frontend-${TAG:-latest}
+    restart: unless-stopped
+    security_opt:
+      - seccomp=unconfined
+    ports:
+      - "${FRONTEND_PORT:-8888}:80"
+    volumes:
+      - ./logs/nginx:/var/log/nginx
+      - ../deploy/tls:/etc/nginx/tls:ro
+    environment:
+      - NGINX_BACKEND_UPSTREAM=${NGINX_BACKEND_UPSTREAM:-http://localhost:5055}
+      - NGINX_TYPEDB_UPSTREAM=${NGINX_TYPEDB_UPSTREAM:-http://localhost:9991}
+      - NGINX_TLS_ENABLED=${FRONTEND_TLS_ENABLED:-false}
+      - NGINX_HTTPS_PORT=${FRONTEND_HTTPS_PORT:-443}
+      - NGINX_TLS_CERT_FILE=${FRONTEND_TLS_CERT_FILE:-server.crt}
+      - NGINX_TLS_KEY_FILE=${FRONTEND_TLS_KEY_FILE:-server.key}
+      - NGINX_HTTP_REDIRECT_TO_HTTPS=${FRONTEND_HTTP_REDIRECT_TO_HTTPS:-false}
+      - NGINX_X_FRAME_OPTIONS_ENABLED=${FRONTEND_X_FRAME_OPTIONS_ENABLED:-false}
+      - NGINX_X_FRAME_OPTIONS_VALUE=${FRONTEND_X_FRAME_OPTIONS_VALUE:-DENY}
+      - NGINX_X_XSS_PROTECTION_ENABLED=${FRONTEND_X_XSS_PROTECTION_ENABLED:-false}
+      - NGINX_X_XSS_PROTECTION_VALUE=${FRONTEND_X_XSS_PROTECTION_VALUE:-1; mode=block}
+      - NGINX_HSTS_ENABLED=${FRONTEND_HSTS_ENABLED:-false}
+      - NGINX_HSTS_MAX_AGE=${FRONTEND_HSTS_MAX_AGE:-16070400}
+    healthcheck:
+      test: ["CMD-SHELL", "if [ \"$$NGINX_TLS_ENABLED\" = \"true\" ]; then wget --no-check-certificate --quiet --tries=1 --spider https://127.0.0.1:443; else wget --quiet --tries=1 --spider http://127.0.0.1:80; fi"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

@@ -1,0 +1,792 @@
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { Typography, Button, IconButton, CircularProgress, MenuItem, Select, SelectChangeEvent, Chip } from '@mui/material'
+import { X, Search } from 'lucide-react'
+import { PluginService, PluginInfo, PluginApiInfo, PluginApiMethod } from '@test-agentstudio/api-client'
+import { getDefaultSpaceId } from '../../../../../src/utils/spaceUtils'
+import { dragStateManager } from '../../utils/drag-state-manager'
+import { useTranslation } from '../../i18n'
+
+type SelectedPluginInfo = PluginInfo & {
+  selectedVersion?: string
+  selectedTools?: PluginApiInfo[]
+}
+
+interface PluginSelectorProps {
+  open: boolean
+  onClose: () => void
+  onConfirm: (selectedPlugins: SelectedPluginInfo[]) => void
+  initialSelected?: string[]
+  /**
+   * 是否允许一次选择多个插件/工具
+   * @default false
+   */
+  allowDuplicate?: boolean
+  /**
+   * 是否允许按整个插件选择（等价于选择当前版本下的全部工具）
+   * @default false
+   */
+  allowSelectWholePlugin?: boolean
+}
+
+interface PluginVersion {
+  plugin_version: string
+  published_at?: string
+  description?: string
+}
+
+const PluginSelector: React.FC<PluginSelectorProps> = ({ open, onClose, onConfirm, allowDuplicate = false, allowSelectWholePlugin = false }) => {
+  const { t } = useTranslation()
+  const [pluginList, setPluginList] = useState<PluginInfo[]>([])
+  const [pluginLoading, setPluginLoading] = useState(false)
+
+  // 搜索相关状态
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState<string>('')
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  // 版本相关状态
+  const [pluginVersions, setPluginVersions] = useState<Map<string, PluginVersion[]>>(new Map())
+  const [selectedVersions, setSelectedVersions] = useState<Map<string, string>>(new Map())
+  const [loadingVersions, setLoadingVersions] = useState<Set<string>>(new Set())
+
+  // 工具相关状态
+  const [pluginTools, setPluginTools] = useState<Map<string, PluginApiInfo[]>>(new Map())
+  const [loadingTools, setLoadingTools] = useState<Set<string>>(new Set())
+  const [selectedTools, setSelectedTools] = useState<Map<string, Set<string>>>(new Map()) // pluginId-version -> toolIds
+  const [selectedPlugins, setSelectedPlugins] = useState<Set<string>>(new Set())
+
+  // 防抖处理搜索词
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+    }
+
+    debounceTimerRef.current = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+    }, 300) // 300ms防抖延迟
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [searchTerm])
+
+  // 根据搜索词过滤插件列表
+  const filteredPluginList = useMemo(() => {
+    if (!debouncedSearchTerm.trim()) {
+      return pluginList
+    }
+    const searchLower = debouncedSearchTerm.toLowerCase().trim()
+    return pluginList.filter(plugin => {
+      const name = (plugin.name || '').toLowerCase()
+      const desc = (plugin.desc || '').toLowerCase()
+      const pluginId = plugin.plugin_id.toLowerCase()
+      return name.includes(searchLower) || desc.includes(searchLower) || pluginId.includes(searchLower)
+    })
+  }, [pluginList, debouncedSearchTerm])
+
+  // 通知拖拽状态管理器模态框状态变化
+  useEffect(() => {
+    if (open) {
+      dragStateManager.openModal()
+    } else {
+      dragStateManager.closeModal()
+    }
+
+    return () => {
+      if (open) {
+        dragStateManager.closeModal()
+      }
+    }
+  }, [open])
+
+  const loadPlugins = useCallback(async () => {
+    setPluginLoading(true)
+    try {
+      const spaceId = getDefaultSpaceId()
+      if (!spaceId) {
+        setPluginList([])
+        return
+      }
+
+      const response = await PluginService.getPluginList({
+        space_id: spaceId,
+        page: 1,
+        size: 100,
+      })
+
+      if (response.code === 200 && Array.isArray(response.data?.plugin_infos)) {
+        setPluginList(response.data.plugin_infos)
+      } else {
+        setPluginList([])
+      }
+    } catch (error) {
+      console.error('Failed to load plugins:', error)
+      setPluginList([])
+    } finally {
+      setPluginLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (open) {
+      loadPlugins()
+      setSearchTerm('') // 打开时清空搜索词
+      setDebouncedSearchTerm('')
+    }
+
+    return () => {
+      // Cleanup: Clear any pending timeouts or intervals
+      setLoadingVersions(new Set())
+      setLoadingTools(new Set())
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+    }
+  }, [open, loadPlugins])
+
+  // 加载插件版本列表
+  const loadPluginVersions = useCallback(async (pluginId: string) => {
+    const spaceId = getDefaultSpaceId()
+    if (!spaceId || loadingVersions.has(pluginId)) {
+      return
+    }
+
+    setLoadingVersions(prev => new Set(prev).add(pluginId))
+
+    try {
+      const response = await PluginService.getPluginPublishList({
+        space_id: spaceId,
+        plugin_id: pluginId,
+      })
+
+      let versions: PluginVersion[] = []
+
+      if (response.code === 200 && Array.isArray(response.data?.plugin_infos)) {
+        versions = response.data.plugin_infos.map((publish: any) => ({
+          plugin_version: publish.plugin_version,
+          published_at: publish.published_at,
+          description: publish.description,
+        }))
+      }
+
+      // 添加 draft 版本到最后
+      versions.push({
+        plugin_version: 'draft',
+        description: t('workflowCanvas.pluginSelector.draftVersion'),
+      })
+
+      setPluginVersions(prev => new Map(prev).set(pluginId, versions))
+
+      // 如果还没有选择版本，默认选择最新版本（非draft的第一个版本，或者draft）
+      if (!selectedVersions.has(pluginId) && versions.length > 0) {
+        const defaultVersion = versions.length > 1 ? versions[0].plugin_version : 'draft'
+        setSelectedVersions(prev => new Map(prev).set(pluginId, defaultVersion))
+
+        loadPluginTools(pluginId, defaultVersion)
+      }
+    } catch (error) {
+      console.error(`Failed to load versions for plugin ${pluginId}:`, error)
+      // 即使加载失败，也添加 draft 版本
+      const draftVersions = [
+        {
+          plugin_version: 'draft',
+          description: t('workflowCanvas.pluginSelector.draftVersion'),
+        },
+      ]
+
+      setPluginVersions(prev => new Map(prev).set(pluginId, draftVersions))
+
+      // 如果还没有选择版本，默认选择draft版本并加载工具列表
+      if (!selectedVersions.has(pluginId)) {
+        setSelectedVersions(prev => new Map(prev).set(pluginId, 'draft'))
+
+        loadPluginTools(pluginId, 'draft')
+      }
+    } finally {
+      setLoadingVersions(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(pluginId)
+        return newSet
+      })
+    }
+  }, [loadingVersions, pluginList, selectedVersions, t])
+
+  useEffect(() => {
+    if (!open || pluginList.length === 0) return
+
+    pluginList.forEach(plugin => {
+      if (!selectedVersions.has(plugin.plugin_id) && !loadingVersions.has(plugin.plugin_id)) {
+        loadPluginVersions(plugin.plugin_id)
+      }
+    })
+  }, [open, pluginList, selectedVersions, loadingVersions, loadPluginVersions])
+
+  // 处理版本选择变化
+  const handleVersionChange = (pluginId: string, version: string) => {
+    setSelectedVersions(prev => new Map(prev).set(pluginId, version))
+    setSelectedTools(prev => {
+      const next = new Map(prev)
+      Array.from(next.keys()).forEach(key => {
+        if (key.startsWith(`${pluginId}-`)) {
+          next.delete(key)
+        }
+      })
+      return next
+    })
+
+    // 每次点击具体版本的时候都会调用对应的接口
+    // 点插件版本时，都调用一次publish_get，点draft的时候，都调用一次list_api
+    loadPluginTools(pluginId, version)
+  }
+
+  // 加载插件工具列表
+  const loadPluginTools = async (pluginId: string, version: string) => {
+    const spaceId = getDefaultSpaceId()
+    if (!spaceId) {
+      return
+    }
+
+    // 每次都重新加载，不使用缓存，确保获取最新数据
+    const toolsKey = `${pluginId}-${version}`
+    setLoadingTools(prev => new Set(prev).add(toolsKey))
+
+    try {
+      let tools: PluginApiInfo[] = []
+
+      if (version === 'draft') {
+        // Draft resolves against the local editable plugin record; published versions resolve against publish snapshots.
+        // 对于draft版本，需要调用get接口获取最新的插件信息
+        // Hoist outside try so it's accessible for type-based routing below
+        let freshPluginInfo: PluginInfo | undefined
+
+        try {
+          const response = await PluginService.getPlugin({
+            space_id: spaceId,
+            plugin_id: pluginId,
+          })
+
+          if (response.code === 200 && response.data?.plugin_info) {
+            freshPluginInfo = response.data.plugin_info
+            // 更新插件列表中的插件信息
+            setPluginList(prev => prev.map(plugin => (plugin.plugin_id === pluginId ? freshPluginInfo! : plugin)))
+          }
+        } catch (error) {
+          console.warn(`Failed to load plugin info for ${pluginId}, continuing with tools loading:`, error)
+        }
+
+        // Use the fresh response here because React state updates are async and pluginList may still reflect the previous contract.
+        const plugin = freshPluginInfo || pluginList.find(p => p.plugin_id === pluginId)
+        const pluginType = Number(plugin?.plugin_type)
+
+        if (pluginType === 2) {
+          // 本地代码插件 (plugin_type = 2)，调用 list_code API
+          const response = await PluginService.getPluginCodeList({
+            space_id: spaceId,
+            plugin_id: pluginId,
+          })
+
+          if (response.code === 200 && Array.isArray(response.data?.code_info)) {
+            // 将 PluginCodeInfo[] 转换为 PluginApiInfo[] 格式以保持一致性
+            tools = response.data.code_info.map(codeTool => ({
+              tool_id: codeTool.tool_id,
+              space_id: codeTool.space_id,
+              plugin_id: codeTool.plugin_id,
+              name: codeTool.name,
+              desc: codeTool.desc,
+              path: codeTool.tool_id, // 对于本地代码插件，使用tool_id作为path
+              method: 1 as PluginApiMethod, // 默认使用GET方法
+              plugin_version: codeTool.plugin_version,
+              request_params: codeTool.request_params || [],
+              response_params: codeTool.response_params || [],
+              headers: [],
+              available: codeTool.available,
+            }))
+          } else {
+            console.warn(`No draft code tools found for plugin ${pluginId}, response:`, response)
+          }
+        } else if (pluginType === 3) {
+          // MCP插件 (plugin_type = 3)，调用 list_mcp_tools API
+          const response = await PluginService.getPluginMcpToolsList({
+            space_id: spaceId,
+            plugin_id: pluginId,
+          })
+
+          if (response.code === 200 && Array.isArray(response.data?.mcp_info)) {
+            tools = response.data.mcp_info.map(mcpTool => ({
+              tool_id: mcpTool.tool_id,
+              space_id: mcpTool.space_id,
+              plugin_id: mcpTool.plugin_id,
+              name: mcpTool.name,
+              desc: mcpTool.desc,
+              path: mcpTool.tool_id,
+              method: 1 as PluginApiMethod,
+              plugin_version: mcpTool.plugin_version,
+              request_params: mcpTool.request_params || [],
+              response_params: mcpTool.response_params || [],
+              headers: [],
+              available: mcpTool.available,
+            }))
+          } else {
+            console.warn(`No draft MCP tools found for plugin ${pluginId}, response:`, response)
+          }
+        } else {
+          // URL插件 (plugin_type = 1) 或未知类型，调用原有的 list_tools API
+          const response = await PluginService.getPluginApiList({
+            space_id: spaceId,
+            plugin_id: pluginId,
+          })
+
+          if (response.code === 200 && Array.isArray(response.data?.api_info)) {
+            tools = response.data.api_info
+          } else {
+            console.warn(`No draft URL tools found for plugin ${pluginId}, response:`, response)
+          }
+        }
+      } else {
+        // publish版本总是调用 publish_get API，从 plugin_info.tools[] 获取工具
+        const response = await PluginService.getPluginPublish({
+          space_id: spaceId,
+          plugin_id: pluginId,
+          plugin_version: version,
+        })
+
+        if (response.code === 200 && response.data?.plugin_info) {
+          tools = response.data.plugin_info.tools || []
+
+        } else {
+          console.warn(`No published tools found for plugin ${pluginId}, version ${version}, response:`, response)
+        }
+      }
+
+      // 更新工具列表
+      setPluginTools(prev => new Map(prev).set(toolsKey, tools))
+    } catch (error) {
+      console.error(`Failed to load tools for plugin ${pluginId} version ${version}:`, error)
+      // 设置空数组表示加载失败
+      setPluginTools(prev => new Map(prev).set(toolsKey, []))
+    } finally {
+      setLoadingTools(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(toolsKey)
+        return newSet
+      })
+    }
+  }
+
+  const handleConfirm = () => {
+    if (allowSelectWholePlugin) {
+      if (selectedPlugins.size === 0) {
+        return
+      }
+
+      const selectedPluginObjects: SelectedPluginInfo[] = []
+
+      selectedPlugins.forEach(pluginId => {
+        const plugin = pluginList.find(p => p.plugin_id === pluginId)
+        const selectedVersion = selectedVersions.get(pluginId) || 'draft'
+
+        if (!plugin) {
+          return
+        }
+
+        const toolsKey = `${pluginId}-${selectedVersion}`
+        const allTools = pluginTools.get(toolsKey) || []
+
+        if (allTools.length === 0) {
+          return
+        }
+
+        selectedPluginObjects.push({
+          ...plugin,
+          selectedVersion,
+          selectedTools: allTools,
+        })
+      })
+
+      if (selectedPluginObjects.length > 0) {
+        onConfirm(selectedPluginObjects)
+      } else {
+        onClose()
+      }
+      return
+    }
+
+    const selectedPluginObjects: SelectedPluginInfo[] = []
+
+    selectedTools.forEach((toolIds, toolsKey) => {
+      if (toolIds.size === 0) {
+        return
+      }
+
+      const separatorIndex = toolsKey.lastIndexOf('-')
+      if (separatorIndex === -1) {
+        return
+      }
+
+      const pluginId = toolsKey.slice(0, separatorIndex)
+      const selectedVersion = toolsKey.slice(separatorIndex + 1) || 'draft'
+      const plugin = pluginList.find(p => p.plugin_id === pluginId)
+      const tools = pluginTools.get(toolsKey) || []
+      const selectedToolObjects = tools.filter(tool => toolIds.has(tool.tool_id))
+
+      if (!plugin || selectedToolObjects.length === 0) {
+        return
+      }
+
+      selectedPluginObjects.push({
+        ...plugin,
+        selectedVersion,
+        selectedTools: selectedToolObjects,
+      })
+    })
+
+    if (selectedPluginObjects.length > 0) {
+      onConfirm(selectedPluginObjects)
+    } else {
+      onClose()
+    }
+  }
+
+  const handleCancel = () => {
+    onClose()
+  }
+
+  const handlePluginSelect = (plugin: PluginInfo) => {
+    const pluginId = plugin.plugin_id
+    const selectedVersion = selectedVersions.get(pluginId) || 'draft'
+    const toolsKey = `${pluginId}-${selectedVersion}`
+    const allTools = pluginTools.get(toolsKey) || []
+
+    if (allTools.length === 0) {
+      return
+    }
+
+    if (!allowDuplicate) {
+      setSelectedPlugins(prev => {
+        const next = new Set<string>()
+        if (!prev.has(pluginId)) {
+          next.add(pluginId)
+        }
+        return next
+      })
+      return
+    }
+
+    setSelectedPlugins(prev => {
+      const next = new Set(prev)
+      if (next.has(pluginId)) {
+        next.delete(pluginId)
+      } else {
+        next.add(pluginId)
+      }
+      return next
+    })
+  }
+
+  const handleToolSelect = (pluginId: string, selectedVersion: string, tool: PluginApiInfo) => {
+    if (!allowSelectWholePlugin) {
+      const toolsKey = `${pluginId}-${selectedVersion}`
+      // `available` reflects runtime health, not selection eligibility — always allow selection
+      if (!allowDuplicate) {
+        setSelectedTools(prev => {
+          const currentTools = prev.get(toolsKey)
+          const alreadySelected = currentTools?.has(tool.tool_id)
+          const next = alreadySelected ? new Map() : new Map([[toolsKey, new Set([tool.tool_id])]])
+          return next
+        })
+        return
+      }
+
+      setSelectedTools(prev => {
+        const newMap = new Map(prev)
+        const currentTools = newMap.get(toolsKey) || new Set()
+
+        if (currentTools.has(tool.tool_id)) {
+          currentTools.delete(tool.tool_id)
+          if (currentTools.size === 0) {
+            newMap.delete(toolsKey)
+          }
+        } else {
+          currentTools.add(tool.tool_id)
+          newMap.set(toolsKey, currentTools)
+        }
+
+        return newMap
+      })
+      return
+    }
+
+    const plugin = pluginList.find(p => p.plugin_id === pluginId)
+    if (plugin) {
+      handlePluginSelect(plugin)
+    }
+  }
+
+  const selectorTitle = allowSelectWholePlugin
+    ? t('workflowCanvas.pluginSelector.selectPlugins')
+    : t('workflowCanvas.pluginSelector.selectPluginTools')
+  const selectorDescription = allowSelectWholePlugin
+    ? t('workflowCanvas.pluginSelector.supportPluginSelection')
+    : t('workflowCanvas.pluginSelector.supportMultipleSelection')
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style={{ zIndex: 2000 }} translate="no">
+      <div className="bg-white rounded-lg p-6 w-full max-w-4xl max-h-[80vh] overflow-hidden flex flex-col notranslate">
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <Typography variant="h6">{selectorTitle}</Typography>
+            <Typography variant="caption" color="textSecondary">
+              {selectorDescription}
+            </Typography>
+          </div>
+          <IconButton onClick={handleCancel}>
+            <X />
+          </IconButton>
+        </div>
+
+        {/* 搜索框 */}
+        <div className="mb-4">
+          <div className="relative group">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-blue-500 transition-colors duration-200" />
+            <input
+              type="text"
+              placeholder={t('workflowCanvas.pluginSelector.searchPlaceholder')}
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-300 transition-all duration-200 bg-white"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {pluginLoading ? (
+          <div className="flex items-center justify-center flex-1">
+            <CircularProgress />
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto mb-4">
+              {filteredPluginList.length === 0 ? (
+                <div className="text-center text-gray-500 py-8">
+                  {debouncedSearchTerm.trim()
+                    ? t('workflowCanvas.pluginSelector.noSearchResults')
+                    : t('workflowCanvas.pluginSelector.noAvailablePlugins')}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {filteredPluginList.map(plugin => {
+                    const selectedVersion = selectedVersions.get(plugin.plugin_id) || 'draft'
+                    const toolsKey = `${plugin.plugin_id}-${selectedVersion}`
+                    const tools = pluginTools.get(toolsKey) || []
+                    const selectedToolIds = selectedTools.get(toolsKey)
+                    const isPluginSelected = selectedPlugins.has(plugin.plugin_id)
+                    const selectedCount = isPluginSelected ? 1 : selectedToolIds?.size || 0
+                    const hasTools = tools.length > 0
+                    const isWholePluginSelected = hasTools && isPluginSelected
+
+                    return (
+                      <div key={plugin.plugin_id} className="border rounded-lg border-gray-200">
+                        <div className="p-3">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center space-x-2">
+                                    <Typography variant="subtitle1" className="font-medium">
+                                      {plugin.name || `${t('workflowCanvas.pluginSelector.plugin')} ${plugin.plugin_id.slice(-5)}`}
+                                    </Typography>
+                                  </div>
+                                  <Typography variant="body2" color="textSecondary" className="mt-1">
+                                    {plugin.desc || t('workflowCanvas.pluginSelector.noDescription')}
+                                  </Typography>
+                                </div>
+                                {allowSelectWholePlugin && (
+                                  <Button
+                                    variant={isWholePluginSelected ? 'contained' : 'outlined'}
+                                    size="small"
+                                    onClick={e => {
+                                      e.stopPropagation()
+                                      handlePluginSelect(plugin)
+                                    }}
+                                    disabled={!hasTools}
+                                  >
+                                    {isWholePluginSelected
+                                      ? t('workflowCanvas.pluginSelector.selectedPlugin')
+                                      : t('workflowCanvas.pluginSelector.selectPlugin')}
+                                  </Button>
+                                )}
+                              </div>
+
+                              {/* 版本下拉选择器 */}
+                              <div className="flex items-center space-x-2 mt-2">
+                                <Typography variant="caption" color="textSecondary">
+                                  {t('workflowCanvas.pluginSelector.version')}:
+                                </Typography>
+                                <Select
+                                  key={`plugin-select-${plugin.plugin_id}`}
+                                  size="small"
+                                  value={selectedVersion}
+                                  onChange={(e: SelectChangeEvent) => {
+                                    e.stopPropagation()
+                                    handleVersionChange(plugin.plugin_id, e.target.value)
+                                  }}
+                                  onClick={e => e.stopPropagation()}
+                                  onFocus={() => loadPluginVersions(plugin.plugin_id)}
+                                  sx={{
+                                    minWidth: 120,
+                                    fontSize: '0.75rem',
+                                    height: 24,
+                                    position: 'relative',
+                                    zIndex: 10000,
+                                  }}
+                                  disabled={loadingVersions.has(plugin.plugin_id)}
+                                  className="notranslate"
+                                  MenuProps={{
+                                    disablePortal: true,
+                                    anchorOrigin: {
+                                      vertical: 'bottom',
+                                      horizontal: 'left',
+                                    },
+                                    transformOrigin: {
+                                      vertical: 'top',
+                                      horizontal: 'left',
+                                    },
+                                    PaperProps: {
+                                      sx: {
+                                        translate: 'no',
+                                        zIndex: 9999,
+                                        maxWidth: 250,
+                                      },
+                                      className: 'notranslate',
+                                    },
+                                    MenuListProps: {
+                                      className: 'notranslate',
+                                    },
+                                  }}
+                                >
+                                  {pluginVersions.get(plugin.plugin_id)?.map(version => (
+                                    <MenuItem
+                                      key={version.plugin_version}
+                                      value={version.plugin_version}
+                                      sx={{ fontSize: '0.75rem' }}
+                                      translate="no"
+                                      className="notranslate"
+                                    >
+                                      {version.plugin_version} {version.plugin_version === 'draft' ? `(${t('workflowCanvas.pluginSelector.draft')})` : ''}
+                                    </MenuItem>
+                                  )) || [
+                                    <MenuItem
+                                      key="draft"
+                                      value="draft"
+                                      sx={{ fontSize: '0.75rem' }}
+                                      translate="no"
+                                      className="notranslate"
+                                    >
+                                      {t('workflowCanvas.pluginSelector.selectVersion')}
+                                    </MenuItem>,
+                                  ]}
+                                </Select>
+                                {loadingVersions.has(plugin.plugin_id) && <CircularProgress size={16} />}
+                              </div>
+
+                              {/* 工具列表显示 */}
+                              <div className="mt-3">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Typography variant="caption" color="textSecondary">
+                                    {allowSelectWholePlugin
+                                      ? t('workflowCanvas.pluginSelector.pluginIncluded')
+                                      : t('workflowCanvas.pluginSelector.toolList')}:
+                                  </Typography>
+                                  {loadingTools.has(toolsKey) && <CircularProgress size={12} />}
+                                  {selectedCount > 0 && (
+                                    <Chip
+                                      size="small"
+                                      label={
+                                        allowSelectWholePlugin
+                                          ? t('workflowCanvas.pluginSelector.selectedPluginCount', { count: selectedCount })
+                                          : t('workflowCanvas.pluginSelector.selectedToolCount', { count: selectedCount })
+                                      }
+                                    />
+                                  )}
+                                </div>
+                                {hasTools ? (
+                                  <div className="space-y-1">
+                                    {tools.map(tool => {
+                                      const isSelected = allowSelectWholePlugin
+                                        ? isPluginSelected
+                                        : selectedToolIds?.has(tool.tool_id)
+                                      return (
+                                        <div
+                                          key={tool.tool_id}
+                                          className={`rounded p-2 text-xs transition-colors cursor-pointer ${
+                                            isSelected
+                                              ? 'bg-blue-100 border border-blue-300'
+                                              : 'bg-gray-50 hover:bg-gray-100'
+                                          }`}
+                                          onClick={e => {
+                                            e.stopPropagation()
+                                            handleToolSelect(plugin.plugin_id, selectedVersion, tool)
+                                          }}
+                                        >
+                                          <div className="flex items-center justify-between">
+                                            <Typography variant="caption" className="font-medium">
+                                              {tool.name || tool.tool_id}
+                                            </Typography>
+                                            <div className="flex items-center space-x-1">
+                                              {isSelected && <span className="bg-blue-500 text-white text-xs px-1 py-0.5 rounded">✓</span>}
+                                            </div>
+                                          </div>
+                                          {tool.desc && (
+                                            <Typography variant="caption" color="textSecondary" className="mt-1 block">
+                                              {tool.desc}
+                                            </Typography>
+                                          )}
+                                        </div>
+                                      )
+                                    })}
+                                  </div>
+                                ) : loadingTools.has(toolsKey) ? (
+                                  <Typography variant="caption" color="textSecondary">
+                                    {t('workflowCanvas.pluginSelector.loadingTools')}
+                                  </Typography>
+                                ) : (
+                                  <Typography variant="caption" color="textSecondary">
+                                    {t('workflowCanvas.pluginSelector.noTools')}
+                                  </Typography>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end space-x-2">
+              <Button variant="outlined" onClick={handleCancel}>
+                {t('workflowCanvas.pluginSelector.cancel')}
+              </Button>
+              <Button variant="contained" onClick={handleConfirm} disabled={allowSelectWholePlugin ? selectedPlugins.size === 0 : Array.from(selectedTools.values()).every(toolSet => toolSet.size === 0)}>
+                {t('workflowCanvas.pluginSelector.confirm')}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default PluginSelector

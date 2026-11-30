@@ -1,0 +1,20 @@
+{
+  "id": "testcase-01",
+  "alias": "T1",
+  "category": "happy-path",
+  "title": "推荐方案单笔归集",
+  "description": "U10001 买 10000 产品A：归集确认 → 推荐方案(plan0) → 单笔转账成功 + Handoff",
+  "userId": "U10001",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "yes",
+    "yes"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "minCollectedAmount": 5000
+  }
+}

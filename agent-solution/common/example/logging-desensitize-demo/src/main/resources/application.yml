@@ -1,0 +1,7 @@
+server:
+  port: 8195
+
+# 脱敏总开关：默认开启（matchIfMissing=true），置 false 可整体关闭。
+# logging:
+#   desensitize:
+#     enabled: false

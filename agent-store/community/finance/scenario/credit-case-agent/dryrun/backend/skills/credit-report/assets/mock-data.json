@@ -1,0 +1,36 @@
+{
+  "creditReport": {
+    "CS-2026-001": {
+      "rating": "BBB",
+      "overdue_24m": 2,
+      "overdue_max_days": 27,
+      "total_liabilities": 412000000,
+      "guarantees_out": 68000000,
+      "query_count_3m": 9
+    },
+    "CS-2026-002": {
+      "rating": "A",
+      "overdue_24m": 0,
+      "overdue_max_days": 0,
+      "total_liabilities": 53000000,
+      "guarantees_out": 0,
+      "query_count_3m": 3
+    },
+    "CS-2026-003": {
+      "rating": "BBB",
+      "overdue_24m": 1,
+      "overdue_max_days": 8,
+      "total_liabilities": 18000000,
+      "guarantees_out": 2000000,
+      "query_count_3m": 4
+    },
+    "CS-2026-004": {
+      "rating": "BB",
+      "overdue_24m": 3,
+      "overdue_max_days": 41,
+      "total_liabilities": 69000000,
+      "guarantees_out": 12000000,
+      "query_count_3m": 14
+    }
+  }
+}

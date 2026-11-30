@@ -1,0 +1,3 @@
+# DocTamper 网络结构源码占位文件。
+# 实际源码（dtd.py / swins.py / fph.py / eval_dtd.py / qt_table.pk）不随仓库入库，
+# 需手动放置到此目录后 DocTamper 检测器才会就绪。详见同目录 .gitignore 与 README。

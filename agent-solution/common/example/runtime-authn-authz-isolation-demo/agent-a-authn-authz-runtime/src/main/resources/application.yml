@@ -1,0 +1,38 @@
+server:
+  port: ${AUTHN_AUTHZ_A_PORT:18200}
+
+openjiuwen:
+  service:
+    agent-id: agent-a
+    handler: agentcore-ext
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    security:
+      enabled: true
+      auth:
+        enabled: true
+    a2a:
+      agent-name: "AgentAAuthflow"
+      agent-description: "Authflow demo entry runtime delegating to agent-b"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      skills:
+        - id: "delegate_agent_b"
+          name: "Delegate Agent B"
+          description: "Delegate an order action to agent-b after entry and delegation authorization"
+          tags: ["a2a", "authflow"]
+          examples: ["DELEGATE DELETE ORDER-123"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+      remote-agents:
+        - name: agent-b
+          url: ${AUTHN_AUTHZ_B_URL:}
+
+logging:
+  level:
+    com.openjiuwen.service.app.orchestrator: INFO
+    com.openjiuwen.example.authflow: INFO

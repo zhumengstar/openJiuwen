@@ -1,0 +1,221 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  fast-tier:
+    name: Fast tier (bun test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: deepanalyze
+          POSTGRES_PASSWORD: deepanalyze
+          POSTGRES_DB: deepanalyze_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U deepanalyze"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Run database migrations
+        run: bun run db:migrate
+        env:
+          # HUB_CONFIG reads PG_* vars (src/core/config.ts) — DATABASE_URL was
+          # never consumed, so migrations silently hit the 5433 default.
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          # bun test forces NODE_ENV=test when unset; keys.ts only allows
+          # ephemeral RSA keypairs in development.
+          NODE_ENV: development
+
+      - name: Run fast-tier tests
+        run: bun run test
+        env:
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          NODE_ENV: development
+          JWT_SECRET: ci-test-secret-32-chars-minimum-length
+          JWT_REFRESH_SECRET: ci-test-refresh-32-chars-minimum-length
+
+      - name: Upload coverage on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-fast
+          path: |
+            coverage/
+          retention-days: 7
+
+  slow-tier:
+    name: Slow tier (Docker lifecycle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name == 'workflow_dispatch'
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: deepanalyze
+          POSTGRES_PASSWORD: deepanalyze
+          POSTGRES_DB: deepanalyze_test
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run database migrations
+        run: bun run db:migrate
+        env:
+          # Same setup as fast-tier: HUB_CONFIG reads PG_* vars (src/core/config.ts).
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          # bun test forces NODE_ENV=test when unset; keys.ts only allows
+          # ephemeral RSA keypairs in development.
+          NODE_ENV: development
+
+      - name: Run slow-tier tests
+        run: bun run test:slow
+        env:
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          NODE_ENV: development
+          JWT_SECRET: ci-test-secret-32-chars-minimum-length
+          JWT_REFRESH_SECRET: ci-test-refresh-32-chars-minimum-length
+
+  e2e-tier:
+    name: E2E tier (Playwright + Hub)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch'
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: deepanalyze
+          POSTGRES_PASSWORD: deepanalyze
+          POSTGRES_DB: deepanalyze_test
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run database migrations
+        run: bun run db:migrate
+        env:
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          NODE_ENV: development
+
+      - name: Run e2e-tier tests
+        run: bun run test:e2e-tier
+        env:
+          PG_HOST: localhost
+          PG_PORT: 5432
+          PG_DATABASE: deepanalyze_test
+          PG_USER: deepanalyze
+          PG_PASSWORD: deepanalyze
+          NODE_ENV: development
+          JWT_SECRET: ci-test-secret-32-chars-minimum-length
+          JWT_REFRESH_SECRET: ci-test-refresh-32-chars-minimum-length
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-hub
+          path: playwright-report/
+          retention-days: 14
+
+  da-packer-tests:
+    name: da-packer unit tests (image format gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install da-packer dependencies
+        working-directory: scripts/da-packer
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        working-directory: scripts/da-packer
+        run: bun run typecheck
+
+      - name: Run da-packer tests (includes image-format gate)
+        working-directory: scripts/da-packer
+        run: bun run test
+
+      - name: Verify standalone image-format script syntax
+        run: bash scripts/verify-image-format.sh

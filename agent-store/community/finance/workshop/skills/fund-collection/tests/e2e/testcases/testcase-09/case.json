@@ -1,0 +1,22 @@
+{
+  "id": "testcase-09",
+  "alias": "T9",
+  "category": "amount-adjust",
+  "title": "可用资金不足后修改金额并成功",
+  "description": "目标 20000 不足 → AMOUNT_ADJUSTMENT 改为 10000 → 归集成功",
+  "userId": "U10001",
+  "amount": 20000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "10000",
+    "yes",
+    "yes"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "minCollectedAmount": 5000,
+    "amountModifyCount": 1
+  }
+}

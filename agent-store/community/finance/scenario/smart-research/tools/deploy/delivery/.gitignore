@@ -1,0 +1,9 @@
+# 交付包构建产物：由 tools/deploy/build-images.sh 组装，不入库
+# （jar / 前端产物体积大，且属构建输出，仓库只保留 Dockerfile 与编排）
+images/*/app.jar
+images/lead-agent/static/
+images/lead-agent/mvp-config.yaml
+images/lead-agent/seed/
+
+# 离线交付包（docker save 出的镜像 tar）
+offline/

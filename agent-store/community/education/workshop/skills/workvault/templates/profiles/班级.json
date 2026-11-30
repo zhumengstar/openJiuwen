@@ -1,0 +1,13 @@
+{
+  "name": "班级",
+  "primaryKey": "class_id",
+  "outputDir": "wiki/班级",
+  "filenameTemplate": "{{record.name}}",
+  "template": "---\ntype: class\nstudent_count: {{record.student_count}}\nweak_concepts: [{{join record.weak_concepts \", \"}}]\n---\n# {{record.name}}\n\n## 班级薄弱点\n{{#each record.weak_concepts}}\n- [[{{this}}]]\n{{/each}}\n\n## 学生\n{{#each record.students}}\n- [[{{this}}]]\n{{/each}}\n",
+  "frontmatter": [
+    "class_id",
+    "student_count"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

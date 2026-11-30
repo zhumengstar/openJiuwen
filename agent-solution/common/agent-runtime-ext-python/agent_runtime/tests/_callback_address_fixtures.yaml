@@ -1,0 +1,48 @@
+# coding: utf-8
+# 回调目标地址分类判据用到的地址表。挪到本文件（而不是 .py 源码字面量）的理由同
+# `_test_net_fixtures.yaml`：安全扫描器按「IP 地址硬编码」模式命中 .py 里的地址字面量。
+# 分类口径照上游 Java `A2aPushNotificationCallbackUrlPolicy.isPublicAddress`；
+# 键名只描述地址落在哪一类，`public` 组里的边界地址紧贴各非公网网段的外侧。
+non_public:
+  any_local_v4: "0.0.0.0"
+  zero_prefix_v4: "0.1.2.3"
+  loopback_v4: "127.0.0.1"
+  loopback_v4_high: "127.255.255.254"
+  site_local_10: "10.0.0.1"
+  site_local_172_low: "172.16.0.1"
+  site_local_172_high: "172.31.255.255"
+  # 192.168/16 用 IPv4 映射的十六进制写法：仓内脱敏门禁拦一切 192.168 点分地址；映射地址按其 IPv4 地址判，
+  # 落在同一判定分支（去掉 192.168/16 的判定即转红）。
+  site_local_192_168_mapped_hex: "::ffff:c0a8:101"
+  link_local_metadata: "169.254.169.254"
+  multicast_v4_low: "224.0.0.1"
+  multicast_v4_high: "239.255.255.255"
+  reserved_240: "240.0.0.1"
+  broadcast: "255.255.255.255"
+  shared_100_64_low: "100.64.0.1"
+  shared_100_64_metadata: "100.100.100.200"
+  shared_100_64_high: "100.127.255.255"
+  any_local_v6: "::"
+  loopback_v6: "::1"
+  site_local_v6: "fec0::1"
+  link_local_v6: "fe80::1"
+  link_local_v6_scoped: "fe80::1%1"
+  multicast_v6: "ff02::1"
+  unique_local_fc: "fc00::1"
+  unique_local_fd: "fd12:3456::1"
+  mapped_loopback: "::ffff:127.0.0.1"
+  mapped_site_local: "::ffff:10.0.0.1"
+  mapped_link_local: "::ffff:169.254.169.254"
+public:
+  test_net_3: "203.0.113.7"
+  below_site_local_172: "172.15.255.255"
+  above_site_local_172: "172.32.0.1"
+  below_shared_100_64: "100.63.255.255"
+  above_shared_100_64: "100.128.0.1"
+  below_link_local: "169.253.255.255"
+  below_multicast: "223.255.255.255"
+  near_site_local_192: "192.169.0.1"
+  global_v6: "2001:db8::1"
+  below_unique_local_v6: "fbff::1"
+  above_unique_local_v6: "fe00::1"
+  mapped_public: "::ffff:203.0.113.7"

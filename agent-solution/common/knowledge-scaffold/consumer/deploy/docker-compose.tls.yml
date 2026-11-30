@@ -1,0 +1,6 @@
+services:
+  frontend:
+    ports:
+      - "${FRONTEND_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/tls:/etc/nginx/tls:ro

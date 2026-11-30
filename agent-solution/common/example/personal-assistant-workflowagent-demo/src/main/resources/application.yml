@@ -1,0 +1,46 @@
+server:
+  port: ${MEMORY_WORKFLOWAGENT_PORT:18139}
+
+spring:
+  application:
+    name: personal-assistant-workflowagent-demo
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: "Memory Living Assistant"
+      agent-description: "生活助手记忆验收 WorkflowAgent"
+      streaming: true
+    middleware:
+      memory:
+        enabled: true
+        provider: jiuwen2
+        endpoint: ${JIUWEN2_ENDPOINT:http://127.0.0.1:8137}
+        encrypted-api-key: ${JIUWEN2_API_KEY:placeholder}
+        request-scoped-session: true
+        rerank: false
+        scope-org: ${JIUWEN2_SCOPE_ORG:local}
+        scope-user: ${JIUWEN2_SCOPE_USER:developer}
+        timeout-ms: 5000
+        retry:
+          max: 0
+        circuit-breaker:
+          enabled: false
+  demo:
+    memory-workflowagent:
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:https://api.deepseek.com/v1}
+      model-name: ${LLM_MODEL:deepseek-v4-pro}
+      ssl-verify: ${LLM_SSL_VERIFY:false}
+      temperature: 0.1
+      max-tokens: 4096
+
+logging:
+  level:
+    com.openjiuwen.example.memory: INFO

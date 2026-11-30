@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/smart-audit/extractor-credit-letter-factor-extract
+kind: workshop-skill
+name: extractor-credit-letter-factor-extract
+source:
+  path: community/finance/workshop/skills/smart-audit/extractor-credit-letter-factor-extract

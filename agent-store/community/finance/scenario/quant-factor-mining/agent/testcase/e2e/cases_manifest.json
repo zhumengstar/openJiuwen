@@ -1,0 +1,20 @@
+{
+  "description": "quant-factor-mining Agent 本地 E2E：Skill + factor_core 流水线（无 HTTP / 无 MCP）",
+  "cases": [
+    {
+      "case_id": "001",
+      "title": "本地校验：合法动量因子通过",
+      "entry": "quant_factor_mining.factor_core.validate.validate_factor_code"
+    },
+    {
+      "case_id": "002",
+      "title": "本地校验：含 eval( 的代码被拒绝",
+      "entry": "quant_factor_mining.factor_core.validate.validate_factor_code"
+    },
+    {
+      "case_id": "003",
+      "title": "本地流水线：合成面板回测产出 metrics",
+      "entry": "quant_factor_mining.factor_core.pipeline.run_local_pipeline"
+    }
+  ]
+}

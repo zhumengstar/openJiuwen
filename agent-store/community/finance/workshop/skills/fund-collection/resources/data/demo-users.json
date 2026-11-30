@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "default_user_id": "U10001",
+  "users": [
+    {
+      "userId": "U10001",
+      "name": "客户甲",
+      "description": "3 张银行卡 (3000/2000/8000)，理财 5000",
+      "wealthBalance": 5000.0,
+      "wealthAccount": {
+        "suffix4": "0000",
+        "fullCardNo": "00000000****0000000",
+        "label": "理财账户"
+      },
+      "cards": [
+        {"cardId": "card1", "label": "卡1", "suffix4": "0001", "maskedNumber": "0000 **** **** 0000", "balance": 3000.0},
+        {"cardId": "card2", "label": "卡2", "suffix4": "0002", "maskedNumber": "0000 **** **** 0000", "balance": 2000.0},
+        {"cardId": "card3", "label": "卡3", "suffix4": "0003", "maskedNumber": "0000 **** **** 0000", "balance": 8000.0}
+      ]
+    },
+    {
+      "userId": "U10002",
+      "name": "客户乙",
+      "description": "2 张银行卡，理财 12000 充足",
+      "wealthBalance": 12000.0,
+      "wealthAccount": {
+        "suffix4": "0000",
+        "fullCardNo": "00000000****0000000",
+        "label": "理财账户"
+      },
+      "cards": [
+        {"cardId": "card1", "label": "卡1", "suffix4": "0001", "maskedNumber": "0000 **** **** 0000", "balance": 5000.0},
+        {"cardId": "card2", "label": "卡2", "suffix4": "0002", "maskedNumber": "0000 **** **** 0000", "balance": 3000.0}
+      ]
+    },
+    {
+      "userId": "U10003",
+      "name": "客户丙",
+      "description": "2 张银行卡各 1500，理财 2000，目标 5000 需两笔",
+      "wealthBalance": 2000.0,
+      "wealthAccount": {
+        "suffix4": "0000",
+        "fullCardNo": "00000000****0000000",
+        "label": "理财账户"
+      },
+      "cards": [
+        {"cardId": "card1", "label": "卡1", "suffix4": "0001", "maskedNumber": "0000 **** **** 0000", "balance": 1500.0},
+        {"cardId": "card2", "label": "卡2", "suffix4": "0002", "maskedNumber": "0000 **** **** 0000", "balance": 1500.0}
+      ]
+    }
+  ]
+}

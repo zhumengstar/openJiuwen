@@ -1,0 +1,389 @@
+# DA 工具元数据总表（《DA工具交付约定》§2.5 治理面——name/channel/domain/
+# risk-level/default-visibility/conditional-on/external-deps/ts-source；
+# 工具本体契约（description/inputParams）在 ToolCard / MCP tools/list / OpenAPI spec，
+# 本表不重复。全部通道的工具都登记，以实列名单为准（2026-10-15 去掉 finish、context_expand 后 59 个）。
+metadata-version: "0.2.0"
+tools:
+  - name: kb_search
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: tool-setup.ts:275
+  - name: expand
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: tool-setup.ts 内联
+  - name: doc_grep
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: tool-setup.ts:1685
+  - name: timeline_build
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: tools/TimelineTool/index.ts:305
+  - name: graph_build
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: tools/GraphTool/index.ts:59
+  - name: wiki_browse
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: run_sql
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: allow
+    default-visibility: visible
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: reprocess_document
+    channel: openapi
+    domain: 知识库与检索
+    risk-level: ask
+    default-visibility: visible
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: web_search
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [web-search-scope]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: web_fetch
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [web-search-scope]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: wikipedia
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [web-search-scope]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: scholar_search
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [web-search-scope]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: archive_org_lookup
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [web-search-scope]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: pdf_read
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: pubchem_query
+    channel: openapi
+    domain: 联网检索
+    risk-level: allow
+    default-visibility: visible
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: image_analysis
+    channel: openapi
+    domain: 多模态理解
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: cron_list
+    channel: openapi
+    domain: 状态与调度
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: cron_create
+    channel: openapi
+    domain: 状态与调度
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: cron_delete
+    channel: openapi
+    domain: 状态与调度
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: db_connect
+    channel: openapi
+    domain: 外部数据库
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: db_query
+    channel: openapi
+    domain: 外部数据库
+    risk-level: ask
+    default-visibility: conditional
+    conditional-on: [knowledge-base-context]
+    ts-source: 工具服务平台仓 openapi/tool-platform.json（DaServiceTools 以原名挂载）
+  - name: structured_output
+    channel: embedded
+    domain: 输出与推送
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tools/StructuredOutputTool/index.ts:43
+  - name: skill_search
+    channel: embedded
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:4377
+  - name: list_skills
+    channel: embedded
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:2266
+  - name: skill_invoke
+    channel: embedded
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:2165
+  - name: skill_create
+    channel: embedded
+    domain: 技能体系
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: tools/skill-manage-tool.ts
+  - name: skill_update
+    channel: embedded
+    domain: 技能体系
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: tools/skill-manage-tool.ts
+  - name: skill_delete
+    channel: embedded
+    domain: 技能体系
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: tools/skill-manage-tool.ts
+  - name: skill_hub_search
+    channel: embedded
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: deferred
+    conditional-on: [skill-hub-access]
+    ts-source: tools/skillhub-tools.ts
+  - name: skill_hub_install
+    channel: embedded
+    domain: 技能体系
+    risk-level: ask
+    default-visibility: deferred
+    conditional-on: [skill-hub-access]
+    ts-source: tools/skillhub-tools.ts
+  - name: search_tools
+    channel: builtin
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [progressive-tool-rail]
+    ts-source: tool-setup.ts:4099（承接原版 tool_discover 的发现半边；core SearchToolsTool，progressive-tool 打开时由 DA 挂载）
+  - name: load_tools
+    channel: builtin
+    domain: 技能体系
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [progressive-tool-rail]
+    ts-source: tool-setup.ts:4099（承接原版 tool_discover 的装载半边；core LoadToolsTool，progressive-tool 打开时由 DA 挂载）
+  - name: read_file
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:2452
+  - name: write_file
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: ask
+    default-visibility: visible
+    ts-source: tool-setup.ts:1980
+  - name: edit_file
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: ask
+    default-visibility: visible
+    ts-source: tool-setup.ts:2060
+  - name: grep
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:2562
+  - name: glob
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:2682
+  - name: bash
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: ask
+    default-visibility: visible
+    ts-source: tool-setup.ts:2764
+  - name: list_files
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: tools/universal-tools.ts
+  - name: sleep
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: tool-setup.ts:4961
+  - name: powershell
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: ask
+    default-visibility: deferred
+    conditional-on: [embedded-tools-powershell-enabled]
+    ts-source: tool-setup.ts:3084
+  - name: todo_create
+    channel: builtin
+    domain: 任务规划与用户交互
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [task-planning-rail]
+    ts-source: 承接原版 agent_todo（core TaskPlanningRail 自动挂载）
+  - name: todo_list
+    channel: builtin
+    domain: 任务规划与用户交互
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [task-planning-rail]
+    ts-source: 承接原版 agent_todo（core TaskPlanningRail 自动挂载）
+  - name: todo_get
+    channel: builtin
+    domain: 任务规划与用户交互
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [task-planning-rail]
+    ts-source: 承接原版 agent_todo（core TaskPlanningRail 自动挂载）
+  - name: todo_modify
+    channel: builtin
+    domain: 任务规划与用户交互
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [task-planning-rail]
+    ts-source: 承接原版 agent_todo（core TaskPlanningRail 自动挂载）
+  - name: reload_original_context_messages
+    channel: builtin
+    domain: 框架机制
+    risk-level: allow
+    default-visibility: conditional
+    conditional-on: [compression-reload]
+    ts-source: 承接原版 context_expand（core SessionModelContext 取回工具，deepanalyze.compression.enable-reload）
+  - name: ask_user
+    channel: embedded
+    domain: 任务规划与用户交互
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:1916
+  - name: notebook_read
+    channel: embedded
+    domain: 文件与命令执行
+    risk-level: allow
+    default-visibility: deferred
+    ts-source: tools/universal-tools.ts
+  - name: tool_create
+    channel: embedded
+    domain: 技能体系
+    risk-level: ask
+    default-visibility: deferred
+    ts-source: tools/tool-create-tool.ts（沙箱体路线：JS→bash＋sysOperation）
+  - name: workflow_run
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tools/workflow-run.ts
+  - name: delegate_task
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tool-setup.ts:4503
+  - name: task_tool
+    channel: builtin
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [plugin-subagents]
+    ts-source: core TaskTool.createTaskTool
+  - name: task_output
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tool-setup.ts:4185
+  - name: send_message
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tool-setup.ts:4228
+  - name: subagent_transcript
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tools/transcript-tool.ts
+  - name: workflow_status
+    channel: embedded
+    domain: 子代理与工作流编排
+    risk-level: allow
+    default-visibility: visible
+    conditional-on: [workflow-enabled]
+    ts-source: tool-setup.ts:4722
+  - name: push_content
+    channel: embedded
+    domain: 输出与推送
+    risk-level: ask
+    default-visibility: visible
+    ts-source: tool-setup.ts:1181
+  - name: push_file
+    channel: embedded
+    domain: 输出与推送
+    risk-level: ask
+    default-visibility: visible
+    ts-source: tool-setup.ts:1333
+  - name: list_pushed_content
+    channel: embedded
+    domain: 输出与推送
+    risk-level: allow
+    default-visibility: visible
+    ts-source: tool-setup.ts:1505

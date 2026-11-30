@@ -1,0 +1,29 @@
+input:
+  type: object
+  properties:
+    action: {type: string, title: 操作类型, enum: [purchase]}
+    product_id: {type: string, title: 产品编号, maxLength: 64}
+    product_name: {type: string, title: 产品名称, maxLength: 200}
+    amount: {type: string, title: 购买金额（元）, maxLength: 32}
+  required: [action, product_id, product_name, amount]
+  additionalProperties: false
+
+result:
+  type: object
+  properties:
+    product_id: {type: string, maxLength: 64}
+    amount: {type: string, maxLength: 32}
+    buy_status: {type: string, maxLength: 32}
+    receipt_binding: {type: string, enum: [CONFIRMED_REQUEST]}
+  required: [product_id, amount, buy_status, receipt_binding]
+  additionalProperties: false
+
+summary:
+  type: object
+  properties:
+    product_id: {type: string, maxLength: 64}
+    amount: {type: string, maxLength: 32}
+    buy_status: {type: string, maxLength: 32}
+    receipt_binding: {type: string, enum: [CONFIRMED_REQUEST]}
+  required: [product_id, amount, buy_status, receipt_binding]
+  additionalProperties: false

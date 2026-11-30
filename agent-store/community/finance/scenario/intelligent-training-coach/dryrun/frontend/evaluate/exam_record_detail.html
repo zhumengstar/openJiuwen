@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 综合评价</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入ECharts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #f0f2f5;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 手机顶部细节 */
+        .phone-top {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏样式 - 与index.html保持一致 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 页眉样式 - 与index.html保持一致 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 返回按钮样式 - 与index.html保持一致 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 主内容区 - 调整顶部间距 */
+        .content {
+            padding: 20px;
+            margin-top: 80px; /* 增加顶部间距以适应状态栏和页眉 */
+            height: calc(100% - 160px); /* 调整高度，为底部导航栏留出更多空间 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px;
+            height: calc(100% - 160px); /* 调整高度，为底部导航栏留出更多空间 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #0d47a1;
+        }
+
+        /* 客户信息卡片 */
+        .customer-card {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        .customer-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #7B61FF; /* 强调主色 */
+        }
+        .customer-info {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-bottom: 3px;
+        }
+
+        /* 考试信息卡片 */
+        .exam-card {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        .exam-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #7B61FF; /* 强调主色 */
+        }
+        .exam-info {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-bottom: 5px;
+        }
+
+        .overall-performance {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 综合评分卡片 */
+        .score-card {
+            background: #f9f9f9; /* 使用更淡的渐变色 */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .score-card .score-label {
+            font-size: 14px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #333; /* 改为深灰色，更柔和 */
+        }
+
+        .score-card .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+            margin: 5px 0;
+            color: #333; /* 改为深灰色，更柔和 */
+        }
+        
+        /* 不同评分等级的颜色 */
+        .score-status-inadequate {  /* 不及格 - 60分以下 */
+            color: #FF6B6B !important; /* 红色 */
+        }
+        
+        .score-status-need-improve {  /* 需加强 - 60-80分 */
+            color: #FFA726 !important; /* 橙色 */
+        }
+        
+        .score-status-good {  /* 良好 - 80-90分 */
+            color: #66BB6A !important; /* 绿色 */
+        }
+        
+        .score-status-excellent {  /* 优秀 - 90分以上 */
+            color: #42A5F5 !important; /* 蓝色 */
+        }
+
+        .radar-chart {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* ECharts雷达图容器 */
+        #scoreChart {
+            width: 100%;
+            height: 200px;
+            margin: 0px auto;
+        }
+
+        /* 得分详情 */
+        .score-details {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column; /* 改为纵向布局 */
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .score-label {
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 2px; /* 标签与内容之间的间距 */
+            align-self: flex-start; /* 左对齐 */
+        }
+
+        .score-value {
+            color: #B0A8C8; /* 文本辅助色 */
+            align-self: flex-start; /* 左对齐，与标签对齐 */
+            word-break: break-word; /* 长内容自动换行 */
+        }
+
+        /* 总结 */
+        .summary {
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+
+        .summary-item {
+            margin-bottom: 10px;
+        }
+
+        .summary-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-content {
+            margin-left: 10px;
+        }
+
+        /* 按钮区域 */
+        .button-area {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            color: #7B61FF; /* 强调主色 */
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        .btn-secondary:hover {
+            background-color: #E6F3FF; /* 基底主色 */
+            transform: translateY(-2px);
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">综合评价</div>
+                <i class="fas fa-cog config-icon" onclick="window.location.href='nlpmodel_config.html'"></i>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+
+                <!-- 评分卡片 -->
+                <div class="score-card">
+                    <div class="score-label">综合评分</div>
+                    <div class="score-value">78</div>
+                    <div class="score-label">优秀</div>
+                </div>
+
+                <!-- 图表容器 -->
+                <div class="overall-performance">
+                    <div class="section-title">整体表现</div>
+                    <div class="radar-chart">
+                        <div id="scoreChart" class="chart-container"></div>
+                    </div>
+                </div>
+                
+                <!-- 评估详情模块 -->
+                <div class="section-title">得分详情</div>
+                <div class="score-details">
+
+                    <div id="scoreDetails">
+                        <div class="score-item">
+                            <span class="score-label">产品知识：</span>
+                            <span class="score-value" id="productKnowledge">-</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">成交技巧：</span>
+                            <span class="score-value" id="salesSkills">-</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">沟通能力：</span>
+                            <span class="score-value" id="communication">-</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">需求挖掘：</span>
+                            <span class="score-value" id="needsDiscovery">-</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">异议处理：</span>
+                            <span class="score-value" id="objectionHandling">-</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">SOP完备度：</span>
+                            <span class="score-value" id="sopCompleteness">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 综合评价 -->
+                <div class="section-title">综合评价</div>
+                <div class="summary">
+                    <div id="summary">
+                        <div class="summary-item">
+                            <div class="summary-label">总体评价：</div>
+                            <div class="summary-content" id="overallComment">-</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">改进建议：</div>
+                            <div class="summary-content" id="improvementSuggestion">-</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="location.href='dialogue_record.html?customer_name=' + encodeURIComponent(getQueryParam('customer_name') || '学员甲')">
+                    <i class="fas fa-comments"></i>
+                    <span>对话记录</span>
+                </div>
+                <div class="nav-item" onclick="goToDialogueAnalysis()">
+                    <i class="fas fa-brain"></i>
+                    <span>AI话术分析</span>
+                </div>
+                <div class="nav-item active" onclick="location.href='exam_record_detail.html?customer_name=' + encodeURIComponent(getQueryParam('customer_name') || '学员甲')">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>综合评价</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+        
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        // 根据分数获取等级
+        function getScoreLevel(score) {
+            if (score < 60) {
+                return { level: '不及格', className: 'score-status-inadequate' };
+            } else if (score < 80) {
+                return { level: '需加强', className: 'score-status-need-improve' };
+            } else if (score < 90) {
+                return { level: '良好', className: 'score-status-good' };
+            } else {
+                return { level: '优秀', className: 'score-status-excellent' };
+            }
+        }
+        
+        // 从URL参数中获取客户姓名
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 跳转到AI话术分析页面，异步获取对话数据后携带参数跳转
+        async function goToDialogueAnalysis() {
+            const customerName = getQueryParam('customer_name') || '学员甲';
+
+            // 获取对话数据
+            let dialogue = [];
+            try {
+                const fileName = `deepseek_${customerName}.json`;
+                let response = await fetch(`/history_chat/${fileName}`);
+                if (!response.ok) {
+                    response = await fetch('/history_chat/deepseek_json.json');
+                }
+                if (response.ok) {
+                    const dialogueData = await response.json();
+                    dialogueData.forEach(item => {
+                        if (item.saler) {
+                            dialogue.push({type: 'agent', content: item.saler, stage: item.stage || ''});
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('获取对话数据失败:', e);
+            }
+
+            const params = new URLSearchParams();
+            params.set('customer_name', customerName);
+            params.set('dialogue', JSON.stringify(dialogue));
+            window.location.href = `dialogue_analysis.html?${params.toString()}`;
+        }
+
+        // 解析评分字符串
+        function parseScore(scoreString) {
+            if (!scoreString || typeof scoreString !== 'string') {
+                return { score: 0, description: scoreString || "暂无说明" };
+            }
+            
+            // 提取分数部分（例如"0分;革命尚未成功，同志仍需努力"）
+            const match = scoreString.match(/^(\d+)分;/);
+            if (match) {
+                const score = parseInt(match[1]);
+                let description = scoreString.substring(match[0].length); // 去掉分数部分，保留说明
+                // 去除开头可能存在的分号和各种空白字符（包括空格、制表符、换行符等）
+                description = description.replace(/^[;\s\u00A0\u2000-\u200B\u2028-\u2029\uFEFF]+/, '');
+                // 去除结尾的空白字符
+                description = description.trim();
+                return { score: score, description: description };
+            } else {
+                // 如果没有找到分数格式，返回默认值
+                return { score: 0, description: scoreString };
+            }
+        }
+
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function () {
+            // 从URL参数获取客户姓名，默认为"学员甲"
+            const customerName = getQueryParam('customer_name') || '学员甲';
+            
+            // 构造评估结果文件的URL
+            const evalFileName = `evaluation_result_${customerName}_综评.json`;
+            
+            // 从服务器获取评估结果
+            fetch(`/evaluation_result/${evalFileName}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(evaluationResult => {
+                    // 提取评估数据 - 从overall_feedback字段中获取
+                    const evalData = evaluationResult.overall_feedback || evaluationResult;
+                    
+                    // 如果有评估结果，更新页面显示
+                    if (evalData && Object.keys(evalData).length > 0) {
+                        // 更新得分显示
+                        const totalScore = evalData["综合评价"] ? evalData["综合评价"]["总得分"] : 78; // 默认显示78分
+                        document.querySelector('.score-value').textContent = totalScore;
+                        const scoreResult = getScoreLevel(totalScore);
+                        const scoreStatusLabel = document.querySelector('.score-label:last-child');
+                        scoreStatusLabel.textContent = scoreResult.level;
+                        // 移除旧的等级类名
+                        scoreStatusLabel.className = scoreStatusLabel.className.replace(/score-status-\w+/, '');
+                        // 添加新的等级类名
+                        scoreStatusLabel.classList.add(scoreResult.className);
+                        
+                        // 定义六个维度
+                        const dimensions = ["产品知识", "成交技巧", "沟通能力", "需求挖掘", "异议处理", "SOP完备度"];
+
+                        // 提取雷达图数据 - 使用新的解析方法
+                        const radarData = dimensions.map(dim => {
+                            const scoreInfo = parseScore(evalData[dim]);
+                            // 评分转换为6分制，如果没有数据则随机给4或5分
+                            const score = scoreInfo.score !== undefined ? Math.min(scoreInfo.score, 6) : (Math.random() > 0.5 ? 5 : 4);
+                            return score;
+                        });
+
+                        // 基于准备好的dom，初始化echarts实例
+                        var myChart = echarts.init(document.getElementById('scoreChart'));
+
+                        // 雷达图指标名称和最大值
+                        const indicators = dimensions.map((dim) => ({
+                            name: dim,
+                            max: 6  // 满分6分
+                        }));
+
+                        // 指定图表的配置项和数据
+                        var option = {
+                            title: {
+                                text: ''
+                            },
+                            tooltip: {
+                                show: false  // 禁用悬浮窗显示
+                            },
+                            legend: {
+                                show: false
+                            },
+                            radar: {
+                                // 雷达图形状
+                                shape: 'polygon',
+                                // 指示器
+                                indicator: indicators,
+                                // 雷达图半径
+                                radius: '70%',
+                                center: ['50%', '50%'],
+                                splitNumber: 5,
+                                axisName: {
+                                    color: '#333',
+                                    fontSize: 12
+                                },
+                                splitLine: {
+                                    lineStyle: {
+                                        color: '#ccc'
+                                    }
+                                },
+                                axisLine: {
+                                    lineStyle: {
+                                        color: '#ccc'
+                                    }
+                                },
+                                splitArea: {
+                                    show: false
+                                }
+                            },
+                            series: [{
+                                name: '得分',
+                                type: 'radar',
+                                // 数据
+                                data: [
+                                    {
+                                        value: radarData,
+                                        name: '得分',
+                                        itemStyle: {
+                                            color: '#1976d2'
+                                        },
+                                        lineStyle: {
+                                            color: '#1976d2'
+                                        },
+                                        areaStyle: {
+                                            color: 'rgba(25, 118, 210, 0.3)'
+                                        }
+                                    }
+                                ]
+                            }]
+                        };
+
+                        // 使用刚指定的配置项和数据显示图表。
+                        myChart.setOption(option);
+
+                        // 填充评估详情模块
+                        fillEvaluationDetails(evalData);
+
+                        // 监听窗口大小变化，自适应图表大小
+                        window.addEventListener('resize', function () {
+                            myChart.resize();
+                        });
+                    } else {
+                        // 没有找到评估结果，使用默认值显示雷达图
+                        showDefaultRadarChart();
+                        
+                        // 同时清空评估详情模块
+                        clearEvaluationDetails();
+                        
+                        // 设置综合评分为78分
+                        document.querySelector('.score-value').textContent = '78';
+                        const scoreResult = getScoreLevel(78); // 使用函数获取对应等级
+                        const scoreStatusLabel = document.querySelector('.score-label:last-child');
+                        scoreStatusLabel.textContent = scoreResult.level;
+                        // 移除旧的等级类名
+                        scoreStatusLabel.className = scoreStatusLabel.className.replace(/score-status-\w+/, '');
+                        // 添加新的等级类名
+                        scoreStatusLabel.classList.add(scoreResult.className);
+                    }
+                })
+                .catch(error => {
+                    console.error('获取评估结果时出错:', error);
+                    // 出错时也显示默认雷达图
+                    showDefaultRadarChart();
+                    
+                    // 同时清空评估详情模块
+                    clearEvaluationDetails();
+                    
+                    // 设置综合评分为78分
+                    document.querySelector('.score-value').textContent = '78';
+                    const scoreResult = getScoreLevel(78); // 使用函数获取对应等级
+                    const scoreStatusLabel = document.querySelector('.score-label:last-child');
+                    scoreStatusLabel.textContent = scoreResult.level;
+                    // 移除旧的等级类名
+                    scoreStatusLabel.className = scoreStatusLabel.className.replace(/score-status-\w+/, '');
+                    // 添加新的等级类名
+                    scoreStatusLabel.classList.add(scoreResult.className);
+                });
+                
+                // 确保无论如何都会显示默认雷达图，以防其他错误导致图表未显示
+                setTimeout(() => {
+                    const chartContainer = document.getElementById('scoreChart');
+                    if (chartContainer && chartContainer.children.length === 0) {
+                        showDefaultRadarChart();
+                    }
+                }, 2000);
+        });
+        
+        // 页面加载完成后启动时间更新
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime(); // 立即更新时间
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+
+        // 显示默认雷达图（每个维度随机4或5分）
+        function showDefaultRadarChart() {
+            // 确保ECharts已加载
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts未加载');
+                return;
+            }
+            
+            // 定义六个维度
+            const dimensions = ["产品知识", "成交技巧", "沟通能力", "需求挖掘", "异议处理", "SOP完备度"];
+            // 每个维度随机4或5分
+            const defaultRadarData = [
+                Math.random() > 0.5 ? 5 : 4,
+                Math.random() > 0.5 ? 5 : 4,
+                Math.random() > 0.5 ? 5 : 4,
+                Math.random() > 0.5 ? 5 : 4,
+                Math.random() > 0.5 ? 5 : 4,
+                Math.random() > 0.5 ? 5 : 4
+            ];
+
+            // 获取图表容器元素
+            const chartDom = document.getElementById('scoreChart');
+            if (!chartDom) {
+                console.error('找不到图表容器元素');
+                return;
+            }
+
+            // 基于准备好的dom，初始化echarts实例
+            var myChart = echarts.init(chartDom);
+
+            // 雷达图指标名称和最大值
+            const indicators = dimensions.map((dim) => ({
+                name: dim,
+                max: 6  // 满分6分
+            }));
+
+            // 指定图表的配置项和数据
+            var option = {
+                title: {
+                    text: ''
+                },
+                tooltip: {
+                    show: false  // 禁用悬浮窗显示
+                },
+                legend: {
+                    show: false
+                },
+                radar: {
+                    // 雷达图形状
+                    shape: 'polygon',
+                    // 指示器
+                    indicator: indicators,
+                    // 雷达图半径
+                    radius: '70%',
+                    center: ['50%', '50%'],
+                    splitNumber: 5,
+                    axisName: {
+                        color: '#333',
+                        fontSize: 12
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#ccc'
+                        }
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#ccc'
+                        }
+                    },
+                    splitArea: {
+                        show: false
+                    }
+                },
+                series: [{
+                    name: '得分',
+                    type: 'radar',
+                    // 数据
+                    data: [
+                        {
+                            value: defaultRadarData,
+                            name: '得分',
+                            itemStyle: {
+                                color: '#1976d2'
+                            },
+                            lineStyle: {
+                                color: '#1976d2'
+                            },
+                            areaStyle: {
+                                color: 'rgba(25, 118, 210, 0.3)'
+                            }
+                        }
+                    ]
+                }]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 监听窗口大小变化，自适应图表大小
+            window.addEventListener('resize', function () {
+                if (myChart) {
+                    myChart.resize();
+                }
+            });
+        }
+
+        // 填充评估详情模块
+        function fillEvaluationDetails(evalData) {
+            // 定义六个维度的中文名称和对应ID
+            const dimensionsMap = {
+                "产品知识": "productKnowledge",
+                "成交技巧": "salesSkills",
+                "沟通能力": "communication",
+                "需求挖掘": "needsDiscovery",
+                "异议处理": "objectionHandling",
+                "SOP完备度": "sopCompleteness"
+            };
+
+            // 遍历每个维度，提取评分描述并填充到对应元素
+            for (const [dimension, elementId] of Object.entries(dimensionsMap)) {
+                const scoreInfo = parseScore(evalData[dimension]);
+                const element = document.getElementById(elementId);
+                
+                if (element) {
+                    // 如果有描述信息，则显示描述，否则显示随机评价
+                    let content = scoreInfo.description || getRandomEvaluation();
+                    // 确保内容没有前后空格
+                    content = content.trim();
+                    element.textContent = content;
+                }
+            }
+            
+            // 更新综合评价部分
+            if (evalData["综合评价"]) {
+                const overallCommentElement = document.getElementById('overallComment');
+                const improvementSuggestionElement = document.getElementById('improvementSuggestion');
+                
+                if (overallCommentElement) {
+                    overallCommentElement.textContent = evalData["综合评价"]["总体评价"] || getRandomEvaluation();
+                }
+                
+                if (improvementSuggestionElement) {
+                    improvementSuggestionElement.textContent = evalData["综合评价"]["改进建议"] || getRandomEvaluation();
+                }
+            } else {
+                // 如果没有综合评价数据，也填充随机评价
+                const overallCommentElement = document.getElementById('overallComment');
+                const improvementSuggestionElement = document.getElementById('improvementSuggestion');
+                
+                if (overallCommentElement) {
+                    overallCommentElement.textContent = getRandomEvaluation();
+                }
+                
+                if (improvementSuggestionElement) {
+                    improvementSuggestionElement.textContent = getRandomEvaluation();
+                }
+            }
+        }
+
+        // 生成随机评价文本（约20字）
+        function getRandomEvaluation() {
+            const evaluations = [
+                "表现优秀，继续保持！",
+                "基础扎实，有待进一步提升。",
+                "中规中矩，需加强实践应用。",
+                "有进步空间，建议多加练习。",
+                "整体不错，细节方面需注意。",
+                "有一定基础，多练习会更好。",
+                "掌握程度良好，可挑战更高难度。",
+                "理解到位，实际运用需加强。",
+                "理论知识丰富，实践能力待提升。",
+                "沟通流畅自然，客户体验佳。",
+                "逻辑清晰，能有效引导客户。",
+                "表达能力强，能够打动客户。",
+                "专业度高，客户信任感强。",
+                "应变能力强，能处理突发状况。",
+                "销售技巧熟练，转化效果好。",
+                "产品知识全面，解答准确。",
+                "服务意识强，客户满意度高。",
+                "具备良好销售素养，值得肯定。",
+                "积极主动，展现出色职业素养。",
+                "持续改进，追求卓越表现。"
+            ];
+            
+            // 随机选择一个评价
+            return evaluations[Math.floor(Math.random() * evaluations.length)];
+        }
+
+        // 清空评估详情模块
+        function clearEvaluationDetails() {
+            const elementIds = ["productKnowledge", "salesSkills", "communication", "needsDiscovery", "objectionHandling", "sopCompleteness", "overallComment", "improvementSuggestion"];
+            elementIds.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = getRandomEvaluation();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

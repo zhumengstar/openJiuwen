@@ -1,0 +1,8 @@
+scriptconfig:
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "INVALID_KEYWORD_START"
+      tool_end: "INVALID_KEYWORD_END"
+      description_keywords:
+        - keyword: 42
+          tool_start: "MUST_NOT_LOAD"

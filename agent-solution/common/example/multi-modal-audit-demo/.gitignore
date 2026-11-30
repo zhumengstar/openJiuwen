@@ -1,0 +1,7 @@
+# 评测生成物
+report-*.json
+*.log
+
+# 运行时临时目录
+tmp/
+target/

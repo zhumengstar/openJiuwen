@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "id": "financial-app-risk-governance-agent",
+  "version": "0.1.0",
+  "updated_at": "2026-10-12T00:00:00Z",
+  "description": "银行保险AI应用风险分类分级治理智能体，编排五维评估、四级判定、管控查询、批量盘点、报表导出全链路",
+  "author": {
+    "name": "finance-community",
+    "email": "",
+    "github": ""
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "compliance", "risk-management", "ai-governance"],
+  "category": "financial"
+}

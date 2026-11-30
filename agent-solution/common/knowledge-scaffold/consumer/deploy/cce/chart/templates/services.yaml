@@ -1,0 +1,18 @@
+{{- range $service := list (dict "suffix" "backend" "component" "runtime" "port" 5055 "type" "ClusterIP") (dict "suffix" "auth" "component" "auth" "port" 5056 "type" "ClusterIP") (dict "suffix" "data-proxy" "component" "runtime" "port" 8322 "type" "ClusterIP") (dict "suffix" "frontend" "component" "frontend" "port" 80 "type" "NodePort") (dict "suffix" "mcp" "component" "runtime" "port" 7488 "type" "NodePort") }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "consumer.name" $ }}-{{ $service.suffix }}
+  labels:
+    {{- include "consumer.labels" $ | nindent 4 }}
+spec:
+  {{- if and (eq $service.suffix "backend") (dig "protocols" "enabled" false $.Values.global.access) }}
+  type: NodePort
+  {{- else }}
+  type: {{ $service.type }}
+  {{- end }}
+  selector: {app.kubernetes.io/instance: {{ $.Release.Name | quote }}, app.kubernetes.io/component: {{ $service.component }}, consumer.cce/traffic: {{ $.Values.maintenanceGate | quote }}}
+  ports:
+    - {name: http, port: {{ $service.port }}, targetPort: {{ $service.port }}}
+{{- end }}

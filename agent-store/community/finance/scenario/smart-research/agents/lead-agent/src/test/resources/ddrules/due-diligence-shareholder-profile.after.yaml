@@ -1,0 +1,196 @@
+skill_id: "due-diligence-shareholder-profile"
+chapter_name: "第二章 股东情况分析"
+scene: due-diligence
+generation_mode: llm_write
+min_total_words: 1000
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters: []
+fallback_section: "1"
+sections:
+  "2.1":
+      title: "股东结构与实际控制人"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "主要股东及持股比例"
+        - "控股股东"
+        - "实际控制人"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "2"
+          this_field: "2"
+          section: "2.1"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "2"
+          this_field: "2"
+          section: "2.1"
+          key_points:
+            - "主要股东及持股比例"
+            - "控股股东"
+            - "实际控制人"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "2"
+          this_field: "2"
+          section: "2.1"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+        - type: min_total_words
+          field: "2"
+          this_field: "2"
+          min: 1000
+          fail_msg: "全章字数不足 1000"
+        - type: citation_density
+          field: "2"
+          this_field: "2"
+          min_density: 1.0
+          fail_msg: "引用密度不达标"
+          severity: hint
+        - type: forbidden
+          field: "2"
+          this_field: "2"
+          forbidden:
+            - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+            - "信用等级"
+            - "信用评级"
+            - "授信建议"
+          fail_msg: "正文出现禁语"
+          severity: hint
+  "2.2":
+      title: "控股股东情况"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "工商注册信息"
+        - "主营业务"
+        - "经营状况"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "2"
+          this_field: "2"
+          section: "2.2"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "2"
+          this_field: "2"
+          section: "2.2"
+          key_points:
+            - "工商注册信息"
+            - "主营业务"
+            - "经营状况"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "2"
+          this_field: "2"
+          section: "2.2"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "2.3":
+      title: "股东支持能力分析"
+      exact_title_match: true
+      word_range:
+        - "300"
+        - "500"
+      required_table: false
+      required_key_points:
+        - "财务状况"
+        - "对外投资"
+        - "集团战略"
+        - "实控人背景"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "2"
+          this_field: "2"
+          section: "2.3"
+          min: "300"
+          max: "500"
+          fail_msg: "段字数不在 [300,500] 区间"
+          severity: hint
+        - type: key_points
+          field: "2"
+          this_field: "2"
+          section: "2.3"
+          key_points:
+            - "财务状况"
+            - "对外投资"
+            - "集团战略"
+            - "实控人背景"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "2"
+          this_field: "2"
+          section: "2.3"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+global_forbidden:
+  - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+  - "信用等级"
+  - "信用评级"
+  - "授信建议"
+cross_chapter_check:
+  number_lexicon:
+    净利润:
+      - 净利润
+      - 净利
+      - 归母净利润
+      - 归属于母公司股东的净利润
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    总资产:
+      - 总资产
+      - 资产总额
+    净资产:
+      - 净资产
+      - 所有者权益
+    资产负债率:
+      - 资产负债率
+      - 负债率
+    有息负债:
+      - 有息负债
+      - 带息负债
+    经营现金流:
+      - 经营现金流
+      - 经营活动现金流
+      - 经营性现金流
+  topic_groups:
+    涉诉:
+      - 诉讼
+      - 涉诉
+      - 被诉
+    行政处罚:
+      - 行政处罚
+      - 行政罚款
+    对外担保:
+      - 对外担保
+      - 担保责任
+      - 连带保证
+    失信被执行:
+      - 失信被执行人
+      - 失信被执行
+      - 限制高消费
+      - 限高
+    欠税:
+      - 欠税
+      - 欠缴税款

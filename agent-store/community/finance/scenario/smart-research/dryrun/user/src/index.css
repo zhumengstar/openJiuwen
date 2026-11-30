@@ -1,0 +1,232 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif;
+  /* FRC UI 优化 2026-10-08：暖白页底 */
+  background: var(--sem-bg-page, #faf9f6);
+}
+
+/* 滚动条美化（与管理后台视觉一致） */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* IVR 投价报告章节生成时的打字机光标 */
+.ivr-typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--sem-primary, #176b75);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: ivr-cursor-blink 1s step-end infinite;
+}
+
+@keyframes ivr-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* 章节撰写中加载圆点旋转 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 欢迎页输入卡片：聚焦态高亮（蓝边+外发光）。
+   内联样式优先级高于类，故 focus-within 规则需 !important 覆盖内联 border/boxShadow。 */
+.welcome-input-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.welcome-input-card:focus-within {
+  border-color: var(--sem-primary, #176b75) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 0 0 3px var(--sem-primary-ring, rgba(23, 107, 117, 0.25)) !important;
+}
+
+/* ===== FRC UI 优化：与 admin 同规范的状态/密度规则 ===== */
+
+/* 表格表头：降高、减字重 */
+.ant-table-thead > tr > th {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  font-weight: 500 !important;
+  color: var(--sem-text-secondary, #59636a);
+}
+
+/* 弹窗：上方安全区 + 内容限高内部滚动，取消/保存固定底部可见（U06 添加/编辑模型标注） */
+.ant-modal {
+  top: 60px;
+}
+.ant-modal .ant-modal-body {
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+}
+
+/* 状态标签柔和化：文字加深 + 柔和底色 + 细边框（双类名提权压过 antd 预设色） */
+.ant-tag.ant-tag-green {
+  color: var(--sem-success-deep, #24613c);
+  background: var(--sem-success-bg, #eaf4ec);
+  border-color: rgba(47, 125, 79, 0.35);
+}
+.ant-tag.ant-tag-red {
+  color: var(--sem-error, #b42318);
+  background: var(--sem-error-bg, #fbefed);
+  border-color: rgba(180, 35, 24, 0.3);
+}
+.ant-tag.ant-tag-orange,
+.ant-tag.ant-tag-gold {
+  color: var(--sem-warning, #8a5a08);
+  background: var(--sem-warning-bg, #f7f1e5);
+  border-color: rgba(138, 90, 8, 0.35);
+}
+.ant-tag.ant-tag-blue,
+.ant-tag.ant-tag-geekblue {
+  color: var(--sem-primary, #176b75);
+  background: var(--sem-primary-tint, #edf3f1);
+  border-color: rgba(23, 107, 117, 0.35);
+}
+.ant-tag.ant-tag-purple {
+  color: #5e5490;
+  background: #f0edf7;
+  border-color: rgba(94, 84, 144, 0.3);
+}
+
+/* 开关未选中底色加深 */
+.ant-switch:not(.ant-switch-checked):not(.ant-switch-disabled) {
+  background: rgba(32, 42, 48, 0.3);
+}
+
+/* 空态文字加深（G01/U05/U06 标注） */
+.ant-empty .ant-empty-description {
+  color: var(--sem-text-secondary, #59636a);
+}
+
+/* ===== 窄容器长表格卡片化（2026-10-19；2026-10-26 加列数闸）=====
+   工作区右栏「对话」页签内容区仅 ~500px，六列优化清单每列分到 ~80px，中文一格 4-5 字
+   竖成条（用户实录「显示太差，挤在一个格子里」）。折叠只治「行被撑高」，治不了「列被挤窄」。
+   容器 > 640px 仍是表格（逐字节零改动）；≤ 640px 把**宽表**折成竖排卡片，字段名由各 td 的
+   data-label（表头文本，Markdown.tsx 注入）经 ::before 显示。
+
+   2026-10-26 列数闸：上面那条 @container 与列数无关 ⇒ 三列质检表（| # | 级 | 问题 |）、
+   四列评分表（| 维度 | 轴 | 得分 | 依据 |）在窄栏也被折成堆叠块——它们头两列只有 1-2 字、
+   从未被挤窄，卡片化却让一条发现从 1 行膨胀成 3 个带标题的块（用户实录「版面太密」）。
+   ⇒ 只有 ≥5 列的表带 .md-wide（Markdown.tsx 的 CARDIFY_MIN_COLS），窄键表在窄栏保持表格
+   （一条一行，即审计类工具的「发现列表」形态）。
+   仅 chat variant 的表格带 .md-table-wrap；report/溯源正文不套壳，不受影响。 */
+.md-table-wrap {
+  container-type: inline-size;
+}
+
+/* 折叠控件与整行可点**只在卡片态**成立：裁切（下面 @container 里的 .md-clamp）只在卡片态施加，
+   表格态点了没有任何变化。2026-10-26 用户实录：「这个展开好像没啥用？也没啥意思？」
+   ——质检那块是 3 列表、永远不卡片化 ⇒ 控件永远无效，还白占一列、被挤成竖排的「展/开」，
+   行光标也是手型（看着可点、点了没反应）。⇒ 表格态（= 不带 .md-wide 的一切情形）默认
+   全隐、光标 default，只在下面 @container 里对 .md-wide 放出来。
+   控件行内写了 display:inline-block，故须 !important 才盖得住（同 .nsr-chip:hover 的处理）。 */
+.md-table-wrap .md-row-toggle {
+  display: none !important;
+}
+.md-table-wrap .md-foldable {
+  cursor: default;
+}
+
+@container (max-width: 640px) {
+  .md-table-wrap .md-wide,
+  .md-table-wrap .md-wide thead,
+  .md-table-wrap .md-wide tbody,
+  .md-table-wrap .md-wide tr,
+  .md-table-wrap .md-wide td {
+    display: block;
+  }
+  /* 表头行让位：字段名改由每格 ::before 承担 */
+  .md-table-wrap .md-wide thead {
+    display: none;
+  }
+  .md-table-wrap .md-wide {
+    width: 100%;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  .md-table-wrap .md-wide tr {
+    border: 1px solid var(--sem-border, #e8e8e8);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin: 6px 0;
+  }
+  /* 卡片里「字段名：值」同行——两列栅格（标签列 max-content，值列占满余宽）。
+     2026-10-26 前是 ::before{display:block}（标签独占一行），每个字段占两行 ⇒ 高度翻倍，
+     正是「版面太密」的直接来源。 */
+  .md-table-wrap .md-wide td {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 6px;
+    align-items: start;
+    border: none;
+    padding: 2px 0;
+  }
+  .md-table-wrap .md-wide td::before {
+    content: attr(data-label) "：";
+    color: var(--sem-text-secondary, #59636a);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  /* 无字段名的单元格（表头缺失/列数不齐）退回单列：不留空标签位、也不把值挤进标签列 */
+  .md-table-wrap .md-wide td:not([data-label]) {
+    display: block;
+  }
+  /* 卡片态折叠（2026-10-26 改）：2026-10-19 这里把折叠控件 display:none!important 藏掉、
+     并解除裁切，理由是「卡片态每格自成一行、不存在行被撑高」。但那只对**短**卡片成立——
+     六列清单的「问题·建议」「怎么处理」在卡片态是全量展开的，一张卡能顶半屏。
+     现在卡片态照常折叠：控件显示、裁切生效（Markdown.tsx 的 FoldableRow 已给每格注入
+     折叠态），展开控件横跨整行落在卡片首字段下方。 */
+  .md-table-wrap .md-wide .md-row-toggle {
+    display: inline-block !important;   /* 卡片态放出来（外面默认隐，见 .md-table-wrap 处注释） */
+    grid-column: 1 / -1;
+  }
+  /* 卡片态整行可点（点哪都能折/展）——表格态在 @container 外被压成 default */
+  .md-table-wrap .md-wide .md-foldable {
+    cursor: pointer;
+  }
+  /* 折叠态裁切：2 行 + 省略号。**只在卡片态**——表格态列宽够，且窄列（如 F-id）一旦裁掉
+     就连值都读不到（指纹是「一键修正 F-xxx」的寻址锚）。2026-10-16 原本是行内
+     max-height:44px 硬切（≈2.42 行，第 3 行被拦腰截断露半个字）；2026-10-26 每格都挂裁切
+     容器后硬切大面积露出，故改 line-clamp 出干净的「…」。 */
+  .md-table-wrap .md-wide .md-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ===== 气泡体验增强（spec《气泡体验增强》2026-10-15）：chip hover 过渡 + 错峰淡入 =====
+   参考上游 ai-elements/suggestion（transition-colors + animate-fade-in-up）。
+   chip 的 background/border 走内联样式（组件内 chipStyle），类规则需 !important 才压得过。 */
+
+/* V5：hover 过渡——背景/边框/文字色渐变，避免「直出直没」的生硬感 */
+.nsr-chip {
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.nsr-chip:hover {
+  background: var(--sem-band-bg, #f2f4f3) !important;
+  border-color: var(--sem-primary, #176b75) !important;
+  color: var(--sem-text-primary, #202a30) !important;
+}
+
+/* V3：错峰淡入——行首次出现时逐个上浮（animationDelay 由组件按 index 注入）。
+   animation-fill-mode: both → 延迟期间保持 opacity:0，不闪原态。 */
+@keyframes nsr-fade-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.nsr-chip-enter {
+  animation: nsr-fade-in-up 0.22s ease both;
+}

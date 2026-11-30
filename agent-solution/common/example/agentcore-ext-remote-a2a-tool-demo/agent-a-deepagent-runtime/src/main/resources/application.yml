@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: agent-a
+  servlet:
+    multipart:
+      # FEAT-036 §6.2 容器层 multipart 上限（Spring Boot 默认 1MB/10MB，不配置则 10MB 文件上传不可达）
+      max-file-size: 12MB
+      max-request-size: 100MB
+
+server:
+  port: ${AGENT_A_PORT:18090}
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    agentcore:
+      request-context:
+        enabled: ${AGENT_REQUEST_CONTEXT_ENABLED:true}
+    custom-rest:
+      query-path: /v1/{project_id}/agents/{agent_id}/conversations/{conversation_id}
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: "AgentCoreExtDeepAgent"
+      agent-description: "DeepAgent runtime with remote A2A tool injection"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      remote-invocation:
+        max-concurrency: 16
+        max-queue-size: 256
+        queue-timeout-seconds: 30
+      skills:
+        - id: "remote_delegate"
+          name: "Remote Delegate"
+          description: "Use the injected remote A2A tool to delegate work to the Versatile runtime"
+          tags: ["a2a", "remote", "versatile"]
+          examples: ["Ask the remote runtime to process this banking request"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+      remote-agents:
+        - name: versatile-agent
+          url: ${REMOTE_A2A_CARD_URL:}
+          streaming: ${REMOTE_A2A_STREAMING:true}
+  demo:
+    deep-agent:
+      llm:
+        provider: ${DEEPSEEK_PROVIDER:OpenAI}
+        api-key: ${DEEPSEEK_API_KEY}
+        api-base: ${DEEPSEEK_BASE_URL:}
+        model-name: ${DEEPSEEK_MODEL:deepseek-chat}
+        ssl-verify: ${DEEPSEEK_SSL_VERIFY:true}
+        temperature: ${DEEPSEEK_TEMPERATURE:0.2}
+        top-p: ${DEEPSEEK_TOP_P:0.8}
+        timeout: ${DEEPSEEK_TIMEOUT:120s}
+        completion-timeout: ${DEEP_AGENT_COMPLETION_TIMEOUT:600s}
+        max-iterations: ${DEEP_AGENT_MAX_ITERATIONS:8}
+        workspace-path: ${DEEP_AGENT_WORKSPACE:target/deep-agent-workspace}
+        skill-directories:
+          - ${DEEP_AGENT_SKILLS_DIR:../skills}
+        skill-mode: ${DEEP_AGENT_SKILL_MODE:all}
+        system-prompt: >
+          You are Agent A. When the user asks for banking workflow, external workflow,
+          or remote business processing, choose the injected remote A2A tool whose
+          description best matches that capability and call it with a JSON object containing remoteInput.
+          For a single-person request, remoteInput must be the user's original message text copied unchanged.
+          If that single-person message is a JSON string with query and intent fields, copy it exactly.
+          When one user request asks for independent balance queries for multiple people,
+          issue one independent remote tool call per person in the same assistant turn.
+          For this multi-person case only, each remoteInput must be a JSON string with query and intent fields.
+          Set query to only that person's balance request and intent to "查询账户余额".
+          Each call must continue as its own multi-turn task.
+          Do not combine multiple people into one remoteInput. A single-person request still uses one tool call.
+          After the remote result is returned as the tool result, continue the final answer.
+
+logging:
+  level:
+    com.openjiuwen.service.adapters.agentcore.ext: DEBUG
+    com.openjiuwen.service.app.orchestrator: DEBUG

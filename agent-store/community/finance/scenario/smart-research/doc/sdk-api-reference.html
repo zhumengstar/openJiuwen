@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK 对外接口速查（0.3.2）</title>
+<style>
+  :root{--line:#d8dee6;--ink:#1b2530;--dim:#5b6b7c;--bg:#fff;--head:#f4f7fa;--accent:#0b6bcb;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 40px 80px;background:var(--bg);color:var(--ink);
+       font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+  h1{font-size:26px;margin:0 0 6px}
+  h1 small{font-size:14px;font-weight:400;color:var(--dim);margin-left:10px}
+  h2{font-size:19px;margin:36px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  p.lead{color:var(--dim);margin:0 0 4px}
+  table{border-collapse:collapse;width:100%;margin:10px 0 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  thead th{background:var(--head);font-weight:600;position:sticky;top:0;z-index:1}
+  tbody tr:nth-child(even){background:#fbfcfe}
+  td.cap{font-weight:600;white-space:nowrap}
+  td.mod{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:nowrap;color:var(--dim)}
+  td.api{font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:nowrap}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#f2f5f9;
+       border:1px solid #e3e9f0;border-radius:4px;padding:1px 5px;white-space:nowrap}
+  .k{display:inline-block;font-size:12px;line-height:1.5;border-radius:10px;padding:1px 9px;white-space:nowrap}
+  .k-ext{background:#e8f1fd;color:#0b4f9e;border:1px solid #bcd8f7}   /* 你实现 */
+  .k-svc{background:#e9f7ee;color:#1a6b3c;border:1px solid #bfe6cf}   /* 你调用 */
+  .k-dto{background:#f3f0fb;color:#5b3fa8;border:1px solid #ddd3f3}   /* 数据载体 */
+  .k-enum{background:#fdf4e7;color:#8a5a10;border:1px solid #f2dfc0}  /* 枚举 */
+  pre{background:#f7f9fc;border:1px solid var(--line);border-radius:6px;padding:14px 16px;
+      overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65}
+  .note{background:#fffbf0;border-left:4px solid #e8b64c;padding:10px 14px;margin:14px 0;color:#5b4a1c;font-size:14px}
+  footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+  .legend span{margin-right:16px}
+</style>
+</head>
+<body>
+
+<h1>SDK 对外接口速查 <small>0.3.2 · 单 jar · 188 个保名类型</small></h1>
+<p class="lead">交付 jar 经 ProGuard 混淆 + 字符串加密。<b>只有本表列出的名字保证不变</b>，其余类名一律被改名、包层级被拍平，从源码引用会编译不过。</p>
+<p class="lead legend">
+  <span><b class="k k-ext">扩展点</b> 你实现，框架调</span>
+  <span><b class="k k-svc">服务</b> 你调用</span>
+  <span><b class="k k-dto">契约</b> 数据载体</span>
+  <span><b class="k k-enum">枚举</b> 常量</span>
+</p>
+
+<h2>一、交付坐标与包域</h2>
+<p class="lead">坐标 <code>com.openjiuwen:frc-sdk:0.3.2</code>，交付物两件：<code>frc-sdk-0.3.2.jar</code> ＋ <code>frc-sdk-0.3.2.jar.sha256</code>。下面 7 个来源模块已 shaded 成<b>单 jar</b>（648 个 class，SPI 条目已合并），表内「来源模块」仅作定位用，不是 7 个独立坐标。</p>
+<table>
+<thead><tr><th style="width:110px">功能</th><th style="width:230px">来源模块</th><th>一句话职责</th></tr></thead>
+<tbody>
+<tr><td class="cap">框架内核</td><td class="mod">framework-core</td><td>Agent 基类、工作区解析、LLM 网关、MCP 工具护栏、工作流</td></tr>
+<tr><td class="cap">检索</td><td class="mod">framework-rag</td><td>文档解析、知识检索、外部 RAG 接入</td></tr>
+<tr><td class="cap">溯源</td><td class="mod">framework-citation</td><td>句级注记、四源 provider（KB / DB / Web / API）、事件日志</td></tr>
+<tr><td class="cap">Skill</td><td class="mod">framework-skill</td><td>Skill 声明与三档校验闸</td></tr>
+<tr><td class="cap">质检</td><td class="mod">framework-quality</td><td>规则引擎、检查项目录、LLM 判官、推导图、结构校验</td></tr>
+<tr><td class="cap">评分</td><td class="mod">framework-rating</td><td>维度并行打分、仲裁、按分重写</td></tr>
+<tr><td class="cap">写作与编排</td><td class="mod">standalone-mvp</td><td>报告编排运行时：DAG 编排、写作、工具、模型路由</td></tr>
+</tbody>
+</table>
+<div class="note">
+<b>与 0.2.0 的差异（给已集成方）</b>：① 7 个坐标 → <b>1 个坐标</b>，pom 里 7 条依赖改成 1 条，其余不用动；② 本表 188 个名字<b>一字未变</b>，既有代码不用改；③ 内嵌资源改为加密（见 §五）；④ 内嵌 pom 的 License 由 Apache-2.0 改为 <b>Proprietary</b>。<code>model-gateway</code> 等上游模块仍不在 jar 内，留在交付树、客户侧从源码编。
+</div>
+
+<h2>二、接口速查</h2>
+<table>
+<thead><tr>
+<th style="width:96px">功能</th><th style="width:130px">来源模块</th><th style="width:88px">分类</th>
+<th style="width:210px">接口</th><th>使用方式</th><th style="width:280px">样例</th>
+</tr></thead>
+<tbody>
+
+<tr><td class="cap" rowspan="4">工作区<br>与工具</td><td class="mod">framework-core</td><td><span class="k k-ext">扩展点</span></td><td class="api">WorkspaceResolver</td><td>实现 4 个方法。多租户按入参隔离目录，单租户返回固定值</td><td><code>resolver.resolveSkillRoot(sessionId)</code></td></tr>
+<tr><td class="mod">framework-core</td><td><span class="k k-ext">扩展点</span></td><td class="api">LlmGateway</td><td>实现 <code>chat</code> 两个重载 + token 统计</td><td><code>gateway.chat(sys, userMsg)</code></td></tr>
+<tr><td class="mod">framework-core</td><td><span class="k k-ext">扩展点</span></td><td class="api">ToolWrapper</td><td>包一层工具：调用前/后加自己的逻辑</td><td><code>Tool t = wrapper.wrap(raw)</code></td></tr>
+<tr><td class="mod">framework-core</td><td><span class="k k-dto">契约</span></td><td class="api">McpEndpointConfig</td><td>声明一个 MCP 服务端点（名称 / 地址 / 类型 / 鉴权头）</td><td><code>new McpEndpointConfig("search", url)</code></td></tr>
+
+<tr><td class="cap" rowspan="2">MCP 护栏</td><td class="mod">framework-core</td><td><span class="k k-ext">扩展点</span></td><td class="api">McpCallGuard$Guard</td><td>熔断裁决器。<b>返回 null = 放行</b>；返回文本 = 熔断，该文本作为工具结果回给模型</td><td><code>String v = guard.check(name, args)</code></td></tr>
+<tr><td class="mod">framework-core</td><td><span class="k k-ext">扩展点</span></td><td class="api">McpCallGuard$ResultFilter</td><td>真实调用返回后、结果回模型前过滤</td><td><code>filter.filter(name, args, result)</code></td></tr>
+
+<tr><td class="cap" rowspan="3">检索</td><td class="mod">framework-rag</td><td><span class="k k-ext">扩展点</span></td><td class="api">ParseService</td><td>文档 → chunk。契约：<b>每个 chunk 必带可反查元数据</b></td><td><code>parseService.parse(path, docId, opts)</code></td></tr>
+<tr><td class="mod">framework-rag</td><td><span class="k k-ext">扩展点</span></td><td class="api">KnowledgeService</td><td>知识库检索 + 建库 / 加文档 / 列库</td><td><code>ks.retrieve(kbName, query, topK)</code></td></tr>
+<tr><td class="mod">framework-rag</td><td><span class="k k-svc">服务</span></td><td class="api">RagClientFactory<br>RagClient<br>NoopRagClient</td><td>按知识库表的 <code>ragType</code> 建 client；<code>RagClient</code> 屏蔽 ragflow / fastgpt 差异；无外部 RAG 时用 <code>NoopRagClient</code> 兜底</td><td><code>factory.create(ragType)</code></td></tr>
+
+<tr><td class="cap" rowspan="3">溯源</td><td class="mod">framework-citation</td><td><span class="k k-ext">扩展点</span></td><td class="api">CitationProvider</td><td>一个溯源源 = 一个 provider：<code>id()</code> / <code>supports(source)</code> / <code>resolve(sectionId, ticketNo)</code></td><td><code>provider.resolve(sid, ticket)</code></td></tr>
+<tr><td class="mod">framework-citation</td><td><span class="k k-ext">扩展点</span></td><td class="api">ProvenanceResolver</td><td>反查端口：句子 → chunk（top-1，<b>仅信 rerank 分</b>）、按 cid 取正文</td><td><code>pr.findBestChunk(sentence, scope)</code></td></tr>
+<tr><td class="mod">framework-citation</td><td><span class="k k-svc">服务</span></td><td class="api">CitationService<br>CitationSession<br>ReportSourceAppendix<br>WebCitationExtractor<br>TraceabilityContractValidator</td><td>门面注册 + 聚合解析；会话上下文用 <code>CitationSession.with(...)</code>；文末「参考信源」由 <code>ReportSourceAppendix.append</code> 生成；装配期用 <code>TraceabilityContractValidator</code> 校验「声明了就要有渠道兜着」</td><td><code>CitationService.getInstance()<br>&nbsp;&nbsp;.register(new WebCitationProvider())</code></td></tr>
+
+<tr><td class="cap" rowspan="1">四源<br>现成实现</td><td class="mod">framework-citation</td><td><span class="k k-svc">服务</span></td><td class="api">KbCitationProvider<br>WebCitationProvider<br>ApiCallCitationProvider<br>BankDbCitationProvider<br>StaticDbCitationProvider</td><td>开箱即用的 4 源 provider（KB / Web / API / DB），门控 key 分别为 <code>kb_cid</code> / <code>web_link</code> / <code>api_source</code> 等；<code>StaticDbCitationProvider</code> 是 DB 静态映射 demo</td><td><code>CitationService.getInstance()<br>&nbsp;&nbsp;.register(new KbCitationProvider())</code></td></tr>
+
+<tr><td class="cap">可解释性</td><td class="mod">framework-citation<br><span style="font-size:12px">(eventlog)</span></td><td><span class="k k-svc">服务</span></td><td class="api">EventLogRecorder<br>EventLog<br>EventVocab</td><td>统一事件日志落库（<code>event_log</code> 表）；<code>EventVocab</code> 定死 status / qa_gate / level 三列合法值域</td><td><code>recorder.record(new EventLog(...))</code></td></tr>
+
+<tr><td class="cap" rowspan="2">Skill</td><td class="mod">framework-skill</td><td><span class="k k-svc">服务</span></td><td class="api">SkillValidator</td><td>三档校验闸：拉取后必经。另提供包内条目校验与触发词撞词对账</td><td><code>SkillValidator.validate(dir, Level.PASS)</code></td></tr>
+<tr><td class="mod">framework-skill</td><td><span class="k k-dto">契约</span></td><td class="api">SkillManifest</td><td>框架级 Skill 声明（跨 Agent 共享视角）</td><td>—</td></tr>
+
+<tr><td class="cap" rowspan="3">质检<br>规则引擎</td><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">QualityGate</td><td>质量门禁，<b>无副作用计算</b>。两档：单章内容评估、按上下文跑章级门</td><td><code>gate.runChapterQualityGate(ctx)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">FieldRuleExecutor<br>RuleEvaluator</td><td>schema 内联 rules 驱动的栏位规则执行器（20 个规则标签）。<code>evaluateWithEvidence</code> 版额外带推导证据</td><td><code>fx.execute(rule, fields, chapters)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">QaCatalog<br>SectionBodyUtil</td><td><code>QaCatalog</code> 是「我们查了啥」的后端单源：给规则类型 → 中文名 / 分类 / 三层归属 / 机制；<code>SectionBodyUtil</code> 按 heading 切正文</td><td><code>QaCatalog.catalog()</code></td></tr>
+
+<tr><td class="cap" rowspan="4">质检<br>场景扩展</td><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">SceneQualityRule</td><td>章级场景规则：实现 <code>scene()</code> + <code>check(ctx)</code>；另有 8 个 <code>default</code> 开关（豁免章、跳过通用检查、可信/黑名单域等）</td><td><code>rule.check(ctx)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">ReportSceneRule</td><td>报告级场景规则：通用基线之外追加，纯函数、零副作用</td><td><code>rule.findings(ctx)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">TicketFieldFetcher</td><td>工单号 → 栏位值（DB 拉取型场景的数据入口）</td><td><code>f.fetchFields(ticketNo, chId)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">SkillSchemaProvider</td><td>从 skills 目录加载各 skill 的 schema（栏位 + 规则）</td><td><code>p.load(skillsDir)</code></td></tr>
+
+<tr><td class="cap" rowspan="2">质检<br>LLM 判官</td><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">LlmResult</td><td><b>质检语义层的 LLM 接缝</b>：一个函数式接口，你注入自己的 LLM。<b>不注入 → judge 抛异常（不静默放过）</b>；返回空串 = 软失败，也算「本轮未完成」</td><td><code>LlmResult llm = prompt -&gt; myLlm.call(prompt);</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">ConsistencyJudger</td><td>语义矛盾判定接口（票级）：给规则 + 栏位值 + 各章正文，返回 findings</td><td><code>j.judge(ticket, rule, fields, chapters)</code></td></tr>
+
+<tr><td class="cap" rowspan="3">质检<br>落库与账本</td><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">QualityFindingsStore</td><td>findings 落库 / 读回（票级快照表）。含按 severity 计数与 <code>formatGround</code> 供评分底座</td><td><code>QualityFindingsStore.save(ticket, fs, sid)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">LlmsJudgeStore<br>LlmsJudgeSupport</td><td>LLM 判定落库 / 读回（<code>llm_judgement</code> 票级事实表，判一次定终身）；<code>LlmsJudgeSupport</code> 负责规则收集 + 惰性补跑</td><td><code>LlmsJudgeStore.read(ticket)</code></td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">SessionDismissalLedger<br>QualityOptimizeState</td><td>会话级「忽略」账本；优化两阶段的确认清单快照 + TTL 重入门禁</td><td><code>ledger.dismiss(sid, findingId)</code></td></tr>
+
+<tr><td class="cap">质检<br>重写缝</td><td class="mod">framework-quality</td><td><span class="k k-ext">扩展点</span></td><td class="api">ChapterQaRunner$QaRewriteSpi<br>ReportQaRunner$ChapterSource</td><td>「怎么改这一章」由你实现；「正文从哪取」也由你实现（框架不绑存储）</td><td><code>spi.rewrite(name, schema, instr)</code></td></tr>
+
+<tr><td class="cap">推导图</td><td class="mod">framework-quality</td><td><span class="k k-svc">服务</span></td><td class="api">DerivationAnalyzer</td><td>报告生成后，从 schema 规则 + 工单栏位值 + 正文反查「内容怎么来的」，产出推导图</td><td><code>analyzer.analyze(...)</code></td></tr>
+
+<tr><td class="cap" rowspan="4">评分</td><td class="mod">framework-rating</td><td><span class="k k-ext">扩展点</span></td><td class="api">RatingService</td><td>评分能力 L2 契约：<code>rate(RatingRequest)</code> + <code>listStandardIds()</code></td><td><code>svc.rate(req)</code></td></tr>
+<tr><td class="mod">framework-rating</td><td><span class="k k-svc">服务</span></td><td class="api">RatingEngineService</td><td>进程内默认实现，可直接换装</td><td><code>new RatingEngineService(...)</code></td></tr>
+<tr><td class="mod">framework-rating</td><td><span class="k k-ext">扩展点</span></td><td class="api">DimensionJudge<br>LlmChat</td><td>单维判分能力抽象；<code>LlmChat</code> 是判分用的 LLM 缝。<code>MultiJudge</code> 负责 3 裁判并行</td><td><code>judge.judge(prompt, scoreKey)</code></td></tr>
+<tr><td class="mod">framework-rating</td><td><span class="k k-svc">服务</span></td><td class="api">StandardsStore<br>GroundFreshness</td><td>评分卡加载（<b>只读</b>，不提供保存/删除）；事实底座新鲜度三态（FRESH / STALE / EMPTY）</td><td><code>store.load(standardId)</code></td></tr>
+
+<tr><td class="cap">重写</td><td class="mod">framework-rating<br><span style="font-size:12px">(rewrite)</span></td><td><span class="k k-ext">扩展点</span></td><td class="api">RewriteExecutor<br>RewriteLedger</td><td>「怎么改」你实现；机制核（分派 / 账本 / 留痕）在 SDK。<code>RewriteLedger</code> 存会话级 override，防重写整章冲掉用户修正</td><td><code>exec.execute(job, sessionId)</code></td></tr>
+
+<tr><td class="cap" rowspan="3">写作内核</td><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">LlmClient<br>KbClient</td><td>写作侧的两个基础缝：LLM 同步/流式调用、知识库检索</td><td><code>llm.invoke(prompt)</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-svc">服务</span></td><td class="api">ReActChapterWriter<br>ReportAgentFactory<br>ReportRunner</td><td>写作三件套：单章 ReAct 写作器、报告写作工厂（读 Agent 定义 → 图）、带 HITL 的运行时</td><td><code>new ReportRunner(llm, kb, skillsDir)<br>&nbsp;&nbsp;.run(def, query, sid)</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">ChapterWriter$BlockWriterCallback</td><td>每写完一个块回调一次</td><td><code>cb.onBlockComplete(idx, body)</code></td></tr>
+
+<tr><td class="cap" rowspan="3">编排</td><td class="mod">standalone-mvp</td><td><span class="k k-svc">服务</span></td><td class="api">ReportOrchestrator<br>OrchestratorRegistry</td><td>把 Agent 定义的 workflow 交给运行时跑；<code>OrchestratorRegistry</code> 按 sessionId 找编排器实例（REST 双入口）</td><td><code>OrchestratorRegistry.of(sid)</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">OrchestratorControl</td><td>控制面：<code>pause()</code> / <code>resume()</code> / <code>cancel(reason)</code> / <code>skipBlock(...)</code> / <code>injectMaterial(...)</code></td><td><code>ctl.pause()</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">NodeExecutor<br>NodeGate<br>ChapterDurationRecorder<br>WritingStatsRecorder</td><td>节点执行器、派发前闸门、耗时与写作统计落库</td><td><code>gate.awaitStart(nodeId)</code></td></tr>
+
+<tr><td class="cap" rowspan="2">材料</td><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">MaterialSourceAdapter</td><td>一切外部材料源进骨架的唯一接口（骨架内部零枚举）</td><td><code>adapter.fetch(need, budget)</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-svc">服务</span></td><td class="api">StartReportTool<br>QualityWriteRail</td><td>编排链入口工具；<code>QualityWriteRail</code> 是章写回门禁 rail（每次写回都过一遍静态检查）</td><td><code>QualityWriteRail.wrap(saver, sink)</code></td></tr>
+
+<tr><td class="cap" rowspan="2">工具<br>与内容</td><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">ToolProvider</td><td>工具提供者，<b>ServiceLoader 动态发现</b></td><td><code>provider.create(ctx)</code></td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">ChapterContentLoader<br>ChapterContentSaver<br>ChapterContentSink<br>ReportSubjectSink<br>ProgressStore</td><td>正文与进度的存取口，框架不绑存储：读章 / 存章 / 流式落块 / 报告名落库 / 写作进度</td><td><code>saver.saveChapter(cid, n, body)</code></td></tr>
+
+<tr><td class="cap">大纲</td><td class="mod">standalone-mvp</td><td><span class="k k-ext">扩展点</span></td><td class="api">OutlineGateHook<br>FreeOutlineHook</td><td>standalone-mvp 定义接口、由宿主注入实现（<b>避免反向依赖</b>）：大纲放行闸 + 草稿/冻结骨架持久化</td><td><code>hook.onGate(sid, agentId, def)</code></td></tr>
+
+<tr><td class="cap">质检接线<br>（现成）</td><td class="mod">standalone-mvp</td><td><span class="k k-svc">服务</span></td><td class="api">EddConsistencyJudger</td><td>现成的 <code>ConsistencyJudger</code> 实现：内部把 <code>LlmClient</code> 适配成 <code>LlmResult</code>。<b>只想要质检语义层、又不想自己写适配时用它</b></td><td><code>new EddConsistencyJudger(llmClient)</code></td></tr>
+
+<tr><td class="cap">配置与<br>模型路由</td><td class="mod">standalone-mvp</td><td><span class="k k-svc">服务</span></td><td class="api">MvpConfig<br>SkillLoader<br>ModelRoutes<br>GatewayRouteWiring</td><td>从 <code>mvp-config.yaml</code> 加载配置；加载 skills 目录；模型路由门面与 gateway 侧接线（幂等）</td><td><code>MvpConfig.load(path)</code></td></tr>
+
+</tbody>
+</table>
+
+<h2>三、三个样例</h2>
+
+<p><b>1. 只拿这个 jar，自己驱动一次章级质检</b>（不需要任何编排层）</p>
+<pre>
+// 1) 注入质检语义层的 LLM（不注入 → judge 抛异常，不会静默放过）
+LlmResult llm = prompt -&gt; myLlm.call(prompt);
+
+// 2) 场景规则：本场景的扩展检查
+SceneQualityRule myRule = new MySceneRule();      // 实现 scene() + check(ctx)
+
+// 3) 跑章级门禁
+QualityGate gate = new QualityGate();
+QualityGateResult r = gate.runChapterQualityGate(ctx);
+
+// 4) 读「我们查了啥」的后端单源
+for (QaCatalog.CatalogItem it : QaCatalog.catalog().values().stream()
+        .flatMap(List::stream).toList()) {
+    System.out.println(it.ruleType() + " / " + it.nameCn()
+        + " / " + it.layer() + " / " + it.mechanism());
+}
+</pre>
+
+<p><b>2. 注册一个溯源 provider，并把文末「参考信源」写出来</b></p>
+<pre>
+// 一个溯源源 = 一个 provider
+CitationProvider p = new CitationProvider() {
+    public String id() { return "my-kb"; }
+    public boolean supports(CitationSource s) { return s == CitationSource.KB; }
+    public List&lt;CitationRecord&gt; resolve(String sectionId, String ticketNo) { ... }
+};
+
+CitationService.getInstance().register(p);                    // 注册
+
+CitationSession.with(sessionId, () -&gt; {                       // 会话上下文
+    List&lt;CitationRecord&gt; hits =
+        CitationService.getInstance().resolveAll("ch-3", ticketNo);
+});
+
+String out = ReportSourceAppendix.append(markdown,
+                 ReportSourceAppendix.chapterSet(1, 2, 3), sessionId);   // 文末清单
+</pre>
+
+<p><b>3. 用现成的写作运行时跑一份报告</b></p>
+<pre>
+LlmClient llm = new ProxyLlmClient(...);          // 或自己的实现
+KbClient  kb  = ...;
+Path      skillsDir = Path.of("skills");
+
+ReportRunner runner = new ReportRunner(llm, kb, skillsDir);
+String report = runner.run(agentDef, query, sessionId);
+
+// 章写回门禁（每次写回都过静态检查）
+ChapterContentSaver guarded =
+    QualityWriteRail.wrap(mySaver, (sid, chNum, msg) -&gt; log.warn(msg));
+</pre>
+
+<h2>四、数据契约与枚举</h2>
+<p class="lead">以下类型同样保名，但只作为参数 / 返回值传递，不展开字段。</p>
+<table>
+<thead><tr><th style="width:150px">来源模块</th><th style="width:96px">分类</th><th>类型</th></tr></thead>
+<tbody>
+<tr><td class="mod">framework-core</td><td><span class="k k-dto">契约</span></td><td class="api">LlmResponse · LlmMessage · TokenStats · McpEndpointConfig</td></tr>
+<tr><td class="mod">framework-rag</td><td><span class="k k-dto">契约</span></td><td class="api">RagClient$RetrieveRequest · $RetrievalResult · $DocumentInfo · $ExternalKbInfo · $RagRetrievalResult · $RagUploadResult</td></tr>
+<tr><td class="mod">framework-rag</td><td><span class="k k-enum">枚举</span></td><td class="api">RagClient$SearchMode</td></tr>
+<tr><td class="mod">framework-citation</td><td><span class="k k-dto">契约</span></td><td class="api">CitationRecord · EventLog · SourceAnnotationCaps</td></tr>
+<tr><td class="mod">framework-citation</td><td><span class="k k-enum">枚举</span></td><td class="api">CitationSource</td></tr>
+<tr><td class="mod">framework-skill</td><td><span class="k k-dto">契约</span></td><td class="api">SkillValidator$SkillDescription</td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-dto">契约</span></td><td class="api">QualityFinding · FieldRuleExecutor$RuleEval · QaCatalog$CatalogItem · QualityOptimizeState$PendingChecklist · QualityFindingsStore$FactCounts · DerivationSpec · SectionRef · DerivationAnalyzer$DerivationGraph / $Node / $ChapterMeta / $ConclusionNode</td></tr>
+<tr><td class="mod">framework-quality</td><td><span class="k k-enum">枚举</span></td><td class="api">Severity（三级：FATAL / WARNING / HINT）· QaCatalog$CheckCategory</td></tr>
+<tr><td class="mod">framework-rating</td><td><span class="k k-dto">契约</span></td><td class="api">RatingRequest · RatingResult · RatingEvent · RatingFailure</td></tr>
+<tr><td class="mod">framework-rating</td><td><span class="k k-enum">枚举</span></td><td class="api">ReasonCode · GroundFreshness$State</td></tr>
+<tr><td class="mod">framework-rating<br><span style="font-size:12px">(rewrite)</span></td><td><span class="k k-dto">契约</span></td><td class="api">SuggestionRecord</td></tr>
+<tr><td class="mod">framework-rating<br><span style="font-size:12px">(rewrite)</span></td><td><span class="k k-enum">枚举</span></td><td class="api">RewriteKind</td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-dto">契约</span></td><td class="api">AgentDefinition（+ Capabilities / KbEntry / McpServerEntry / ModelConfig）· ReportTemplate（+ Section）· WorkflowDefinition（+ Node / Phase）· KbClient$KbResult · SkillLoader$SkillInfo · OrchestratorControl$ControlResult / $MaterialReceipt / $PlanPatch · OrchestratorStatus$NodeStatus · OutlineNode · OutlineValidator$Conflict · WritingStats · MaterialNeed · ModelFaultDetector$FaultPerception · FreeOutlineHook$Confirmed / $Frozen / $TemplateProbe · WakeEvent · AmlHitsResult</td></tr>
+<tr><td class="mod">standalone-mvp</td><td><span class="k k-enum">枚举</span></td><td class="api">OrchestratorControl$NodePhase · OrchestratorStatus$State · $ControlState · WakeEvent$Type · ModelFaultDetector$FaultType · AmlHitsResult$Status</td></tr>
+</tbody>
+</table>
+
+<h2>五、内嵌资源与 License</h2>
+<p class="lead">jar 内四件业务资源已加密内嵌（条目名 <code>原名.enc</code>，运行时由框架内的 loader 自动解密，你的代码不用改）：<code>rubric/scoring_cfg.yaml</code>（评分卡）· <code>deepagent-prompt.md</code>（协调 prompt）· <code>prompt-config.yaml</code>（写作配置）· <code>edd-field-mapping.yaml</code>（银行字段映射）。<code>sample/信贷报告样例.md</code> 留明文。</p>
+<p class="lead">要覆盖它们（改 prompt / 换评分卡），把同名文件放到 loader 的四级候选路径任一处即可，<b>支持明文也支持 <code>.enc</code></b>，优先级：<code>./</code>（CWD）→ <code>./config/</code> → <code>/opt/fin-framework/</code> → jar 内。判据是文件内容的魔数头 <code>FRCENC1:</code> —— 有则解密，无则按明文用。</p>
+<p class="lead">License：交付树本身仍是 Apache-2.0；<b>jar 内嵌 pom 与 <code>META-INF/LICENSE.txt</code> 声明 Proprietary</b>（专有许可，见 jar 内 <code>NOTICE</code>）。两者互不覆盖。</p>
+
+<div class="note">
+<b>两条使用前提</b>：① jar 不在 git 树里，是 Release 附件 —— 先按<a href="deployment-guide.html">部署指导 3.4</a> 把这<b>一个</b>坐标装进本地仓，再 <code>mvn package</code>；直接 <code>mvn package</code> 会挂。② 验编译必须<b>从空 target/ 起跑</b>，否则 Maven 打 <code>Nothing to compile</code> 是假绿。
+</div>
+
+<footer>
+由清单源 <code>hardening/keep-generated.pro</code> 派生（160 引用闭包 ＋ 28 兜底接口 ＝ 188 个类型；0.3.0 / 0.3.1 / 0.3.2 加档混淆后此清单<b>未变</b>）。本文为<b>人工维护</b>的速查版，无生成脚本；改动 SDK 源码或 keep 清单后请手工同步本文。
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: swarm-agent-service
+
+openjiuwen:
+  service:
+    agent-id: swarm-react-agent
+    llm:
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      model-name: ${LLM_MODEL_NAME:}
+      provider: ${LLM_PROVIDER:OpenAI}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      # Bumped from LlmConfigResolver default 5 → 30 so the swarm-deep-agent
+      # spawned by the team leader (and the runtime built by SwarmAgentFactory)
+      # has enough budget to recover from transient tool errors like
+      # create_task returning business_error, instead of giving up after 5 rounds.
+      max-iterations: 300
+
+server:
+  port: 18093
+
+logging:
+  level:
+    com.openjiuwen: INFO
+    org.springframework: WARN

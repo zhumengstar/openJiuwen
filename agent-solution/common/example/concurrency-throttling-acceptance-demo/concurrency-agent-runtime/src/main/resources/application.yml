@@ -1,0 +1,58 @@
+server:
+  port: ${CONCURRENCY_AGENT_PORT:18210}
+
+spring:
+  application:
+    name: concurrency-agent
+  config:
+    import: optional:file:./application-concurrency_local.yml
+
+openjiuwen:
+  service:
+    agent-id: concurrency-agent
+    handler: agentcore
+    # DFX-002 任务级并发上限：-1 不限额，正整数为最大并发任务数。
+    concurrency:
+      max-concurrent-tasks: ${CONCURRENCY_MAX_TASKS:2}
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: ConcurrencyAgent
+      agent-description: DFX-002 并发限流验收 Agent（echo/slow/confirm/fail 确定性任务）
+      provider-organization: OpenJiuwen
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain", "application/json"]
+      skills:
+        - id: echo
+          name: Echo task
+          description: 立即回显文本（正常任务，验证额度释放）
+          tags: ["concurrency", "echo"]
+        - id: slow_task
+          name: Slow task
+          description: 模拟耗时任务，占用任务额度（验证准入限流）
+          tags: ["concurrency", "slow"]
+        - id: confirm_action
+          name: Confirm action
+          description: 需要用户确认的操作（验证 INPUT_REQUIRED 额度释放与续传）
+          tags: ["concurrency", "confirm"]
+        - id: fail_task
+          name: Fail task
+          description: 模拟失败任务（验证失败后额度释放）
+          tags: ["concurrency", "fail"]
+
+demo:
+  throttle:
+    slow-task-millis: ${CONCURRENCY_SLOW_MS:3000}
+    llm:
+      provider: ${CONCURRENCY_LLM_PROVIDER:}
+      api-key: ${CONCURRENCY_LLM_API_KEY:}
+      api-base: ${CONCURRENCY_LLM_API_BASE:}
+      model-name: ${CONCURRENCY_LLM_MODEL:}
+      temperature: 0.0
+      top-p: 0.8
+      timeout: 120s
+      completion-timeout: 600s
+      max-iterations: 12

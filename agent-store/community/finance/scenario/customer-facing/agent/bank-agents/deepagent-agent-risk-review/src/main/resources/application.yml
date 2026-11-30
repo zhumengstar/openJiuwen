@@ -1,0 +1,38 @@
+server:
+  port: ${DEEPAGENT_AGENT_PORT:18206}
+
+spring:
+  application:
+    name: deepagent-agent
+  config:
+    import: optional:file:./application-intent_local.yml
+
+openjiuwen:
+  service:
+    agent-id: deepagent-agent
+    handler: agentcore
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: CashflowReviewAgent
+      agent-description: 银行对公客户经营流水复核助手（skill + Java 工具驱动）
+      provider-organization: OpenJiuwen
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain", "application/json"]
+
+bank:
+  demo:
+    llm:
+      provider: ${LLM_PROVIDER:__YOUR_LLM_PROVIDER__}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:__YOUR_BASE_URL__}
+      model-name: ${LLM_MODEL:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      temperature: 0.0
+      top-p: 0.8
+      timeout: 120s
+      completion-timeout: 600s
+      max-iterations: 12

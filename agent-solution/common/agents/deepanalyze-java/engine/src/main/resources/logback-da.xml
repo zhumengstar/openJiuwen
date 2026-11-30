@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  容器化日志口径（对齐 edp logback-edp.xml）：应用只写 stdout，由 Docker 日志驱动统一管理，
+  容器内不再落任何日志文件。
+
+  【必须由 application.yml 的 logging.config 显式指定，不能改名为 logback-spring.xml】
+  依赖 agent-core-java 在其 jar 根目录也带了一份 logback.xml（含 CONSOLE + 三个文件 Appender）。
+  Spring Boot 未显式指定 logging.config 时会先扫到该文件并直接采用，本文件永远不会被读取。
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

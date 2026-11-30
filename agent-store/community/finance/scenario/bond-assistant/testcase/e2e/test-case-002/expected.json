@@ -1,0 +1,44 @@
+{
+  "room_id": "room007",
+  "message_count": 2,
+  "required_fields": [
+    "institution_name"
+  ],
+  "advertisement": {
+    "ad_success": 1,
+    "merged_context": {
+      "issuer_name": "示例投资集团有限公司",
+      "issue_code": "25示例J5",
+      "credit_rating": "示例评级AA+/-",
+      "issue_scale": "10亿",
+      "issue_date": "2026-06-10",
+      "bookrunner": "示例证券"
+    },
+    "items": [
+      {
+        "corpus_id": 0,
+        "success": true,
+        "parse_result": {
+          "issuer_name": "示例投资集团有限公司",
+          "issue_code": "25示例J5",
+          "credit_rating": "示例评级AA+/-",
+          "issue_scale": "10亿",
+          "issue_date": "2026-06-10",
+          "bookrunner": "示例证券"
+        }
+      }
+    ]
+  },
+  "quote_count": 1,
+  "match_mode": "unordered",
+  "quotes": [
+    {
+      "speaker_name": "T42",
+      "tranche_name": "25示例J5",
+      "bid_quantity": 2000.0,
+      "volume_raw": "2kw",
+      "holding_type": "上市",
+      "status": "new"
+    }
+  ]
+}

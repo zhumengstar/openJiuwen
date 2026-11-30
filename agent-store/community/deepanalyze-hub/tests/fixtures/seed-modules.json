@@ -1,0 +1,74 @@
+[
+  {
+    "moduleId": "ollama-local",
+    "displayName": "Ollama Local",
+    "category": "llm",
+    "state": "installed",
+    "probeType": "ollama",
+    "lastProbeAt": "2026-07-05T10:00:00.000Z",
+    "lastProbeHealthy": true,
+    "endpoint": "http://localhost:11434",
+    "version": "0.1.30"
+  },
+  {
+    "moduleId": "mineru-local",
+    "displayName": "MinerU Local",
+    "category": "parsing",
+    "state": "installed",
+    "probeType": "minerU-local",
+    "lastProbeAt": "2026-07-05T10:00:00.000Z",
+    "lastProbeHealthy": true,
+    "endpoint": "http://localhost:8501",
+    "version": "0.1.0"
+  },
+  {
+    "moduleId": "mineru-remote",
+    "displayName": "MinerU Remote",
+    "category": "parsing",
+    "state": "installed",
+    "probeType": "minerU-remote",
+    "lastProbeAt": "2026-07-05T10:00:00.000Z",
+    "lastProbeHealthy": false,
+    "endpoint": "https://mineru.example.com",
+    "errorMessage": "connection timeout"
+  },
+  {
+    "moduleId": "glm-ocr",
+    "displayName": "GLM-OCR",
+    "category": "ocr",
+    "state": "installing",
+    "probeType": "glm-ocr",
+    "lastProbeAt": null,
+    "lastProbeHealthy": null,
+    "endpoint": null
+  },
+  {
+    "moduleId": "docling-remote",
+    "displayName": "Docling Remote",
+    "category": "parsing",
+    "state": "installed",
+    "probeType": "docling",
+    "lastProbeAt": "2026-07-05T10:00:00.000Z",
+    "lastProbeHealthy": true,
+    "endpoint": "https://docling.example.com"
+  },
+  {
+    "moduleId": "whisper-local",
+    "displayName": "Whisper Local",
+    "category": "asr",
+    "state": "not_installed",
+    "probeType": "whisper",
+    "lastProbeAt": null,
+    "lastProbeHealthy": null
+  },
+  {
+    "moduleId": "paddle-ocr-vl",
+    "displayName": "PaddleOCR-VL",
+    "category": "vlm",
+    "state": "error",
+    "probeType": "paddle-ocr-vl",
+    "lastProbeAt": "2026-07-05T09:00:00.000Z",
+    "lastProbeHealthy": false,
+    "errorMessage": "missing GPU"
+  }
+]

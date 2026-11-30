@@ -1,0 +1,17 @@
+{
+  "id": "T2-sufficient-balance",
+  "description": "U10002 理财余额充足，无 HITL，直接成功",
+  "input": {
+    "userId": "U10002",
+    "amount": 10000,
+    "productId": "PRODUCT_A",
+    "confirmations": []
+  },
+  "expected": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "needed": false,
+    "handoff": {
+      "collectionSuccess": true
+    }
+  }
+}

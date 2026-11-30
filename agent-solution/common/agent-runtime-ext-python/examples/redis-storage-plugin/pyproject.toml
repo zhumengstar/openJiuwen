@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redis-storage-plugin"
+version = "0.1.0"
+description = "FEAT-003-STRUCT 最小企业存储实现示例：经入口点发现接入自定义 Redis 存储实现"
+requires-python = ">=3.10"
+dependencies = ["redis>=5"]
+
+# 入口点声明：扩展点 `redis_client` 的命名实现。装配层发现本分组后即采用，
+# 不再按配置建默认客户端；实现必须是**类**（loader 无参实例化）。
+[project.entry-points."openjiuwen.agent_runtime.redis_client"]
+example_redis_storage = "redis_storage_plugin:ExampleRedisStorage"
+
+[tool.setuptools.packages.find]
+include = ["redis_storage_plugin*"]

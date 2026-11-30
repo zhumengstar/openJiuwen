@@ -1,0 +1,358 @@
+#!/bin/bash
+set -euo pipefail
+
+OPSCTL_PATH="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+OPSCTL_DIR="$(cd "$(dirname "${OPSCTL_PATH}")" && pwd)"
+BUNDLE_ROOT="$(cd "${OPSCTL_DIR}/.." && pwd)"
+if [ -d "${OPSCTL_DIR}/bin" ]; then
+    PATH="${OPSCTL_DIR}/bin:${PATH}"
+    export PATH
+fi
+# status, logs and synthetic-chat are read-only/diagnostic operations and do
+# not contend with an in-flight deployment transaction.
+case "${1:-}" in
+    status|logs|synthetic-chat) export OPSCTL_SKIP_DEPLOY_LOCK=1 ;;
+esac
+source "${OPSCTL_DIR}/opsctl-lib/common.sh"
+source "${OPSCTL_DIR}/opsctl-lib/report.sh"
+
+usage() {
+    cat <<'HELP'
+用法：opsctl <命令> [参数]
+  install                         首次安装并执行三阶段验收
+  preflight                       执行 01-preflight
+  deploy                          执行 02-deploy
+  verify [--chat-interactive]     执行 03-verify
+  status [--format table|json]    查看受管业务容器
+  logs export [--since 2h]        导出业务容器日志 ZIP
+  synthetic-chat [--interactive]  执行独立合成问答验收
+  upgrade --package <文件>        调用当前安装目录升级入口
+HELP
+}
+
+manifest="${OPSCTL_DIR}/manifest.json"
+[ -f "$manifest" ] || manifest="${OPSCTL_DIR}/release-manifest.json"
+
+cmd_preflight() {
+    begin_operation preflight
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+        --manifest) shift; manifest="${1:-}" ;;
+            --profile) shift; [ "${1:-}" = core ] || die_usage "第一阶段只支持core档位" ;;
+            --help) usage; return 0 ;;
+            *) die_usage "preflight不支持参数：$1" ;;
+        esac
+        shift
+    done
+    if [ ! -f "$manifest" ]; then block_check BUNDLE-MANIFEST "发布清单不存在"; finish_operation; fi
+    for required_key in schema_version app_version release_arch cpu_profile backend_image frontend_image auth_server_image jiuwenbox_image opsctl_runtime_image checksums_file; do
+        if grep -Eq "^[[:space:]]*\"${required_key}\"[[:space:]]*:" "$manifest"; then
+            pass_check "MANIFEST-${required_key}" "Manifest字段${required_key}存在"
+        else
+            block_check "MANIFEST-${required_key}" "Manifest缺少字段${required_key}"
+        fi
+    done
+    check_command HOST-DOCKER docker "Docker命令可用"
+    if ! docker info >/dev/null 2>&1; then block_check HOST-DOCKER-DAEMON "Docker daemon不可用"; finish_operation; fi
+    [ "$(uname -s)" = Linux ] && pass_check HOST-OS "Linux" || block_check HOST-OS "仅支持Linux"
+    check_command HOST-CURL curl "curl可用"
+    check_command HOST-TAR tar "tar可用"
+    check_command HOST-GZIP gzip "gzip可用"
+    check_command HOST-SHA256 sha256sum "sha256sum可用"
+    check_command HOST-FLOCK flock "flock可用"
+    bash_required="$(manifest_get_from "$manifest" bash_min_version || true)"
+    if [ -n "$bash_required" ] && version_ge "$BASH_VERSION" "$bash_required"; then
+        pass_check HOST-BASH-VERSION "Bash ${BASH_VERSION}满足最低版本${bash_required}"
+    else
+        block_check HOST-BASH-VERSION "Bash ${BASH_VERSION}不满足最低版本${bash_required:-未声明}"
+    fi
+    docker_required="$(manifest_get_from "$manifest" docker_min_version || true)"
+    docker_actual="$(docker version --format '{{.Server.Version}}' 2>/dev/null || true)"
+    if [ -n "$docker_required" ] && version_ge "$docker_actual" "$docker_required"; then
+        pass_check HOST-DOCKER-VERSION "Docker ${docker_actual}满足最低版本${docker_required}"
+    else
+        block_check HOST-DOCKER-VERSION "Docker ${docker_actual:-未知}不满足最低版本${docker_required:-未声明}"
+    fi
+    if [ -x "${OPSCTL_DIR}/bin/docker-compose" ]; then pass_check BUNDLE-COMPOSE-CLI "随包Compose可执行"; else block_check BUNDLE-COMPOSE-CLI "随包Compose缺失"; fi
+    check_file BUNDLE-MANIFEST "$manifest" "Manifest存在"
+    release_arch="$(manifest_get_from "$manifest" release_arch || true)"
+    actual_arch="$(host_arch)"
+    if [ -n "$release_arch" ] && [ "$actual_arch" = "$release_arch" ]; then
+        pass_check HOST-ARCH "宿主架构${actual_arch}与发布架构一致"
+    else
+        block_check HOST-ARCH "宿主架构${actual_arch}与发布架构${release_arch:-未声明}不一致"
+    fi
+    cpu_profile="$(manifest_get_from "$manifest" cpu_profile || true)"
+    if [ "$actual_arch" = amd64 ] && [ "$cpu_profile" = amd64-v2 ]; then
+        cpu_flags="$(awk '/"cpu"[[:space:]]*:/,/^[[:space:]]*}/' "$manifest" | sed -n 's/.*required_flags[^[]*\[\([^]]*\)\].*/\1/p' | tr -d '"' | tr ',' ' ')"
+        missing_flags=""
+        for flag in cx16 lahf_lm popcnt pni ssse3 sse4_1 sse4_2; do
+            grep -qw "$flag" /proc/cpuinfo || missing_flags="${missing_flags}${flag} "
+        done
+        if [ -n "$missing_flags" ]; then block_check HOST-CPU-ISA "CPU不满足amd64-v2，缺少：${missing_flags}"; else pass_check HOST-CPU-ISA "CPU满足amd64-v2"; fi
+    else
+        pass_check HOST-CPU-ISA "CPU级别${cpu_profile:-未声明}与宿主架构匹配"
+    fi
+    checksum_file="$(manifest_get_from "$manifest" checksums_file || true)"
+    if [ -n "$checksum_file" ] && [ -f "${BUNDLE_ROOT}/${checksum_file}" ]; then
+        if (cd "$BUNDLE_ROOT" && sha256sum -c "$checksum_file") >"${OPERATION_REPORT_DIR}/logs/checksums.log" 2>&1; then
+            pass_check BUNDLE-CHECKSUMS "发布包校验和通过" "logs/checksums.log"
+        else
+            block_check BUNDLE-CHECKSUMS "发布包校验和失败" "logs/checksums.log"
+        fi
+    else
+        block_check BUNDLE-CHECKSUMS "checksums文件不存在"
+    fi
+    check_file BUNDLE-COMPOSE "${OPSCTL_DIR}/docker-compose.release.yml" "Compose配置存在"
+    load_ports
+    local label port seen_ports="|" duplicate=0
+    local tls_port_entry=""
+    if [ "${FRONTEND_TLS_ENABLED}" = true ]; then
+        tls_port_entry="FRONTEND-HTTPS|${FRONTEND_HTTPS_PORT}"
+    fi
+    while IFS='|' read -r label port; do
+        [ -n "$label" ] || continue
+        if ! valid_port "$port"; then
+            block_check "PORT-${label}" "端口值${port:-<空>}无效，应为1到65535"
+            continue
+        fi
+        case "$seen_ports" in
+            *"|${port}|"*) block_check "PORT-${label}" "端口${port}在当前部署中重复"; duplicate=1 ;;
+            *) seen_ports="${seen_ports}${port}|" ;;
+        esac
+    done <<PORT_VALUES
+BACKEND|${BACKEND_PORT}
+MCP|${MCP_SERVER_PORT}
+FRONTEND|${FRONTEND_PORT}
+${tls_port_entry}
+PORT_VALUES
+    while IFS='|' read -r label port; do
+        valid_port "$port" || continue
+        [ "$duplicate" -eq 0 ] || continue
+        check_preflight_port "$label" "$port"
+    done <<PORTS
+BACKEND|${BACKEND_PORT}
+MCP|${MCP_SERVER_PORT}
+FRONTEND|${FRONTEND_PORT}
+${tls_port_entry}
+PORTS
+    if ensure_opsctl_runtime "$manifest"; then
+        pass_check BUNDLE-RUNTIME-IMAGE "opsctl-runtime镜像可用"
+        local preflight_script="${OPSCTL_DIR}/preflight.sh"
+        [ -f "$preflight_script" ] || preflight_script="${BUNDLE_ROOT}/consumer/deploy/preflight.sh"
+        [ -f "$preflight_script" ] && run_delegate PREFLIGHT-CONFIG "配置与存储预检" bash "$preflight_script"
+    else
+        block_check BUNDLE-RUNTIME-IMAGE "opsctl-runtime镜像不可用"
+    fi
+    finish_operation
+}
+
+cmd_deploy() {
+    while [ "$#" -gt 0 ]; do
+        case "$1" in --profile) shift; [ "${1:-}" = core ] || die_usage "第一阶段只支持core档位" ;; --help) usage; return 0 ;; *) die_usage "deploy不支持参数：$1" ;; esac
+        shift
+    done
+    begin_operation deploy
+    local script="${OPSCTL_DIR}/deploy.sh"
+    [ -x "$script" ] || { block_check DEPLOY-SCRIPT "部署入口不存在"; finish_operation; }
+    run_delegate DEPLOY-CORE "执行业务部署" bash "$script"
+    finish_operation
+}
+
+cmd_verify() {
+    local interactive=0
+    while [ "$#" -gt 0 ]; do case "$1" in --chat-interactive) interactive=1 ;; --help) usage; return 0 ;; *) die_usage "verify不支持参数：$1" ;; esac; shift; done
+    begin_operation verify
+    verify_core
+    if [ "$interactive" -eq 1 ]; then
+        local env_file="${BUNDLE_ROOT}/backend/.env"
+        network="$(business_network)"
+        [ -n "$network" ] && run_opsctl_tool "$network" /opt/opsctl/opsctl_synthetic_chat.py --base-url "http://backend:5055" --env-file /release/backend/.env --interactive 2>&1 | tee "${OPERATION_REPORT_DIR}/logs/synthetic-chat.log" || block_check VERIFY-SYNTHETIC-CHAT "合成问答失败" "logs/synthetic-chat.log"
+    fi
+    finish_operation
+}
+
+cmd_status() {
+    local format=table
+    while [ "$#" -gt 0 ]; do case "$1" in --format) shift; format="${1:-table}" ;; --help) usage; return 0 ;; *) die_usage "status不支持参数：$1" ;; esac; shift; done
+    load_ports
+    status_output "$format"
+}
+
+cmd_logs() {
+    [ "${1:-}" = export ] || die_usage "用法：opsctl logs export [--since 2h]"
+    shift
+    local since=2h
+    while [ "$#" -gt 0 ]; do case "$1" in --since) shift; since="${1:-2h}" ;; --help) usage; return 0 ;; *) die_usage "logs不支持参数：$1" ;; esac; shift; done
+    begin_operation logs
+    local root="${RUNTIME_ROOT}/log-bundles/${OPERATION_ID}" output="${RUNTIME_ROOT}/log-bundles/opsctl-business-logs-${OPERATION_ID}.zip"
+    mkdir -p "$root"
+    local name log_file had_warning=0 file_log_source file_log_dest bytes container_path container_dest copied_path
+    while IFS= read -r name; do
+        mkdir -p "${root}/${name}/files"
+        if docker container inspect "$name" >/dev/null 2>&1; then
+            docker logs --since "$since" "$name" >"${root}/${name}/docker.log" 2>&1 || true
+            log_file="${root}/${name}/docker.log"
+            if [ ! -s "$log_file" ]; then
+                printf 'no logs in requested window: %s\n' "$since" >"${root}/${name}/files/README.txt"
+                had_warning=1
+            else
+                printf 'docker logs exported for window: %s\n' "$since" >"${root}/${name}/files/README.txt"
+            fi
+            file_log_source=""
+            while IFS='|' read -r mount_type mount_source mount_dest; do
+                case "$mount_dest" in
+                    /var/log/nginx|/app/logs|/var/log) file_log_source="$mount_source"; file_log_dest="$mount_dest"; break ;;
+                esac
+            done <<MOUNTS
+$(docker container inspect "$name" --format '{{range .Mounts}}{{println .Type "|" .Source "|" .Destination}}{{end}}' 2>/dev/null || true)
+MOUNTS
+            if [ -n "$file_log_source" ] && [ -d "$file_log_source" ]; then
+                mkdir -p "${root}/${name}/files"
+                if cp -a "${file_log_source}/." "${root}/${name}/files/" 2>/dev/null; then
+                    printf 'file logs copied from %s (%s)\n' "$file_log_source" "$file_log_dest" >>"${root}/${name}/files/README.txt"
+                else
+                    printf 'file log copy failed: %s\n' "$file_log_source" >>"${root}/${name}/files/README.txt"
+                    had_warning=1
+                fi
+            else
+                printf 'no configured file-log mount; checking container paths\n' >>"${root}/${name}/files/README.txt"
+                case "$name" in
+                    onto-agent-backend|onto-agent-mcp)
+                        container_path=/app/logs
+                        container_dest=app-logs
+                        ;;
+                    *)
+                        container_path=""
+                        container_dest=""
+                        ;;
+                esac
+                if [ -n "$container_path" ]; then
+                    copied_path="${root}/${name}/files/${container_dest}"
+                    mkdir -p "$copied_path"
+                    if docker cp "${name}:${container_path}/." "${copied_path}/" >/dev/null 2>&1; then
+                        printf 'container file logs copied from %s\n' "$container_path" >>"${root}/${name}/files/README.txt"
+                    else
+                        printf 'container file log path unavailable or copy failed: %s\n' "$container_path" >>"${root}/${name}/files/README.txt"
+                        rmdir "$copied_path" 2>/dev/null || true
+                        had_warning=1
+                    fi
+                else
+                    printf 'no known container file-log path\n' >>"${root}/${name}/files/README.txt"
+                fi
+            fi
+            bytes="$(find "${root}/${name}/files" -type f -exec wc -c {} + 2>/dev/null | awk '{sum += $1} END {print sum + 0}')"
+            if [ ! -s "$log_file" ]; then
+                printf '[opsctl][WARN] %s: docker.log=0 bytes（%s内无日志），files=%s bytes\n' "$name" "$since" "$bytes"
+            else
+                printf '[opsctl] %s: docker.log=%s bytes, files=%s bytes\n' "$name" "$(wc -c <"${root}/${name}/docker.log")" "$bytes"
+            fi
+        else
+            printf 'container not found\n' >"${root}/${name}/docker.log"
+            printf 'container not found\n' >"${root}/${name}/files/README.txt"
+            had_warning=1
+            printf '[opsctl][WARN] %s: container not found\n' "$name"
+        fi
+    done < <(managed_containers)
+    if ensure_opsctl_runtime "$manifest" && run_opsctl_tool none /opt/opsctl/opsctl_logs.py --source "/release/.onto-runtime/opsctl/log-bundles/${OPERATION_ID}" --output "/report/logs.zip"; then
+        mv "${OPERATION_REPORT_DIR}/logs.zip" "$output"; chmod 600 "$output"
+        printf '[opsctl] 日志ZIP：%s（%s bytes）\n' "$output" "$(wc -c <"$output")"
+        if [ "$had_warning" -eq 1 ]; then warn_check LOGS-EXPORT "日志ZIP已生成，但存在容器缺失或窗口内无日志：$output"; else pass_check LOGS-EXPORT "日志ZIP已生成：$output"; fi
+    else block_check LOGS-EXPORT "日志ZIP生成失败"; fi
+    rm -rf "$root"
+    finish_operation
+}
+
+cmd_synthetic_chat() {
+    local interactive=0
+    while [ "$#" -gt 0 ]; do case "$1" in --interactive) interactive=1 ;; --help) usage; return 0 ;; *) die_usage "synthetic-chat不支持参数：$1" ;; esac; shift; done
+    begin_operation synthetic-chat
+    ensure_opsctl_runtime "$manifest" || { block_check SYNTHETIC-RUNTIME "opsctl-runtime镜像不可用"; finish_operation; }
+    local env_file="${BUNDLE_ROOT}/backend/.env"; [ -f "$env_file" ] || { block_check SYNTHETIC-CONFIG "backend/.env不存在"; finish_operation; }
+    local network; network="$(business_network)"; [ -n "$network" ] || { block_check SYNTHETIC-NETWORK "未找到Backend业务网络"; finish_operation; }
+    local args=(/opt/opsctl/opsctl_synthetic_chat.py --base-url http://backend:5055 --env-file /release/backend/.env --timeout 60)
+    [ "$interactive" -eq 1 ] && args+=(--interactive)
+    run_opsctl_tool "$network" "${args[@]}" 2>&1 | tee "${OPERATION_REPORT_DIR}/logs/synthetic-chat.log" && pass_check SYNTHETIC-CHAT "合成问答完成" "logs/synthetic-chat.log" || block_check SYNTHETIC-CHAT "合成问答失败" "logs/synthetic-chat.log"
+    finish_operation
+}
+
+cmd_install() {
+    local session_id="${OPSCTL_SESSION_ID:-$(date -u +%Y%m%dT%H%M%SZ)-install-$$}" rc had_warning=0
+
+    set +e
+    OPSCTL_SESSION_ID="$session_id" "$OPSCTL_PATH" preflight --manifest "$manifest" --profile core
+    rc=$?
+    set -e
+    case "$rc" in
+        0) ;;
+        10) had_warning=1 ;;
+        *) return "$rc" ;;
+    esac
+
+    set +e
+    OPSCTL_SESSION_ID="$session_id" "$OPSCTL_PATH" deploy --profile core
+    rc=$?
+    set -e
+    case "$rc" in
+        0) ;;
+        10) had_warning=1 ;;
+        *) return "$rc" ;;
+    esac
+
+    set +e
+    OPSCTL_SESSION_ID="$session_id" "$OPSCTL_PATH" verify "$@"
+    rc=$?
+    set -e
+    case "$rc" in
+        0) ;;
+        10) had_warning=1 ;;
+        *) return "$rc" ;;
+    esac
+    [ "$had_warning" -eq 0 ] || return 10
+}
+
+case "${1:-}" in
+    install) shift; cmd_install "$@" ;;
+    preflight) shift; cmd_preflight "$@" ;;
+    deploy) shift; cmd_deploy "$@" ;;
+    verify) shift; cmd_verify "$@" ;;
+    status) shift; cmd_status "$@" ;;
+    logs) shift; cmd_logs "$@" ;;
+    synthetic-chat) shift; cmd_synthetic_chat "$@" ;;
+    upgrade)
+        shift
+        [ "${1:-}" = --package ] || die_usage "用法：opsctl upgrade --package <新发布包.tar.gz>"
+        shift
+        package="${1:-}"
+        [ -n "$package" ] || die_usage "用法：opsctl upgrade --package <新发布包.tar.gz>"
+        [ -f "$package" ] || { printf '[opsctl][ERROR] 升级包不存在：%s\n' "$package" >&2; exit 20; }
+        package="$(cd "$(dirname "$package")" && pwd)/$(basename "$package")"
+        current_install="$(cd "$BUNDLE_ROOT" && pwd)"
+        UPGRADE_OPERATION_ID="${OPSCTL_SESSION_ID:-$(date -u +%Y%m%dT%H%M%SZ)-upgrade-$$}"
+        case "$UPGRADE_OPERATION_ID" in ''|*[!a-zA-Z0-9._-]*) UPGRADE_OPERATION_ID="$(date -u +%Y%m%dT%H%M%SZ)-upgrade-$$" ;; esac
+        export UPGRADE_OPERATION_ID
+        staging="$(mktemp -d "${current_install}.upgrade.XXXXXX")"
+        cleanup_upgrade() { rm -rf "$staging"; }
+        trap cleanup_upgrade EXIT
+        tar -tzf "$package" >/dev/null || { printf '[opsctl][ERROR] 升级包不是有效 tar.gz：%s\n' "$package" >&2; exit 20; }
+        tar -xzf "$package" -C "$staging" || { printf '[opsctl][ERROR] 升级包解压失败\n' >&2; exit 20; }
+        release_root="${staging}/onto-agent"
+        [ -f "${release_root}/deploy/upgrade.sh" ] || { printf '[opsctl][ERROR] 升级包缺少 deploy/upgrade.sh\n' >&2; exit 20; }
+        [ "$(cd "$release_root" && pwd)" != "$current_install" ] || { printf '[opsctl][ERROR] 发布源目录不能与安装目录相同\n' >&2; exit 20; }
+        from_version="$(cat "${current_install}/VERSION" 2>/dev/null || true)"
+        to_version="$(sed -n 's/^[[:space:]]*"app_version":[[:space:]]*"\([^"]*\)".*/\1/p' "${release_root}/deploy/manifest.json" | head -n 1)"
+
+        set +e
+        OPSCTL_SESSION_ID="$UPGRADE_OPERATION_ID" bash "${release_root}/deploy/upgrade.sh" "$current_install"
+        upgrade_rc=$?
+        set -e
+        # The staged release is only an execution source. Always remove it
+        # after the new package script returns; the EXIT trap also covers
+        # interrupts and validation failures before this point.
+        trap - EXIT
+        rm -rf "$staging"
+        exit "$upgrade_rc"
+        ;;
+    --help|-h|help) usage ;;
+    *) die_usage "未知命令：${1:-<空>}" ;;
+esac

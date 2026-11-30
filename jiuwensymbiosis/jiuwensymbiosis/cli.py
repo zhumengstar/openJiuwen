@@ -1,0 +1,313 @@
+# coding: utf-8
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+
+"""Lightweight CLI entry points registered as ``console_scripts`` in pyproject.toml."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import runpy
+import sys
+import webbrowser
+from pathlib import Path
+from typing import Any
+
+_PILImage: Any = None
+try:
+    from PIL import Image as _PILImage
+except ImportError:
+    pass
+
+logger = logging.getLogger(__name__)
+
+_EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
+
+
+def _run_example(script: str) -> None:
+    script_path = _EXAMPLES_DIR / script
+    if not script_path.is_file():
+        logger.error("Example script not found: %s", script_path)
+        raise FileNotFoundError(script_path)
+    runpy.run_path(str(script_path), run_name="__main__")
+
+
+def run_task() -> None:
+    """Generic task runner: ``jiuwensymbiosis-run --config <robot>.yaml --query "<task>"``."""
+    _run_example("run_task.py")
+
+
+def piper_pick_demo() -> None:
+    """Back-compat alias for ``jiuwensymbiosis-run`` (points at the same generic runner)."""
+    _run_example("run_task.py")
+
+
+# ---------------------------------------------------------------------------
+# Replay CLI — renders a recorded execution trace.
+# Usage: ``jiuwensymbiosis replay <trace.json>``
+#
+# By default a self-contained HTML page is written next to the trace JSON and
+# its path is printed — every step's frame is inlined as base64 so the image
+# and that step's params/error/rail events live in one card.
+# ``--text`` falls back to the original plain-text timeline (frames shown as
+# paths only, no popup).
+# ---------------------------------------------------------------------------
+def _fmt_params(params: Any) -> str:
+    try:
+        s = json.dumps(params, ensure_ascii=False)
+    except (TypeError, ValueError):
+        s = repr(params)
+    return s if len(s) <= 120 else s[:117] + "..."
+
+
+def _load_trace(trace_path: str) -> tuple[dict, Path] | None:
+    """Load and validate a trace JSON. Returns ``(data, path)`` or None on error.
+
+    Shared by the text and HTML replay paths so both surface the same
+    "missing / invalid" diagnostics. Errors are logged via the module logger.
+    """
+    path = Path(trace_path)
+    if not path.is_file():
+        logger.error("trace not found: %s", path)
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        logger.error("invalid trace JSON: %s", exc)
+        return None
+    return data, path
+
+
+def replay(trace_path: str, *, out=sys.stdout) -> int:
+    """Print a recorded execution trace as a text timeline.
+
+    Args:
+        trace_path: Path to a ``traces/*.json`` written by ``TraceRail``.
+        out: Output stream (defaults to stdout).
+
+    Returns:
+        Process exit code (0 on success, 1 if the file is missing/invalid).
+    """
+    loaded = _load_trace(trace_path)
+    if loaded is None:
+        return 1
+    data, path = loaded
+
+    cid = data.get("conversation_id", "?")
+    robot = data.get("robot_name", "?")
+    query = data.get("query")
+    entries = data.get("entries", [])
+    trace_log = data.get("trace_log", [])
+
+    print(f"=== Execution Trace: {path.name} ===", file=out)
+    print(f"robot={robot}  conversation={cid}", file=out)
+    if query:
+        print(f"query: {query}", file=out)
+    print("", file=out)
+
+    if not entries:
+        print("(no tool-call steps recorded)", file=out)
+    for e in entries:
+        step = e.get("step", "?")
+        name = e.get("tool_name", "?")
+        params = e.get("input_params", {})
+        success = e.get("success", True)
+        dur = e.get("duration_s", 0.0)
+        mark = "✅" if success else "❌"
+        print(f"[{step:>3}] {mark} {name}({_fmt_params(params)})", file=out)
+        print(f"       dur={dur:.2f}s", file=out)
+        if e.get("error"):
+            print(f"       error: {e['error']}", file=out)
+        obs = e.get("observation")
+        if obs and obs.get("pose"):
+            print(f"       pose: {obs['pose']}", file=out)
+        if e.get("frame_path"):
+            fp = e["frame_path"]
+            extra = ""
+            if _PILImage is not None:
+                try:
+                    with _PILImage.open(fp) as img:
+                        extra = f" ({img.size[0]}x{img.size[1]})"
+                except (OSError, ValueError):
+                    pass
+            print(f"       frame: {fp}{extra}", file=out)
+        for ev in e.get("rail_events", []) or []:
+            status = "ok" if ev.get("success") else "FAIL"
+            print(
+                f"       rail: [{status}] {ev.get('rail_name')}/{ev.get('kind')} {ev.get('detail', {})}",
+                file=out,
+            )
+        for ev in e.get("log_events", []) or []:
+            print(
+                f"       log:  [{ev.get('level')}] {ev.get('logger')}: {ev.get('msg')}",
+                file=out,
+            )
+
+    if trace_log:
+        print("\n--- trace-level logs ---", file=out)
+        for ev in trace_log:
+            print(
+                f"  [{ev.get('level')}] {ev.get('logger')}: {ev.get('msg')}",
+                file=out,
+            )
+    print(f"\n{len(entries)} step(s) recorded.", file=out)
+    return 0
+
+
+def replay_html(trace_path: str, *, out=sys.stdout, open_browser: bool = False) -> int:
+    """Render a trace as a self-contained HTML page and print its path.
+
+    The HTML is written next to the trace JSON as ``{json_stem}.html`` with
+    every step's frame inlined as base64 — so the page is portable and shows
+    each frame beside its params/error/rail events. If the trace directory
+    isn't writable, the file falls back to the system temp directory.
+
+    Args:
+        trace_path: Path to a ``traces/*.json`` written by ``TraceRail``.
+        out: Output stream for the "wrote …" status line.
+        open_browser: When True, open the written HTML in the default browser.
+
+    Returns:
+        Process exit code (0 on success, 1 if the trace is missing/invalid).
+    """
+    loaded = _load_trace(trace_path)
+    if loaded is None:
+        return 1
+    data, path = loaded
+
+    from jiuwensymbiosis.agent.trace_html import render_trace_html
+
+    html_str = render_trace_html(data, trace_path=path)
+    out_path = path.with_suffix(".html")
+    try:
+        out_path.write_text(html_str, encoding="utf-8")
+    except OSError:
+        import tempfile
+
+        out_path = Path(tempfile.gettempdir()) / out_path.name
+        try:
+            out_path.write_text(html_str, encoding="utf-8")
+        except OSError as exc:
+            logger.error("could not write HTML: %s", exc)
+            return 1
+
+    print(f"wrote {out_path}", file=out)
+    if open_browser:
+        if not webbrowser.open(out_path.resolve().as_uri()):
+            logger.warning("could not open a browser; open the path above manually")
+    else:
+        print(
+            "(open the path above in your browser, or re-run with --open)",
+            file=out,
+        )
+    return 0
+
+
+def replay_main() -> int:
+    """Console-script entry: ``jiuwensymbiosis replay <trace_path>``.
+
+    Returns a process exit code (0 success, 1 missing/invalid trace) rather
+    than raising ``SystemExit`` — the auto-generated console-script wrapper
+    is the main process entry and owns ``sys.exit(replay_main())``. Any
+    function reachable from library/imports must not trigger process exit.
+    """
+    parser = argparse.ArgumentParser(
+        prog="jiuwensymbiosis-replay",
+        description="Replay a recorded jiuwensymbiosis execution trace.",
+    )
+    parser.add_argument("trace_path", help="Path to a traces/*.json file")
+    parser.add_argument(
+        "--text",
+        action="store_true",
+        help="Print a text timeline instead of generating HTML.",
+    )
+    parser.add_argument(
+        "--open",
+        action="store_true",
+        help="After generating the HTML, open it in the default browser.",
+    )
+    args = parser.parse_args()
+    if args.text:
+        return replay(args.trace_path)
+    return replay_html(args.trace_path, open_browser=args.open)
+
+
+# ---------------------------------------------------------------------------
+# Introspection CLI — what a planner (or a coding agent writing a skill) reads
+# instead of the adapter source or the SKILL.md prose.
+#
+#   jiuwensymbiosis-actions --config <yaml> [--json]
+#   jiuwensymbiosis-actions --vocabulary [--json]     (no config: the shared vocabulary)
+#   jiuwensymbiosis-skills  [--json]
+#   jiuwensymbiosis-state   --config <yaml> [--json]
+# ---------------------------------------------------------------------------
+def _introspect_parser(prog: str, description: str, *, needs_config: bool) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog=prog, description=description)
+    if needs_config:
+        parser.add_argument("--config", help="Robot config YAML (its adapter: field picks the body).")
+    parser.add_argument("--json", action="store_true", help="Emit JSON instead of the readable table.")
+    return parser
+
+
+def actions_main() -> int:
+    """Console-script entry: print a body's action contracts, or the shared vocabulary."""
+    from jiuwensymbiosis import introspect
+
+    parser = _introspect_parser(
+        "jiuwensymbiosis-actions", "Print every action a body exposes, with its planning contract.", needs_config=True
+    )
+    parser.add_argument(
+        "--vocabulary",
+        action="store_true",
+        help="Print the framework-wide action vocabulary (no robot needed) instead of one body's subset. "
+        "This is what to read when writing a skill that must run on more than one body.",
+    )
+    args = parser.parse_args()
+    if args.vocabulary:
+        specs = introspect.action_vocabulary()
+        introspect.emit(specs, introspect.render_vocabulary(specs), as_json=args.json)
+        return 0
+    if not args.config:
+        logger.error("--config is required (or pass --vocabulary for the body-independent action list)")
+        return 1
+    try:
+        session = introspect.build_session(args.config)
+    except Exception as exc:  # noqa: BLE001 - a bad config / missing adapter is a user error, not a crash
+        logger.error("could not build a session from %s: %s", args.config, exc)
+        return 1
+    contracts = introspect.action_contracts(session)
+    introspect.emit(contracts, introspect.render_actions(contracts), as_json=args.json)
+    return 0
+
+
+def skills_main() -> int:
+    """Console-script entry: print the skill library's planning view."""
+    from jiuwensymbiosis import introspect
+
+    args = _introspect_parser(
+        "jiuwensymbiosis-skills", "Print the registered skills and their planning contracts.", needs_config=False
+    ).parse_args()
+    skills = introspect.skill_contracts()
+    introspect.emit(skills, introspect.render_skills(skills), as_json=args.json)
+    return 0
+
+
+def state_main(*, resource_manager=None) -> int:
+    """Console-script entry: print the live world state (connects to hardware)."""
+    from jiuwensymbiosis import introspect
+    from jiuwensymbiosis.api.world_state import WorldState
+    from jiuwensymbiosis.runtime.admission import admitted_session
+
+    args = _introspect_parser(
+        "jiuwensymbiosis-state", "Print the body's current world state (connects to the robot).", needs_config=True
+    ).parse_args()
+    try:
+        binding = introspect.prepare_binding(args.config)
+    except Exception as exc:  # noqa: BLE001 - a bad config / missing adapter is a user error, not a crash
+        logger.error("could not build a session from %s: %s", args.config, exc)
+        return 1
+    with admitted_session(binding, resource_manager=resource_manager, operation="cli-state") as session:
+        state = WorldState.snapshot(session).describe()
+    introspect.emit(state, introspect.render_state(state), as_json=args.json)
+    return 0

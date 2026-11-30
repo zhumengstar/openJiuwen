@@ -1,0 +1,15 @@
+{
+  "packageType": "agent_template",
+  "id": "corporate-credit-demo",
+  "version": "0.1.0",
+  "updated_at": "2026-11-05T00:00:00Z",
+  "artifact_type": "jiuwenswarm.agent_profile_extension",
+  "extension_search_path": "swarm_extension",
+  "metadata": {
+    "provider_id": "corporate-credit",
+    "profiles": ["direct", "room_participant", "room_host"]
+  },
+  "activation": {
+    "requires_agentserver_reload": true
+  }
+}

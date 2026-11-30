@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "id": "auto-env-builder",
+  "name": "自动化环境配置Agent",
+  "version": "1.0.0",
+  "updated_at": "2026-01-31",
+  "description": "一个基于openJiuwen框架开发的自动化环境配置Agent,旨在解决Python项目开发中最繁琐的环境配置问题。",
+  "author": {
+    "name": "邓卓，林鹏程、郭永康、丁泓馨、肖云帆",
+    "email": "dengzhuo6@huawei.com",
+    "gitcode": "https://atomgit.com/dengzhuo/AutomatedEnvironmentSetupAgent",
+    "license":"Apache License 2.0",
+    "tags": ["python","automation"],
+    "category": "developer-tools",
+    "other agent infos": "None"
+  }
+}

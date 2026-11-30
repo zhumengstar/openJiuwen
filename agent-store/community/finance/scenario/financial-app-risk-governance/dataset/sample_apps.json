@@ -1,0 +1,22 @@
+[
+  {
+    "name": "智能投顾系统",
+    "dims": {"scenario": "L3", "scale": "L2", "impact": "L3", "dependency": "L3", "complexity": "L3"}
+  },
+  {
+    "name": "智能审批助手",
+    "dims": {"scenario": "L2", "scale": "L3", "impact": "L2", "dependency": "L2", "complexity": "L3"}
+  },
+  {
+    "name": "文档摘要生成",
+    "dims": {"scenario": "L1", "scale": "L1", "impact": "L1", "dependency": "L1", "complexity": "L2"}
+  },
+  {
+    "name": "智能风控引擎",
+    "dims": {"scenario": "L3", "scale": "L2", "impact": "L3", "dependency": "L3", "complexity": "L3"}
+  },
+  {
+    "name": "客服对话机器人",
+    "dims": {"scenario": "L2", "scale": "L3", "impact": "L2", "dependency": "L3", "complexity": "L2"}
+  }
+]

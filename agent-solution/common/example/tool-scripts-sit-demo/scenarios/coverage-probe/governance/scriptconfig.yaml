@@ -1,0 +1,4 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "COVERAGE_GENERAL_START {tool_name}"
+    tool_end: "COVERAGE_GENERAL_END {tool_name}"

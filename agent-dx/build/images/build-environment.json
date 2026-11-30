@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "platform": "linux/amd64",
+  "distribution": {
+    "id": "ubuntu",
+    "version": "20.04"
+  },
+  "source_image": "docker.io/library/ubuntu:20.04@sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+  "repository": "swr.cn-southwest-2.myhuaweicloud.com/yuanrong-dev/adx-build",
+  "ci_image": "swr.cn-southwest-2.myhuaweicloud.com/yuanrong-dev/adx-build@sha256:7cd63f1d779963576ba3ddbf258a01af9fad289fb4f0e848a34dfb75d5139ade",
+  "rust": "1.95.0",
+  "go": "1.25.5",
+  "redis": "7.2.5",
+  "erofs_utils": "1.8.10"
+}

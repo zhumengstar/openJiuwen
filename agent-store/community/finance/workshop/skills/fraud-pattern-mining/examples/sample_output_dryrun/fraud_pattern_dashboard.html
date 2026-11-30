@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>涉案模式挖掘 · 看板</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background: #0b141e; color: #e8edf2; min-height: 100vh; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+.header { text-align: center; margin-bottom: 32px; }
+.header h1 { font-size: 28px; color: #2a9d8f; margin-bottom: 8px; }
+.header h1 i { margin-right: 8px; }
+.header .subtitle { font-size: 13px; color: #8ba5b5; margin-bottom: 16px; line-height: 1.6; }
+.mode-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 16px 0; }
+.mode-item { display: flex; align-items: center; gap: 6px; background: #142433; padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+.badges { display: flex; justify-content: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+.badge { background: #142433; padding: 6px 16px; border-radius: 16px; font-size: 13px; border: 1px solid #1a3448; }
+.badge strong { color: #2a9d8f; }
+.badge.warn strong { color: #ef476f; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: #142433; border-radius: 16px; padding: 20px; border: 1px solid #1a3448; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+.stat-card .label { font-size: 12px; color: #8ba5b5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-card .label i { margin-right: 4px; }
+.stat-card .value { font-size: 28px; font-weight: 700; }
+.stat-card .sub { font-size: 12px; color: #8ba5b5; margin-top: 4px; }
+.stat-card.green .value { color: #2a9d8f; }
+.stat-card.blue .value { color: #118ab2; }
+.stat-card.red .value { color: #ef476f; }
+.stat-card.orange .value { color: #f4a261; }
+.cluster-overview { background: #142433; border-radius: 16px; padding: 24px; border: 1px solid #1a3448; margin-bottom: 24px; }
+.cluster-overview h2 { font-size: 18px; margin-bottom: 4px; }
+.cluster-overview h2 i { margin-right: 6px; }
+.cluster-overview .algo-note { font-size: 12px; color: #8ba5b5; margin-bottom: 16px; }
+.cluster-bar-item { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.cluster-bar-label { width: 180px; font-size: 13px; flex-shrink: 0; }
+.cluster-bar-track { flex: 1; background: #0b141e; border-radius: 8px; overflow: hidden; height: 28px; }
+.cluster-bar-fill { height: 100%; border-radius: 8px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 600; min-width: 60px; }
+.cluster-bar-pct { width: 50px; text-align: right; font-size: 13px; color: #8ba5b5; }
+.mode-detail-card { background: #142433; border-radius: 16px; padding: 24px; border: 1px solid #1a3448; margin-bottom: 20px; }
+.mode-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.mode-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.mode-detail-header h3 { font-size: 18px; flex: 1; }
+.mode-detail-header .badge { font-size: 12px; padding: 4px 10px; }
+.mode-desc { font-size: 14px; color: #b0c4d4; line-height: 1.6; margin-bottom: 20px; padding-left: 24px; }
+.mode-detail-card h4 { font-size: 15px; margin: 20px 0 12px; color: #2a9d8f; }
+.mode-detail-card h4 i { margin-right: 6px; }
+.trait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.trait-item { background: #0b141e; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+.trait-name { font-size: 12px; color: #8ba5b5; }
+.trait-value { font-size: 14px; font-weight: 600; }
+.scenario-box { background: #10212f; border: 1px solid #1a3448; border-radius: 12px; padding: 16px; margin-top: 16px; }
+.scenario-box p { font-size: 13px; color: #b0c4d4; line-height: 1.6; margin-top: 8px; }
+.confidence-badge { font-size: 11px; padding: 2px 10px; border-radius: 10px; color: white; font-weight: 600; margin-left: 8px; }
+.rules-box { margin-top: 16px; }
+.rule-item { background: #0b141e; padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid #2a9d8f; font-size: 12px; color: #b0c4d4; font-family: 'Consolas', monospace; }
+.rule-item code { font-size: 12px; color: #b0c4d4; font-family: 'Consolas', monospace; }
+.noise-section { background: #142433; border-radius: 16px; padding: 24px; border: 1px solid #1a3448; margin-bottom: 24px; }
+.noise-section h2 { font-size: 18px; margin-bottom: 8px; color: #f4a261; }
+.noise-section h2 i { margin-right: 6px; }
+.noise-section p { font-size: 13px; color: #8ba5b5; line-height: 1.6; }
+.footer { text-align: center; margin-top: 40px; padding-top: 24px; border-top: 1px solid #1a3448; }
+.footer .date { font-size: 12px; color: #8ba5b5; margin-bottom: 12px; }
+.footer .tech-tags { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.footer .tech-tag { background: #142433; padding: 4px 12px; border-radius: 12px; font-size: 11px; color: #2a9d8f; border: 1px solid #1a3448; }
+@media (max-width: 768px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    .cluster-bar-label { width: 120px; font-size: 12px; }
+    .trait-grid { grid-template-columns: 1fr; }
+    .mode-detail-header { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-shield-halved"></i> 涉案模式挖掘 · 看板</h1>
+    <div class="subtitle"> | 涉案账户数: 47 | 行为记录数: 2,999 | 特征维度: 316</div>
+    <div class="mode-list">
+      <div class="mode-item"><span class="mode-dot" style="background:#2a9d8f"></span> 距进度查询时间差(最大)偏高型</div>
+      <div class="mode-item"><span class="mode-dot" style="background:#118ab2"></span> 解控后紧急转移型</div>
+      <div class="mode-item"><span class="mode-dot" style="background:#ef476f"></span> 交易金额分桶偏高型</div>
+    </div>
+    <div class="badges">
+      <div class="badge">入金总额: <strong>¥0</strong></div>
+      <div class="badge">净流入: <strong>¥0</strong></div>
+      <div class="badge warn">涉案模式数: <strong>3</strong></div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card red">
+      <div class="label"><i class="fas fa-user-xmark"></i> 涉案账户数</div>
+      <div class="value">47</div>
+      <div class="sub">全部为黑样本标记账户</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label"><i class="fas fa-list-check"></i> 行为记录数</div>
+      <div class="value">2,999</div>
+      <div class="sub">其中交易 1,504 笔</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label"><i class="fas fa-money-bill-transfer"></i> 入金总额</div>
+      <div class="value">¥0</div>
+      <div class="sub">净流入 ¥0</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="label"><i class="fas fa-diagram-project"></i> 涉案模式数</div>
+      <div class="value">3</div>
+      <div class="sub">UMAP + HDBSCAN (min_cluster_size=5)</div>
+    </div>
+  </div>
+  <div class="cluster-overview">
+    <h2><i class="fas fa-layer-group"></i> 聚类结果概览</h2>
+    <div class="algo-note">UMAP + HDBSCAN (min_cluster_size=5)</div>
+    <div class="cluster-bar-item"><div class="cluster-bar-label">距进度查询时间差(最大)偏高型</div><div class="cluster-bar-track"><div class="cluster-bar-fill" style="width:15%;background:#2a9d8f">7 户</div></div><div class="cluster-bar-pct">14.9%</div></div>
+    <div class="cluster-bar-item"><div class="cluster-bar-label">解控后紧急转移型</div><div class="cluster-bar-track"><div class="cluster-bar-fill" style="width:13%;background:#118ab2">6 户</div></div><div class="cluster-bar-pct">12.8%</div></div>
+    <div class="cluster-bar-item"><div class="cluster-bar-label">交易金额分桶偏高型</div><div class="cluster-bar-track"><div class="cluster-bar-fill" style="width:13%;background:#ef476f">6 户</div></div><div class="cluster-bar-pct">12.8%</div></div>
+  </div>
+  <div class="noise-section">
+    <h2><i class="fas fa-circle-exclamation"></i> 噪声点分析</h2>
+    <p>共发现 <strong style="color:#f4a261">28</strong> 个噪声点（占比 59.6%）。噪声点不代表"好账户"，而是行为模式独特、尚未形成群体的账户。这些账户可能代表：新型作案手法的早期样本、孤立作案个体、或需要持续观察的新模式候选。</p>
+  </div>
+  <div class="mode-detail-card"><div class="mode-detail-header" style="border-left:4px solid #2a9d8f"><span class="mode-dot" style="background:#2a9d8f"></span><h3>距进度查询时间差(最大)偏高型</h3><span class="badge">7 户 · 14.9%</span></div><div class="mode-desc">该模式在"距进度查询时间差(最大)"指标上显著偏高于全局均值，偏离幅度为96%。该模式呈现独特的行为偏离特征，需要进一步人工核查确认具体涉案场景。</div>
+    <h4><i class="fas fa-chart-bar"></i> 关键特征</h4>
+    <div class="trait-grid">
+      <div class="trait-item"><div class="trait-name">距进度查询时间差(最大)</div><div class="trait-value" style="color:#ef476f">96%↑</div></div>
+      <div class="trait-item"><div class="trait-name">距进度查询时间差(最小)</div><div class="trait-value" style="color:#ef476f">96%↑</div></div>
+      <div class="trait-item"><div class="trait-name">距进度查询时间差</div><div class="trait-value" style="color:#ef476f">96%↑</div></div>
+      <div class="trait-item"><div class="trait-name">新对手方标记(最小)</div><div class="trait-value" style="color:#52b9d0">91%↓</div></div>
+      <div class="trait-item"><div class="trait-name">新对手方标记</div><div class="trait-value" style="color:#52b9d0">91%↓</div></div>
+      <div class="trait-item"><div class="trait-name">新对手方标记(最大)</div><div class="trait-value" style="color:#52b9d0">91%↓</div></div>
+      <div class="trait-item"><div class="trait-name">feat_38_min</div><div class="trait-value" style="color:#52b9d0">85%↓</div></div>
+      <div class="trait-item"><div class="trait-name">feat_38_max</div><div class="trait-value" style="color:#52b9d0">85%↓</div></div>
+    </div>
+    <div class="scenario-box"><h4><i class="fas fa-shield-halved"></i> 涉案场景推测 <span class="confidence-badge" style="background:#f4a261">中置信</span></h4><p>该模式呈现独特的行为偏离特征，需要进一步人工核查确认具体涉案场景。</p></div>
+    <div class="rules-box"><h4><i class="fas fa-gavel"></i> 风控规则建议</h4>
+      <div class="rule-item"><code>IF 关键特征偏离全局均值 > 30% THEN 纳入关注名单</code></div>
+      <div class="rule-item"><code>IF 多个特征同时偏离全局均值 > 20% THEN 触发人工复核</code></div>
+    </div>
+  </div>
+  <div class="mode-detail-card"><div class="mode-detail-header" style="border-left:4px solid #118ab2"><span class="mode-dot" style="background:#118ab2"></span><h3>解控后紧急转移型</h3><span class="badge">6 户 · 12.8%</span></div><div class="mode-desc">该模式表现为账户解控操作频繁，且解控后立即发生资金转移。解控动作与交易行为高度关联，间隔极短。</div>
+    <h4><i class="fas fa-chart-bar"></i> 关键特征</h4>
+    <div class="trait-grid">
+      <div class="trait-item"><div class="trait-name">feat_38_mean</div><div class="trait-value" style="color:#ef476f">111%↑</div></div>
+      <div class="trait-item"><div class="trait-name">feat_38_min</div><div class="trait-value" style="color:#ef476f">111%↑</div></div>
+      <div class="trait-item"><div class="trait-name">feat_38_max</div><div class="trait-value" style="color:#ef476f">111%↑</div></div>
+      <div class="trait-item"><div class="trait-name">快进快出评分</div><div class="trait-value" style="color:#52b9d0">102%↓</div></div>
+      <div class="trait-item"><div class="trait-name">低余额占比</div><div class="trait-value" style="color:#ef476f">99%↑</div></div>
+      <div class="trait-item"><div class="trait-name">解控动作频次(最小)</div><div class="trait-value" style="color:#ef476f">98%↑</div></div>
+      <div class="trait-item"><div class="trait-name">解控动作频次</div><div class="trait-value" style="color:#ef476f">98%↑</div></div>
+      <div class="trait-item"><div class="trait-name">解控动作频次(最大)</div><div class="trait-value" style="color:#ef476f">98%↑</div></div>
+    </div>
+    <div class="scenario-box"><h4><i class="fas fa-shield-halved"></i> 涉案场景推测 <span class="confidence-badge" style="background:#ef476f">高置信</span></h4><p>该模式高度疑似账户被管控后，客户（或黑产）反复申诉解控并立即转移资金的行为模式，需关注是否为涉案账户的"抢救性"资金转移。</p></div>
+    <div class="rules-box"><h4><i class="fas fa-gavel"></i> 风控规则建议</h4>
+      <div class="rule-item"><code>IF 解控后30分钟内发生出金 >= 1笔 THEN 标记并限制出金额度至5000</code></div>
+      <div class="rule-item"><code>IF 7日内解控次数 >= 3 THEN 冻结非柜面交易并推送人工复核</code></div>
+    </div>
+  </div>
+  <div class="mode-detail-card"><div class="mode-detail-header" style="border-left:4px solid #ef476f"><span class="mode-dot" style="background:#ef476f"></span><h3>交易金额分桶偏高型</h3><span class="badge">6 户 · 12.8%</span></div><div class="mode-desc">该模式在"交易金额分桶"指标上显著偏高于全局均值，偏离幅度为121%。该模式呈现独特的行为偏离特征，需要进一步人工核查确认具体涉案场景。</div>
+    <h4><i class="fas fa-chart-bar"></i> 关键特征</h4>
+    <div class="trait-grid">
+      <div class="trait-item"><div class="trait-name">交易金额分桶</div><div class="trait-value" style="color:#ef476f">121%↑</div></div>
+      <div class="trait-item"><div class="trait-name">交易金额分桶(最大)</div><div class="trait-value" style="color:#ef476f">121%↑</div></div>
+      <div class="trait-item"><div class="trait-name">交易金额分桶(最小)</div><div class="trait-value" style="color:#ef476f">121%↑</div></div>
+      <div class="trait-item"><div class="trait-name">距安全检测时间差(最小)</div><div class="trait-value" style="color:#ef476f">115%↑</div></div>
+      <div class="trait-item"><div class="trait-name">距安全检测时间差</div><div class="trait-value" style="color:#ef476f">115%↑</div></div>
+      <div class="trait-item"><div class="trait-name">距安全检测时间差(最大)</div><div class="trait-value" style="color:#ef476f">115%↑</div></div>
+      <div class="trait-item"><div class="trait-name">新对手方标记(最大)</div><div class="trait-value" style="color:#ef476f">104%↑</div></div>
+      <div class="trait-item"><div class="trait-name">新对手方标记(最小)</div><div class="trait-value" style="color:#ef476f">104%↑</div></div>
+    </div>
+    <div class="scenario-box"><h4><i class="fas fa-shield-halved"></i> 涉案场景推测 <span class="confidence-badge" style="background:#f4a261">中置信</span></h4><p>该模式呈现独特的行为偏离特征，需要进一步人工核查确认具体涉案场景。</p></div>
+    <div class="rules-box"><h4><i class="fas fa-gavel"></i> 风控规则建议</h4>
+      <div class="rule-item"><code>IF 关键特征偏离全局均值 > 30% THEN 纳入关注名单</code></div>
+      <div class="rule-item"><code>IF 多个特征同时偏离全局均值 > 20% THEN 触发人工复核</code></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="date">生成日期: 2026年07月28日 16:12</div>
+    <div class="tech-tags">
+      <span class="tech-tag"><i class="fas fa-gears"></i> 特征工程 316维</span>
+      <span class="tech-tag"><i class="fas fa-compress"></i> UMAP 降维</span>
+      <span class="tech-tag"><i class="fas fa-object-group"></i> HDBSCAN 聚类 K=3</span>
+      <span class="tech-tag"><i class="fas fa-brain"></i> LLM 语义总结</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+# =============================================================================
+# DeepAnalyze Hub - Production Image (compiled JS, no TypeScript source)
+# Multi-stage build: compile → runtime. No .ts files in final image.
+#
+# Build (standard registries — works globally):
+#   docker build -f Dockerfile.prod -t deepanalyze/hub:dev .
+#
+# Build (China mirrors + corporate proxy):
+#   docker build \
+#     --build-arg NPM_REGISTRY=https://repo.huaweicloud.com/repository/npm/ \
+#     --build-arg APT_MIRROR=mirrors.tuna.tsinghua.edu.cn \
+#     --build-arg NODE_TLS_REJECT_UNAUTHORIZED=0 \
+#     -f Dockerfile.prod -t deepanalyze/hub:dev .
+#
+# Multi-arch push (requires buildx + registry login):
+#   docker buildx build --platform linux/amd64,linux/arm64 \
+#     -t deepanalyze/hub:v0.9.9 -f Dockerfile.prod --push .
+#
+# Run:
+#   docker run -p 22000:22000 \
+#     -e JWT_SECRET=... -e JWT_REFRESH_SECRET=... \
+#     -e PG_HOST=postgres -e PG_PASSWORD=... \
+#     -v hub-data:/app/data deepanalyze/hub:dev
+# =============================================================================
+
+# --- Stage 1: Build frontend ---
+# oven/bun:1 is used (not node:alpine) because npm ci on alpine has a known
+# "Exit handler never called" bug. Same base as DA's Dockerfile.prod for
+# toolchain consistency.
+FROM oven/bun:1 AS frontend-builder
+WORKDIR /app
+ARG http_proxy=""
+ARG https_proxy=""
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+ARG NODE_TLS_REJECT_UNAUTHORIZED=1
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ENV BUN_CONFIG_REGISTRY=${NPM_REGISTRY}
+COPY frontend/package.json frontend/package-lock.json* frontend/bun.lock* ./
+RUN NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED} \
+    bun install --frozen-lockfile=false || bun install
+COPY frontend/ ./
+RUN bun run build
+
+# --- Stage 2: Compile backend ---
+# tsc emits JS to dist/ (per tsconfig.build.json). Runtime image will only
+# receive dist/, never src/ — so TypeScript source stays out of production.
+FROM oven/bun:1 AS backend-builder
+WORKDIR /app
+ARG http_proxy=""
+ARG https_proxy=""
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+ARG NODE_TLS_REJECT_UNAUTHORIZED=1
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ENV BUN_CONFIG_REGISTRY=${NPM_REGISTRY}
+COPY package.json bun.lock* package-lock.json* ./
+COPY tsconfig.json tsconfig.build.json ./
+COPY src/ ./src/
+RUN NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED} \
+    bun install --no-optional --frozen-lockfile=false || bun install --no-optional
+RUN bun run build
+
+# --- Stage 3: Runtime (no source code) ---
+FROM oven/bun:1
+
+WORKDIR /app
+
+# Build-time mirror/proxy configuration (defaults use standard registries)
+ARG http_proxy=""
+ARG https_proxy=""
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+ARG NODE_TLS_REJECT_UNAUTHORIZED=1
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ARG APT_MIRROR=""
+
+# Optional apt mirror substitution (China: --build-arg APT_MIRROR=mirrors.tuna.tsinghua.edu.cn)
+RUN if [ -n "$APT_MIRROR" ]; then \
+      sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/apt/sources.list.d/debian.sources 2>/dev/null || true; \
+      sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/apt/sources.list 2>/dev/null || true; \
+    fi
+
+# curl is required for the HEALTHCHECK below (oven/bun:1 ships without it).
+# No Python / docling / whisper / playwright — Hub is a pure JS service.
+RUN apt-get update -qq && \
+    apt-get install -y -qq --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Production dependencies
+COPY package.json bun.lock* package-lock.json* ./
+RUN NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED} \
+    BUN_CONFIG_REGISTRY="$NPM_REGISTRY" \
+    bun install --production --no-optional --frozen-lockfile=false || \
+    NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED} \
+    BUN_CONFIG_REGISTRY="$NPM_REGISTRY" \
+    bun install --production --no-optional
+
+# === COMPILED BACKEND (no .ts source!) ===
+COPY --from=backend-builder /app/dist/ ./dist/
+
+# Frontend build artifacts (compiled, minified)
+COPY --from=frontend-builder /app/dist/ ./frontend/dist/
+
+# Optional default config (currently vestigial — Hub reads env vars at runtime,
+# but ship the file for compatibility with tooling that reads it).
+COPY config/ ./config/
+
+RUN mkdir -p /app/data
+
+ENV NODE_ENV=production
+ENV PORT=22000
+ENV DATA_DIR=/app/data
+
+EXPOSE 22000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:22000/api/health || exit 1
+
+CMD ["bun", "run", "dist/main.js"]

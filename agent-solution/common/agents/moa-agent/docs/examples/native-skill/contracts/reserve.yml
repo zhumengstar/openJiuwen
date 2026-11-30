@@ -1,0 +1,19 @@
+input:
+  type: object
+  properties:
+    option_id: {type: string, title: 方案编号, maxLength: 64}
+    duration: {type: string, title: 预订时长（分钟）, maxLength: 32}
+  required: [option_id, duration]
+  additionalProperties: false
+result:
+  type: object
+  properties:
+    receipt: {type: string, maxLength: 200}
+  required: [receipt]
+  additionalProperties: false
+summary:
+  type: object
+  properties:
+    receipt: {type: string, maxLength: 200}
+  required: [receipt]
+  additionalProperties: false

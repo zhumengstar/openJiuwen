@@ -1,0 +1,73 @@
+# Fixed routing regression data; excluded from the application artifact.
+candidates:
+  - id: cap.workspace.capacity.query
+    name: 查询工作区容量
+    description: 查询授权工作区的可用容量与总容量
+    utterances: [查一下容量, 我的容量是多少, 工作区还有多少空间, 帮我查下可用空间]
+    keywords: [容量, 可用空间, 工作区, 多少空间]
+    risk: LOW
+    versatile: { adapter: versatile-workspace, intent: 查询工作区容量 }
+
+  - id: cap.meeting.online.reschedule
+    name: 线上会议改期
+    description: 调整本人已预约的线上会议时间
+    utterances: [线上会议改期, 我要调整线上会议, 帮我调整线上会议时间]
+    keywords: [线上会议改期, 改期, 调整线上会议]
+    risk: HIGH
+    versatile: { adapter: versatile-workspace, intent: 线上会议改期 }
+
+  - id: cap.conference.cancel
+    name: 现场会议取消
+    description: 取消本人已预约的现场会议
+    utterances: [我要取消现场会议, 帮我取消, 取消现场会议]
+    keywords: [取消, 取消安排, 取消现场会议]
+    risk: HIGH
+    versatile: { adapter: versatile-workspace, intent: 现场会议取消 }
+
+  - id: cap.meeting.onsite.reschedule
+    name: 现场会议改期
+    description: 调整本人已预约的现场会议时间
+    utterances: [现场会议改期, 现场会议时间调整, 我要调整现场会议, 帮我调整现场会议时间]
+    keywords: [现场会议改期, 现场会议时间调整, 改期, 调整现场会议]
+    risk: HIGH
+    versatile: { adapter: versatile-onsite, intent: 现场会议时间调整 }
+
+  - id: cap.event.cancel
+    name: 活动取消
+    description: 取消本人已预约的活动
+    utterances: [我要取消活动, 撤销活动预约, 取消活动]
+    keywords: [取消, 取消安排, 活动]
+    risk: HIGH
+    versatile: { adapter: versatile-workspace, intent: 活动取消 }
+
+  - id: cap.weather.query
+    name: 查询天气
+    description: 查询指定城市当日天气
+    utterances: [查下今天的天气, 今天天气怎么样, 看看天气]
+    keywords: [天气, 下雨, 气温]
+    risk: LOW
+    versatile: { adapter: versatile-workspace, intent: 查询天气 }
+
+  - id: cap.colleague.info
+    name: 查询同事信息
+    description: 按姓名查询同事的部门、职位与工位信息
+    utterances: [查下同事的信息, 帮我查同事, 同事信息查询]
+    keywords: [同事, 信息]
+    risk: LOW
+    versatile: { adapter: versatile-workspace, intent: 查询同事信息 }
+
+  - id: cap.assign
+    name: 分配工时
+    description: 向指定协作者分配指定时长的工时
+    utterances: [我要分配工时, 帮我调配, 给某人分配工时]
+    keywords: [分配工时, 调配, 分配]
+    risk: HIGH
+    versatile: { adapter: versatile-assign, intent: 快速分配工时 }
+
+  - id: cap.venue.option.reserve
+    name: 场地筛选预订
+    description: 根据用户输入推荐场地方案、基于方案列表和筛选条件进行二次筛选，或按指定方案名称、方案代码和时长办理预订；三类请求由同一个工作流处理
+    utterances: [查下场地方案, 看看有什么场地, 请推荐安静场地方案, 预约场地, 场地二次筛选预订, 预订场地方案]
+    keywords: [场地, 方案, 二次筛选]
+    risk: LOW
+    versatile: { adapter: versatile-venue, intent: 场地筛选预订 }

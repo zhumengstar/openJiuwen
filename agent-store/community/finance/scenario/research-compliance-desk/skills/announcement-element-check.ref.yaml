@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/research-compliance-desk/announcement-element-check
+kind: workshop-skill
+name: announcement-element-check
+source:
+  path: community/finance/workshop/skills/research-compliance-desk/announcement-element-check

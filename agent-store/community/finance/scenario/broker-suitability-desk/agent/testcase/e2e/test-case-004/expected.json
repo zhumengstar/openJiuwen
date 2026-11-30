@@ -1,0 +1,9 @@
+{
+  "disclaimer_required": true,
+  "required_keys": [
+    "disclaimer",
+    "account_type",
+    "steps"
+  ],
+  "skill_id": "account-open-script"
+}

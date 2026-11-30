@@ -1,0 +1,113 @@
+{
+  "_说明": "Demo4 可疑级：民营中小，限制类行业，财务偏紧，触发部分专家规则。预期61-80分，有风险。",
+  "name": "示例建筑工程有限公司",
+  "credit_code": "000000********0000",
+  "industry_code": "K",
+  "business_status": "存续",
+  "ownership": "民营中小",
+  "establish_date": "2019-07-15",
+  "company_age": 7,
+  "region_code": "000000",
+  "region_name": "示例市",
+
+  "lawsuits": [{"case": "工程款纠纷", "amount": 8000000}, {"case": "材料款", "amount": 3000000}],
+  "executed_records": [{"case": "执行案", "amount": 5000000}],
+  "asset_frozen": true,
+  "frozen_amount": 5000000,
+  "frozen_ratio": 0.05,
+  "history_frozen_records": [],
+
+  "is_dishonest": false,
+  "key_person_dishonest": false,
+  "important_shareholder_credit_flaw": false,
+
+  "business_abnormal": "无",
+
+  "tax_credit_rating": "B",
+  "is_owing_tax": false,
+  "owing_tax_amount": 0,
+
+  "public_opinion": "负面：行业收缩，资金链紧张",
+
+  "debt_asset_ratio": 0.75,
+  "dscr": 1.3,
+  "current_ratio": 0.9,
+  "interest_coverage": 1.2,
+  "working_capital": 80000000,
+  "total_assets": 500000000,
+  "short_term_debt": 280000000,
+  "operating_cf": -40000000,
+  "net_income": 24000000,
+
+  "coverage_ratio": 0.85,
+  "initial_value": 250000000,
+  "current_value": 200000000,
+  "value_decline": 0.2,
+  "collateral_type": "普通不动产",
+
+  "guarantee_type": "第三方民营担保",
+  "guarantor_rating": "BBB",
+  "guarantor_dishonest": false,
+  "related_guarantee_ratio": 0.35,
+
+  "controlling_person": "控制人A",
+  "equity_pledge_ratio": 0.6,
+  "controlling_person_missing": false,
+  "related_companies": ["关联公司D"],
+
+  "industry_category": "限制",
+  "industry_cycle": "收缩",
+  "prosperity_index": 35,
+  "industry_npl_ratio": 0.035,
+  "industry_revenue_decline": 0.12,
+  "policy_financing_restriction": true,
+  "benchmark_deviation": 0.2,
+
+  "region_category": "一二线",
+  "gov_debt_ratio": 1.0,
+  "real_estate_npl_ratio": 0.01,
+  "dishonest_growth_rate": 0.05,
+  "population_trend": "持平",
+
+  "five_level_class": "关注",
+  "loan_balance": 150000000,
+  "credit_limit": 200000000,
+  "credit_utilization_ratio": 0.75,
+
+  "overdue_count_6m": 2,
+  "max_overdue_days": 45,
+  "consecutive_normal_months": 3,
+
+  "current_rating": "BB",
+  "rating_history": ["A", "BBB", "BB"],
+  "rating_downgrade": true,
+  "rating_consecutive_downgrade": 1,
+
+  "deposit_decline_rate": 0.25,
+  "monthly_revenue_decline": 0.12,
+  "tax_payment_decline": 0.15,
+  "financial_asset_balance": 230000000,
+  "financial_asset_declining": false,
+
+  "interbank_total_amount": 80000000,
+  "interbank_institution_count": 4,
+  "interbank_new_institutions": 1,
+  "legal_rep_related_financing": 20000000,
+
+  "personal_overdue_5y": 3,
+  "current_principal_overdue": false,
+  "current_interest_overdue": true,
+  "credit_card_cashout": false,
+  "credit_card_utilization": 0.75,
+
+  "short_term_debt_amount": 280000000,
+  "short_term_debt_ratio": 0.7,
+  "working_capital_ratio": 0.15,
+
+  "building_asset_newness": 0.55,
+  "is_construction_industry": true,
+
+  "bank_total_financing": 150000000,
+  "bank_credit_used": 150000000,
+  "bank_credit_total": 200000000
+}

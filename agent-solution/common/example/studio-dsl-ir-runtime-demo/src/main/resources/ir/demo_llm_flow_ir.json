@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "0.6.0",
+  "workflowId": "studio-dsl-ir-runtime-demo",
+  "workflowName": "studio-dsl-ir-runtime-demo",
+  "workflowVersion": "0.6.0",
+  "description": "Minimal start→LLM→end IR for FEAT-031 §4 live LLM demo (modelName patched at runtime from LLM_MODEL)",
+  "metadata": {},
+  "configs": {},
+  "components": [
+    {
+      "id": "node_start",
+      "type": "jiuwen.start",
+      "name": "start",
+      "configs": {
+        "userFields": {
+          "user": "",
+          "query": ""
+        },
+        "systemFields": {
+          "query": ""
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "user": "",
+          "query": ""
+        },
+        "systemFields": {
+          "query": ""
+        }
+      }
+    },
+    {
+      "id": "node_llm",
+      "type": "jiuwen.LLMComponent",
+      "name": "llm",
+      "configs": {
+        "deployMode": "cloud",
+        "model": {
+          "modelName": "__LLM_MODEL__",
+          "modelType": "OpenAI",
+          "extension": {},
+          "hyperParameters": {
+            "temperature": 0.3,
+            "top_p": 0.9,
+            "max_tokens": 64
+          }
+        },
+        "templateContent": [
+          {
+            "role": "system",
+            "content": "You are a helpful assistant. Reply briefly in the same language as the user."
+          },
+          {
+            "role": "user",
+            "content": "{{query}}"
+          }
+        ],
+        "responseFormat": {
+          "type": "text"
+        },
+        "enableHistory": false,
+        "historySize": 0,
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.userFields.query}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "id": "raw_output",
+              "type": "string"
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.userFields.query}"
+        }
+      }
+    },
+    {
+      "id": "node_end",
+      "type": "jiuwen.end",
+      "name": "end",
+      "configs": {
+        "responseMode": "text",
+        "responseTemplate": "{{result}}",
+        "isStreamOut": false,
+        "enable_history": false,
+        "userFields": {
+          "result": ""
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "result": "${node_llm.userFields.raw_output}"
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_llm"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_llm"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ]
+}

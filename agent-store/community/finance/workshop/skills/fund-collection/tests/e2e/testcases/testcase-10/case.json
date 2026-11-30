@@ -1,0 +1,21 @@
+{
+  "id": "testcase-10",
+  "alias": "T10",
+  "category": "amount-adjust",
+  "title": "修改购买金额 2 次仍不足",
+  "description": "改金额两次仍不够 → COLLECTION_FAILED / INSUFFICIENT_FUNDS",
+  "userId": "U10001",
+  "amount": 20000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "19000",
+    "19500"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_FAILED",
+    "handoff": false,
+    "failureReason": "INSUFFICIENT_FUNDS",
+    "amountModifyCount": 2
+  }
+}

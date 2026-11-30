@@ -1,0 +1,16 @@
+# mobile-bank dryrun 本地实现（已迁入本目录）
+- name: mobile-bank-1.0
+  source:
+    path: community/finance/scenario/mobile-bank/agent/mobile-bank-1.0
+- name: mobile-bank-2.0
+  source:
+    path: community/finance/scenario/mobile-bank/agent/mobile-bank-2.0
+- name: backend
+  source:
+    path: community/finance/scenario/mobile-bank/dryrun/backend
+- name: frontend
+  source:
+    path: community/finance/scenario/mobile-bank/dryrun/frontend
+- name: deploy
+  source:
+    path: community/finance/scenario/mobile-bank/dryrun/deploy

@@ -1,0 +1,16 @@
+{
+  "disclaimer_required": true,
+  "completeness": "incomplete",
+  "missing_themes": [
+    "客户集中",
+    "诉讼仲裁",
+    "汇率",
+    "技术迭代"
+  ],
+  "required_keys": [
+    "disclaimer",
+    "section",
+    "present_themes"
+  ],
+  "skill_id": "prospectus-gap-review"
+}

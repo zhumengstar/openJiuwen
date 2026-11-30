@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>债券报价助手 · Agent</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <link href="/common/js/vendor/bootstrap.min.css" rel="stylesheet">
+    <link href="/common/js/vendor/font-awesome/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/common/css/core.css">
+    <link rel="stylesheet" href="/common/css/agent-chat.css">
+</head>
+<body class="agent-chat-page">
+    <header class="agent-chat-header">
+        <div class="agent-chat-brand">
+            <button type="button" class="agent-sidebar-toggle" id="agentSidebarToggle" title="会话列表" aria-label="会话列表">
+                <i class="fas fa-bars"></i>
+            </button>
+            <i class="fas fa-robot"></i>
+            <div>
+                <strong>债券报价助手</strong>
+                <span>Agent 模式</span>
+            </div>
+        </div>
+        <div class="agent-chat-header-actions">
+            <a class="btn btn-sm btn-outline-light" href="index.html" title="切换到演示解析页">Dryrun</a>
+            <button type="button" class="btn btn-sm btn-outline-light" id="agentLogoutBtn">退出</button>
+        </div>
+    </header>
+
+    <div class="agent-chat-shell">
+        <aside class="agent-sidebar" id="agentSidebar" aria-label="会话列表">
+            <button type="button" class="agent-sidebar-new" id="agentNewChatBtn">
+                <i class="fas fa-plus"></i> 新对话
+            </button>
+            <div class="agent-sidebar-list" id="agentSessionList"></div>
+        </aside>
+        <div class="agent-sidebar-backdrop" id="agentSidebarBackdrop" hidden></div>
+
+        <main class="agent-chat-main">
+            <div class="agent-chat-messages" id="agentChatMessages" aria-live="polite"></div>
+            <div class="agent-chat-attach-list" id="agentAttachList" hidden></div>
+            <div class="agent-chat-composer">
+                <button type="button" class="agent-chat-attach" id="agentAttachBtn" title="上传 Excel（可多选）" aria-label="上传 Excel">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <input type="file" id="agentFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" multiple hidden>
+                <textarea id="agentChatInput" rows="1" placeholder="输入消息，或点击左侧回形针上传 Excel（可多选）…"></textarea>
+                <button type="button" class="agent-chat-send" id="agentChatSend" aria-label="发送">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <p class="agent-chat-hint">支持同时上传多个 .xlsx / .csv；将按文件逐个独立解析并显示进度，不会合并成一份。会话记忆跨刷新保留。</p>
+        </main>
+    </div>
+
+    <script src="/common/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/common/js/auth.js"></script>
+    <script src="./agent-chat.js"></script>
+</body>
+</html>

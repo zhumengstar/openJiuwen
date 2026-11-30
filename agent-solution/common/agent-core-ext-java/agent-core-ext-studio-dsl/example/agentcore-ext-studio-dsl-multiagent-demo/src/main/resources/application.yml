@@ -1,0 +1,46 @@
+server:
+  port: ${DEMO_PORT:18190}
+
+spring:
+  application:
+    name: TravelAssistantDemo
+
+openjiuwen:
+  service:
+    # agentcore（非 agentcore-ext）：匹配 agent-service-adapters-agentcore 的 JiuwenCoreAgentHandler
+    handler: agentcore
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: "TravelAssistantDemo"
+      agent-description: "差旅助手：LLM 意图识别 → 机票查询/退改签子 Agent 转交 + 酒店预订工作流（参数追问/中断恢复，FEAT-031 §5 controller 包）"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      skills:
+        - id: "travel_assistant"
+          name: "Travel assistant"
+          description: "差旅助手：查询航班/机票、预订酒店、退改签、通用出行咨询（真实 LLM 意图识别，无 LLM_API_KEY 时自动降级脚本化）"
+          tags: ["travel", "multi-agent", "controller"]
+          examples: ["帮我查一下北京到上海的机票", "帮我订一间北京的酒店", "帮我改签这张机票"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+
+# LLM 配置占位：真实值只来自环境变量，密钥绝不写进本文件。
+# 变量名：LLM_API_KEY 必填；端点 LLM_API_BASE 或 LLM_BASE_URL；模型 LLM_MODEL_NAME 或 LLM_MODEL；
+# provider LLM_MODEL_TYPE（默认 OpenAI）。缺 LLM_API_KEY 时 demo 自动降级为脚本化分类 + 固定话术（离线可跑）。
+llm:
+  api-key: ${LLM_API_KEY:}
+  api-base: ${LLM_BASE_URL:}
+  model-name: ${LLM_MODEL:}
+  model-type: ${LLM_MODEL_TYPE:OpenAI}
+
+logging:
+  level:
+    com.openjiuwen.studio.dsl.multiagent: INFO
+    com.openjiuwen.example.studiodsl.multiagent: DEBUG
+    com.openjiuwen.service.adapters.agentcore: DEBUG
+    com.openjiuwen.service.app.orchestrator: DEBUG

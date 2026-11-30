@@ -1,0 +1,14 @@
+# 原版模板「全面深度分析」(mode=graph) —— 调查 → 双路检索 → 验证报告
+blueprint:
+  id: 全面深度分析
+  type: dag
+  members:
+    - {id: investigator, instruction: 作为初步调查员，摸清全貌并列出检索要点}
+    - {id: semantic-searcher, instruction: 作为语义深度检索，按要点收集证据}
+    - {id: exact-searcher, instruction: 作为精确检索，按要点收集证据}
+    - {id: verify-reporter, instruction: 作为验证报告员，核查证据后撰写报告}
+  steps:
+    - {id: investigate, member: investigator}
+    - {id: semantic, member: semantic-searcher, depends_on: [investigate]}
+    - {id: exact, member: exact-searcher, depends_on: [investigate]}
+    - {id: report, member: verify-reporter, depends_on: [semantic, exact]}

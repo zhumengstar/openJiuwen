@@ -1,0 +1,58 @@
+server:
+  address: 127.0.0.1
+  port: 18330
+spring:
+  config:
+    import: optional:file:./application-local.yml
+  application:
+    name: structured-compact-shopping-demo
+openjiuwen:
+  service:
+    llm:
+      auto-discover: false
+      provider: OpenAI
+      ssl-verify: true
+      temperature: 0.0
+      top-p: 1.0
+      timeout: 60s
+      connect-timeout: 10s
+      stream-idle-seconds: 600s
+      max-iterations: 12
+    agent-id: structured-compact-shopping
+    handler: agentcore
+    query:
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: StructuredCompactShopping
+      agent-description: Washing-machine adviser with structured context compression
+      streaming: false
+      default-input-modes: [text]
+      default-output-modes: [text]
+      skills:
+        - id: washing-machine-shopping
+          name: Washing-machine shopping
+          description: Compare fictional products using the conversation's original requirements
+          tags: [shopping, context-compression]
+          input-modes: [text]
+          output-modes: [text]
+demo:
+  workspace: target/structured-compact/workspace
+  diagnostics: false
+  task-max-tokens: 4096
+  summary-max-tokens: 12000
+  compression:
+    trigger-total-tokens: 22000
+    messages-to-keep: 10
+    compression-call-max-tokens: 200000
+    identifier-limit: 300
+    min-middle-retention-ratio: 0.10
+logging:
+  level:
+    root: WARN
+    # Keep HTTP bodies hidden even when an unrelated DEBUG environment variable enables Boot debug mode.
+    web: WARN
+    org.springframework.boot: WARN
+    com.openjiuwen.example.compact: INFO
+    com.openjiuwen.agents.contextcompression: INFO
+    llm: OFF

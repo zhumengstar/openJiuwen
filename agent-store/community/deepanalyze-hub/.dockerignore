@@ -1,0 +1,53 @@
+# =============================================================================
+# DeepAnalyze Hub — Docker build context filter
+# Keeps builds lean by excluding dev-only / regenerated / host-specific paths.
+# =============================================================================
+
+# Dependencies (regenerated inside the builder stages)
+node_modules/
+frontend/node_modules/
+scripts/da-packer/node_modules/
+
+# da-packer is a standalone CLI distributed separately — not part of the Hub
+# runtime image.
+scripts/da-packer/
+
+# Build outputs (regenerated inside the builder stages)
+dist/
+frontend/dist/
+
+# VCS + editor + agent tooling
+.git/
+.gitignore
+.github/
+.claude/
+.superpowers/
+.vscode/
+.idea/
+
+# Runtime data (must come from volume / env, not baked in)
+data/
+.env
+.env.*
+!.env.example
+
+# Tests + coverage + playwright artifacts (dev-only)
+tests/
+playwright.config.ts
+playwright-report/
+playwright/.cache/
+test-results/
+coverage/
+
+# Lockfiles we don't want leaked into the build context
+# (bun.lock is NOT excluded — builder stages need it for frozen installs)
+package-lock.json
+
+# Docs (not needed at runtime)
+README*.md
+docs/
+
+# Logs + OS cruft
+*.log
+.DS_Store
+Thumbs.db

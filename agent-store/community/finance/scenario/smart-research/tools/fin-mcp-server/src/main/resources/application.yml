@@ -1,0 +1,64 @@
+# fin-mcp-server — 通用 MCP 能力服务容器（多端点版）
+# 能力①搜索（search-sdk 多源）：/mcp/petal、/mcp/bochai、/mcp/smartnet 各暴露一个 web_search_{provider} 工具
+# （WebMvcStatelessServerTransport + RouterFunction，每源独立端点，tools/list 按端点隔离）。
+
+server:
+  port: ${FIN_MCP_PORT:8085}
+
+spring:
+  application:
+    name: fin-mcp-server
+
+# ── search-sdk 多源路由 ──
+search:
+  provider: ${SEARCH_PROVIDER:petal}      # 默认源
+
+# Petal 联网增强搜索（凭证走 env 不入仓；key 未配则该源不进路由表）
+petal:
+  search:
+    base-url: ${PETAL_SEARCH_BASE_URL:__YOUR_BASE_URL__}
+    api-key: ${PETAL_SEARCH_API_KEY:}
+    timeout-seconds: 30
+    count: 5
+
+# 博查2（凭证走 env 不入仓；key 未配则该源不进路由表）
+bocha:
+  base-url: ${BOCHA_BASE_URL:__YOUR_BASE_URL__}
+  api-key: ${BOCHA_API_KEY:}
+  timeout-seconds: 30
+  count: 5
+
+# 智能联网搜索服务（SmartNetSearchService）：端点/ID/请求模板/响应映射全部可配，不写死。
+# 端点(base-url+path) 与 appId 与 request-template 均配齐 且 enabled=true → 进 SearchRouter 路由表；否则该源不可用。
+# 文档参数/返回结构变动 → 改 request-template / response.* / path，零 Java。
+# 例：SMARTNET_BASE_URL=http://<SmartNetSearch-服务地址>:<端口>  SMARTNET_APP_ID=<平台分配的应用id>
+smartnet:
+  base-url: ${SMARTNET_BASE_URL:}                        # 协议+主机+端口（空=源不可用）
+  path: ${SMARTNET_PATH:/ai/aigc/smart/netSearch}        # 接口路径/方法名（文档变更改这里）
+  app-id: ${SMARTNET_APP_ID:}                            # 应用id（平台分配，必填）
+  search-id: ${SMARTNET_SEARCH_ID:}                      # 搜索id；空=每请求自动 UUID
+  api-key: ${SMARTNET_API_KEY:}                          # 可选预留（配置后按 Bearer 发送）
+  timeout-seconds: ${SMARTNET_TIMEOUT_SECONDS:7}         # 对齐文档 timeout=7000ms
+  count: ${SMARTNET_COUNT:5}                             # = topN 数据返回条数
+  if-expansion: ${SMARTNET_IF_EXPANSION:true}            # 关键词提取与扩写
+  if-rerank: ${SMARTNET_IF_RERANK:true}                  # 语义精排
+  if-search-internet: ${SMARTNET_IF_SEARCH_INTERNET:true}  # 联网搜索开关
+  enabled: ${SMARTNET_ENABLED:true}
+  # 请求体模板：字符串占位符（searchId/appId/question/history）不带引号（替换自动加引号+转义），
+  # 数字/布尔（topN/ifExpansion/ifRerank/ifSearchInternet）为裸值。文档参数变动改这里。
+  # 站点白名单（事前定向，2026-09-22 机制已就绪）：模板里加 {{domains}} 占位符即启用——替换为
+  # JSON 字符串数组（域名为空→[]）。未写该占位符则 domains 被忽略（回落事后白名单过滤兜底），
+  # /sources 亦不下发 domains=true（能力标注与模板一致，杜绝哑弹）。示例见下一行注释。
+  #   例：...,"ifRerank":{{ifRerank}},"domains":{{domains}},"ifSearchInternet":{{ifSearchInternet}}}
+  request-template: >
+    {"searchId":{{searchId}},"appId":{{appId}},"question":{{question}},"history":{{history}},
+     "topN":{{topN}},"ifExpansion":{{ifExpansion}},"ifRerank":{{ifRerank}},"ifSearchInternet":{{ifSearchInternet}}}
+  success-code: ${SMARTNET_SUCCESS_CODE:0}               # 成功状态码
+  response:
+    code-field: code                                     # 状态码字段
+    docs-path: result.docs                               # 结果数组 JSON 路径（点分）
+    title-field: title
+    summary-field: extract                               # 摘要优先
+    summary-fallback-field: mainText                     # 缺摘要回落正文（按 max-summary-chars 截断）
+    link-field: url
+    max-summary-chars: 500

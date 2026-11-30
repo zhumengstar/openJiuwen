@@ -1,0 +1,615 @@
+{
+  "agentCreate": {
+    "title": "新建智能体",
+    "mode": {
+      "label": "创建模式",
+      "singleReact": {
+        "name": "单Agent（自主规划模式）",
+        "description": "依托大模型自主规划与反思、智能编排与工具调用构建的智能体，适用于依赖复杂任务规划和深度分析后执行的场景"
+      },
+      "multiWorkflow": {
+        "name": "单Agent（多工作流模式）",
+        "description": "通过工作流编排智能体，适用于业务解决方案有清晰明确步骤的场景"
+      }
+    },
+    "form": {
+      "name": {
+        "label": "智能体名称",
+        "placeholder": "输入你的智能体名称，例如：华为产品专家。创建后名称不支持修改",
+        "required": "请输入智能体名称"
+      },
+      "icon": {
+        "title": "选择图标"
+      },
+      "description": {
+        "label": "智能体描述",
+        "placeholder": "一句话描述该智能体能力，例如：解答华为产品疑问",
+        "required": "请输入功能描述"
+      }
+    },
+    "actions": {
+      "cancel": "取消",
+      "create": "创建",
+      "creating": "创建中..."
+    },
+    "messages": {
+      "success": "智能体创建成功",
+      "failed": "创建失败: {{reason}}",
+      "unknownError": "未知错误",
+      "retry": "创建失败，请重试"
+    },
+    "preview": {
+      "singleReactAlt": "单Agent模式示例",
+      "multiWorkflowAlt": "多工作流模式示例"
+    }
+  },
+  "agentEditor": {
+    "editPage": {
+      "mode": {
+        "singleReact": "单Agent (自主规划模式)",
+        "multiWorkflow": "单Agent (多工作流模式)",
+        "multiAgents": "多Agents（主从模式）"
+      },
+      "labels": {
+        "historyVersionPrefix": "历史版本",
+        "lastSavedAt": "最近保存时间：",
+        "deploymentId": "部署id：",
+        "publishTime": "发布时间：",
+        "copyDeploymentIdAria": "复制部署id"
+      },
+      "buttons": {
+        "save": "保存",
+        "saving": "保存中...",
+        "versionHistory": "版本历史",
+        "publishManagement": "发布管理",
+        "submitNewVersion": "提交版本",
+        "publish": "发布"
+      },
+      "messages": {
+        "saveSuccess": "保存成功",
+        "saveFailed": "保存失败",
+        "updateAgentSuccess": "已更新智能体信息",
+        "updateAgentFailed": "更新失败，请稍后再试",
+        "returnToLatestDraft": "已返回最新草稿数据",
+        "versionInfoIncomplete": "版本信息不完整",
+        "restoredToVersion": "已还原到版本 {{version}}",
+        "switchedToLatestContent": "已切换到当前最新内容",
+        "switchedToVersion": "已切换到版本 {{version}}",
+        "switchVersionFailed": "切换版本失败",
+        "publishSuccess": "发布成功",
+        "submitVersionSuccess": "提交成功"
+      },
+      "publishNotice": {
+        "title": "发布说明",
+        "description": "说明：本版本发布的智能体不支持知识库和记忆的调用。工作流中不支持代码组件、输入-输出组件、提问器组件。插件中不支持代码插件。",
+        "cancel": "取消",
+        "confirm": "确认"
+      }
+    },
+    "systemPrompt": {
+      "title": "系统提示词配置",
+      "defineAgentPlaceholder": "定义智能体的角色、能力和行为准则...",
+      "generationBanner": {
+        "generating": "正在生成提示词...",
+        "generated": "已生成提示词（可预览并选择是否采纳）",
+        "cancel": "取消",
+        "adopt": "采纳"
+      },
+      "overwritePromptTemplateDialog": {
+        "description": "本操作会覆盖提示词模板的草稿，请选择您希望的处理方式。",
+        "instructionsTitle": "操作说明：",
+        "overwriteAndJump": "覆盖跳转：将当前智能体的系统提示词内容覆盖到提示词编辑页面",
+        "notOverwriteAndJump": "不覆盖跳转：保持提示词编辑页面的原有内容不变",
+        "overwriteAndJumpLabel": "覆盖跳转",
+        "notOverwriteAndJumpLabel": "不覆盖跳转",
+        "cancel": "取消"
+      },
+      "promptDialog": {
+        "goToTemplateManagement": "前往提示词模板管理"
+      },
+      "agentAssociatePromptDialog": {
+        "title": "提示词库",
+        "searchPlaceholder": "搜索",
+        "createPrompt": "新建提示词",
+        "versionLabel": "版本",
+        "noTemplates": "暂无模板",
+        "insert": "插入提示词",
+        "replacing": "替换中...",
+        "replaceSystemPrompt": "替换系统提示词",
+        "noContentForVersion": "该版本暂无内容",
+        "selectPrompt": "请选择左侧提示词",
+        "loadFailed": "加载失败",
+        "noDescription": "暂无描述"
+      },
+      "relationBar": {
+        "tooltipGoToTemplate": "跳转提示词模板管理",
+        "chipLatest": "最新版本",
+        "tooltipHasNewVersion": "当前存在新版本 {{latestVersion}}",
+        "chipHistory": "历史版本",
+        "tooltipUnlink": "解除关联",
+        "ariaUnlink": "解除关联"
+      },
+      "titleActions": {
+        "needContent": "请先输入内容",
+        "optimizePrompt": "优化提示词",
+        "associatePrompt": "关联提示词",
+        "saveNewVersion": "提交新版本"
+      },
+      "savePromptDialog": {
+        "title": "保存提示词",
+        "fields": {
+          "promptKeyLabel": "提示词 Key",
+          "promptKeyHelperExisting": "已有绑定关系，Key不可修改",
+          "promptKeyHelperInvalid": "只能包含英文字母、数字、下划线（_）、连字符（-），必须以英文字母开头",
+          "promptNameLabel": "提示词名称",
+          "promptNameHelperExisting": "已有绑定关系，名称不可修改",
+          "promptNameHelperRequired": "名称不能为空",
+          "versionLabel": "提交版本",
+          "versionPlaceholder": "如 1.0.1",
+          "versionHelperFormat": "版本号需为 x.x.x 格式",
+          "versionHelperMustGreaterExisting": "版本号必须大于已存在的版本 {{latestVersion}}",
+          "versionHelperFormatAndGreater": "需为 x.x.x，并且大于当前最新版本 {{latestVersion}}",
+          "descLabel": "版本说明"
+        },
+        "actions": {
+          "cancel": "取消",
+          "save": "保存"
+        }
+      },
+      "defaults": {
+        "unnamedPrompt": "未命名提示词"
+      },
+      "messages": {
+        "emptySystemPrompt": "系统提示词为空，无法生成。",
+        "emptySystemPromptCannotSave": "系统提示词为空，无法保存。",
+        "modelIdNotFound": "未找到匹配的模型ID，将使用默认值",
+        "generateFailedWithError": "提示词生成失败: {{error}}",
+        "generateRequestFailed": "提示词生成请求失败",
+        "generateComplete": "系统提示词自动生成完成，可选择采纳。",
+        "noAdoptableContent": "无可采纳内容。",
+        "adopted": "已采纳自动生成的提示词。",
+        "cancelled": "已取消自动生成结果，恢复原提示词。",
+        "prefillFailed": "预填提示词信息失败，请稍后重试。",
+        "fillKeyNameVersion": "请填写提示词Key、名称与版本。",
+        "createPromptFailed": "创建提示词失败",
+        "versionFormatAndGreaterError": "提交版本需为 x.x.x，并且大于已存在版本。",
+        "savedAndCommitted": "提示词已保存并提交版本。",
+        "savePromptFailed": "保存提示词失败，请稍后重试。",
+        "commitDescriptionFallback": "Agent {{agentName}} 保存的版本"
+      },
+      "unlinkDialog": {
+        "title": "解除关联",
+        "message": "确认解除提示词\"{{promptName}}-{{version}}\"与智能体的关联？此操作无法撤销。",
+        "confirmButtonText": "确认"
+      }
+    },
+    "orchestration": {
+      "title": "编排配置",
+      "orchestrationPage": {
+        "sections": {
+          "modelTitle": "模型配置",
+          "constraintTitle": "规格",
+          "skillsTitle": "技能",
+          "conversationTitle": "对话设置",
+          "memoryTitle": "记忆",
+          "greetingTitle": "开场白",
+          "workflowTitle": "工作流",
+          "pluginTitle": "插件"
+        },
+        "model": {
+          "title": "模型"
+        },
+        "constraint": {
+          "maxIteration": "最大迭代次数",
+          "maxChatRounds": "最大对话轮数"
+        },
+        "select": {
+          "placeholder": "请选择模型",
+          "disabledModel": "模型已禁用（{{name}}）"
+        },
+        "alerts": {
+          "noWorkflow": "暂无工作流，点击上方按钮添加工作流",
+          "noModelsInline": "未配置模型",
+          "modelDisabledAction": "前往启用",
+          "modelDisabledMessage": "当前关联的模型“{{name}}”已被禁用，请选择其他可用模型或前往模型管理页面启用该模型",
+          "noModelSelectedAction": "点击上方选择模型",
+          "noModelSelectedMessage": "暂无模型",
+          "noModelsConfiguredAction": "前往配置",
+          "noModelsConfiguredMessage": "当前未配置任何模型，请前往模型配置页面添加模型"
+        },
+        "workflow": {
+          "refreshTooltip": "校验工作流",
+          "validationWarning": "所选工作流存在校验不通过（{{count}} 个），请跳转对应工作流进行修改",
+          "refreshAriaLabel": "校验"
+        },
+        "knowledge": {
+          "sectionTitle": "知识",
+          "accordionTitle": "知识库",
+          "sectionTitleShort": "文本"
+        },
+        "knowledgeBaseList": {
+          "list": {
+            "empty": "未添加知识库，可点击右上角进行添加"
+          },
+          "settingsTitle": "设置",
+          "deleteTitle": "删除",
+          "removeDialog": {
+            "title": "移除知识库",
+            "confirmButtonText": "确认",
+            "message": "确定移除此知识库？此操作无法撤销。"
+          }
+        },
+        "knowledgeSettings": {
+          "title": "知识库设置",
+          "graphStrategyLabel": "文档图检索策略",
+          "graphStrategyTooltip": "选择文档图增强检索的方式，仅在知识库中有图增强构建的文档时可用。",
+          "enabled": "已启用",
+          "disabled": "未启用",
+          "base": "基础",
+          "agentic": "Agentic",
+          "baseTooltip": "利用知识图谱的实体与关系网络做推理，擅长跨段、跨文档的复杂问题，能给出更有逻辑的回答。",
+          "agenticTooltip": "由检索智能体自动决策和多步查询，适合开放性或多步推理的问题，兼顾准确度与灵活性，效果更好。",
+          "noGraphDocsMessage": "当前知识库中没有图增强构建的文档，文档图检索策略不可用",
+          "maxRecallLabel": "最大召回数量",
+          "maxRecallTooltip": "从知识中返回给大模型的最大段落数，数值越大返回的内容越多。",
+          "minScoreLabel": "最小匹配分数",
+          "minScoreTooltip": "向量检索时，只有相似度分数大于此值的段落才会被返回。",
+          "minScoreWarning": "设置为1可能过滤所有结果"
+        },
+        "errors": {
+          "deleteFailed": "删除失败"
+        },
+        "memory": {
+          "memoryTitle": "记忆",
+          "loading": "加载中...",
+          "variablesTitle": "变量配置",
+          "fields": {
+            "nameLabel": "变量名称",
+            "descLabel": "变量描述"
+          },
+          "actions": {
+            "addVariable": "添加"
+          },
+          "duplicateVariableWarning": "变量名\"{{name}}\"重复",
+          "list": {
+            "noDescription": "无描述",
+            "empty": "暂无配置的变量",
+            "enabledLabel": "启用",
+            "disabledLabel": "禁用"
+          },
+          "memoryBase":{
+            "title": "记忆库",
+            "add": "添加已有记忆库",
+            "create": "创建新记忆库",
+            "empty": "暂无记忆库",
+            "embeddingModel": "Embedding 模型",
+            "LLMModel": "LLM 模型",
+            "cancel": "取消",
+            "confirm": "确定",
+            "selected": "已选择",
+            "needBind": "需绑定记忆库",
+            "select": "选择记忆库",
+            "variable": "请先绑定记忆库以启用记忆变量功能",
+            "longTerm": "请先绑定记忆库以启用长期记忆功能",
+            "noMemoryBase": "未添加记忆库，记忆配置不生效，可点击右上角进行添加"
+          },
+          "longTermTitle": "长期记忆",
+          "longTermToggleLabel": "启用长期记忆",
+          "userProfileToggleLabel": "启用用户画像记忆",
+          "episodicMemoryToggleLabel": "启用情景记忆",
+          "semanticMemoryToggleLabel": "启用语义记忆",
+          "summaryMemoryToggleLabel": "启用摘要记忆",
+          "longTermDescription": "启用后，智能体将能够记住与用户的对话过程中的关键信息",
+          "userProfileDescription": "启用后，智能体将能够记住与用户的对话过程中的用户画像信息",
+          "semanticMemoryDescription": "启用后，智能体将能够使用语义分析来理解和记忆用户的对话内容",
+          "episodicMemoryDescription": "启用后，智能体将能够记住用户对话的具体情景和上下文",
+          "summaryMemoryDescription": "启用后，智能体将能够总结用户对话的关键信息",
+          "memoryOptions": "记忆类型开启选项"
+        }
+      },
+      "addWorkflow": {
+        "addExisting": "添加已有工作流",
+        "createNew": "创建新工作流"
+      },
+      "addPlugin": {
+        "addExisting": "添加已有插件",
+        "createNew": "创建新插件"
+      },
+      "addKnowledgeBase": {
+        "addExisting": "添加已有知识库",
+        "createNew": "创建新知识库"
+      },
+      "modelSetting": {
+        "fields": {
+          "timeout": {
+            "label": "超时时间(s)"
+          },
+          "temperature": {
+            "label": "温度",
+            "tooltip": "temperature:控制模型生成结果的随机性与创造性。值越高，输出越随机、多样；值越低，结果越确定、保守。范围通常为0~2，推荐设置0.1~1.0。示例：0.7（平衡随机性与一致性）、1.2（更具创造性的输出）。"
+          },
+          "topP": {
+            "label": "核采样",
+            "tooltip": "Top-p:选择累计概率达到p的最小词集合进行采样。动态调整候选词的数量，平衡输出的多样性和质量。建议：通常设置为0.9-0.95，与温度配合使用时建议只调整其中一个。"
+          }
+        },
+        "errors": {
+          "required": "{{label}}不能为空",
+          "range": "{{label}}必须在 {{min}}-{{max}} 之间",
+          "min": "{{label}}必须大于等于 {{min}}",
+          "integer": "{{label}}必须是整数"
+        }
+      },
+      "pluginSetting": {
+        "list": {
+          "empty": "未添加插件，可点击右上角进行添加"
+        },
+        "delete": {
+          "tooltip": "删除",
+          "title": "移除插件",
+          "confirmButtonText": "确认",
+          "message": "确定移除此插件？此操作无法撤销。"
+        }
+      },
+      "workflowSetting": {
+        "versionField": {
+          "loading": "加载版本...",
+          "followLatest": "跟随最新内容",
+          "hasNewVersion": "存在新版本",
+          "latestPublished": "最新发布版本",
+          "draftLabel": "草稿"
+        },
+        "workflowList": {
+          "versionLabel": "关联版本：",
+          "emptyText": "未添加工作流，可点击右上角进行添加",
+          "settingsTitle": "设置",
+          "deleteTitle": "删除",
+          "validating": "校验中...",
+          "validationFailedTooltip": "工作流校验失败，请跳转对应的工作流进行修改",
+          "validationFailedAria": "工作流校验失败"
+        }
+      },
+      "knowledgeBaseSelector": {
+        "title": "选择知识库",
+        "loading": "加载中...",
+        "empty": "暂无知识库",
+        "cancel": "取消",
+        "confirm": "确认 ({{count}})",
+        "selected": "已选择",
+        "embeddingModelLabel": "Embedding 模型: {{name}} ({{modelId}})",
+        "embeddingModelMismatch": "Embedding 模型不一致",
+        "errors": {
+          "fetchFailed": "获取知识库列表失败",
+          "loadFailed": "加载知识库列表时出错",
+          "noEmbeddingModel": "部分知识库未配置 Embedding 模型",
+          "validateFailed": "无法验证部分知识库的 Embedding 模型",
+          "modelMismatch": "所选知识库使用了不同的 Embedding 模型：{{modelInfo}}。请选择使用相同 Embedding 模型的知识库。",
+          "validateError": "验证 Embedding 模型时出错"
+        }
+      },
+      "workflowSelector": {
+        "title": "选择已有工作流",
+        "searchPlaceholder": "搜索工作流名称、描述...",
+        "loading": "加载工作流列表中...",
+        "loadFailed": "加载工作流列表失败，请稍后重试",
+        "noSearchResults": "未找到匹配的工作流",
+        "noWorkflows": "暂无可用工作流",
+        "createdAtLabel": "创建时间: ",
+        "unknownDate": "未知",
+        "selectedTag": "已选择",
+        "paginationInfo": "共 {{total}} 个工作流，第 {{currentPage}} / {{totalPages}} 页",
+        "selectedPrefix": "已选择",
+        "selectedSuffix": "个工作流",
+        "cancel": "取消",
+        "confirmAdd": "确认添加"
+      }
+    },
+    "previewDebug": {
+      "title": "调试预览",
+      "agentDebugChat": {
+        "title": "调试预览",
+        "header": {
+          "debugInfo": "调试信息"
+        },
+        "tips": {
+          "modelNotConfiguredTitle": "未配置模型",
+          "modelNotConfiguredDescription": "请先在左侧\"编排配置\"面板中选择一个模型，然后才能开始调试对话。",
+          "modelDisabledTitle": "模型已被禁用",
+          "modelDisabledDescription": "当前关联的模型已被禁用，无法进行调试。请前往模型管理页面启用该模型或选择其他可用模型。"
+        },
+        "placeholders": {
+          "configModelFirst": "请先配置模型后进行调试",
+          "modelDisabled": "模型已被禁用，无法进行调试",
+          "addWorkflowFirst": "请先添加工作流后进行调试",
+          "waitInputComplex": "等待输入：请在上方卡片中填写并提交",
+          "waitInputSimple": "等待输入：请输入反馈",
+          "inputMessage": "输入消息..."
+        },
+        "messages": {
+          "assistantLabel": "智能助手",
+          "userLabel": "我"
+        },
+        "errors": {
+          "executeFailed": "执行失败"
+        },
+        "interactionMessage": {
+          "submitted": "已提交",
+          "expired": "已失效",
+          "fillAndSubmit": "请在此卡片中填写并提交",
+          "inputPlaceholder": "请输入...",
+          "clearInputAria": "清空输入",
+          "submit": "提交"
+        }
+      },
+      "agentDebugPanel": {
+        "viewMode": {
+          "tree": "调用树",
+          "flame": "火焰图"
+        },
+        "empty": {
+          "noExecData": "暂无调用数据"
+        },
+        "sections": {
+          "nodeDetail": "节点详情"
+        },
+        "filters": {
+          "executionLog": "执行日志："
+        },
+        "select": {
+          "loading": "加载中...",
+          "placeholder": "请选择执行日志"
+        },
+        "refresh": {
+          "loading": "刷新中...",
+          "label": "刷新列表",
+          "ariaLabel": "刷新"
+        },
+        "summary": {
+          "traceId": "traceId",
+          "duration": "执行耗时"
+        },
+        "copy": {
+          "tooltip": "复制 traceId",
+          "copied": "已复制",
+          "ariaLabel": "复制 traceId"
+        },
+        "callTree": {
+          "aria": {
+            "expand": "展开",
+            "collapse": "折叠"
+          },
+          "labels": {
+            "nodeFallback": "节点",
+            "knowledgeBaseRetrieval": "知识库检索"
+          }
+        },
+        "flameGraph": {
+          "labels": {
+            "totalDuration": "总耗时",
+            "nodeFallback": "节点"
+          }
+        },
+        "nodeDetail": {
+          "empty": {
+            "noNode": "请选择节点查看详情"
+          },
+          "labels": {
+            "node": "节点",
+            "status": "状态",
+            "duration": "耗时",
+            "input": "输入",
+            "output": "输出",
+            "none": "无",
+            "nodeFallback": "节点",
+            "knowledgeBaseRetrieval": "知识库检索"
+          }
+        }
+      },
+      "memoryManager": {
+        "tooltip": "记忆",
+        "ariaLabel": "记忆",
+        "title": "记忆管理",
+        "menus": {
+          "variables": "变量",
+          "longterm": "长期记忆"
+        },
+        "table": {
+          "empty": "暂无数据",
+          "headers": {
+            "longTerm": {
+              "memory": "记忆",
+              "updatedAt": "修改时间",
+              "type": "类型"
+            },
+            "variables": {
+              "field": "字段名",
+              "value": "取值"
+            }
+          }
+        },
+        "delete": {
+          "tooltip": "删除"
+        },
+        "actions": {
+          "close": "关闭",
+          "save": "保存"
+        },
+        "errors": {
+          "autoRefreshFailed": "自动刷新失败",
+          "loadFailed": "加载失败",
+          "saveFailed": "保存失败：",
+          "unknown": "未知错误"
+        }
+      },
+      "operationsBar": {
+        "tooltips": {
+          "clearChat": "删除对话记录"
+        },
+        "placeholders": {
+          "inputMessage": "输入消息来测试智能体..."
+        },
+        "buttons": {
+          "send": "发送",
+          "cancel": "取消"
+        }
+      },
+      "userInputDialog": {
+        "title": "请输入所需信息以继续执行智能体",
+        "description": "请填写以下信息：",
+        "buttons": {
+          "cancel": "取消",
+          "submit": "提交"
+        },
+        "placeholders": {
+          "fieldInput": "请输入{{fieldName}}..."
+        }
+      }
+    }
+  },
+  "multiAgent": {
+    "sections": {
+      "orchestrationTitle": "编排配置",
+      "workflowTitle": "工作流",
+      "modelTitle": "控制器配置",
+      "defaultResponseTitle": "默认回复",
+      "conversationTitle": "对话设置",
+      "greetingTitle": "开场白"
+    },
+    "addButton": {
+      "addExistingWorkflow": "添加已有工作流",
+      "createNewWorkflow": "创建新工作流"
+    },
+    "alerts": {
+      "noWorkflow": "暂无工作流，点击上方按钮添加工作流",
+      "noModelsInline": "未配置模型",
+      "modelDisabledAction": "前往启用",
+      "modelDisabledMessage": "当前关联的模型“{{name}}”已被禁用，请选择其他可用模型或前往模型管理页面启用该模型",
+      "noModelSelectedAction": "点击上方选择模型",
+      "noModelSelectedMessage": "暂无模型",
+      "noModelsConfiguredAction": "前往配置",
+      "noModelsConfiguredMessage": "当前未配置任何模型，请前往模型配置页面添加模型"
+    },
+    "select": {
+      "placeholder": "请选择模型",
+      "disabledModel": "模型已禁用（{{name}}）"
+    },
+    "defaultResponse": {
+      "placeholder": "设置默认回复文本，用于无工作流匹配或需提供通用回复的场景..."
+    },
+    "greeting": {
+      "placeholder": "设置智能体的开场白，让用户了解如何开始对话..."
+    },
+    "popover": {
+      "title": "对话设置",
+      "description": "设置工作流执行时携带的最大消息轮数",
+      "maxRoundsLabel": "最大消息轮数"
+    },
+    "workflowValidation": {
+      "tooltip": "所选工作流存在校验不通过（{{count}} 个），请跳转对应工作流进行修改"
+    },
+    "refreshWorkflows": {
+      "tooltip": "校验工作流",
+      "ariaLabel": "校验"
+    }
+  }
+}

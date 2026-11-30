@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1",
+  "models": {
+    "1788a9e4-c729-40db-8dd8-7cc20b3e6b7d": {
+      "endpoint": "",
+      "apiKey": "",
+      "client_provider": "OpenAI"
+    }
+  }
+}

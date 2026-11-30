@@ -1,0 +1,10 @@
+# 强制 shell 脚本用 LF 行尾(避免 Windows CRLF 致服务器 shebang bash\r 报错)
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+# install-sdk-jars.sh 用 `.` 引入，CRLF 会让 key 带 \r ⇒ 取件配置读不到
+*.conf text eol=lf
+
+# 大字体走 LFS(NotoSansSC.ttf >10MB，避免实体入库撑爆仓库)
+agents/lead-agent/src/main/resources/fonts/NotoSansSC.ttf filter=lfs diff=lfs merge=lfs -text

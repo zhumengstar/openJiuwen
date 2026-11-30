@@ -1,0 +1,29 @@
+source:
+  test_files: 329
+  test_functions: 4551
+strategy: behavior-contract-first
+layers:
+  common:
+    status: in-progress
+    areas: [config, workspace, e2a, auth, extensions]
+  gateway:
+    status: in-progress
+    areas: [channels, routing, cron, heartbeat, acp]
+  server:
+    status: blocked-by-implementation
+    areas: [agentserver, runtime, memory]
+  agents:
+    status: blocked-by-implementation
+    areas: [agents, symphony, evolution, deep-agent]
+  system:
+    status: catalogued
+    execution: explicit-system-test-profile
+mapping:
+  fixture: before-each-or-test-fixture
+  tmp_path: junit-temp-dir
+  parametrize: junit-parameterized-test
+  monkeypatch: injected-environment-clock-or-filesystem
+  asyncio: completable-future-with-timeout
+  magic_mock: mockito
+  raises: assertj-assert-that-thrown-by
+  skipif: junit-assumption-with-reason

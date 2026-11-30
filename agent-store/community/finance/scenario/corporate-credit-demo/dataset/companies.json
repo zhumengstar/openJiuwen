@@ -1,0 +1,243 @@
+[
+  {
+    "name": "示例精密制造有限公司",
+    "credit_code": "DEMO-CREDIT-001",
+    "industry": "高端装备制造",
+    "industry_restricted": false,
+    "region": "上海市",
+    "founded_year": 2012,
+    "legal_rep": "客户甲",
+    "actual_controller": "客户甲",
+    "employees": 850,
+    "risk_level": "low",
+    "shareholding": [
+      {"holder": "客户甲", "ratio": 0.55, "kind": "自然人"},
+      {"holder": "上海示例投资有限公司", "ratio": 0.30, "kind": "法人"},
+      {"holder": "示例员工持股平台", "ratio": 0.15, "kind": "合伙企业"}
+    ],
+    "branches": ["苏州分公司", "宁波办事处"],
+    "related_parties": ["上海示例投资有限公司", "示例精密（苏州）有限公司"],
+    "business_profile": "主营高精度工业母机与关键零部件，客户覆盖汽车与航空航天产业链，技术壁垒较高，订单稳定。",
+    "materials": {
+      "营业执照": true,
+      "近三年财务报表": true,
+      "征信查询授权书": true,
+      "贷款用途证明": true
+    },
+    "financials": {
+      "balance_sheet": [
+        {"year": "2023", "total_assets": 96000, "total_liabilities": 41000, "current_assets": 50000, "current_liabilities": 24000, "equity": 55000},
+        {"year": "2024", "total_assets": 108000, "total_liabilities": 45000, "current_assets": 58000, "current_liabilities": 26000, "equity": 63000},
+        {"year": "2025", "total_assets": 120000, "total_liabilities": 48000, "current_assets": 65000, "current_liabilities": 28000, "equity": 72000}
+      ],
+      "income": [
+        {"year": "2023", "revenue": 80000, "cost": 65000, "net_profit": 11000},
+        {"year": "2024", "revenue": 92000, "cost": 73000, "net_profit": 13500},
+        {"year": "2025", "revenue": 105000, "cost": 82000, "net_profit": 16800}
+      ],
+      "cashflow": [
+        {"year": "2023", "operating": 15000, "investing": -5000, "financing": -3000},
+        {"year": "2024", "operating": 18000, "investing": -6000, "financing": -4000},
+        {"year": "2025", "operating": 22000, "investing": -8000, "financing": -5000}
+      ]
+    },
+    "credit": {
+      "existing_loans": 5000,
+      "overdue": false,
+      "multi_lending": false,
+      "guarantee_amount": 0
+    },
+    "litigation": [],
+    "dishonest": false,
+    "administrative_penalties": [],
+    "negative_news": [],
+    "related_transactions": false,
+    "collateral": {
+      "registered": true,
+      "guarantee_signed": true,
+      "items": [
+        {
+          "type": "房产",
+          "description": "自有工业厂房及配套办公楼",
+          "declared_value": 15000,
+          "location": "上海市嘉定区",
+          "ownership_verified": true,
+          "registration_status": "已登记",
+          "encumbrance": "无查封、无重复抵押"
+        },
+        {
+          "type": "机器设备",
+          "description": "高精度数控机床及检测设备",
+          "declared_value": 5000,
+          "location": "上海市嘉定区",
+          "ownership_verified": true,
+          "registration_status": "已登记",
+          "encumbrance": "无融资租赁、无留置"
+        }
+      ]
+    }
+  },
+  {
+    "name": "示例纺织科技有限公司",
+    "credit_code": "DEMO-CREDIT-002",
+    "industry": "纺织制造",
+    "industry_restricted": false,
+    "region": "江苏省苏州市",
+    "founded_year": 2010,
+    "legal_rep": "客户乙",
+    "actual_controller": "客户乙",
+    "employees": 320,
+    "risk_level": "medium",
+    "shareholding": [
+      {"holder": "客户乙", "ratio": 0.40, "kind": "自然人"},
+      {"holder": "苏州示例控股有限公司", "ratio": 0.35, "kind": "法人"},
+      {"holder": "苏州产业投资基金", "ratio": 0.25, "kind": "法人"}
+    ],
+    "branches": ["常熟生产基地"],
+    "related_parties": ["苏州示例控股有限公司", "示例贸易（苏州）有限公司"],
+    "business_profile": "从事纺织面料生产与销售，近年受行业景气度下行影响，订单与毛利有所承压，但仍维持经营。",
+    "materials": {
+      "营业执照": true,
+      "近三年财务报表": true,
+      "征信查询授权书": true,
+      "贷款用途证明": true
+    },
+    "financials": {
+      "balance_sheet": [
+        {"year": "2023", "total_assets": 42000, "total_liabilities": 29000, "current_assets": 16000, "current_liabilities": 16000, "equity": 13000},
+        {"year": "2024", "total_assets": 40000, "total_liabilities": 28000, "current_assets": 15000, "current_liabilities": 15500, "equity": 12000},
+        {"year": "2025", "total_assets": 38000, "total_liabilities": 27000, "current_assets": 14000, "current_liabilities": 15000, "equity": 11000}
+      ],
+      "income": [
+        {"year": "2023", "revenue": 26000, "cost": 22800, "net_profit": 1800},
+        {"year": "2024", "revenue": 24000, "cost": 21300, "net_profit": 1600},
+        {"year": "2025", "revenue": 23000, "cost": 20500, "net_profit": 1500}
+      ],
+      "cashflow": [
+        {"year": "2023", "operating": 3200, "investing": -1800, "financing": -1200},
+        {"year": "2024", "operating": 2800, "investing": -1500, "financing": -1200},
+        {"year": "2025", "operating": 2500, "investing": -1200, "financing": -1500}
+      ]
+    },
+    "credit": {
+      "existing_loans": 8000,
+      "overdue": false,
+      "multi_lending": false,
+      "guarantee_amount": 1200
+    },
+    "litigation": [
+      {"kind": "诉讼", "title": "买卖合同纠纷", "amount": 300, "role": "被告", "status": "一审已判决"},
+      {"kind": "诉讼", "title": "劳动争议", "amount": 20, "role": "被告", "status": "已结案"}
+    ],
+    "dishonest": false,
+    "administrative_penalties": [],
+    "negative_news": ["行业景气度下行，订单与产能利用率下滑"],
+    "related_transactions": false,
+    "collateral": {
+      "registered": true,
+      "guarantee_signed": true,
+      "items": [
+        {
+          "type": "房产",
+          "description": "自有无纺布厂房及原料仓库",
+          "declared_value": 6000,
+          "location": "江苏省苏州市",
+          "ownership_verified": true,
+          "registration_status": "已登记",
+          "encumbrance": "无查封、无重复抵押"
+        },
+        {
+          "type": "存货",
+          "description": "纺织面料及成品库存",
+          "declared_value": 3000,
+          "location": "江苏省苏州市",
+          "ownership_verified": true,
+          "registration_status": "已登记",
+          "encumbrance": "需动态监控跌价与变现"
+        }
+      ]
+    }
+  },
+  {
+    "name": "示例贸易集团有限公司",
+    "credit_code": "DEMO-CREDIT-003",
+    "industry": "大宗商品贸易",
+    "industry_restricted": false,
+    "region": "浙江省杭州市",
+    "founded_year": 2008,
+    "legal_rep": "客户丙",
+    "actual_controller": "客户丙",
+    "employees": 60,
+    "risk_level": "high",
+    "shareholding": [
+      {"holder": "客户丙", "ratio": 0.45, "kind": "自然人"},
+      {"holder": "杭州示例控股有限公司", "ratio": 0.30, "kind": "法人"},
+      {"holder": "杭州示例商贸合伙企业", "ratio": 0.25, "kind": "合伙企业"}
+    ],
+    "branches": ["上海贸易分部", "宁波仓储分部"],
+    "related_parties": ["杭州示例控股有限公司", "示例商贸（上海）有限公司", "示例供应链管理有限公司"],
+    "business_profile": "从事大宗商品贸易，经营规模波动较大，关联企业众多、关联交易频繁，核心客户集中度较高。",
+    "materials": {
+      "营业执照": true,
+      "近三年财务报表": true,
+      "征信查询授权书": true,
+      "贷款用途证明": true
+    },
+    "financials": {
+      "balance_sheet": [
+        {"year": "2023", "total_assets": 108000, "total_liabilities": 95000, "current_assets": 80000, "current_liabilities": 90000, "equity": 13000},
+        {"year": "2024", "total_assets": 100000, "total_liabilities": 90000, "current_assets": 76000, "current_liabilities": 85000, "equity": 10000},
+        {"year": "2025", "total_assets": 90000, "total_liabilities": 84000, "current_assets": 70000, "current_liabilities": 80000, "equity": 6000}
+      ],
+      "income": [
+        {"year": "2023", "revenue": 150000, "cost": 140000, "net_profit": 3000},
+        {"year": "2024", "revenue": 120000, "cost": 115000, "net_profit": 800},
+        {"year": "2025", "revenue": 90000, "cost": 88000, "net_profit": -2000}
+      ],
+      "cashflow": [
+        {"year": "2023", "operating": 5000, "investing": -3000, "financing": -2000},
+        {"year": "2024", "operating": -2000, "investing": -1500, "financing": 1000},
+        {"year": "2025", "operating": -5000, "investing": -1000, "financing": 2000}
+      ]
+    },
+    "credit": {
+      "existing_loans": 20000,
+      "overdue": true,
+      "multi_lending": true,
+      "guarantee_amount": 8000
+    },
+    "litigation": [
+      {"kind": "诉讼", "title": "融资租赁合同纠纷", "amount": 2500, "role": "被告", "status": "执行中"},
+      {"kind": "诉讼", "title": "买卖合同纠纷", "amount": 1800, "role": "被告", "status": "执行中"},
+      {"kind": "诉讼", "title": "民间借贷纠纷", "amount": 900, "role": "被告", "status": "已判决"}
+    ],
+    "dishonest": true,
+    "administrative_penalties": ["因虚报统计资料被市场监管部门罚款"],
+    "negative_news": ["媒体质疑公司涉嫌财务造假", "多家供应商反映回款困难"],
+    "related_transactions": true,
+    "collateral": {
+      "registered": false,
+      "guarantee_signed": false,
+      "items": [
+        {
+          "type": "受限流通股权",
+          "description": "关联上市公司限售股",
+          "declared_value": 3000,
+          "location": "浙江省杭州市",
+          "ownership_verified": true,
+          "registration_status": "已登记",
+          "encumbrance": "限售期内无法流通变现"
+        },
+        {
+          "type": "应收账款",
+          "description": "大宗商品贸易应收账款",
+          "declared_value": 8000,
+          "location": "浙江省杭州市",
+          "ownership_verified": true,
+          "registration_status": "未登记",
+          "encumbrance": "关联方应收占比高，真实性待核"
+        }
+      ]
+    }
+  }
+]

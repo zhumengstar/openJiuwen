@@ -1,0 +1,31 @@
+{
+  "baseURL": "http://localhost:3000",
+  "testTimeout": 30000,
+  "screenshotPath": ".playwright-mcp/rule-configuration",
+  "tests": [
+    {
+      "id": "test-1",
+      "name": "主流程测试",
+      "priority": "P0",
+      "enabled": true
+    },
+    {
+      "id": "test-2",
+      "name": "勾选联动测试",
+      "priority": "P0",
+      "enabled": true
+    },
+    {
+      "id": "test-3",
+      "name": "展开/折叠测试",
+      "priority": "P1",
+      "enabled": true
+    },
+    {
+      "id": "test-4",
+      "name": "重新上传测试",
+      "priority": "P1",
+      "enabled": true
+    }
+  ]
+}

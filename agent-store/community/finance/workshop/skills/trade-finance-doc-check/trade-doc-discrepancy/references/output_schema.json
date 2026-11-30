@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "discrepancy_count",
+    "discrepancies"
+  ],
+  "properties": {
+    "discrepancy_count": {
+      "type": "integer"
+    },
+    "discrepancies": {
+      "type": "array"
+    },
+    "recommendation": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

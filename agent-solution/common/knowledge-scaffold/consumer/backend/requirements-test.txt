@@ -1,0 +1,8 @@
+# Full backend tests also exercise the standalone auth and Solver services.
+-r requirements.txt
+-r ../../auth-server/requirements.txt
+-r ../../plugins/solver/engine/requirements.txt
+pytest>=8
+packaging>=23.0
+# A2A conformance tests validate DTOs against the official SDK protobuf types.
+a2a-sdk==1.0.3

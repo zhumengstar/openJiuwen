@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.openjiuwen.example</groupId>
+    <artifactId>toolguardrail-verify-demo</artifactId>
+    <version>0.1.2</version>
+    <packaging>jar</packaging>
+
+    <name>toolguardrail-verify-demo</name>
+    <description>Dynamic verification harness for the tool safety guardrail (DFX-003/DFX-004/FEAT-040)</description>
+
+    <!-- 本模块为 SF-002 测试验证用 Demo（非产品代码）：
+         由 example 聚合构建，不参与发布；
+         使用方式：克隆仓库后本地执行（mvn compile + exec:java），
+         断言结果作为 testplan 的动态验证证据。 -->
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <agent-core-java.version>0.1.16</agent-core-java.version>
+        <agent-core-ext-java.version>0.1.2</agent-core-ext-java.version>
+        <!-- 测试 Demo：跳过部署与安装，仅本地克隆执行 -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.install.skip>true</maven.install.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-core-java</artifactId>
+            <version>${agent-core-java.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-core-ext-tool-guardrail</artifactId>
+            <version>${agent-core-ext-java.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.12</version>
+        </dependency>
+    </dependencies>
+</project>

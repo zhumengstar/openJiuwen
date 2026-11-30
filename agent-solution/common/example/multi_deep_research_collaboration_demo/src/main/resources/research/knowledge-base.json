@@ -1,0 +1,77 @@
+[
+  {
+    "id": "PG-FTS-001",
+    "product": "postgresql",
+    "title": "PostgreSQL 全文检索与企业知识库集成",
+    "keywords": ["知识库", "检索", "全文", "数据库", "postgresql", "postgres", "pg", "成本"],
+    "url": "https://www.postgresql.org/docs/current/textsearch.html",
+    "summary": "关系数据和全文检索可以在 PostgreSQL 内统一管理，适合已有 PostgreSQL 技术栈、希望减少独立搜索集群的团队。",
+    "facts": [
+      "官方全文检索提供文档规范化、tsvector、tsquery 和匹配/排名能力。",
+      "全文检索可使用 GIN 等索引，业务记录和搜索字段可放在同一数据库事务边界内管理。",
+      "可配置词典和解析流程；生产选型应结合实际语言和数据验证检索质量。"
+    ],
+    "limitations": [
+      "本文档不证明开箱即用的中文分词效果；中文通常需要另选分词方案并验证。",
+      "向量检索通常需要 pgvector 等扩展，本资料没有验证其部署版本和性能。",
+      "与交易负载共库会共享 CPU、内存和 I/O；大规模独立搜索需求应进行容量评估。"
+    ],
+    "planningEstimate": {
+      "currency": "CNY",
+      "basis": "企业内部演示预算：一个小型高可用部署的估算，不是官方报价，不包含税费、业务开发或容量增长。",
+      "monthlyInfrastructure": 900,
+      "monthlyOperations": 1000,
+      "oneTimeMigration": 8000
+    }
+  },
+  {
+    "id": "OS-SEARCH-001",
+    "product": "opensearch",
+    "title": "OpenSearch 分布式全文检索与向量搜索",
+    "keywords": ["知识库", "检索", "全文", "向量", "搜索", "opensearch", "成本"],
+    "url": "https://docs.opensearch.org/latest/search-plugins/",
+    "summary": "独立的分布式搜索平台，适合需要全文检索、相关性调优、聚合和向量搜索的知识库。",
+    "facts": [
+      "提供分布式索引、查询、相关性排名与聚合能力。",
+      "向量检索可使用 k-NN 相关功能；具体索引和插件需与部署版本匹配。",
+      "搜索负载可与业务数据库分离，数据通过同步管道进入搜索索引。"
+    ],
+    "limitations": [
+      "需要维护独立集群、分片、副本、索引生命周期与数据同步链路。",
+      "索引更新存在可见性与同步延迟，不能默认等同业务数据库的强一致读取。",
+      "中文分析器和向量召回效果仍需针对语料验证，本资料不提供吞吐量或延迟保证。"
+    ],
+    "planningEstimate": {
+      "currency": "CNY",
+      "basis": "企业内部演示预算：一个小型高可用部署的估算，不是官方报价，不包含税费、业务开发或容量增长。",
+      "monthlyInfrastructure": 1800,
+      "monthlyOperations": 1500,
+      "oneTimeMigration": 15000
+    }
+  },
+  {
+    "id": "REDIS-SEARCH-001",
+    "product": "redis",
+    "title": "带 Redis Search 能力的全文与向量检索部署",
+    "keywords": ["知识库", "检索", "全文", "向量", "缓存", "redis", "成本"],
+    "url": "https://redis.io/docs/latest/develop/interact/search-and-query/",
+    "summary": "带 Search 能力的 Redis 部署支持搜索与查询，适合需要结合缓存和低延迟访问的场景；普通 Redis server 不应被直接视为完整搜索平台。",
+    "facts": [
+      "Search and Query 能力支持对 Hash 或 JSON 等结构建立索引并查询，具体支持取决于部署产品和版本。",
+      "具备相应 Search 能力的部署可以进行全文和向量检索。",
+      "可与缓存和业务数据访问结合，但应明确索引、持久化与内存容量的配置。"
+    ],
+    "limitations": [
+      "必须确认部署包含 Search 能力及对应许可/版本，不能用普通 Redis server 的可用性证明搜索功能可用。",
+      "内存与索引容量对成本影响显著，应验证持久化、故障恢复和数据增长。",
+      "中文检索质量、向量索引参数与真实响应时间需实测，本文档不做性能保证。"
+    ],
+    "planningEstimate": {
+      "currency": "CNY",
+      "basis": "企业内部演示预算：一个小型高可用部署的估算，不是官方报价，不包含税费、业务开发或容量增长。",
+      "monthlyInfrastructure": 1500,
+      "monthlyOperations": 1000,
+      "oneTimeMigration": 10000
+    }
+  }
+]

@@ -1,0 +1,5 @@
+type: valid
+contract_version: "1"
+schema: config.schema.json
+template: config.template.yaml
+implementation: implementation

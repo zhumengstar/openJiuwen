@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对话记录</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #f5f5f5;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #f5f5f5;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .phone-top {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF;
+            border-radius: 2px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF;
+        }
+
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        .content {
+            padding: 8px;
+            height: calc(100% - 165px);
+            box-sizing: border-box;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        .content::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+
+        .message-container {
+            display: flex;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .customer-message-container {
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        .agent-message-container {
+            justify-content: flex-end;
+            width: 100%;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .customer-avatar {
+            background-image: url('/images/robot_image.png');
+        }
+
+        .agent-avatar {
+            background-image: url('/images/agent_avatar.png');
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 90%;
+        }
+
+        .customer-message-wrapper {
+            align-items: flex-start;
+            margin-left: 8px;
+            max-width: calc(100% - 80px);
+            width: auto;
+            box-sizing: border-box;
+        }
+
+        .agent-message-wrapper {
+            align-items: flex-end;
+            margin-right: 8px;
+            max-width: calc(100% - 80px);
+        }
+
+        .sender-name {
+            font-size: 10px;
+            margin-bottom: 4px;
+            color: #B0A8C8;
+        }
+
+        .agent-message-wrapper .sender-name {
+            align-self: flex-end;
+            text-align: right;
+        }
+
+        .customer-message {
+            background-color: white;
+            border: none;
+            color: #333;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            width: auto;
+            max-width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .customer-message::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 8px;
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-right: 6px solid white;
+        }
+
+        .agent-message {
+            background-color: #B2E97D;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.5;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            width: auto;
+            max-width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .agent-message::before {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 8px;
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 6px solid #B2E97D;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF;
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <div class="header">
+                <div class="header-title" id="headerTitle">对话记录</div>
+                <i class="fas fa-cog config-icon" onclick="window.location.href='nlpmodel_config.html'"></i>
+            </div>
+
+            <div class="content" id="contentArea">
+                <div class="conversation" id="conversationArea">
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item active">
+                    <i class="fas fa-comments"></i>
+                    对话记录
+                </div>
+                <div class="nav-item" onclick="goToDialogueAnalysis()">
+                    <i class="fas fa-brain"></i>
+                    AI话术分析
+                </div>
+                <div class="nav-item" onclick="viewEvaluation()">
+                    <i class="fas fa-clipboard-list"></i>
+                    综合评价
+                </div>
+            </div>
+
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        let loadedDialogueData = [];
+
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function viewEvaluation() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const customerName = urlParams.get('customer_name') || '客户甲';
+            window.location.href = `exam_record_detail.html?customer_name=${encodeURIComponent(customerName)}`;
+        }
+
+        // 跳转到AI话术分析页面，携带客户名和对话数据
+        function goToDialogueAnalysis() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const customerName = urlParams.get('customer_name') || '客户甲';
+
+            // 将对话数据转换为 [{type, content}] 格式，只提取业务员话术
+            const dialogue = [];
+            loadedDialogueData.forEach(item => {
+                if (item.saler) {
+                    dialogue.push({type: 'agent', content: item.saler, stage: item.stage || ''});
+                }
+            });
+
+            const params = new URLSearchParams();
+            params.set('customer_name', customerName);
+            params.set('dialogue', JSON.stringify(dialogue));
+            window.location.href = `dialogue_analysis.html?${params.toString()}`;
+        }
+
+        async function loadDialogueFromJson() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const customerName = urlParams.get('customer_name') || '学员甲';
+                
+                document.getElementById('headerTitle').textContent = `与${customerName}的对话记录`;
+                
+                const fileName = `deepseek_${customerName}.json`;
+                
+                let response = await fetch(`/history_chat/${fileName}`);
+                if (!response.ok) {
+                    console.log(`客户特定文件不存在，尝试加载默认文件: ${fileName}`);
+                    response = await fetch('/history_chat/deepseek_json.json');
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                }
+                
+                const dialogueData = await response.json();
+                loadedDialogueData = dialogueData;
+                
+                const conversationArea = document.getElementById('conversationArea');
+                conversationArea.innerHTML = '';
+                
+                dialogueData.forEach(item => {
+                    if (item.saler) {
+                        const agentContainer = document.createElement('div');
+                        agentContainer.className = 'message-container agent-message-container';
+                        agentContainer.innerHTML = `
+                            <div class="message-wrapper agent-message-wrapper">
+                                <div class="sender-name">业务员</div>
+                                <div class="agent-message">${item.saler}</div>
+                            </div>
+                            <div class="avatar agent-avatar"></div>
+                        `;
+                        conversationArea.appendChild(agentContainer);
+                    }
+
+                    if (item.customer) {
+                        const customerContainer = document.createElement('div');
+                        customerContainer.className = 'message-container customer-message-container';
+                        customerContainer.innerHTML = `
+                            <div class="avatar customer-avatar"></div>
+                            <div class="message-wrapper customer-message-wrapper">
+                                <div class="sender-name">${customerName}</div>
+                                <div class="customer-message">${item.customer}</div>
+                            </div>
+                        `;
+                        conversationArea.appendChild(customerContainer);
+                    }
+                });
+                
+            } catch (error) {
+                console.error('加载对话记录失败:', error);
+                const conversationArea = document.getElementById('conversationArea');
+                conversationArea.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无对话记录</div>';
+            }
+        }
+
+        window.onload = function() {
+            updateTime();
+            setInterval(updateTime, 60000);
+            loadDialogueFromJson();
+        };
+    </script>
+</body>
+</html>

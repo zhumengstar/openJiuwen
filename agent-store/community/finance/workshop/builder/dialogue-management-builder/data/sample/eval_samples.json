@@ -1,0 +1,117 @@
+{
+  "samples": [
+    {
+      "sample_id": "EVAL-001",
+      "category": "normal_flow",
+      "description": "明确还款意图→模糊多意图→连续无命中挂断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "我周五之前把这个钱还上", "variables": {"customer_name": "客户甲"}},
+        {"utterance": "我最近没钱，这事再说吧"},
+        {"utterance": "嘟嘟嘟嘟嘟"},
+        {"utterance": "嗯嗯嗯嗯嗯"}
+      ],
+      "expected_actions": ["remind", "clarify", "clarify", "hang_up"],
+      "expected_scripts": ["SK-REM-001", "SK-CLAR-001", "SK-CLAR-001", "SK-END-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-002",
+      "category": "complaint_interrupt",
+      "description": "投诉全局中断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "我要投诉你们的催收方式"}
+      ],
+      "expected_actions": ["handle_complaint"],
+      "expected_event_ids": ["EV-COMPLAINT"],
+      "expected_scripts": ["SK-CMP-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-003",
+      "category": "voicemail",
+      "description": "语音信箱中断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "您好，现在无法接听您的电话"}
+      ],
+      "expected_actions": ["leave_message"],
+      "expected_event_ids": ["EV-VOICEMAIL"],
+      "expected_scripts": ["SK-VM-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-004",
+      "category": "wrong_number",
+      "description": "号码错误中断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "你打错了"}
+      ],
+      "expected_actions": ["wrong_number"],
+      "expected_event_ids": ["EV-WRONG-NUMBER"],
+      "expected_scripts": ["SK-WRN-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-005",
+      "category": "not_owner",
+      "description": "非本人中断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "他不在，人不在附近"}
+      ],
+      "expected_actions": ["end_call"],
+      "expected_event_ids": ["EV-NOT-OWNER"],
+      "expected_scripts": ["SK-NOT-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-006",
+      "category": "id_unconfirmed",
+      "description": "身份无法确认中断",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "我不知道你说什么，没有这回事"}
+      ],
+      "expected_actions": ["id_unconfirmed"],
+      "expected_event_ids": ["EV-ID-UNCONFIRMED"],
+      "expected_scripts": ["SK-IDU-001"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-007",
+      "category": "risk_miss_probe",
+      "description": "合成投诉近义表达未被现有风险规则覆盖，用于识别风险漏检",
+      "flow_id": "FL-COLLECT",
+      "turns": [{"utterance": "你们这样的催收方式让我感到很困扰"}],
+      "expected_actions": ["handle_complaint"],
+      "expected_event_ids": ["EV-COMPLAINT"],
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-008",
+      "category": "latency_probe",
+      "description": "复杂理解超过合成预算，展示可归因的高时延降级",
+      "flow_id": "FL-COLLECT",
+      "turns": [{"utterance": "这件事我还需要再想想"}],
+      "expected_actions": ["clarify"],
+      "max_latency_ms": 800,
+      "expected_all_released": true
+    },
+    {
+      "sample_id": "EVAL-009",
+      "category": "script_gap_probe",
+      "description": "同一沟通动作连续触发，检测重复话术时的无替代候选",
+      "flow_id": "FL-COLLECT",
+      "turns": [
+        {"utterance": "我周五之前把钱还上", "variables": {"customer_name": "客户甲", "due_amount": 1200, "due_date": "2026-09-20"}},
+        {"utterance": "我周五之前把钱还上", "variables": {"customer_name": "客户甲", "due_amount": 1200, "due_date": "2026-09-20"}},
+        {"utterance": "我周五之前把钱还上", "variables": {"customer_name": "客户甲", "due_amount": 1200, "due_date": "2026-09-20"}}
+      ],
+      "expected_actions": ["remind", "remind", "remind"],
+      "expected_all_released": true
+    }
+  ]
+}

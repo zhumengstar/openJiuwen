@@ -1,0 +1,6 @@
+# Local runtime/deployment secrets and generated deployment artifact.
+# The corresponding .example files remain tracked.
+config/application-redis-checkpointer.yml
+deploy/config/application.yml
+deploy/config/application-redis-checkpointer.yml
+deploy/app.jar

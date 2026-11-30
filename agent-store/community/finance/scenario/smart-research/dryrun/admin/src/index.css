@@ -1,0 +1,77 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif;
+  /* FRC UI 优化 2026-10-08：暖白页底 */
+  background: var(--sem-bg-page, #faf9f6);
+}
+
+/* ProLayout 滚动区高度修正 */
+.ant-pro-layout-content {
+  min-height: calc(100vh - 56px);
+}
+
+/* ===== FRC UI 优化 P3d：管理后台密度与状态规范 ===== */
+
+/* 表格表头：降高、减字重（A11/A16 标注「表头高度收拢、字重减轻」） */
+.ant-table-thead > tr > th {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  font-weight: 500 !important;
+  color: var(--sem-text-secondary, #59636a);
+}
+
+/* 弹窗：移至上方安全区 + 内容限高内部滚动，取消/保存固定底部可见（A06/A09/A10/A12/A13 标注） */
+.ant-modal {
+  top: 60px;
+}
+.ant-modal .ant-modal-body {
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+}
+
+/* 状态标签柔和化：文字加深 + 柔和底色 + 细边框（双类名提权，压过 antd cssinjs 预设色） */
+.ant-tag.ant-tag-green {
+  color: var(--sem-success-deep, #24613c);
+  background: var(--sem-success-bg, #eaf4ec);
+  border-color: rgba(47, 125, 79, 0.35);
+}
+.ant-tag.ant-tag-red {
+  color: var(--sem-error, #b42318);
+  background: var(--sem-error-bg, #fbefed);
+  border-color: rgba(180, 35, 24, 0.3);
+}
+.ant-tag.ant-tag-orange,
+.ant-tag.ant-tag-gold {
+  color: var(--sem-warning, #8a5a08);
+  background: var(--sem-warning-bg, #f7f1e5);
+  border-color: rgba(138, 90, 8, 0.35);
+}
+.ant-tag.ant-tag-blue,
+.ant-tag.ant-tag-geekblue {
+  color: var(--sem-primary, #176b75);
+  background: var(--sem-primary-tint, #edf3f1);
+  border-color: rgba(23, 107, 117, 0.35);
+}
+.ant-tag.ant-tag-purple {
+  color: #5e5490;
+  background: #f0edf7;
+  border-color: rgba(94, 84, 144, 0.3);
+}
+
+/* 开关未选中底色加深（A13/A14 标注：浅灰开关与文字不清晰） */
+.ant-switch:not(.ant-switch-checked):not(.ant-switch-disabled) {
+  background: rgba(32, 42, 48, 0.3);
+}
+
+/* 空态文字加深（A16 标注） */
+.ant-empty .ant-empty-description {
+  color: var(--sem-text-secondary, #59636a);
+}

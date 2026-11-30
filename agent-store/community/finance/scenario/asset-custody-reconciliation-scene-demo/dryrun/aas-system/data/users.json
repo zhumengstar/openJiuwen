@@ -1,0 +1,90 @@
+[
+  {
+    "id": "USR_000",
+    "username": "admin",
+    "password": "$2b$12$jxtCi3qa0jIE1sZMKHMkxelpCR.UQ5eAUiUaNexA/gru.rpJlFcga",
+    "real_name": "管理员甲",
+    "role": "admin",
+    "email": "admin@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": "2026-10-08T03:04:15.265396+00:00",
+    "portfolios": []
+  },
+  {
+    "id": "USR_001",
+    "username": "User-01",
+    "password": "$2b$12$knKOPpU6VPFwKnNGahtqOOLw23h7iYOyXVhw3fhPgS2uFn49HHzOa",
+    "real_name": "员工甲",
+    "role": "instruction_admin",
+    "email": "user01@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": "2026-10-10T06:10:23.264422+00:00",
+    "portfolios": []
+  },
+  {
+    "id": "USR_002",
+    "username": "User-02",
+    "password": "$2b$12$d.lnnyY9qOpEkEIdPb8//O.d8IzhNwQqSvPPHzwW4hkMNSYKEsRKS",
+    "real_name": "会计甲",
+    "role": "accountant",
+    "email": "user02@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": "2026-10-08T02:21:24.008680+00:00",
+    "portfolios": [
+      "信托XX1",
+      "信托XX2",
+      "信托XX3",
+      "信托XX4",
+      "信托XX5"
+    ]
+  },
+  {
+    "id": "USR_003",
+    "username": "User-03",
+    "password": "$2b$12$JZreZ..Sg7mUO1P9m6xVkueepiCJZp/gs/c/NoV93BarZlrqD8MQq",
+    "real_name": "员工乙",
+    "role": "instruction_admin",
+    "email": "user03@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": null,
+    "portfolios": []
+  },
+  {
+    "id": "USR_004",
+    "username": "User-04",
+    "password": "$2b$12$Q9CJ6HPrP7eQqXNsOSiDrOYEL0AtOxzMUQhKhYPGyPXDfsWiP1loq",
+    "real_name": "会计乙",
+    "role": "accountant",
+    "email": "user04@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": null,
+    "portfolios": [
+      "信托XX29",
+      "信托XX30",
+      "信托XX31"
+    ]
+  },
+  {
+    "id": "USR_005",
+    "username": "User-05",
+    "password": "$2b$12$uLQwzrgQONZXBhn.BCAi2Oa8IxUA4ICe8giSWe6OAKj8xuYm10mu6",
+    "real_name": "员工丙",
+    "role": "instruction_admin",
+    "email": "user05@aas.com",
+    "phone": "138****0000",
+    "status": "active",
+    "created_at": "2026-01-01T00:00:00",
+    "last_login": null,
+    "portfolios": []
+  }
+]

@@ -1,0 +1,171 @@
+# =============================================================================
+# moa-skill 理财推荐 Demo —— 本地 Skill 外部覆盖层
+#
+# 由 src/main/resources/application.yml 的 spring.config.import 加载到本工程配置之上；
+# 也可用 --spring.config.additional-location=file:./assets/config/skill-local.yml 显式指定。
+#
+# 说明：
+#   1. 相对路径（root / candidate-pack）以进程工作目录为基准，start.sh 固定从
+#      仓库根目录启动 L1。
+#   2. 只声明 Skill 与本地联调所需的部分，其余沿用基座 application.yml 默认值。
+#   3. 候选 adapter 必须等于 moa.skill-agent.agent-id（默认 skill-agent）。
+# =============================================================================
+
+openjiuwen:
+  service:
+    agent-id: ${MOA_AGENT_ID:finance-moa-agent}
+    a2a:
+      remote-agents:
+        - name: versatile-account            # account/deposit/loan 域
+          url: ${VERSATILE_ACCOUNT_URL:http://127.0.0.1:18094}
+          streaming: true
+          timeout-seconds: 60
+        - name: versatile-transfer           # transfer 域
+          url: ${VERSATILE_TRANSFER_URL:http://127.0.0.1:18095}
+          streaming: true
+          timeout-seconds: 60
+        - name: versatile-wealth             # wealth/fund 域
+          url: ${VERSATILE_WEALTH_URL:http://127.0.0.1:18096}
+          streaming: true
+          timeout-seconds: 60
+        - name: versatile-creditcard         # credit 域
+          url: ${VERSATILE_CREDITCARD_URL:http://127.0.0.1:18097}
+          streaming: true
+          timeout-seconds: 60
+        - name: versatile-general            # 兜底域
+          url: ${VERSATILE_GENERAL_URL:http://127.0.0.1:18093}
+          streaming: true
+          timeout-seconds: 60
+
+moa:
+  orchestration:
+    candidate-pack: ${MOA_CANDIDATE_PACK:./assets/config/candidate-pack-skill.yaml}
+
+  skill-agent:
+    enabled: true
+    root: ${SKILL_ASSET_ROOT:./assets/skills}
+    entry: ${SKILL_ENTRY:entry}
+    operations:
+      recommend:
+        type: A2A
+        title: 推荐理财产品
+        adapter: versatile-wealth
+        intent: ${WEALTH_WORKFLOW_INTENT:理财选品购买}
+        query-template: 请推荐理财产品
+        before-script: product_recommend_skill/scripts/normalize_recommend.py
+        result-script: product_recommend_skill/scripts/normalize_recommend.py
+        confirmation-required: false
+        terminal: false
+        max-calls: 5
+        fixed-arguments:
+          action: recommend
+        contract-file: contracts/recommend.yml
+
+      refine:
+        type: SCRIPT
+        title: 按偏好筛选产品
+        result-script: interact_finance_rec_skill/scripts/call_mcp.py
+        script-environment:
+          result-script:
+            EDP_MCP_SSE_URL: {ref: MCP_MASTER_URL}
+            EDP_MCP_ACCESS_TOKEN: {ref: MCP_ACCESS_TOKEN}
+            EDP_MCP_APP_NAME: {ref: MCP_APP_NAME}
+        confirmation-required: false
+        terminal: false
+        max-calls: 10
+        next-operation: refine_bind
+        metadata-bindings:
+          clientIP: /body/custom_data/inputs/clientIP
+          userAgent: /body/custom_data/inputs/userAgent
+          mainClusterSessionID: /body/custom_data/inputs/wap_sessionId
+          wapbCookieList: /body/custom_data/inputs/wapbCookieList
+        contract-file: contracts/refine.yml
+
+      refine_bind:
+        type: A2A
+        internal: true
+        title: 核实筛选产品和办理卡
+        adapter: versatile-wealth
+        intent: ${WEALTH_WORKFLOW_INTENT:理财选品购买}
+        query-template: '理财二次选品购买：{query_payload}'
+        before-script: interact_finance_rec_skill/scripts/normalize_binding.py
+        result-script: interact_finance_rec_skill/scripts/normalize_binding.py
+        confirmation-required: false
+        terminal: false
+        max-calls: 10
+        fixed-arguments:
+          action: refine_bind
+        input-bindings:
+          query_payload: {operation: refine, path: /query_payload}
+        contract-file: contracts/refine_bind.yml
+
+      select:
+        type: SCRIPT
+        title: 校验产品与购买金额
+        result-script: product_select_skill/scripts/validate_selection.py
+        confirmation-required: false
+        terminal: false
+        max-calls: 10
+        fixed-arguments:
+          action: select
+        contract-file: contracts/select.yml
+
+      wealth_balance:
+        type: A2A
+        title: 查询理财卡可用余额
+        adapter: versatile-account
+        intent: 查询账户余额
+        query-template: '查询尾号为{card_tail}的卡的余额'
+        before-script: fund_planning_skill/scripts/fund_planning.py
+        result-script: fund_planning_skill/scripts/fund_planning.py
+        confirmation-required: false
+        terminal: false
+        max-calls: 20
+        fixed-arguments:
+          action: wealth_balance
+        contract-file: contracts/wealth_balance.yml
+
+      default_balance:
+        type: A2A
+        title: 查询默认卡可用余额
+        adapter: versatile-account
+        intent: 查询账户余额
+        query-template: 查余额
+        before-script: fund_planning_skill/scripts/fund_planning.py
+        result-script: fund_planning_skill/scripts/fund_planning.py
+        confirmation-required: false
+        terminal: false
+        max-calls: 20
+        fixed-arguments:
+          action: default_balance
+        contract-file: contracts/default_balance.yml
+
+      transfer:
+        type: A2A
+        title: 补足理财卡资金
+        adapter: versatile-transfer
+        intent: 快速转账
+        query-template: '从尾号{from_tail}的卡转账{amount}元到尾号为{to_tail}的卡'
+        before-script: fund_planning_skill/scripts/fund_planning.py
+        result-script: fund_planning_skill/scripts/fund_planning.py
+        confirmation-required: true
+        terminal: false
+        max-calls: 10
+        fixed-arguments:
+          action: transfer
+        contract-file: contracts/transfer.yml
+
+      purchase:
+        type: A2A
+        title: 购买所选理财产品
+        adapter: versatile-wealth
+        intent: ${WEALTH_WORKFLOW_INTENT:理财选品购买}
+        query-template: '购买理财产品：产品名称：{product_name}，产品代码：{product_id}，金额：{amount}元'
+        before-script: fund_planning_skill/scripts/fund_planning.py
+        result-script: fund_planning_skill/scripts/fund_planning.py
+        confirmation-required: true
+        terminal: true
+        max-calls: 1
+        fixed-arguments:
+          action: purchase
+        contract-file: contracts/purchase.yml

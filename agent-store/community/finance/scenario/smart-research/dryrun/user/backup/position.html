@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠</text></svg>" />
+  <title>管理后台 · 岗位智能体-金融研调报告</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注：position.html 管理后台（评审 #2）
+    - 6 视图左导航分组：业务配置（岗位/SOP）/ 能力管理（智能体/技能/MCP/工具）
+    - 岗位管理视图：选岗位 → 选 SOP → 四列平铺（智能体/技能/MCP/工具），去「流程」标题
+    - 用 shared.css 一套设计系统，不引 Tailwind（避免两套设计割裂）
+    - 派生：岗位→SOP→智能体→技能→(MCP/工具)；hover 某项高亮关联项（评审 #2 优化：CSS hover 联动）
+    - 引 shared.js 复用 SKILLS_REG/MCPS_REG/TOOLS_REG 全局权威源（统一命名）；AGENTS_REG/SOP_FLOWS/POSTS 本页专属
+    - 新增按钮占位，无持久化（原型）
+    - 管理后台访问权限由后端 RBAC 服务按角色授予（仅管理员可访问）
+  -->
+</head>
+<body>
+  <div class="workbench fade-in">
+    <div id="sidebar" class="panel-left" style="border-right:1px solid var(--sidebar-border);"></div>
+    <div class="resizer"></div>
+
+    <div class="panel-center">
+      <div class="workbench-header">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <span class="agent-badge" data-family="data"><span class="agent-dot" style="background:var(--data);"></span>管理后台</span>
+          <span style="color:var(--border);">/</span>
+          <span id="viewTitle" style="font-weight:600;">岗位管理</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn" onclick="openCmdk()" title="命令面板"><span class="kbd">⌘K</span></button>
+          <button class="btn" onclick="switchView('dashboard','数据看板')" id="btnDashboard">📊 数据看板</button>
+          <button class="btn" onclick="switchView('permission','权限设置')" id="btnPermission">🔐 权限设置</button>
+          <button class="btn" id="newBtn">+ 新增</button>
+          <button class="btn" onclick="logout()">← 返回登录</button>
+        </div>
+      </div>
+
+      <div class="workbench-body" id="viewBody"></div>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // session 校验：未登录直接访问 URL → 跳 login（登录态与后台权限均由后端鉴权 / RBAC 服务提供）
+    if (!getSession()) { location.replace("login.html"); }
+    // ── 注册表（原型硬编码；正式版后端 manifest 驱动）──
+    // SKILLS_REG / MCPS_REG / TOOLS_REG 用 shared.js 全局权威源（统一命名）
+    // AGENTS_REG 是 position 专属的 8 个 sub-agent 粒度（shared.js AGENTS 是 3 个业务大 agent）
+    // 注释层级（评审 #2 优化）：SOP → 智能体 → 技能 → MCP / 工具；技能调用工具，MCP 提供工具
+    const POSTS = [
+      { id: "CM-R-001", name: "投行分析师", dept: "投资银行部", sopIds: ["sop-ivr-01"] },
+      { id: "CM-C-001", name: "对公信贷客户经理", dept: "对公信贷部", sopIds: ["sop-credit-01", "sop-credit-02"] },
+      { id: "WM-001", name: "理财顾问", dept: "财富管理部", sopIds: ["sop-alloc-01"] },
+    ];
+    const SOP_FLOWS = {
+      "sop-ivr-01":    { id:"sop-ivr-01",    title: "投价报告写作",       agents: ["ivr", "review"] },
+      "sop-credit-01": { id:"sop-credit-01", title: "对公授信初步尽调",    agents: ["credit", "credit-rev"] },
+      "sop-credit-02": { id:"sop-credit-02", title: "贷后管理",           agents: ["monitor", "warn"] },
+      "sop-alloc-01":  { id:"sop-alloc-01",  title: "资产配置方案",       agents: ["alloc", "portfolio"] },
+    };
+    const AGENTS_REG = [
+      { id: "ivr",        name: "投价智能体",     icon: "📄", family: "invest", parent: "ivr",        desc: "招股书分析/估值/盈利预测",  skills: ["web-search", "doc-gen", "valuation"] },
+      { id: "review",     name: "报告测评智能体", icon: "🔍", family: "invest", parent: "ivr",        desc: "报告合规/准确性审查",       skills: ["doc-gen", "risk-scan"] },
+      { id: "credit",     name: "信贷评估智能体", icon: "💰", family: "credit", parent: "credit",     desc: "贷前评估",                  skills: ["credit-pre", "data-analysis", "risk-scan"] },
+      { id: "credit-rev", name: "授信审查智能体", icon: "⚖️", family: "credit", parent: "credit",     desc: "授信方案审查",              skills: ["data-analysis", "risk-scan"] },
+      { id: "monitor",    name: "贷后监控智能体", icon: "📋", family: "credit", parent: "credit",     desc: "贷后持续监控",              skills: ["risk-scan"] },
+      { id: "warn",       name: "风险预警智能体", icon: "🚨", family: "risk",   parent: "credit",     desc: "风险信号预警",              skills: ["risk-scan"] },
+      { id: "alloc",      name: "资产配置智能体", icon: "📊", family: "wealth", parent: "allocation", desc: "大类资产配置",              skills: ["data-analysis", "portfolio-opt", "valuation"] },
+      { id: "portfolio",  name: "组合优化智能体", icon: "🧩", family: "wealth", parent: "allocation", desc: "组合再平衡",                skills: ["data-analysis", "portfolio-opt"] },
+    ];
+    // SKILLS_REG / MCPS_REG / TOOLS_REG 来自 shared.js（全局权威源，统一命名）
+
+    // 索引助手
+    const byId = (arr, id) => arr.find((x) => x.id === id);
+    const postById = (id) => byId(POSTS, id);
+    const sopById = (id) => SOP_FLOWS[id];
+    const agentById = (id) => byId(AGENTS_REG, id);
+    const skillById = (id) => byId(SKILLS_REG, id);
+    const mcpById = (id) => byId(MCPS_REG, id);
+    const toolById = (id) => byId(TOOLS_REG, id);
+
+    // 派生：SOP → 智能体 → 技能 → (MCP/工具)，技能汇总后展开 MCP 和工具
+    function deriveSop(sopId) {
+      const sop = sopById(sopId);
+      if (!sop) return null;
+      const agents = sop.agents.map(agentById).filter(Boolean);
+      const skillIds = [...new Set(agents.flatMap((a) => a.skills))];
+      const skills = skillIds.map(skillById).filter(Boolean);
+      const mcpIds = [...new Set(skills.flatMap((s) => s.mcps))];
+      const mcps = mcpIds.map(mcpById).filter(Boolean);
+      const toolIds = [...new Set(skills.flatMap((s) => s.tools))];
+      const tools = toolIds.map(toolById).filter(Boolean);
+      return { sop, agents, skills, mcps, tools };
+    }
+    // 反向查找
+    const agentsUsingSkill = (sid) => AGENTS_REG.filter((a) => a.skills.includes(sid));
+    const sopsUsingAgent = (aid) => Object.values(SOP_FLOWS).filter((s) => s.agents.includes(aid));
+    const skillsUsingMcp = (mid) => SKILLS_REG.filter((s) => s.mcps.includes(mid));
+    const agentsUsingMcp = (mid) => AGENTS_REG.filter((a) => a.skills.some((sid) => skillById(sid) && skillById(sid).mcps.includes(mid)));
+    const skillsUsingTool = (tid) => SKILLS_REG.filter((s) => s.tools.includes(tid));
+
+    // 业务角色 → sub-agent 映射（从 ROLES.agents + agentsSecondary 派生：主用/协同大 agent 的全部 sub-agent）
+    // parent 字段建立 sub-agent → 大 agent 归属，避免硬编码 + 漂移
+    function subAgentsOf(bigAgentType) {
+      return AGENTS_REG.filter((a) => a.parent === bigAgentType).map((a) => a.id);
+    }
+    function getRoleAgentIds() {
+      if (isAdmin()) return AGENTS_REG.map((a) => a.id); // 管理员看全部 sub-agent
+      const role = getCurrentRole();
+      // 主用大 agent 的 sub + 协同大 agent 的 sub
+      return [...role.agents, ...role.agentsSecondary].flatMap((t) => subAgentsOf(t));
+    }
+    function skillsForRole() {
+      if (isAdmin()) return SKILLS_REG; // 管理员看全部
+      const ids = new Set();
+      getRoleAgentIds().forEach((aid) => { const a = agentById(aid); if (a) a.skills.forEach((sid) => ids.add(sid)); });
+      return SKILLS_REG.filter((s) => ids.has(s.id));
+    }
+    function mcpsForRole() {
+      if (isAdmin()) return MCPS_REG;
+      const ids = new Set();
+      skillsForRole().forEach((s) => s.mcps.forEach((mid) => ids.add(mid)));
+      return MCPS_REG.filter((m) => ids.has(m.id));
+    }
+    function toolsForRole() {
+      if (isAdmin()) return TOOLS_REG;
+      const ids = new Set();
+      skillsForRole().forEach((s) => s.tools.forEach((tid) => ids.add(tid)));
+      return TOOLS_REG.filter((t) => ids.has(t.id));
+    }
+
+    // ── 视图状态 ──
+    let _view = "position";
+    let _selPost = POSTS[0].id;
+    let _selSop = POSTS[0].sopIds[0];
+    // 视图标题映射（hash 跳转 / 左栏导航用）
+    const VIEW_TITLES = { position: "岗位管理", sop: "SOP 管理", agent: "智能体管理", skill: "技能管理", mcp: "MCP 管理", tool: "工具管理", permission: "权限设置", dashboard: "数据看板" };
+
+    function switchView(view, title) {
+      _view = view;
+      // 高亮左栏 sidebar 导航
+      const targetHash = "#" + view;
+      document.querySelectorAll(".sidebar .nav-item").forEach((it) => {
+        const href = it.getAttribute("href") || "";
+        const matches = href.endsWith(targetHash) || href === "position.html";
+        it.classList.toggle("active", matches);
+      });
+      document.getElementById("viewTitle").textContent = title || VIEW_TITLES[view] || view;
+      renderView();
+    }
+    window.switchView = switchView;
+
+    function renderView() {
+      const body = document.getElementById("viewBody");
+      if (_view === "position") body.innerHTML = renderPositionView();
+      else if (_view === "sop") body.innerHTML = renderSopView();
+      else if (_view === "agent") body.innerHTML = renderAgentView();
+      else if (_view === "skill") body.innerHTML = renderSkillView();
+      else if (_view === "mcp") body.innerHTML = renderMcpView();
+      else if (_view === "tool") body.innerHTML = renderToolView();
+      else if (_view === "permission") body.innerHTML = renderPermissionView();
+      else if (_view === "dashboard") body.innerHTML = renderDashboardView();
+      // 联动高亮：hover 某卡片时高亮关联项（评审 #2 优化）
+      bindHoverHighlight();
+    }
+
+    // 角标徽章（agent 身份色）
+    function familyBadge(family, text) {
+      return `<span class="reg-badge" data-family="${family}">${escapeHtml(text)}</span>`;
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    // ── 岗位管理视图（四列平铺，去「流程」标题）──
+    function renderPositionView() {
+      const post = postById(_selPost);
+      const sopsForPost = post.sopIds.map(sopById);
+      const derived = deriveSop(_selSop);
+      return `
+        <div class="admin-cols">
+          <div>
+            <div class="quad-col-head">岗位（${POSTS.length}）</div>
+            <div class="admin-list">
+              ${POSTS.map((p) => `<div class="admin-list-item ${p.id === _selPost ? "active" : ""}" onclick="selectPost('${p.id}')">
+                <div>${escapeHtml(p.name)}</div><div class="sub">${escapeHtml(p.dept)} · ${p.sopIds.length} SOP</div>
+              </div>`).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="quad-col-head">SOP 模板（${sopsForPost.length}）</div>
+            <div class="admin-list">
+              ${sopsForPost.map((s) => `<div class="admin-list-item ${s.id === _selSop ? "active" : ""}" onclick="selectSop('${s.id}')">
+                <div>${escapeHtml(s.title)}</div><div class="sub">${s.agents.length} 智能体</div>
+              </div>`).join("") || '<div class="admin-empty">暂未配置 SOP</div>'}
+            </div>
+          </div>
+        </div>
+
+        ${derived ? renderQuadPreview(derived) : '<div class="admin-empty">请选择 SOP</div>'}
+      `;
+    }
+    function renderQuadPreview(d) {
+      // 评审 #2：去「流程」标题；智能体/技能/MCP/工具 四列平铺同级
+      return `
+        <div style="margin-top:1rem;">
+          <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.75rem;">
+            当前 SOP：${escapeHtml(d.sop.title)} · 可调用智能体 / 技能 / MCP / 工具
+          </div>
+          <div class="quad-col">
+            <div>
+              <div class="quad-col-head">智能体（${d.agents.length}）</div>
+              ${d.agents.map((a) => `<div class="reg-card" data-link-group="agent-${a.id}" style="--link-color:var(--${a.family});">
+                <div class="reg-card-title">${a.icon} ${escapeHtml(a.name)}</div>
+                <div class="reg-card-desc">${escapeHtml(a.desc)}</div>
+                <div class="reg-badges">${a.skills.map((sid) => familyBadge(a.family, skillById(sid)?.name || sid)).join("")}</div>
+              </div>`).join("") || '<div class="admin-empty">暂未配置</div>'}
+            </div>
+            <div>
+              <div class="quad-col-head">技能（${d.skills.length}）</div>
+              ${d.skills.map((s) => `<div class="reg-card" data-link-group="skill-${s.id}">
+                <div class="reg-card-title">${s.icon} ${escapeHtml(s.name)}</div>
+                <div class="reg-card-desc">${escapeHtml(s.desc)}</div>
+                <div class="reg-badges">${s.mcps.map((mid) => familyBadge(mcpById(mid)?.status === "off" ? "data" : "invest", mcpById(mid)?.name || mid)).join("")}${s.tools.map((tid) => familyBadge("data", toolById(tid)?.name || tid)).join("")}</div>
+              </div>`).join("") || '<div class="admin-empty">暂未配置</div>'}
+            </div>
+            <div>
+              <div class="quad-col-head">MCP（${d.mcps.length}）</div>
+              ${d.mcps.map((m) => `<div class="reg-card" data-link-group="mcp-${m.id}">
+                <div class="reg-card-title">🔌 ${escapeHtml(m.name)} <span class="reg-status ${m.status}">${m.status === "connected" ? "已连接" : "未启用"}</span></div>
+                <div class="reg-card-desc">${escapeHtml(m.desc)} · ${escapeHtml(m.type)}</div>
+                <div class="reg-badges">${skillsUsingMcp(m.id).map((s) => familyBadge("invest", s.name)).join("")}</div>
+              </div>`).join("") || '<div class="admin-empty">暂未配置</div>'}
+            </div>
+            <div>
+              <div class="quad-col-head">工具（${d.tools.length}）</div>
+              ${d.tools.map((t) => `<div class="reg-card" data-link-group="tool-${t.id}">
+                <div class="reg-card-title">⚙️ ${escapeHtml(t.name)}</div>
+                <div class="reg-card-desc">${escapeHtml(t.desc)} · ${escapeHtml(t.category)}${t.vendor && t.vendor !== "—" ? " / " + escapeHtml(t.vendor) : ""}</div>
+                <div class="reg-badges">${skillsUsingTool(t.id).map((s) => familyBadge("data", s.name)).join("")}</div>
+              </div>`).join("") || '<div class="admin-empty">暂未配置</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function selectPost(id) { _selPost = id; _selSop = postById(id).sopIds[0]; renderView(); }
+    function selectSop(id) { _selSop = id; renderView(); }
+    window.selectPost = selectPost;
+    window.selectSop = selectSop;
+
+    // hover 联动高亮：hover agent → 高亮其 skills / 关联 mcp / tool（评审 #2 优化）
+    function bindHoverHighlight() {
+      document.querySelectorAll(".reg-card[data-link-group]").forEach((card) => {
+        card.addEventListener("mouseenter", () => {
+          const [kind, id] = card.getAttribute("data-link-group").split("-");
+          highlightLinks(kind, id);
+        });
+        card.addEventListener("mouseleave", () => clearHighlight());
+      });
+    }
+    function highlightLinks(kind, id) {
+      if (kind === "agent") {
+        const a = agentById(id); if (!a) return;
+        a.skills.forEach((sid) => markLinked("skill-" + sid));
+        a.skills.forEach((sid) => { const s = skillById(sid); if (s) { s.mcps.forEach((mid) => markLinked("mcp-" + mid)); s.tools.forEach((tid) => markLinked("tool-" + tid)); } });
+      } else if (kind === "skill") {
+        const s = skillById(id); if (!s) return;
+        agentsUsingSkill(id).forEach((a) => markLinked("agent-" + a.id));
+        s.mcps.forEach((mid) => markLinked("mcp-" + mid));
+        s.tools.forEach((tid) => markLinked("tool-" + tid));
+      } else if (kind === "mcp") {
+        skillsUsingMcp(id).forEach((s) => markLinked("skill-" + s.id));
+        agentsUsingMcp(id).forEach((a) => markLinked("agent-" + a.id));
+      } else if (kind === "tool") {
+        skillsUsingTool(id).forEach((s) => markLinked("skill-" + s.id));
+      }
+    }
+    function markLinked(group) {
+      document.querySelectorAll(`.reg-card[data-link-group="${group}"]`).forEach((el) => el.classList.add("is-linked"));
+    }
+    function clearHighlight() {
+      document.querySelectorAll(".reg-card.is-linked").forEach((el) => el.classList.remove("is-linked"));
+    }
+
+    // ── 通用卡片网格视图（SOP / 智能体 / 技能 / MCP / 工具 管理）──
+    function renderSopView() {
+      return `<div class="admin-grid-cards">${Object.values(SOP_FLOWS).map((s) => {
+        const d = deriveSop(s.id);
+        return `<div class="reg-card" style="margin:0;">
+          <div class="reg-card-title">📝 ${escapeHtml(s.title)}</div>
+          <div class="reg-card-desc">${s.agents.length} 智能体 · ${d.skills.length} 技能 · ${d.mcps.length} MCP · ${d.tools.length} 工具</div>
+          <div class="reg-badges">${s.agents.map((aid) => { const a = agentById(aid); return familyBadge(a.family, a.name); }).join("")}</div>
+        </div>`;
+      }).join("")}</div>`;
+    }
+    function renderAgentView() {
+      return `<div class="admin-grid-cards">${AGENTS_REG.map((a) => `<div class="reg-card" style="margin:0;">
+        <div class="reg-card-title">${a.icon} ${escapeHtml(a.name)} ${familyBadge(a.family, a.family)}</div>
+        <div class="reg-card-desc">${escapeHtml(a.desc)}</div>
+        <div class="reg-badges">${a.skills.map((sid) => familyBadge(a.family, skillById(sid)?.name || sid)).join("")}</div>
+        <div class="reg-card-desc" style="margin-top:0.375rem;">关联 SOP：${sopsUsingAgent(a.id).map((s) => escapeHtml(s.title)).join("、") || "无"}</div>
+      </div>`).join("")}</div>`;
+    }
+    function renderSkillView() {
+      const role = getCurrentRole();
+      const list = skillsForRole();
+      const tail = `<div class="text-xs text-muted" style="margin-top:0.75rem;">仅显示当前角色「${escapeHtml(role.display_name)}」涉及的 ${list.length} 个技能（管理员可看全部） · <a href="position.html#skill">查看全部技能 →</a></div>`;
+      return `<div class="admin-grid-cards">${list.length ? list.map((s) => `<div class="reg-card" style="margin:0;">
+        <div class="reg-card-title">${s.icon} ${escapeHtml(s.name)}</div>
+        <div class="reg-card-desc">${escapeHtml(s.desc)}</div>
+        <div class="reg-badges">${s.mcps.map((mid) => familyBadge("invest", mcpById(mid)?.name || mid)).join("")}</div>
+        <div class="reg-card-desc" style="margin-top:0.375rem;">归属智能体：${agentsUsingSkill(s.id).map((a) => familyBadge(a.family, a.name)).join("") || "无"}</div>
+      </div>`).join("") : `<div class="admin-empty">当前角色「${role.display_name}」下暂无技能</div>`}</div>${tail}`;
+    }
+    function renderMcpView() {
+      const role = getCurrentRole();
+      const list = mcpsForRole();
+      const tail = `<div class="text-xs text-muted" style="margin-top:0.75rem;">仅显示当前角色「${escapeHtml(role.display_name)}」涉及的 ${list.length} 个 MCP（管理员可看全部） · <a href="position.html#mcp">查看全部 MCP →</a></div>`;
+      return `<div class="admin-grid-cards">${list.length ? list.map((m) => `<div class="reg-card" style="margin:0;">
+        <div class="reg-card-title">🔌 ${escapeHtml(m.name)} <span class="reg-status ${m.status}">${m.status === "connected" ? "已连接" : "未启用"}</span></div>
+        <div class="reg-card-desc">${escapeHtml(m.desc)} · ${escapeHtml(m.type)}</div>
+        <div class="reg-card-desc" style="margin-top:0.375rem;">被技能引用：${skillsUsingMcp(m.id).map((s) => familyBadge("invest", s.name)).join("") || "无"}</div>
+      </div>`).join("") : `<div class="admin-empty">当前角色「${role.display_name}」下暂无 MCP</div>`}</div>${tail}`;
+    }
+    function renderToolView() {
+      const role = getCurrentRole();
+      const list = toolsForRole();
+      const tail = `<div class="text-xs text-muted" style="margin-top:0.75rem;">仅显示当前角色「${escapeHtml(role.display_name)}」涉及的 ${list.length} 个工具（管理员可看全部） · <a href="position.html#tool">查看全部工具 →</a></div>`;
+      return `<div class="admin-grid-cards">${list.length ? list.map((t) => `<div class="reg-card" style="margin:0;">
+        <div class="reg-card-title">⚙️ ${escapeHtml(t.name)}</div>
+        <div class="reg-card-desc">${escapeHtml(t.desc)}</div>
+        <div class="reg-badges">${familyBadge("data", t.category)}${t.vendor && t.vendor !== "—" ? familyBadge("data", t.vendor) : ""}</div>
+        <div class="reg-card-desc" style="margin-top:0.375rem;">被技能引用：${skillsUsingTool(t.id).map((s) => familyBadge("data", s.name)).join("") || "无"}</div>
+      </div>`).join("") : `<div class="admin-empty">当前角色「${role.display_name}」下暂无工具</div>`}</div>${tail}`;
+    }
+
+    // ── 权限设置（角色权限矩阵：左列角色列表 + 右列资源权限矩阵）──
+    // 角色注册表（持久化，可新增/重命名；正式版后端 RBAC）
+    const ROLES_KEY_STORE = "position-roles";
+    function loadRolesStore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROLES_KEY_STORE) || "null");
+        if (saved && Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+      // 默认 3 业务角色（可扩展，不锁死 3 种）
+      return [
+        { id: "ib_researcher", name: "投行分析师", icon: "📊", desc: "投价报告/IPO 研究" },
+        { id: "bank_rm", name: "对公信贷客户经理", icon: "🏦", desc: "贷前/贷中/贷后" },
+        { id: "advisor", name: "理财顾问", icon: "💼", desc: "个人/家庭资产配置" },
+      ];
+    }
+    let ROLES_STORE = loadRolesStore();
+    function saveRolesStore() { try { localStorage.setItem(ROLES_KEY_STORE, JSON.stringify(ROLES_STORE)); } catch {} }
+    // 资源权限矩阵：角色 id → 资源类型 → 资源 id → 权限（visible/edit/hidden）
+    const PERMISSION_KEY = "position-permission-matrix";
+    function loadPermissionMatrix() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PERMISSION_KEY) || "null");
+        if (saved && typeof saved === "object") return saved;
+      } catch {}
+      return {};
+    }
+    const PERMISSION_MATRIX = loadPermissionMatrix();
+    function savePermissionMatrix() { try { localStorage.setItem(PERMISSION_KEY, JSON.stringify(PERMISSION_MATRIX)); } catch {} }
+    // 取/设 单个资源权限（默认 hidden）
+    function getPerm(roleId, resType, resId) {
+      return (PERMISSION_MATRIX[roleId]?.[resType]?.[resId]) || "hidden";
+    }
+    function setPerm(roleId, resType, resId, val) {
+      if (!PERMISSION_MATRIX[roleId]) PERMISSION_MATRIX[roleId] = {};
+      if (!PERMISSION_MATRIX[roleId][resType]) PERMISSION_MATRIX[roleId][resType] = {};
+      PERMISSION_MATRIX[roleId][resType][resId] = val;
+      savePermissionMatrix();
+    }
+    // 默认初始化各角色对资源的权限（基于 family 推断，首次访问填充）
+    function initDefaultPerms() {
+      const familyToRole = { invest: "ib_researcher", credit: "bank_rm", wealth: "advisor", risk: "bank_rm" };
+      AGENTS_REG.forEach((a) => {
+        ROLES_STORE.forEach((r) => {
+          if (!getPerm(r.id, "agent", a.id) || getPerm(r.id, "agent", a.id) === "hidden") {
+            setPerm(r.id, "agent", a.id, familyToRole[a.family] === r.id ? "edit" : "hidden");
+          }
+        });
+      });
+    }
+    initDefaultPerms();
+    // 当前选中的角色（权限设置视图）
+    let _permRole = ROLES_STORE[0].id;
+    // 当前资源类型 tab（agent/skill/mcp/tool）
+    let _permResType = "agent";
+    function selectPermRole(roleId) { _permRole = roleId; switchView("permission", "权限设置"); }
+    function selectPermResType(t) { _permResType = t; switchView("permission", "权限设置"); }
+    function togglePerm(resId) {
+      const cur = getPerm(_permRole, _permResType, resId);
+      // 三态循环：hidden → visible → edit → hidden
+      const next = cur === "hidden" ? "visible" : cur === "visible" ? "edit" : "hidden";
+      setPerm(_permRole, _permResType, resId, next);
+      switchView("permission", "权限设置");
+    }
+    function addRole() {
+      const name = prompt("新增角色名称（如：风控专员）");
+      if (!name || !name.trim()) return;
+      const id = "role_" + Date.now().toString(36);
+      const icon = prompt("角色图标（emoji，如 🛡️）", "🛡️");
+      ROLES_STORE.push({ id, name: name.trim(), icon: icon || "👤", desc: prompt("角色描述（可空）", "") || "" });
+      saveRolesStore();
+      _permRole = id;
+      switchView("permission", "权限设置");
+    }
+    window.selectPermRole = selectPermRole;
+    window.selectPermResType = selectPermResType;
+    window.togglePerm = togglePerm;
+    window.addRole = addRole;
+    function renderPermissionView() {
+      const canEdit = isAdmin();
+      const banner = canEdit
+        ? `<div class="text-xs" style="background:var(--success-bg);color:var(--success-fg);padding:0.5rem 0.75rem;border-radius:var(--radius-sm);margin-bottom:0.75rem;">✓ 管理员视角：可编辑角色与权限。采用通用 RBAC 模型 — 角色为模板，资源权限三态（隐藏 / 可见 / 可编辑），支持新增角色。</div>`
+        : `<div class="text-xs" style="background:var(--warning-bg);color:var(--warning-fg);padding:0.5rem 0.75rem;border-radius:var(--radius-sm);margin-bottom:0.75rem;">⚠ 当前角色「${escapeHtml(getCurrentRole().display_name)}」只读。编辑权限由后端 RBAC 服务按角色授予。</div>`;
+      // 左列：角色列表 + 新增
+      const roleList = ROLES_STORE.map((r) => `
+        <div class="admin-list-item ${r.id === _permRole ? "active" : ""}" onclick="selectPermRole('${r.id}')" style="${r.id === _permRole ? "" : "opacity:0.85;"}">
+          <div>${r.icon} ${escapeHtml(r.name)}</div>
+          <div class="sub">${escapeHtml(r.desc || "—")}</div>
+        </div>`).join("");
+      // 右列：资源类型 tab + 当前角色的资源权限
+      const resTypes = [
+        { id: "agent", label: "智能体", list: AGENTS_REG },
+        { id: "skill", label: "技能", list: SKILLS_REG },
+        { id: "mcp", label: "MCP", list: MCPS_REG },
+        { id: "tool", label: "工具", list: TOOLS_REG },
+      ];
+      const curRes = resTypes.find((t) => t.id === _permResType) || resTypes[0];
+      const resRows = curRes.list.map((r) => {
+        const perm = getPerm(_permRole, _permResType, r.id);
+        const badge = perm === "edit"
+          ? `<span style="color:var(--success-fg);background:var(--success-bg);padding:0.0625rem 0.375rem;border-radius:9999px;font-size:0.6rem;">✏ 可编辑</span>`
+          : perm === "visible"
+          ? `<span style="color:var(--info);background:oklch(0.92 0.05 250);padding:0.0625rem 0.375rem;border-radius:9999px;font-size:0.6rem;">👁 可见</span>`
+          : `<span style="color:var(--muted-foreground);background:var(--muted);padding:0.0625rem 0.375rem;border-radius:9999px;font-size:0.6rem;">🚫 隐藏</span>`;
+        const fam = r.family || (curRes.id === "mcp" ? "data" : curRes.id === "tool" ? "data" : "invest");
+        return `<tr>
+          <td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:0.375rem;">
+              <span class="agent-dot" style="background:var(--${fam});"></span>
+              <span style="font-weight:500;">${r.icon || ""} ${escapeHtml(r.name)}</span>
+            </div>
+          </td>
+          <td style="padding:0.5rem;text-align:right;border-bottom:1px solid var(--border);">
+            <button class="btn" style="padding:0.125rem 0.5rem;font-size:0.7rem;${!canEdit ? "opacity:0.5;cursor:not-allowed;" : ""}" onclick="${canEdit ? `togglePerm('${r.id}')` : "return false;"}" title="${canEdit ? "点击循环：隐藏 → 可见 → 可编辑" : "只读"}">${badge}</button>
+          </td>
+        </tr>`;
+      }).join("");
+      return `
+        ${banner}
+        <div class="admin-cols" style="grid-template-columns:240px 1fr;align-items:start;">
+          <div>
+            <div class="quad-col-head">角色（${ROLES_STORE.length}）${canEdit ? ` · <a href="#" onclick="addRole();return false;" style="color:var(--primary);text-decoration:none;">+ 新增角色</a>` : ""}</div>
+            <div class="admin-list">${roleList}</div>
+            <div class="text-xs text-muted" style="margin-top:0.5rem;padding:0 0.75rem;">角色可扩展，不限于固定 3 种岗位。新增角色后可在右列配置其对各资源的权限。</div>
+          </div>
+          <div>
+            <div style="display:flex;gap:0.25rem;margin-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              ${resTypes.map((t) => `<button class="btn" style="padding:0.25rem 0.625rem;font-size:0.75rem;border:none;border-bottom:2px solid ${t.id === _permResType ? "var(--primary)" : "transparent"};background:transparent;font-weight:${t.id === _permResType ? 600 : 400};color:${t.id === _permResType ? "var(--foreground)" : "var(--muted-foreground)"};cursor:pointer;" onclick="selectPermResType('${t.id}')">${t.label}（${t.list.length}）</button>`).join("")}
+            </div>
+            <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--background);">
+              <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+                <thead><tr style="background:var(--muted);">
+                  <th style="padding:0.5rem 0.75rem;text-align:left;font-weight:600;">${curRes.label}（${curRes.list.length}）</th>
+                  <th style="padding:0.5rem;text-align:right;font-weight:600;">权限（${canEdit ? "点击循环" : "只读"}）</th>
+                </tr></thead>
+                <tbody>${resRows}</tbody>
+              </table>
+            </div>
+            <div class="text-xs text-muted" style="margin-top:0.5rem;">权限三态：🚫 隐藏（不可见）→ 👁 可见（只读）→ ✏ 可编辑（可调用/配置）。点击单元格循环切换。</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── 数据看板（管理员视图：生成数据量 + 报告模板 + 引用次数）──
+    // 报告模板注册表（mock；正式版后端 API）
+    const REPORT_TEMPLATES = [
+      { id: "tpl-ivr-default", name: "投价报告标准模板", agent: "ivr",      category: "投行", refs: 38, sections: 7, updated: "2026-07-20" },
+      { id: "tpl-ivr-ipo",     name: "IPO 招股书精简版",  agent: "ivr",      category: "投行", refs: 12, sections: 5, updated: "2026-06-15" },
+      { id: "tpl-credit-pre",  name: "贷前尽调报告",      agent: "credit",   category: "信贷", refs: 25, sections: 4, updated: "2026-07-25" },
+      { id: "tpl-credit-rev",  name: "授信审查报告",      agent: "credit",   category: "信贷", refs: 9,  sections: 3, updated: "2026-05-10" },
+      { id: "tpl-credit-post", name: "贷后管理报告",      agent: "credit",   category: "信贷", refs: 6,  sections: 4, updated: "2026-07-01" },
+      { id: "tpl-alloc-port",  name: "资产配置方案",      agent: "allocation", category: "财富", refs: 18, sections: 6, updated: "2026-07-28" },
+      { id: "tpl-alloc-rebal", name: "组合再平衡建议",    agent: "allocation", category: "财富", refs: 7,  sections: 3, updated: "2026-06-30" },
+      { id: "tpl-risk-scan",   name: "风险扫描报告",      agent: "ivr",      category: "风控", refs: 4,  sections: 2, updated: "2026-04-12" },
+    ];
+    // 生成数据统计（mock：从 localStorage threads 推算 + 基础数据）
+    function renderDashboardView() {
+      const threads = Object.values(loadThreads ? loadThreads() : {});
+      const totalTasks = threads.length;
+      const totalReports = REPORT_TEMPLATES.reduce((s, t) => s + t.refs, 0);
+      const totalTemplates = REPORT_TEMPLATES.length;
+      const totalRefs = totalReports; // 模板被引用总次数
+      const agents = AGENTS_REG.length;
+      const skills = SKILLS_REG.length;
+      const mcps = MCPS_REG.length;
+      const tools = TOOLS_REG.length;
+      const roles = ROLES_STORE.length;
+      // 顶部 KPI 卡
+      const kpi = (num, label, icon, color) => `
+        <div class="reg-card" style="margin:0;text-align:center;">
+          <div style="font-size:1.5rem;">${icon}</div>
+          <div style="font-size:1.5rem;font-weight:700;color:${color};font-variant-numeric:tabular-nums;margin:0.25rem 0 0.125rem;">${num}</div>
+          <div class="text-xs text-muted">${label}</div>
+        </div>`;
+      // 报告模板列表（按引用次数倒序）
+      const tplRows = [...REPORT_TEMPLATES].sort((a, b) => b.refs - a.refs).map((t) => {
+        const a = agentById(t.agent);
+        return `<tr>
+          <td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);font-weight:500;">${escapeHtml(t.name)}</td>
+          <td style="padding:0.5rem;border-bottom:1px solid var(--border);"><span class="agent-dot" style="background:var(--${a?.family || "data"});"></span>${a?.name || t.agent}</td>
+          <td style="padding:0.5rem;border-bottom:1px solid var(--border);">${familyBadge(a?.family || "data", t.category)}</td>
+          <td style="padding:0.5rem;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;">${t.sections}</td>
+          <td style="padding:0.5rem;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;font-weight:600;color:var(--primary);">${t.refs}</td>
+          <td style="padding:0.5rem;text-align:right;border-bottom:1px solid var(--border);font-size:0.7rem;color:var(--muted-foreground);">${t.updated}</td>
+        </tr>`;
+      }).join("");
+      return `
+        <div class="text-xs text-muted" style="margin-bottom:0.75rem;">📊 数据看板：平台运行数据总览，含生成数据量、报告模板及引用次数。</div>
+        <!-- KPI 区 -->
+        <div class="admin-grid-cards" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.75rem;margin-bottom:1.5rem;">
+          ${kpi(totalTasks, "会话任务", "💬", "var(--primary)")}
+          ${kpi(totalReports, "报告生成总数", "📄", "var(--invest)")}
+          ${kpi(totalTemplates, "报告模板", "📐", "var(--info)")}
+          ${kpi(totalRefs, "模板引用次数", "🔁", "var(--success)")}
+          ${kpi(agents, "智能体", "🤖", "var(--credit)")}
+          ${kpi(skills, "技能", "🛠", "var(--wealth)")}
+          ${kpi(mcps, "MCP 服务", "🔌", "var(--data)")}
+          ${kpi(tools, "工具", "⚙️", "var(--risk)")}
+          ${kpi(roles, "角色", "👥", "var(--primary)")}
+        </div>
+        <!-- 报告模板明细表 -->
+        <div class="text-xs font-medium" style="margin-bottom:0.5rem;">📐 报告模板（按引用次数倒序）</div>
+        <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--background);margin-bottom:1.5rem;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+            <thead><tr style="background:var(--muted);">
+              <th style="padding:0.5rem 0.75rem;text-align:left;font-weight:600;">模板名称</th>
+              <th style="padding:0.5rem;text-align:left;font-weight:600;">归属智能体</th>
+              <th style="padding:0.5rem;text-align:left;font-weight:600;">类别</th>
+              <th style="padding:0.5rem;text-align:right;font-weight:600;">章节数</th>
+              <th style="padding:0.5rem;text-align:right;font-weight:600;">引用次数</th>
+              <th style="padding:0.5rem;text-align:right;font-weight:600;">更新日期</th>
+            </tr></thead>
+            <tbody>${tplRows}</tbody>
+          </table>
+        </div>
+        <div class="text-xs text-muted">提示：报告模板数据为 mock 演示。正式版对接后端 API，按实际生成记录统计。</div>
+      `;
+    }
+
+    // DB 数据加载完成后渲染（ROLES/AGENTS/SKILLS_REG/MCPS_REG 就绪）
+    initAppData().then(() => renderPositionPage());
+
+    function renderPositionPage() {
+      // 渲染共用 sidebar（左栏：岗位由登录 session 决定）
+      const _routeStr = (location.hash ? "position.html" + location.hash : "position.html");
+      document.getElementById("sidebar").innerHTML = renderSidebar(_routeStr);
+      // 给左栏 hash 链接（技能/MCP/工具）绑 onclick：拦截默认行为 + 显式切视图
+      document.querySelectorAll('.sidebar .nav-item[href*="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const href = a.getAttribute("href") || "";
+          const m = href.match(/#(.+)$/);
+          if (m && VIEW_TITLES[m[1]]) {
+            location.hash = m[1];
+            switchView(m[1], VIEW_TITLES[m[1]]);
+          }
+        });
+      });
+      // 浏览器前进/后退也响应
+      window.addEventListener("hashchange", () => {
+        const h = location.hash.replace("#", "");
+        if (h && VIEW_TITLES[h]) switchView(h, VIEW_TITLES[h]);
+      });
+      // 支持 URL hash 直接切视图（左栏"技能/MCP/工具"导航跳 position.html#skill 等）
+      const hash = location.hash.replace("#", "");
+      if (hash && VIEW_TITLES[hash]) switchView(hash, VIEW_TITLES[hash]);
+      else renderView();
+    }
+    </script>
+</body>
+</html>

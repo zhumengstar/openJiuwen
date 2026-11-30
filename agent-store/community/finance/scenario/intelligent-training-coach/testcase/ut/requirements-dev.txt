@@ -1,0 +1,2 @@
+# UT：纯单元（无 LLM、无 HTTP）
+pytest>=8.0

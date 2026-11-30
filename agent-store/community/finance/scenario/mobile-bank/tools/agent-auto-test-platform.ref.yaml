@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/tools/agent-auto-test-platform
+kind: workshop-tool
+name: agent-auto-test-platform
+source:
+  path: community/finance/workshop/tools/agent-auto-test-platform

@@ -1,0 +1,13 @@
+{
+  "disclaimer_required": true,
+  "match": false,
+  "action": "block_or_escalate",
+  "required_keys": [
+    "match",
+    "action",
+    "text",
+    "hitl_required",
+    "disclaimer"
+  ],
+  "skill_id": "suitability-match-gate"
+}

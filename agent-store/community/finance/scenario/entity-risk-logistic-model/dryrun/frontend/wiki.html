@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>业务逻辑说明 - 主体违约风险评估模型</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #1a73e8; --bg-light: #f8f9fa; --border: #dee2e6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.85; color: #333; }
+    .wiki-sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .wiki-sidebar .nav-link { padding: 6px 12px; font-size: 14px; color: #555; border-left: 2px solid transparent; border-radius: 0; }
+    .wiki-sidebar .nav-link:hover { color: var(--primary); background: #e8f0fe; }
+    .wiki-sidebar .nav-link.active { color: var(--primary); font-weight: 600; border-left-color: var(--primary); background: #e8f0fe; }
+    .wiki-content h2 { font-size: 24px; font-weight: 700; margin-top: 40px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+    .wiki-content h3 { font-size: 19px; font-weight: 600; margin-top: 28px; color: #444; }
+    .wiki-content h4 { font-size: 16px; font-weight: 600; margin-top: 20px; }
+    .wiki-content p { margin-bottom: 14px; text-align: justify; }
+    .wiki-content ul, .wiki-content ol { margin-bottom: 14px; }
+    .wiki-content li { margin-bottom: 6px; }
+    .wiki-content table { font-size: 14px; margin-bottom: 16px; }
+    .wiki-content .formula { background: #f0f4f8; padding: 14px 20px; border-radius: 6px; margin: 14px 0; font-family: "Courier New", monospace; font-size: 15px; overflow-x: auto; }
+    .wiki-content .highlight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .warn-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .flow-step { display: flex; gap: 14px; margin: 10px 0; align-items: flex-start; }
+    .wiki-content .flow-num { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .wiki-content code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre { background: #263238; color: #aed581; padding: 16px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🏦 Entity Risk Logistic Model</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/">← 返回演示</a>
+      <a class="nav-link active" href="/wiki">📖 业务逻辑说明</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-md-3">
+      <nav class="wiki-sidebar nav flex-column" id="wiki-nav">
+        <a class="nav-link active" href="#overview">一、项目概述</a>
+        <a class="nav-link" href="#background">二、业务背景</a>
+        <a class="nav-link" href="#data-generation">三、数据生成算法</a>
+        <a class="nav-link" href="#feature-engineering">四、特征工程</a>
+        <a class="nav-link" href="#model-training">五、模型训练</a>
+        <a class="nav-link" href="#model-evaluation">六、模型评估</a>
+        <a class="nav-link" href="#risk-scoring">七、风险评分体系</a>
+        <a class="nav-link" href="#visualization">八、可视化图表</a>
+        <a class="nav-link" href="#pipeline-summary">九、完整流程总结</a>
+        <a class="nav-link" href="#extend">十、扩展方向</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-md-9 wiki-content">
+
+<h2 id="overview">一、项目概述</h2>
+
+<p>本工程基于<strong>Logistic 回归</strong>构建企业主体违约风险评估模型，完整复现金融风控建模的标准流水线。工程采用<strong>纯模拟数据集</strong>，无需任何真实企业数据，即可运行并输出具备工业参考价值的风险评估结果。</p>
+
+<div class="info-box">
+<strong>核心目标：</strong>提供一套标准化、可复用的主体风险基线建模模板。即使是风控建模初学者，也能通过本工程理解从数据到风险评估报告的完整链路。
+</div>
+
+<h3>1.1 适用场景</h3>
+<ul>
+  <li><strong>企业主体违约风险：</strong>评估一家企业未来发生债务违约的概率</li>
+  <li><strong>交易对手风险：</strong>在金融交易中，评估对手方无法履约的风险</li>
+  <li><strong>客户信用风险：</strong>银行/信贷机构对借款企业的信用评级</li>
+  <li><strong>标的暴雷概率：</strong>供应链金融或投资场景中，评估标的企业的经营风险</li>
+</ul>
+
+<h3>1.2 工程特点</h3>
+<ul>
+  <li>全部模拟数据，合规无版权问题，开箱即用</li>
+  <li>严格遵循信贷/主体风控建模工业流程（非玩具 Demo）</li>
+  <li>输出主体违约概率、风险评分（标准评分卡）、五级风险等级</li>
+  <li>全套模型评估指标：AUC、KS、PSI、Gini、混淆矩阵、ROC 曲线</li>
+  <li>模块化设计：模拟器、特征工程、模型训练、评估、评分、可视化各自独立</li>
+</ul>
+
+<hr>
+
+<h2 id="background">二、业务背景：为什么需要主体风险评估</h2>
+
+<h3>2.1 什么是主体违约风险</h3>
+<p>在金融风控领域，"主体"指参与金融活动的企业或机构。主体违约风险（Entity Default Risk）是指该主体在约定期限内无法履行债务义务的可能性。例如：企业无法偿还银行贷款、债券到期无法兑付、供应商无法按合同交付等。</p>
+
+<h3>2.2 目标变量定义</h3>
+<p>本模型将风险评估定义为一个<strong>二分类问题</strong>：</p>
+<table class="table table-bordered">
+  <tr><th>标签值</th><th>含义</th><th>示例</th></tr>
+  <tr><td><code>y = 1</code></td><td>风险主体</td><td>发生债务违约、经营暴雷、重大诉讼、资金链断裂</td></tr>
+  <tr><td><code>y = 0</code></td><td>正常主体</td><td>经营正常、按时履约、无显著风险事件</td></tr>
+</table>
+
+<h3>2.3 为什么选择 Logistic 回归</h3>
+<ul>
+  <li><strong>可解释性强：</strong>每个特征的系数直接反映其对违约概率的边际影响，监管机构（如银保监会）要求风控模型具备可解释性</li>
+  <li><strong>工业界广泛使用：</strong>是信用评分卡（Credit Scorecard）的标准算法，全球银行和信贷机构的基础模型</li>
+  <li><strong>输出概率：</strong>直接输出 0~1 的违约概率，便于后续评分转换和阈值决策</li>
+  <li><strong>轻量高效：</strong>计算资源需求低，适合嵌入实时风控系统</li>
+</ul>
+
+<hr>
+
+<h2 id="data-generation">三、数据生成算法</h2>
+
+<h3>3.1 为什么使用模拟数据</h3>
+<p>真实的企业财务数据受版权保护且涉及商业机密，无法公开使用。本工程的模拟数据生成器 <code>simulator.py</code> 通过<strong>因果机制</strong>生成特征和标签，确保数据具备<strong>可预测性</strong>——即差财务指标更大概率对应风险事件，训练出的模型 AUC 具备实际区分度。</p>
+
+<h3>3.2 特征体系设计</h3>
+<p>模拟数据集包含 <strong>10 个特征维度</strong>，分为三大类别：</p>
+
+<table class="table table-bordered">
+  <tr><th>类别</th><th>特征</th><th>经济含义</th><th>风险方向</th></tr>
+  <tr><td rowspan="4">财务类</td><td>资产负债率</td><td>总负债/总资产，衡量杠杆水平</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td>流动比率</td><td>流动资产/流动负债，衡量短期偿债能力</td><td class="text-success">↓ 越低越危险</td></tr>
+  <tr><td>净利润增速</td><td>本期净利润同比增长率</td><td class="text-success">↓ 越低越危险</td></tr>
+  <tr><td>现金流覆盖率</td><td>经营现金流/到期债务，衡量现金流充足度</td><td class="text-success">↓ 越低越危险</td></tr>
+  <tr><td rowspan="3">债务类</td><td>短期债务规模</td><td>一年内到期的有息负债金额（亿元）</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td>有息负债占比</td><td>有息负债/总负债，衡量债务结构</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td>对外担保余额</td><td>为第三方提供的担保金额（亿元）</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td rowspan="3">经营舆情类</td><td>营收波动率</td><td>近12个月营收的标准差/均值</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td>负面公告数量</td><td>近一年负面舆情/公告的计数</td><td class="text-danger">↑ 越高越危险</td></tr>
+  <tr><td>股权质押比例</td><td>大股东质押股份/持有股份</td><td class="text-danger">↑ 越高越危险</td></tr>
+</table>
+
+<h3>3.3 标签生成算法（因果机制）</h3>
+<p>标签不是随机分配的，而是通过以下因果公式生成，确保数据具备真实的预测结构：</p>
+
+<div class="formula">
+<b>风险得分</b> = 1.5×资产负债率_zscore + 1.2×短期债务_zscore + 1.0×有息负债占比_zscore<br>
+　　　　　 + 1.3×对外担保_zscore + 1.0×营收波动率_zscore + 1.8×负面公告_zscore<br>
+　　　　　 + 1.4×股权质押_zscore - 1.3×流动比率_zscore - 1.5×净利润增速_zscore<br>
+　　　　　 - 1.6×现金流覆盖率_zscore<br><br>
+<b>违约概率</b> = sigmoid(风险得分 / std(风险得分) + 截距)<br>
+<b>标签 y</b> = Bernoulli(违约概率) —— 按概率随机抽样
+</div>
+
+<div class="highlight-box">
+<strong>关键设计：</strong>截距值通过目标违约比例（默认 15%）反算，使生成的标签中约 15% 为风险主体、85% 为正常主体，模拟真实风控中常见的<strong>不平衡样本</strong>场景（违约样本通常远少于正常样本）。
+</div>
+
+<h3>3.4 可配置参数</h3>
+<ul>
+  <li><code>n_samples</code>：样本总量（默认 5000）</li>
+  <li><code>risk_ratio</code>：风险样本比例（默认 0.15）</li>
+  <li><code>seed</code>：随机种子（保证结果可复现）</li>
+  <li>各特征的均值、标准差可通过 <code>SimulatorConfig</code> 自定义</li>
+</ul>
+
+<hr>
+
+<h2 id="feature-engineering">四、特征工程（金融风控标准流程）</h2>
+
+<p>特征工程是风控建模中最关键的环节，直接影响模型效果。本工程实现了完整的<strong>WOE/IV 体系</strong>，这是信用评分卡建模的工业标准。</p>
+
+<h3>4.1 缺失值处理</h3>
+<div class="flow-step"><span class="flow-num">1</span><div>缺失率超过阈值（默认 50%）的特征直接剔除；其余缺失值用中位数填充。模拟数据中约 3% 的值为随机缺失（NaN），模拟真实数据采集中的信息缺失。</div></div>
+
+<h3>4.2 连续特征分箱（Binning）</h3>
+<div class="flow-step"><span class="flow-num">2</span><div>将连续变量切分为离散区间（默认分位数分箱，最多 10 箱）。分箱的目的是：<br>① 处理异常值和极端值的影响<br>② 捕捉非线性关系（如 U 型风险曲线）<br>③ 为 WOE 编码做准备</div></div>
+
+<h3>4.3 WOE 编码（Weight of Evidence）</h3>
+<p>WOE（证据权重）是信用评分卡的核心编码方式。它将每个分箱内的"好坏比"编码为单一数值：</p>
+
+<div class="formula">
+WOE<sub>i</sub> = ln( Good<sub>i</sub> / Good<sub>total</sub> &divide; Bad<sub>i</sub> / Bad<sub>total</sub> )
+</div>
+
+<ul>
+  <li><strong>WOE > 0：</strong>该箱中正常样本占比高于风险样本 → 该区间偏"好"</li>
+  <li><strong>WOE < 0：</strong>该箱中风险样本占比高于正常样本 → 该区间偏"坏"</li>
+  <li><strong>WOE ≈ 0：</strong>该箱中好坏比例与整体一致 → 无区分力</li>
+</ul>
+
+<div class="info-box">
+<strong>WOE 的优势：</strong>将非线性关系转化为线性关系，适合 Logistic 回归；可处理缺失值（单独分箱）；对异常值不敏感；结果具有业务可解释性。
+</div>
+
+<h3>4.4 IV 值筛选（Information Value）</h3>
+<p>IV 值衡量一个特征对目标变量的整体预测能力：</p>
+
+<div class="formula">
+IV = &Sigma; ( Good<sub>i</sub>/Good<sub>total</sub> - Bad<sub>i</sub>/Bad<sub>total</sub> ) &times; WOE<sub>i</sub>
+</div>
+
+<table class="table table-bordered">
+  <tr><th>IV 范围</th><th>预测能力</th><th>处理建议</th></tr>
+  <tr><td>&lt; 0.02</td><td>无预测能力</td><td class="text-danger">剔除</td></tr>
+  <tr><td>0.02 ~ 0.1</td><td>弱</td><td>保留，关注</td></tr>
+  <tr><td>0.1 ~ 0.3</td><td>中等</td><td class="text-success">保留</td></tr>
+  <tr><td>0.3 ~ 0.5</td><td>强</td><td class="text-success">核心特征</td></tr>
+  <tr><td>&gt; 0.5</td><td>极强</td><td>检查是否存在数据泄露</td></tr>
+</table>
+
+<h3>4.5 VIF 多重共线性剔除</h3>
+<p>VIF（方差膨胀因子）检测特征之间的共线性。当两个特征高度相关时，Logistic 回归的系数估计会不稳定。本工程采用逐步剔除策略：迭代计算所有特征的 VIF，剔除 VIF 最大的特征，直到所有 VIF &le; 阈值（默认 10）。</p>
+
+<div class="formula">VIF<sub>j</sub> = 1 / (1 - R&sup2;<sub>j</sub>)<br>其中 R&sup2;<sub>j</sub> 是以 X<sub>j</sub> 为因变量、其余特征为自变量回归的拟合优度</div>
+
+<hr>
+
+<h2 id="model-training">五、模型训练</h2>
+
+<h3>5.1 Logistic 回归原理</h3>
+<p>Logistic 回归通过 Sigmoid 函数将线性组合映射到 [0,1] 区间，输出违约概率：</p>
+
+<div class="formula">
+P(y=1 | X) = 1 / ( 1 + e<sup>-(&beta;&#8320; + &beta;&#8321;X&#8321; + ... + &beta;<sub>k</sub>X<sub>k</sub>)</sup> )
+</div>
+
+<p>其中 &beta;&#8320; 为截距项，&beta;&#8321;...&beta;<sub>k</sub> 为各特征的回归系数。系数为正表示该特征值增大时违约概率上升（风险因子），系数为负表示该特征值增大时违约概率下降（保护因子）。</p>
+
+<h3>5.2 双引擎实现</h3>
+<table class="table table-bordered">
+  <tr><th>引擎</th><th>用途</th><th>核心输出</th></tr>
+  <tr><td><code>sklearn</code></td><td>工程预测</td><td>系数、预测概率、L1 正则化稀疏解</td></tr>
+  <tr><td><code>statsmodels</code></td><td>统计推断</td><td>系数、p 值、标准误、显著性检验</td></tr>
+</table>
+
+<div class="highlight-box">
+<strong>L1 正则化（Lasso）：</strong>在损失函数中加入系数绝对值的惩罚项，自动将不重要特征的系数压缩为零，实现特征自动筛选。参数 C 控制正则化强度——C 越小惩罚越强，保留的特征越少。
+</div>
+
+<h3>5.3 Platt 概率校准</h3>
+<p>Logistic 回归直接输出的概率可能存在系统性偏差（如预测概率普遍偏高或偏低）。Platt Scaling 在 Logistic 回归之后再接一个 Sigmoid 校准器，修正概率偏差：</p>
+
+<div class="formula">
+P<sub>calibrated</sub> = 1 / ( 1 + e<sup>-(A &times; logit(P<sub>raw</sub>) + B)</sup> )
+</div>
+
+<p>校准效果通过两个指标衡量：</p>
+<ul>
+  <li><strong>Brier Score：</strong>预测概率与真实标签的均方误差，越小越好</li>
+  <li><strong>ECE（Expected Calibration Error）：</strong>预测置信度与实际准确率的偏差，越小越好</li>
+</ul>
+
+<hr>
+
+<h2 id="model-evaluation">六、模型评估</h2>
+
+<h3>6.1 AUC（ROC 曲线下面积）</h3>
+<p>AUC 衡量模型区分正负样本的整体能力。AUC = 1 表示完美区分，AUC = 0.5 表示随机猜测。ROC 曲线以 FPR（假阳性率）为横轴、TPR（真阳性率/召回率）为纵轴。</p>
+
+<div class="warn-box"><strong>风控解读：</strong>AUC = 0.75 表示随机抽取一个风险主体和一个正常主体，模型给风险主体更高违约概率的概率为 75%。</div>
+
+<h3>6.2 KS 统计量（风控核心指标）</h3>
+<p>KS（Kolmogorov-Smirnov）是风控建模中<strong>最重要</strong>的区分度指标：</p>
+
+<div class="formula">KS = max | TPR - FPR |<br>即风险样本累计分布与正常样本累计分布的最大差异</div>
+
+<table class="table table-bordered">
+  <tr><th>KS 范围</th><th>区分能力</th></tr>
+  <tr><td>&gt; 0.5</td><td class="text-success">优秀</td></tr>
+  <tr><td>0.4 ~ 0.5</td><td class="text-success">良好</td></tr>
+  <tr><td>0.3 ~ 0.4</td><td>一般</td></tr>
+  <tr><td>0.2 ~ 0.3</td><td class="text-warning">较弱</td></tr>
+  <tr><td>&lt; 0.2</td><td class="text-danger">差</td></tr>
+</table>
+
+<div class="info-box"><strong>KS 的业务含义：</strong>KS = 0.40 意味着在最优切分点，模型能识别出 40% 的风险主体，同时只误判较少比例的正常主体。银行信用评分卡通常要求 KS &ge; 0.30。</div>
+
+<h3>6.3 Gini 系数</h3>
+<div class="formula">Gini = 2 &times; AUC - 1</div>
+<p>Gini 是 AUC 的线性变换，取值范围 [-1, 1]，在部分金融机构中使用。Gini > 0.5 对应 AUC > 0.75。</p>
+
+<h3>6.4 PSI（群体稳定性指数）</h3>
+<p>PSI 衡量模型在不同样本群体间预测分布的稳定性，是模型监控的核心指标：</p>
+
+<div class="formula">PSI = &Sigma; ( Actual% - Expected% ) &times; ln( Actual% / Expected% )</div>
+
+<table class="table table-bordered">
+  <tr><th>PSI 范围</th><th>判定</th></tr>
+  <tr><td>&lt; 0.1</td><td class="text-success">稳定，无需调整</td></tr>
+  <tr><td>0.1 ~ 0.25</td><td class="text-warning">轻微变化，建议关注</td></tr>
+  <tr><td>&gt; 0.25</td><td class="text-danger">显著变化，需重新校准或训练</td></tr>
+</table>
+
+<h3>6.5 混淆矩阵与分类指标</h3>
+<table class="table table-bordered">
+  <tr><td></td><th>预测正常</th><th>预测风险</th></tr>
+  <tr><th>实际正常</th><td>TN（真阴性）</td><td>FP（假阳性/误拒）</td></tr>
+  <tr><th>实际风险</th><td>FN（假阴性/漏判）</td><td>TP（真阳性）</td></tr>
+</table>
+
+<div class="warn-box"><strong>风控关注重点：</strong>FN（漏判）是风控中最需要关注的——将风险主体误判为正常，可能导致信贷损失。在实际业务中，漏判的代价通常远高于误拒。</div>
+
+<hr>
+
+<h2 id="risk-scoring">七、风险评分体系</h2>
+
+<h3>7.1 标准评分卡刻度</h3>
+<p>将违约概率转换为直观的信用评分，采用金融行业标准公式：</p>
+
+<div class="formula">
+Score = BaseScore + Factor &times; ln( odds / BaseOdds )<br><br>
+其中：<br>
+&bull; odds = (1-P) / P = 好坏比（正常:违约）<br>
+&bull; Factor = PDO / ln(2)<br>
+&bull; BaseScore = 600（基准分，对应 odds = 50:1）<br>
+&bull; PDO = 50（Points to Double Odds，好坏比翻倍时分数变化量）
+</div>
+
+<div class="info-box">
+<strong>评分逻辑：</strong>违约概率越低 → odds 越高 → 评分越高。评分越高表示主体信用越好。例如：评分 700 的主体比评分 600 的主体违约概率低约 4 倍。
+</div>
+
+<h3>7.2 五级风险等级</h3>
+<table class="table table-bordered">
+  <tr><th>等级</th><th>评分区间</th><th>标签</th><th>描述</th></tr>
+  <tr><td>L1</td><td>750 ~ 900</td><td style="color:#4CAF50">● 极低风险</td><td>信用质量极优，违约概率极低</td></tr>
+  <tr><td>L2</td><td>650 ~ 749</td><td style="color:#8BC34A">● 低风险</td><td>经营稳健、财务健康</td></tr>
+  <tr><td>L3</td><td>550 ~ 649</td><td style="color:#FFC107">● 中风险</td><td>存在一定风险因素，需关注</td></tr>
+  <tr><td>L4</td><td>450 ~ 549</td><td style="color:#FF9800">● 高风险</td><td>多项指标预警，违约概率较高</td></tr>
+  <tr><td>L5</td><td>300 ~ 449</td><td style="color:#F44336">● 极高风险</td><td>严重财务困境，大概率违约</td></tr>
+</table>
+
+<h3>7.3 阈值优化</h3>
+<p>违约概率需要转换为二分类决策（是否触发风控预警），本工程提供三种阈值优化方法：</p>
+<ul>
+  <li><strong>最优 KS：</strong>选择 KS 统计量最大处的阈值，最大化区分能力</li>
+  <li><strong>代价敏感：</strong>根据误拒成本 vs 漏判成本设置最优阈值</li>
+  <li><strong>F1 最大化：</strong>平衡精确率和召回率</li>
+</ul>
+
+<hr>
+
+<h2 id="visualization">八、可视化图表解读</h2>
+
+<h3>8.1 ROC 曲线</h3>
+<p>横轴为假阳性率（误报率），纵轴为真阳性率（召回率）。曲线越靠近左上角越好。对角线代表随机分类器（AUC=0.5）。曲线上标注的数值为分类阈值。</p>
+
+<h3>8.2 KS 曲线</h3>
+<p>同时绘制 TPR 和 FPR 按样本排序的累计曲线，两条曲线最大间距处即为 KS 值。标注点显示对应的最优阈值。</p>
+
+<h3>8.3 风险概率分布</h3>
+<p>分别展示 y=0（正常）和 y=1（风险）两组的预测概率分布直方图。理想情况下，两组分布应有明显分离——正常主体集中在低概率区，风险主体集中在高概率区。</p>
+
+<h3>8.4 风险等级饼图</h3>
+<p>展示五级风险等级的样本分布比例。健康的主体池应有大量低风险主体集中在 L1/L2 区。</p>
+
+<h3>8.5 WOE 分箱图</h3>
+<p>每个特征各分箱的 WOE 值柱状图。绿色柱（WOE > 0）表示该区间偏向正常，红色柱（WOE < 0）表示该区间偏向风险。理想情况下 WOE 应呈单调趋势（单调递增或递减），说明特征与风险的关系是单向的。</p>
+
+<h3>8.6 特征系数图</h3>
+<p>水平条形图展示各特征的 Logistic 回归系数。蓝色条表示该系数 p &lt; 0.05（统计显著），灰色条表示不显著。正系数为风险因子，负系数为保护因子。</p>
+
+<hr>
+
+<h2 id="pipeline-summary">九、完整建模流水线</h2>
+
+<div class="flow-step"><span class="flow-num">1</span><div><strong>仿真数据集生成</strong>（simulator.py）——按因果机制生成 10 维特征 + 二分类标签，约 3% 随机缺失值</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>数据集划分</strong>——按时序划分训练集/验证集/测试集（70%/15%/15%），贴近真实建模场景，避免随机划分的数据泄露</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>特征工程</strong>（feature_engineering.py）——缺失值处理 → 分位数分箱 → WOE 编码 → IV 筛选 → VIF 共线性剔除</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div><strong>Logistic 回归训练</strong>（logistic_model.py）——sklearn 工程预测 + statsmodels 统计推断，L1 正则化自动特征选择</div></div>
+<div class="flow-step"><span class="flow-num">5</span><div><strong>Platt 概率校准</strong>——修正输出概率偏差，输出校准前后的 Brier Score 和 ECE</div></div>
+<div class="flow-step"><span class="flow-num">6</span><div><strong>模型评估</strong>（model_evaluation.py）——输出 AUC、KS、Gini、PSI、混淆矩阵、Precision/Recall/F1</div></div>
+<div class="flow-step"><span class="flow-num">7</span><div><strong>风险评分</strong>（risk_scorer.py）——标准评分卡转换 → 五级风险分层 → 最优 KS 阈值确定</div></div>
+<div class="flow-step"><span class="flow-num">8</span><div><strong>可视化</strong>（visualizer.py）——生成 ROC、KS、风险分布、风险等级饼图、评分分布、WOE 分箱、特征系数、混淆矩阵共 8 张图表</div></div>
+<div class="flow-step"><span class="flow-num">9</span><div><strong>风险报告</strong>——每主体输出违约概率、风险评分、风险等级，可导出 CSV 和分析报告文本</div></div>
+
+<hr>
+
+<h2 id="extend">十、扩展方向</h2>
+<ul>
+  <li><strong>接入真实数据集：</strong>替换 simulator 为真实企业财务数据源（专业行情数据源等）</li>
+  <li><strong>集成学习对比：</strong>增加 XGBoost、LightGBM 作为对比模型，比较非线性模型的提升效果</li>
+  <li><strong>SHAP 特征归因：</strong>增加 SHAP 值分析，展示每个特征对单个主体预测结果的贡献方向和大小</li>
+  <li><strong>多期滚动建模：</strong>在 12/24/36 个月不同时间窗口上滚动训练，监测模型稳定性</li>
+  <li><strong>蒙特卡洛压力测试：</strong>对关键特征施加极端冲击，评估压力情景下风险等级的迁移</li>
+  <li><strong>FlasAPI 服务化部署：</strong>提供 RESTful API 接口，支持实时风险评分查询</li>
+  <li><strong>宏观经济联动：</strong>引入 GDP 增速、PMI、利率等宏观因子，提升模型对经济周期的敏感性</li>
+</ul>
+
+<hr>
+<p class="text-muted text-center" style="margin:30px 0">Entity Risk Logistic Model v1.0 · Apache 2.0 License · 全部数据为模拟生成</p>
+
+    </div><!-- /wiki-content -->
+  </div><!-- /row -->
+</div>
+
+<script>
+// 侧边栏滚动高亮
+(function() {
+  var nav = document.getElementById('wiki-nav');
+  var links = nav.querySelectorAll('.nav-link');
+  var sections = [];
+  links.forEach(function(a) {
+    var id = a.getAttribute('href').replace('#', '');
+    var el = document.getElementById(id);
+    if (el) sections.push({ id: id, el: el, link: a });
+  });
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 100;
+    var current = sections[0];
+    sections.forEach(function(s) {
+      if (s.el.offsetTop <= scrollY) current = s;
+    });
+    links.forEach(function(a) { a.classList.remove('active'); });
+    if (current) current.link.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

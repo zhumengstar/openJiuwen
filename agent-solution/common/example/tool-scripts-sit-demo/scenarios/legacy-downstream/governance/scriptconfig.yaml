@@ -1,0 +1,18 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "DOWNSTREAM_GENERAL_START {tool_name}"
+    tool_end: "DOWNSTREAM_GENERAL_END {tool_name}"
+    # ui_notice 模板键按 general_scripts.<key> 声明：产品解析走 SysScriptsConfig.getTemplate(key)，
+    # 该方法先查同名键、再查 general_scripts.<key>，因此工具返回体 ui_notice.key 需在此处可解析。
+    legacy_dynamic: "DOWNSTREAM_NOTICE_END"
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "DOWNSTREAM_A_START"
+      tool_end: "DOWNSTREAM_A_END"
+      description_keywords:
+        - keyword: "KEY_SECOND"
+          tool_start: "DOWNSTREAM_KEY_START"
+          tool_end: "DOWNSTREAM_KEY_END"
+    intent_b:
+      tool_start: "DOWNSTREAM_B_START"
+      tool_end: "DOWNSTREAM_B_END"

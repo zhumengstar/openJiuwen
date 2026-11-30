@@ -1,0 +1,10 @@
+{
+  "name": "大额资金转账交易",
+  "dims": {
+    "scenario": "L3",
+    "scale": "L2",
+    "impact": "L3",
+    "dependency": "L3",
+    "complexity": "L3"
+  }
+}

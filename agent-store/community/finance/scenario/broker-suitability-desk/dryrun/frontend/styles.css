@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700&display=swap');
+:root{--bg:#fff7ed;--ink:#431407;--muted:#9a3412;--accent:#ea580c;--card:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,#fed7aa,#fff7ed 45%);color:var(--ink);font-family:"Nunito","PingFang SC",sans-serif;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.top span{font-size:.75rem;color:var(--muted)}
+.skill-scroll{display:flex;gap:8px;overflow:auto;padding:0 16px 8px}
+.pill{flex:0 0 auto;background:var(--card);border:1px solid #fdba74;border-radius:999px;padding:6px 12px;font-size:.78rem}
+.suggest{display:flex;gap:8px;padding:0 16px 8px;flex-wrap:wrap}
+.suggest button{border:0;background:#ffedd5;color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit}
+.messages{flex:1;overflow:auto;padding:8px 16px 96px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex}.row.user{justify-content:flex-end}.row.bot{justify-content:flex-start}
+.bubble-wrap{max-width:82%}.meta{font-size:.68rem;color:var(--muted);margin-bottom:3px}.row.user .meta{text-align:right}
+.bubble{padding:10px 12px;border-radius:18px;white-space:pre-wrap;line-height:1.4;background:var(--card)}
+.row.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.row.bot .bubble{border:1px solid #fdba74;border-bottom-left-radius:5px}
+.dockbar{position:sticky;bottom:0;padding:8px 12px 14px;background:linear-gradient(180deg,transparent,#fff7ed 30%)}
+.im-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid #fdba74;border-radius:999px;padding:6px 8px 6px 6px;box-shadow:0 10px 30px rgba(194,65,12,.12)}
+.icon,.go{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;font:inherit;font-weight:700}
+.icon{background:#ffedd5;color:var(--accent)}.go{background:var(--accent);color:#fff}
+#input{flex:1;border:0;outline:none;background:transparent;font:inherit;padding:8px}
+.attach-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:#ffedd5;border-radius:999px;padding:4px 8px;font-size:.72rem;display:inline-flex;gap:6px;align-items:center}
+.chip button{border:0;background:transparent;cursor:pointer}
+.sr-only{position:absolute;left:-9999px}

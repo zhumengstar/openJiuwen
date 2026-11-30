@@ -1,0 +1,163 @@
+{
+  "applicationSummary": {
+    "applicationNumber": "CR2601290006",
+    "applicantName": "示例科技有限公司",
+    "applicantIdNumber": "91110108MA01AB0678",
+    "applicationAmount": 800000,
+    "applicationTerm": 24,
+    "loanPurpose": "企业经营周转",
+    "applicationDate": "2026-07-11"
+  },
+  "ruleJudgment": {
+    "summary": {
+      "ruleSource": "《个人贷款管理办法》",
+      "enabledDate": "2025-03-20",
+      "configuredBy": "业务专家 员工甲",
+      "totalRules": 9,
+      "passedRules": 9,
+      "exceptionRules": 0
+    },
+    "auditPoints": [
+      {
+        "audit_point": "借款人主体资格核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_1_1",
+            "rule_description": "核对营业执照、法人身份证与企业信息一致性。",
+            "conclusion": "通过",
+            "reason": "企业名称、统一社会信用代码、法定代表人姓名在营业执照、法人身份证、贷款申请表中完全一致。",
+            "reference": [
+              "1. 营业执照：企业「示例科技有限公司」，统一社会信用代码「91110108MA01AB0678」。",
+              "2. 法人身份证：姓名「UOP」，号码「000000********0000」。",
+              "3. 贷款申请表：企业名称与法人信息一致。"
+            ],
+            "legal_basis": "《个人贷款管理办法》第十二条。"
+          },
+          {
+            "rule_id": "audit_rule_1_2",
+            "rule_description": "确认企业正常存续经营。",
+            "conclusion": "通过",
+            "reason": "营业执照在有效期内，企业状态「存续」，成立满5年。",
+            "reference": ["1. 营业执照：成立日期2020-05-01，营业期限长期。"],
+            "legal_basis": "《个人贷款管理办法》第十二条。"
+          }
+        ]
+      },
+      {
+        "audit_point": "收入水平交叉验证",
+        "rules": [
+          {
+            "rule_id": "audit_rule_2_1",
+            "rule_description": "交叉比对财务报表、对公流水及纳税申报表。",
+            "conclusion": "通过",
+            "reason": "对公流水稳定入账、近3年财务报表营业收入逐年增长、纳税申报表申报收入与流水钩稽一致。",
+            "reference": [
+              "1. 财务报表：近3年营业收入 520万/680万/810万元。",
+              "2. 对公流水：月均流入约67万元。",
+              "3. 纳税申报表：申报收入与流水一致。"
+            ],
+            "legal_basis": "《个人贷款管理办法》第十五条第(二)项、第十六条。"
+          }
+        ]
+      },
+      {
+        "audit_point": "资产与负债状况核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_3_1",
+            "rule_description": "核对企业不动产及抵质押物权属。",
+            "conclusion": "通过",
+            "reason": "企业名下厂房权属清晰，状态「在册」，无查封，可作抵押。",
+            "reference": ["1. 不动产权证书：厂房420㎡，权利人示例科技有限公司，无查封。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(五)项。"
+          },
+          {
+            "rule_id": "audit_rule_3_2",
+            "rule_description": "通过贷款结清证明确认历史负债消除。",
+            "conclusion": "通过",
+            "reason": "征信显示企业无未结清贷款、无对外担保。",
+            "reference": ["1. 企业征信报告：无未结清贷款。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(五)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "个人偿债能力计算",
+        "rules": [
+          {
+            "rule_id": "audit_rule_4_1",
+            "rule_description": "以对公流水稳定收入作为主要还款来源。",
+            "conclusion": "通过",
+            "reason": "月均稳定流入约67万元，可覆盖还款。",
+            "reference": ["1. 《对公资金流水分析表》：月均流入约67万元。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_2",
+            "rule_description": "测算月均还款额。",
+            "conclusion": "通过",
+            "reason": "80万元、2年期、按月等额本息，月均还款约35,536元。",
+            "reference": ["1. 《贷款申请表》：申请金额80万元，期限2年。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_3",
+            "rule_description": "计算偿债比率。",
+            "conclusion": "通过",
+            "reason": "月均还款35,536元 ÷ 月均流入67万元 ≈ 5.3%，远低于警戒线。",
+            "reference": ["1. 35,536 ÷ 670,000 ≈ 5.3%。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          }
+        ]
+      }
+    ],
+    "exceptionRules": []
+  },
+  "materialReview": {
+    "reviewer": "录审专员 RFV",
+    "reviewCompletedTime": "2026-07-11 16:00",
+    "totalMaterials": 7,
+    "passedMaterials": 7,
+    "categories": [
+      {
+        "category": "基础身份类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "基础身份类", "materialName": "营业执照", "status": "通过", "reviewTime": "2026-07-11 10:05", "reviewer": "RFV", "summary": "存续/有效" },
+          { "category": "基础身份类", "materialName": "法人身份证", "status": "通过", "reviewTime": "2026-07-11 10:06", "reviewer": "RFV", "summary": "信息一致" }
+        ]
+      },
+      {
+        "category": "还款能力类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "还款能力类", "materialName": "对公银行流水", "status": "通过", "reviewTime": "2026-07-11 11:30", "reviewer": "RFV", "summary": "6页/完整" },
+          { "category": "还款能力类", "materialName": "财务报表", "status": "通过", "reviewTime": "2026-07-11 10:10", "reviewer": "RFV", "summary": "近3年/营收增长" }
+        ]
+      },
+      {
+        "category": "信用历史类",
+        "totalCount": 1,
+        "passedCount": 1,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "信用历史类", "materialName": "企业征信报告", "status": "通过", "reviewTime": "2026-07-11 10:15", "reviewer": "RFV", "summary": "无不良记录" }
+        ]
+      },
+      {
+        "category": "业务申请类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "业务申请类", "materialName": "申请表", "status": "通过", "reviewTime": "2026-07-11 10:18", "reviewer": "RFV", "summary": "法人签字+公章" },
+          { "category": "业务申请类", "materialName": "授权协议", "status": "通过", "reviewTime": "2026-07-11 10:20", "reviewer": "RFV", "summary": "已授权" }
+        ]
+      }
+    ]
+  }
+}

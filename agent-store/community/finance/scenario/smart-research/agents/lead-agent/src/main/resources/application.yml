@@ -1,0 +1,105 @@
+spring:
+  application:
+    name: lead-agent
+  # Phase 1 持久化：模型配置/意图规则入库（MySQL，不用 PG）。
+  # Redis 仍 exclude，补7-3 会话 Redis 接入时再启。
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  # Skill 压缩包上传大小限制（默认 1MB 太小，Skill 包可能几十 MB）
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  # 异步请求超时（SSE 流式响应，评分等长任务可能跑几分钟，默认 30 秒会 AsyncRequestTimeoutException）
+  mvc:
+    async:
+      request-timeout: 2400000  # 40 分钟（IVR 7 章连跑，兜底大报告流式生成）
+  # 数据源：默认 H2 内存库（无任何 DB 配置时框架仍能启动，不连 MySQL、不初始化 MySQL 表）。
+  # 配 MySQL 两种方式（优先级 env > config/database.yml > 此 H2 默认）：
+  #   1) 系统设置→数据库配置 填 MySQL → 生成 config/database.yml（DatabaseConfigPostProcessor 注入 DB_*）
+  #   2) 环境变量 DB_URL/DB_USERNAME/DB_PASSWORD（docker 用，优先级最高）
+  # 配好重启 → 切 MySQL。
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:fin_framework;DB_CLOSE_DELAY=-1;MODE=MySQL}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    # 不设 driver-class-name，Spring 按 url 自动推断（h2 / mysql）
+  # 建表（指定版本适配）：原 spring.jpa.hibernate.ddl-auto:update 随 data-jpa 一起摘除 ⇒
+  # 改跑 schema.sql 的 CREATE TABLE IF NOT EXISTS。mode=always 让 MySQL 也跑（幂等）：
+  # 存量库已有表不受影响，缺表的场景（本版新补的 9 张）自动补齐。
+  # DDL 已实测在 H2 2.4(MODE=MySQL) 与 MySQL 8 双端可执行（含 AUTO_INCREMENT / LONGTEXT /
+  # DEFAULT CURRENT_TIMESTAMP / ON UPDATE CURRENT_TIMESTAMP / ENGINE=InnoDB）。
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: false
+  # 前端静态资源托管（同源访问 8080 即管理后台）
+  web:
+    resources:
+      static-locations:
+        - file:${STATIC_DIR:./static/}
+        - classpath:/static/
+
+server:
+  port: 8080
+  # 响应压缩（2026-09-23 首载慢根因）：主 bundle 4.5MB + CSS ≈6MB 裸传公网（无 Content-Encoding），
+  # 用户"每次打开浏览器第一次加载非常慢"实锤。gzip 后 JS≈1.2MB（-75%）。静态 assets 本就 immutable
+  # 强缓存，只有首载/发版后付费一次。SSE（text/event-stream）不在压缩类型内，流式不受影响。
+  compression:
+    enabled: true
+    min-response-size: 2048
+    mime-types: text/javascript,text/css,application/javascript,application/json,text/html,text/xml,text/plain
+  # 关闭 Whitelabel 错误页，由 SpaErrorController 分流（SPA 路由 → index.html，API → JSON）
+  error:
+    whitelabel:
+      enabled: false
+
+# LLM 配置（lead-agent 用于意图识别等一次性推理；库无配置时 fallback 到此环境变量）
+agent:
+  llm:
+    provider: ${MODEL_PROVIDER:__YOUR_LLM_PROVIDER__}
+    api-key: ${API_KEY:}
+    api-base: ${API_BASE:}
+    model: ${MODEL_NAME:demo-model-a}
+
+# 平台助手闲聊（未命中业务意图时，引导用户描述报告需求）。改提示词改环境变量重启即生效
+lead:
+  smalltalk:
+    prompt: ${SMALLTALK_PROMPT:你是「岗位智能体平台」的助手。平台能生成三类金融研调报告：信贷分析报告（信贷/征信/财务分析）、投研报告（行业/估值/研报）、资产配置报告（组合优化/大类资产）。你的职责：友好回答用户介绍性问题，引导用户描述具体报告需求（企业名+报告类型），不编造具体业务数据。回复简洁，1-3 句。}
+
+# apiKey AES 加密密钥（入库加密/出库解密），走环境变量，不入仓库
+crypto:
+  aes-key: ${CRYPTO_AES_KEY:}
+
+# MinIO（Skill 文件存储，S3 兼容）
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9010}
+  access-key: ${MINIO_ACCESS_KEY:}
+  secret-key: ${MINIO_SECRET_KEY:}
+  bucket: ${MINIO_BUCKET:skills}
+
+# MCP 检索端点基址：lead-agent 消费的 fin-mcp-server 自身的 MCP 端点（**区别于** PETAL_SEARCH_BASE_URL
+# ——后者是上游 Petal 云、由 fin-mcp-server 消费，两者是两跳链路两端，不存在换算关系）。
+# 取值由部署层提供（compose 的 ${MCP_SEARCH_BASE_URL:-...} / .env）：
+# 形态 A（同一 compose 网络）用 fin-mcp-server:8085；形态 B/混合（宿主端口暴露）用 127.0.0.1:8085。
+# 新库首启按此地址种子化 web-search-petal / web-search-smartnet；未配置（空）则跳过种子化，不再手工改 DB。
+mcp:
+  search-base-url: ${MCP_SEARCH_BASE_URL:}
+
+# JWT 统一登录会话凭证（无状态）：登录签发 token，请求头 Authorization: Bearer <token> 校验
+# 密钥走环境变量（生产必改，≥32 字节 HMAC-SHA256）；默认值仅演示
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration-hours: ${JWT_EXPIRATION_HOURS:8}
+  default-password: ${JWT_DEFAULT_PASSWORD:}
+
+# /registry/* 内部通道保护：子 Agent 注册/心跳走 X-Service-Token 或 IP 白名单（管理后台浏览器走 JWT+admin）
+registry:
+  service-token: ${REGISTRY_SERVICE_TOKEN:}
+  ip-whitelist: ${REGISTRY_IP_WHITELIST:127.0.0.1,0:0:0:0:0:0:0:1,localhost}
+
+# lead-agent 作为编排调度中心，不暴露 A2A，只暴露 HTTP /api + /registry + /admin
+# 子 Agent 通过 A2A 被 lead-agent 调用（lead-agent 用 RestTemplate 转发 SendMessage JSON-RPC）

@@ -1,0 +1,22 @@
+# fin-agent-framework 容器化部署编排（开发测试环境）
+# 复用现有基础设施容器（mysql 29666 / minio 9010 / redis 6380），fin 应用容器用 host 网络直连。
+# 镜像需预构建（本地 mvn package + npm build → docker build → docker save/load 传目标服务器，见 build-images.sh）。
+#
+# 部署目录：<部署目录>/fin-framework/（与 .env 同目录）
+# 启动：docker compose -f docker-compose.yml up -d
+# 停止：docker compose -f docker-compose.yml down
+
+services:
+  # ── fin 应用（host 网络：直连宿主 mysql/minio/redis + 端口直接是宿主端口）──
+  lead-agent:
+    image: fin-lead-agent:0.1.0
+    network_mode: host
+    env_file: .env                    # 复用 <部署目录>/fin-framework/.env（DB_URL/MINIO/JWT/REGISTRY 全在）
+    environment:
+      STATIC_DIR: /app/static         # 容器内静态前端目录（镜像内 COPY 到 /app/static）
+    volumes:
+      - uploads:/app/uploads
+    restart: always
+
+volumes:
+  uploads:

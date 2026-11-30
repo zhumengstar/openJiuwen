@@ -1,0 +1,29 @@
+# 已知案例数据（第2节四张表）—— official 字段为文档原始定级
+# 共 22 条：高风险 7 + 中高风险 9 + 中风险 4 + 低风险 2
+cases:
+  # 高风险（7）
+  - {name: 大额资金转账交易,     scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 小额资金交易,         scenario: L3, scale: L2, impact: L2, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 非公允价值资产评估,   scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 大额信贷审批,         scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 量化交易风险管理,     scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 大额案件理赔,         scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  - {name: 大额核保风控,         scenario: L3, scale: L2, impact: L3, dependency: L3, complexity: L3, official: 高风险}
+  # 中高风险（9）
+  - {name: 反洗钱,               scenario: L2, scale: L3, impact: L2, dependency: L3, complexity: L2, official: 中高风险}
+  - {name: 反欺诈,               scenario: L2, scale: L3, impact: L2, dependency: L2, complexity: L3, official: 中高风险}
+  - {name: 保险定价,             scenario: L2, scale: L3, impact: L2, dependency: L2, complexity: L3, official: 中高风险}
+  - {name: 大额信贷审批,         scenario: L3, scale: L2, impact: L2, dependency: L3, complexity: L2, official: 中高风险}
+  - {name: 大额案件理赔,         scenario: L3, scale: L2, impact: L2, dependency: L2, complexity: L3, official: 中高风险}
+  - {name: 大额核保风控,         scenario: L3, scale: L2, impact: L3, dependency: L2, complexity: L3, official: 中高风险}
+  - {name: 手机银行智能客服,     scenario: L2, scale: L3, impact: L2, dependency: L3, complexity: L3, official: 中高风险}
+  - {name: 保险APP智能客服,      scenario: L2, scale: L3, impact: L2, dependency: L3, complexity: L3, official: 中高风险}
+  - {name: 对客APP云端人脸识别,  scenario: L2, scale: L3, impact: L2, dependency: L3, complexity: L2, official: 中高风险}
+  # 中风险（4）
+  - {name: 银行远程座席智能助手, scenario: L2, scale: L2, impact: L2, dependency: L1, complexity: L3, official: 中风险}
+  - {name: 保险远程座席智能助手, scenario: L2, scale: L2, impact: L2, dependency: L1, complexity: L3, official: 中风险}
+  - {name: 公允价值资产评估,     scenario: L2, scale: L2, impact: L2, dependency: L2, complexity: L2, official: 中风险}
+  - {name: OCR证件识别,          scenario: L2, scale: L3, impact: L2, dependency: L2, complexity: L2, official: 中风险}
+  # 低风险（2）
+  - {name: 会议助手,             scenario: L1, scale: L1, impact: L1, dependency: L1, complexity: L3, official: 低风险}
+  - {name: 文本材料生成,         scenario: L1, scale: L1, impact: L1, dependency: L1, complexity: L3, official: 低风险}

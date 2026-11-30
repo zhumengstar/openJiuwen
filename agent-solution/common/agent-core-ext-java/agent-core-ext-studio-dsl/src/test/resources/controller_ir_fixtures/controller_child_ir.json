@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "0.6.0",
+  "agentId": "order-query",
+  "agentVersion": "0.6.0",
+  "agentName": "订单查询",
+  "description": "查询订单状态",
+  "configs": {
+    "mode": "Controller",
+    "maxIteration": 20,
+    "sysPromptTemplate": "",
+    "modelConfig": {"modelName": "glm-4", "modelType": "OpenAI", "hyperParameters": {"temperature": 0.1}},
+    "workflows": [
+      {"id": "wf-q", "name": "查询", "ir_path": "workflow/ir/query_1726123456789",
+       "action_after_completion": "Continue"}
+    ]
+  }
+}

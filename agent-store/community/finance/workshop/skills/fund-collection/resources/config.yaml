@@ -1,0 +1,10 @@
+# Skill resources config — amounts & HITL limits
+amount:
+  min: 100.0
+  max: 100000.0
+collection:
+  max_amount_modifications: 2
+  max_plans: 3
+versatile:
+  # Java host: 宿主侧 Versatile HTTP 客户端（内部实现名不入库）
+  default_base_url_env: VERSATILE_URL

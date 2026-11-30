@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.6.0",
+  "agentId": "order-controller",
+  "agentVersion": "0.6.0",
+  "agentName": "订单控制器",
+  "description": "订单查询主控制器",
+  "max_agent_calls": 10,
+  "inputs": [
+    {"name": "orderId", "type": "string", "description": "订单号", "required": true}
+  ],
+  "configs": {
+    "mode": "Controller",
+    "modelConfig": {"modelName": "glm-4", "modelType": "OpenAI", "hyperParameters": {"temperature": 0.1}},
+    "maxIteration": 20,
+    "chatHistoryMaxTurn": 20,
+    "specify_workflow_order": false,
+    "sysPromptTemplate": "你是订单控制器",
+    "agents": [
+      {"id": "order-query", "name": "订单查询", "description": "查询订单状态",
+       "ir_path": "workflow/ir/order-query_1726123456789", "mode": "Controller"}
+    ],
+    "workflows": [
+      {"id": "wf-start", "name": "start", "ir_path": "workflow/ir/start_1726123456789",
+       "workflow_type": "Start", "action_after_completion": "Continue"},
+      {"id": "wf-end", "name": "end", "ir_path": "workflow/ir/end_1726123456789",
+       "workflow_type": "End", "action_after_completion": "Terminal"},
+      {"id": "wf-normal-1", "name": "主流程", "ir_path": "workflow/ir/main_1726123456789",
+       "description": "主流程", "intent": {"name": "intent-main", "description": "主流程意图"},
+       "arguments": [{"name": "a1"}], "inputParameters": {"k": "v"},
+       "action_after_completion": "Continue"}
+    ]
+  }
+}

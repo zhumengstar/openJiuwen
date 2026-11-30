@@ -1,0 +1,14 @@
+skill_id: "consulting-analysis"
+scene: free-writing
+generation_mode: llm_write   # 写作型：章内小节由用户对话确认后写手照写（见下方「无 sections」注）
+min_total_words: 0
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters: []
+
+# ── 本 skill 的「故意缺失」，是自由写作模式的前提，勿补 ─────────────────────────
+#
+# 1) 无 chapter_name：章名在用户确认大纲后由运行时注入，本文件不预置。
+#
+# 2) 无 sections：章节/小节结构在用户确认大纲后动态合成，每份报告各不相同，
+#    故本文件不预置 sections（写死等于退回模板报告）。

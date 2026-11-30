@@ -1,0 +1,8 @@
+mcps:
+  - server-id: kb-search-openapi
+    server-path: classpath:tools/openapi/kb-search.yaml
+    client-type: openapi
+    connect-timeout-seconds: 30
+  - server-id: scaffold-mcp
+    server-path: http://scaffold.example.test/mcp
+    client-type: sse

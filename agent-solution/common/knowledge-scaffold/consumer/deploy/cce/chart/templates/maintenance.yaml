@@ -1,0 +1,52 @@
+{{- if .Values.maintenance.enabled }}
+{{- $auth := eq .Values.maintenance.component "auth" }}
+{{- $solver := eq .Values.maintenance.component "solver" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "consumer.name" . }}-maintenance-{{ .Values.maintenance.component }}-{{ .Values.maintenance.operationId | sha256sum | trunc 8 }}
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+    app.kubernetes.io/component: maintenance
+  annotations:
+    consumer.cce/operation-id: {{ .Values.maintenance.operationId | quote }}
+spec:
+  backoffLimit: 0
+  completions: 1
+  parallelism: 1
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels: {app.kubernetes.io/instance: {{ .Release.Name | quote }}, app.kubernetes.io/component: maintenance}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- include "consumer.pullSecrets" . | nindent 6 }}
+      {{- $selector := ternary .Values.sharedAuth.nodeSelector .Values.consumer.nodeSelector $auth }}
+      {{- if $solver }}{{- $selector = .Values.solver.nodeSelector }}{{- end }}
+      nodeSelector: {{ include "consumer.nodeSelector" (dict "root" . "selector" $selector) }}
+      containers:
+        - name: maintenance
+          image: {{ include "consumer.image" (dict "root" . "id" .Values.maintenance.imageId) | quote }}
+          imagePullPolicy: IfNotPresent
+          command: {{ .Values.maintenance.command | toJson }}
+          {{- if and (eq .Values.maintenance.imageId "backend") .Values.consumer.environmentSecretName }}
+          envFrom: [{secretRef: {name: {{ .Values.consumer.environmentSecretName | quote }}}}]
+          {{- end }}
+          env:
+            {{- if eq .Values.maintenance.imageId "backend" }}
+            {{- include "consumer.runtimeEnv" . | nindent 12 }}
+            {{- else }}
+            - {name: PROJECT_ROOT, value: /app/.onto-runtime}
+            {{- end }}
+            - {name: CCE_OPERATION_ID, value: {{ .Values.maintenance.operationId | quote }}}
+            - {name: CCE_MAINTENANCE_ACTION, value: {{ .Values.maintenance.action | quote }}}
+          volumeMounts:
+            - name: data
+              mountPath: {{ ternary "/data" "/app/.onto-runtime" $auth }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            {{- $claim := ternary .Values.sharedAuth.persistence.existingClaim .Values.consumer.persistence.existingClaim $auth }}
+            claimName: {{ ternary .Values.solver.persistence.existingClaim $claim $solver | quote }}
+{{- end }}

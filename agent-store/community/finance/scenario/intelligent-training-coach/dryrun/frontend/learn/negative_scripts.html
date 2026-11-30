@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 负面话术</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏（时间+信号+Wi-Fi+电池）- 紧贴屏幕上缘，移除原有margin-top */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 底部Home条（iPhone标志性设计） */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 140px); /* 调整高度计算以适应页眉 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        /* 负面话术卡片样式 */
+        .scripts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .script-card {
+            background: linear-gradient(135deg, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            border: 1px solid #FF6B6B; /* 负面话术使用红色边框 */
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative; /* 让删除按钮基于卡片定位 */
+        }
+        
+        .script-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF6B6B; /* 负面话术使用红色标题 */
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .script-content {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #333;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #B0A8C8; /* 文本辅助色 */
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* NEW 标识样式 */
+        .new-badge {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE);
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            vertical-align: middle;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(123, 97, 255, 0.35);
+        }
+
+        .stage-badge {
+            background-color: #E8E0FF;
+            color: #7B61FF;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            vertical-align: middle;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        /* 删除按钮样式 */
+        .delete-button {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background-color: transparent;
+            color: #B0A8C8;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+
+        .delete-button:hover {
+            background-color: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+
+        /* 微信风格确认弹窗 */
+        .wechat-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wechat-modal {
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .modal-content {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .modal-message {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            border-top: 1px solid #eee;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .modal-btn.cancel {
+            color: #666;
+            border-right: 1px solid #eee;
+        }
+
+        .modal-btn.confirm {
+            color: #7B61FF;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">负面话术</div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- 负面话术内容 -->
+                <div class="scripts-container">
+                    <div class="script-card">
+                        <div class="script-title">过度承诺</div>
+                        <div class="script-content">
+                            "这个产品保证您不会有任何损失，收益肯定比银行高很多，而且绝对没有任何风险。"
+                            <br><br>
+                            <strong>问题：</strong>过度承诺收益，隐瞒风险，违反保险销售规定。
+                            <br><br>
+                            <strong>正确做法：</strong>如实告知产品收益和风险，不得承诺固定收益。
+                        </div>
+                    </div>
+                    
+                    <div class="script-card">
+                        <div class="script-title">比较诋毁同业</div>
+                        <div class="script-content">
+                            "其他保险公司的产品都不靠谱，理赔特别困难，只有我们公司理赔最快最方便。"
+                            <br><br>
+                            <strong>问题：</strong>贬低竞争对手，误导客户，违反公平竞争原则。
+                            <br><br>
+                            <strong>正确做法：</strong>客观介绍自家产品，不得贬低其他公司产品。
+                        </div>
+                    </div>
+                    
+                    <div class="script-card">
+                        <div class="script-title">虚假信息诱导</div>
+                        <div class="script-content">
+                            "现在是最后一天优惠，过了今天价格就翻倍，必须今天决定。"
+                            <br><br>
+                            <strong>问题：</strong>制造紧迫感，虚假信息诱导客户，违背诚信原则。
+                            <br><br>
+                            <strong>正确做法：</strong>提供真实准确的产品信息，让客户自主决定。
+                        </div>
+                    </div>
+                    
+                    <div class="script-card">
+                        <div class="script-title">隐瞒重要条款</div>
+                        <div class="script-content">
+                            "这个保险什么都能保，而且没有任何限制，只要买了就放心了。"
+                            <br><br>
+                            <strong>问题：</strong>隐瞒免责条款和限制条件，损害客户知情权。
+                            <br><br>
+                            <strong>正确做法：</strong>详细说明保险责任、免责条款和注意事项。
+                        </div>
+                    </div>
+                    
+                    <div class="script-card">
+                        <div class="script-title">误导性演示</div>
+                        <div class="script-content">
+                            "按照这个高档次来算，20年后您至少能拿到100万，稳赚不赔。"
+                            <br><br>
+                            <strong>问题：</strong>使用高档演示利率进行误导性宣传。
+                            <br><br>
+                            <strong>正确做法：</strong>使用低、中、高档演示利率，并说明中低档为非保证利益。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+            
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="location.href='../index.html'">
+                    <i class="fas fa-home"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="location.href='./index.html'">
+                    <i class="fas fa-book"></i>
+                    <span>学</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../exam/index.html'">
+                    <i class="fas fa-pen-alt"></i>
+                    <span>考</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../evaluate/index.html'">
+                    <i class="fas fa-star"></i>
+                    <span>评</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../manage/index.html'">
+                    <i class="fas fa-cog"></i>
+                    <span>管</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 显示微信风格确认弹窗
+        function showWechatConfirm(title, message, onConfirm, onCancel) {
+            const overlay = document.createElement('div');
+            overlay.className = 'wechat-modal-overlay';
+
+            const modal = document.createElement('div');
+            modal.className = 'wechat-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-title">${escapeHtml(title)}</div>
+                    <div class="modal-message">${escapeHtml(message)}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel">取消</button>
+                    <button class="modal-btn confirm">确定</button>
+                </div>
+            `;
+
+            const closeModal = () => {
+                document.body.removeChild(overlay);
+            };
+
+            modal.querySelector('.modal-btn.cancel').addEventListener('click', () => {
+                closeModal();
+                if (onCancel) onCancel();
+            });
+
+            modal.querySelector('.modal-btn.confirm').addEventListener('click', () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            });
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                    if (onCancel) onCancel();
+                }
+            });
+
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 页面加载完成后获取数据
+        window.onload = function() {
+            loadAnalysisResults();
+        };
+
+        // 加载分析结果
+        function loadAnalysisResults() {
+            fetch('/history_chat/chat_analysis_results.json')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 过滤出badcase并显示
+                    const badCases = data.filter(item => item.classification === 'badcase');
+                    displayBadCases(badCases);
+                })
+                .catch(error => {
+                    console.error('Error loading analysis results:', error);
+                    // 如果加载失败，只显示默认内容
+                    showDefaultContent();
+                });
+        }
+
+        // 显示badcase（在默认内容之后添加）
+        function displayBadCases(badCases) {
+            const container = document.querySelector('.scripts-container');
+            if (!container) return;
+
+            // 清空容器并重新添加默认内容
+            container.innerHTML = '';
+            
+            // 添加默认话术卡片（不带删除按钮）
+            const defaultCards = [
+                {
+                    title: "过度承诺",
+                    content: `"这个产品保证您不会有任何损失，收益肯定比银行高很多，而且绝对没有任何风险。"
+                        <br><br>
+                        <strong>问题：</strong>过度承诺收益，隐瞒风险，违反保险销售规定。
+                        <br><br>
+                        <strong>正确做法：</strong>如实告知产品收益和风险，不得承诺固定收益。`
+                },
+                {
+                    title: "比较诋毁同业",
+                    content: `"其他保险公司的产品都不靠谱，理赔特别困难，只有我们公司理赔最快最方便。"
+                        <br><br>
+                        <strong>问题：</strong>贬低竞争对手，误导客户，违反公平竞争原则。
+                        <br><br>
+                        <strong>正确做法：</strong>客观介绍自家产品，不得贬低其他公司产品。`
+                },
+                {
+                    title: "虚假信息诱导",
+                    content: `"现在是最后一天优惠，过了今天价格就翻倍，必须今天决定。"
+                        <br><br>
+                        <strong>问题：</strong>制造紧迫感，虚假信息诱导客户，违背诚信原则。
+                        <br><br>
+                        <strong>正确做法：</strong>提供真实准确的产品信息，让客户自主决定。`
+                },
+                {
+                    title: "隐瞒重要条款",
+                    content: `"这个保险什么都能保，而且没有任何限制，只要买了就放心了。"
+                        <br><br>
+                        <strong>问题：</strong>隐瞒免责条款和限制条件，损害客户知情权。
+                        <br><br>
+                        <strong>正确做法：</strong>详细说明保险责任、免责条款和注意事项。`
+                },
+                {
+                    title: "误导性演示",
+                    content: `"按照这个高档次来算，20年后您至少能拿到100万，稳赚不赔。"
+                        <br><br>
+                        <strong>问题：</strong>使用高档演示利率进行误导性宣传。
+                        <br><br>
+                        <strong>正确做法：</strong>使用低、中、高档演示利率，并说明中低档为非保证利益。`
+                }
+            ];
+
+            // 添加默认话术卡片
+            defaultCards.forEach(cardData => {
+                const card = document.createElement('div');
+                card.className = 'script-card';
+                card.innerHTML = `
+                    <div class="script-title">${cardData.title}</div>
+                    <div class="script-content">${cardData.content}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            // 添加动态badcase内容，并为每个添加删除按钮
+            badCases.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'script-card dynamic-card';
+                card.innerHTML = `
+                    <div class="script-title">
+                        负面话术 ${index + 1}
+                        ${item.stage ? `<span class="stage-badge">${item.stage}</span>` : ''}
+                        <span class="new-badge">NEW</span>
+                    </div>
+                    <div class="script-content">
+                        "${item.utterance}"
+                        <br><br>
+                        <strong>问题：</strong>${item.reason}
+                    </div>
+                    <button class="delete-button" onclick="deleteBadCase(this, '${item.utterance}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                container.prepend(card);  // 将动态内容放在前面
+            });
+
+            // 如果没有动态badcase数据，仍然保留默认内容
+            if (badCases.length === 0) {
+                showDefaultContent();
+            }
+        }
+
+        // 删除badcase函数
+        function deleteBadCase(button, utterance) {
+            showWechatConfirm('提示', '确定要删除这条负面话术吗？', function() {
+                // 从界面删除卡片
+                const card = button.closest('.script-card');
+                card.remove();
+
+                // 向后端发送删除请求 - 修改为正确的API端点
+                fetch('/history_chat/delete_badcase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ utterance: utterance })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('删除失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        console.log('负面话术删除成功');
+                    } else {
+                        console.error('删除失败:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('删除时出错:', error);
+                });
+            });
+        }
+
+        // 显示默认内容（仅在需要时调用）
+        function showDefaultContent() {
+            // 默认内容已经在HTML中，无需额外操作
+            // 如果需要确保显示默认内容，可以在这里添加相关逻辑
+        }
+
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+        
+        // 返回上一页
+        function goBack() {
+            window.location.href = './index.html';
+        }
+        
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+        
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+server:
+  port: ${PIPELINE_PORT:18090}
+
+spring:
+  application:
+    name: pipeline
+
+openjiuwen:
+  service:
+    agent-id: pipeline
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: run-pipeline
+          name: run-pipeline
+          description: "Run a transform, validation, branch, and completion workflow"
+
+pipeline:
+  api-key: ${LLM_API_KEY:}
+  api-base: ${LLM_API_BASE:}
+  model-name: ${LLM_MODEL:gpt-4o-mini}

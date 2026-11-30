@@ -1,0 +1,161 @@
+{
+  "applicationSummary": {
+    "applicationNumber": "CR2601290004",
+    "applicantName": "客户壬",
+    "applicantIdNumber": "000000********0000",
+    "applicationAmount": 80000,
+    "applicationTerm": 12,
+    "loanPurpose": "个人消费",
+    "applicationDate": "2026-07-13"
+  },
+  "ruleJudgment": {
+    "summary": {
+      "ruleSource": "《个人贷款管理办法》",
+      "enabledDate": "2025-03-20",
+      "configuredBy": "业务专家 员工甲",
+      "totalRules": 9,
+      "passedRules": 7,
+      "exceptionRules": 2
+    },
+    "auditPoints": [
+      {
+        "audit_point": "借款人主体资格核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_1_2",
+            "rule_description": "确认申请人为完全民事行为能力人。",
+            "conclusion": "通过",
+            "reason": "申请人1992年9月出生，已年满33周岁，为完全民事行为能力人。",
+            "reference": ["1. 身份证：出生「1992年9月9日」。"],
+            "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "收入水平交叉验证",
+        "rules": [
+          {
+            "rule_id": "audit_rule_2_1",
+            "rule_description": "交叉比对收入证明、流水明细及个税完税证明。",
+            "conclusion": "通过",
+            "reason": "三方数据一致，月薪12,000元、流水稳定代发、个税反推相符。",
+            "reference": ["1. 收入证明：月薪12,000元；流水：每月代发12,000元；个税：相符。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(二)项、第十六条。"
+          }
+        ]
+      },
+      {
+        "audit_point": "资产与负债状况核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_3_1",
+            "rule_description": "核对不动产证与官方查询结果。",
+            "conclusion": "通过",
+            "reason": "无不动产，征信无未结清贷款。",
+            "reference": ["1. 征信报告：无未结清贷款。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(五)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "个人偿债能力计算",
+        "rules": [
+          {
+            "rule_id": "audit_rule_4_1",
+            "rule_description": "以稳定收入作为主要还款来源。",
+            "conclusion": "通过",
+            "reason": "月均稳定收入12,000元。",
+            "reference": ["1. 《资金流水分析表》：月均流入12,000元。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_2",
+            "rule_description": "测算月均还款额。",
+            "conclusion": "通过",
+            "reason": "8万元、1年期、按月等额本息，月均还款约7,124元。",
+            "reference": ["1. 《贷款申请表》：申请金额8万元，期限1年。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_3",
+            "rule_description": "计算「月均还款额/月均稳定收入」比率。",
+            "conclusion": "通过",
+            "reason": "月均还款7,124元 ÷ 月收入12,000元 ≈ 59.4%，略高，但无存量负债。",
+            "reference": ["1. 7,124 ÷ 12,000 ≈ 59.4%。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          }
+        ]
+      }
+    ],
+    "exceptionRules": [
+      {
+        "rule_id": "exception_rule_1",
+        "audit_point": "借款人主体资格核实",
+        "severity": "严重",
+        "rule_description": "核对身份证姓名、号码与户口本、结婚证、申请表是否完全一致。",
+        "conclusion": "异常：身份证姓名与户口本不符",
+        "reason": "1. 身份证人像面姓名为「客户壬」，户口本本人页姓名为「PQS」，疑似同音字录入差异或冒用身份；2. 身份证号码在两份凭证中一致，但姓名差异导致主体同一性存疑；3. 结婚证女方姓名为「PQS」，与身份证不符。",
+        "reference": "1. 身份证：姓名「客户壬」，号码「000000********0000」；2. 户口本：姓名「PQS」，身份证号「000000********0000」；3. 结婚证：女方姓名「PQS」。",
+        "legal_basis": "《个人贷款管理办法》第十二条第(一)项，借款人主体资格必须核实无误。"
+      },
+      {
+        "rule_id": "exception_rule_2",
+        "audit_point": "借款人主体资格核实",
+        "severity": "严重",
+        "rule_description": "确认申请材料签字与身份一致性。",
+        "conclusion": "异常：申请表签字与身份待核实",
+        "reason": "申请表申请人姓名填写为「客户壬」但签字样式与户口本姓名不一致，结合姓名差异，主体资格无法确认。",
+        "reference": "1. 申请表：填写「客户壬」；2. 户口本：「PQS」。",
+        "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+      }
+    ]
+  },
+  "materialReview": {
+    "reviewer": "录审专员 RFV",
+    "reviewCompletedTime": "2026-07-13 15:30",
+    "totalMaterials": 8,
+    "passedMaterials": 7,
+    "categories": [
+      {
+        "category": "基础身份类",
+        "totalCount": 2,
+        "passedCount": 1,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "基础身份类", "materialName": "身份证", "status": "通过", "reviewTime": "2026-07-13 10:05", "reviewer": "RFV", "summary": "证件有效" },
+          { "category": "基础身份类", "materialName": "户口本", "status": "异常", "reviewTime": "2026-07-13 10:06", "reviewer": "RFV", "summary": "姓名与身份证不符：PQS vs 客户壬" }
+        ]
+      },
+      {
+        "category": "还款能力类",
+        "totalCount": 3,
+        "passedCount": 3,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "还款能力类", "materialName": "银行流水", "status": "通过", "reviewTime": "2026-07-13 11:20", "reviewer": "RFV", "summary": "3页/完整" },
+          { "category": "还款能力类", "materialName": "收入证明", "status": "通过", "reviewTime": "2026-07-13 10:10", "reviewer": "RFV", "summary": "已盖章" },
+          { "category": "还款能力类", "materialName": "个税完税证明", "status": "通过", "reviewTime": "2026-07-13 10:12", "reviewer": "RFV", "summary": "记录完整" }
+        ]
+      },
+      {
+        "category": "信用历史类",
+        "totalCount": 1,
+        "passedCount": 1,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "信用历史类", "materialName": "征信报告", "status": "通过", "reviewTime": "2026-07-13 10:15", "reviewer": "RFV", "summary": "无不良记录" }
+        ]
+      },
+      {
+        "category": "业务申请类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "业务申请类", "materialName": "申请表", "status": "通过", "reviewTime": "2026-07-13 10:18", "reviewer": "RFV", "summary": "已签字" },
+          { "category": "业务申请类", "materialName": "授权协议", "status": "通过", "reviewTime": "2026-07-13 10:20", "reviewer": "RFV", "summary": "已授权" }
+        ]
+      }
+    ]
+  }
+}

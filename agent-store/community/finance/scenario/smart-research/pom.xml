@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        fin-agent-framework 父 POM
+        对齐 agent-runtime-java：Spring Boot 4.0.6 + Java 17（必须一致，否则传递依赖冲突）
+        引入方式：本地 mvn install（上游两项目未发布远程仓）
+        构建前置：先 install agent-core-java(0.1.14, 分支730) → 再 install agent-runtime-java(0.1.1)
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.6</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.openjiuwen</groupId>
+    <artifactId>fin-agent-framework</artifactId>
+    <version>${revision}</version>
+    <packaging>pom</packaging>
+    <name>fin-agent-framework</name>
+    <description>金融报告智能体框架 — 多 Agent 编排底座平台</description>
+
+    <properties>
+        <revision>0.2.0</revision>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- SDK（上游）版本线 —— 必须与 frc-sdk 的 <revision> 一致（见 §4.4 跨仓联动） -->
+        <sdk.version>0.4.0</sdk.version>
+
+        <!-- 上游依赖版本（必须与本地 install 的制品一致） -->
+        <agent-core.version>0.1.14</agent-core.version>
+        <agent-runtime.version>0.1.1</agent-runtime.version>
+        <a2a-sdk.version>1.0.0.Final</a2a-sdk.version>
+
+        <!-- 行内降级适配（2026-10-24）：okhttp 显式锁版。
+             minio 8.5.12 带 okhttp 4.12.0、8.4.3 带 4.8.1；而行内白名单 OkHttp = 4.12.0。
+             ⚠️ 实测更正（2026-10-24）：在当前 pom 顺序下（agent-core-java 声明在 minio 之前），
+             **即便不锁版，Maven 同深度冲突也按「先声明者胜」解析成 4.12.0** —— 所以这不是在修一个
+             已经坏掉的解析，而是**消除对声明顺序的隐式依赖**：一旦有人把 minio 挪到 agent-core 之前，
+             就会静默变成 4.8.1（偏离白名单，且影响 agent-core/agent-runtime 的模型调用/MCP/上游通信）。
+             （okhttp 全仓无任何直接 import，纯传递依赖，锁定不影响编译面。） -->
+        <okhttp.version>4.12.0</okhttp.version>
+    </properties>
+
+    <!-- E1：SDK 源码已出仓（frc-sdk），6 条 → 4 条 -->
+    <modules>
+        <module>agents/model-gateway</module>
+        <module>agents/lead-agent</module>
+        <module>tools/search-sdk</module>
+        <module>tools/fin-mcp-server</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 行内降级适配：okhttp 锁版到行内白名单的 4.12.0（见 properties 里的说明）。
+                 放在最前是为了显眼——它是「降 minio 引入 okhttp 4.8.1」这个坑的唯一防线。 -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>${okhttp.version}</version>
+            </dependency>
+
+            <!-- E2：SDK 已收成单坐标 frc-sdk（R5 单 jar 化 2026-10-26）——
+                 原「framework 六域 + standalone-mvp」7 条 ⇒ 1 条。
+                 jar 内聚合 7 模块；第三方依赖不进 jar，由 reduced pom 传递。 -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>frc-sdk</artifactId>
+                <version>${sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>model-gateway</artifactId>
+                <!-- 独立版本线（见 agents/model-gateway/pom.xml 注释）：不跟 ${revision}；
+                     0.2.2 起不再兼容 frc-sdk ≤ 0.3.1（旧多参记账签名已删） -->
+                <version>0.2.2</version>
+            </dependency>
+<dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>search-sdk</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- agent-core-java：单 jar，含 core/runner/harness/agent_teams/agent_evolving 全部包 -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-core-java</artifactId>
+                <version>${agent-core.version}</version>
+            </dependency>
+
+            <!-- agent-runtime-java 子模块（需按需引用 leaf artifact） -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-spec</artifactId>
+                <version>${agent-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-adapters-common</artifactId>
+                <version>${agent-runtime.version}</version>
+            </dependency>
+            <!-- JiuwenCoreAgentHandler 所在 artifact（包装 agent-core Agent 为 A2A AgentHandler） -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-adapters-agentcore</artifactId>
+                <version>${agent-runtime.version}</version>
+            </dependency>
+            <!-- A2A 控制器/ServeOrchestrator/SB 自动配置（自带 A2A SDK 传递依赖） -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-app</artifactId>
+                <version>${agent-runtime.version}</version>
+            </dependency>
+
+            <!-- A2A SDK（通常由 agent-service-app 传递引入，此处显式锁定防漂移） -->
+            <dependency>
+                <groupId>org.a2aproject.sdk</groupId>
+                <artifactId>a2a-java-sdk-spec</artifactId>
+                <version>${a2a-sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.a2aproject.sdk</groupId>
+                <artifactId>a2a-java-sdk-server-common</artifactId>
+                <version>${a2a-sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.a2aproject.sdk</groupId>
+                <artifactId>a2a-java-sdk-jsonrpc-common</artifactId>
+                <version>${a2a-sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.a2aproject.sdk</groupId>
+                <artifactId>a2a-java-sdk-client</artifactId>
+                <version>${a2a-sdk.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- CI-friendly 版本：install 时把 ${revision} 解析为实际值写入安装 pom（flatten）；
+                 bump 历史见 agents/framework/*/DEPENDENCIES.txt——六域拆分过渡用的 framework-sdk
+                 空 jar 桥已退役删除，消费者按真实需要的域直依 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.6.0</version>
+                <configuration>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

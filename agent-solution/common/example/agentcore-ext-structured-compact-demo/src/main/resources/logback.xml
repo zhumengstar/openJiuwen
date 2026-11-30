@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss} %-5level %logger{40} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="com.openjiuwen.agents.contextcompression" level="INFO"/>
+    <logger name="com.openjiuwen.example.compact" level="INFO"/>
+    <!-- Core's provider logger may include response bodies; use the processor's bounded reason codes instead. -->
+    <logger name="llm" level="OFF"/>
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

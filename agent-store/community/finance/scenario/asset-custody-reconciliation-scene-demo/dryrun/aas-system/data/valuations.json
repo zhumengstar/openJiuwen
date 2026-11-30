@@ -1,0 +1,57 @@
+[
+  {
+    "id": "VAL_20260714_PF001",
+    "portfolio_id": "PF001",
+    "valuation_date": "2026-07-14T00:00:00",
+    "nav": 125273972.6,
+    "total_assets": 125273972.6,
+    "total_liabilities": 0.0,
+    "unit_value": 1.2527,
+    "share_count": 100000000,
+    "created_at": "2026-07-14T18:00:00"
+  },
+  {
+    "id": "VAL_20260714_PF002",
+    "portfolio_id": "PF002",
+    "valuation_date": "2026-07-14T00:00:00",
+    "nav": 238517260.27,
+    "total_assets": 238517260.27,
+    "total_liabilities": 0.0,
+    "unit_value": 2.3852,
+    "share_count": 100000000,
+    "created_at": "2026-07-14T18:00:00"
+  },
+  {
+    "id": "VAL_20260714_PF003",
+    "portfolio_id": "PF003",
+    "valuation_date": "2026-07-14T00:00:00",
+    "nav": 561206849.32,
+    "total_assets": 561206849.32,
+    "total_liabilities": 0.0,
+    "unit_value": 5.6121,
+    "share_count": 100000000,
+    "created_at": "2026-07-14T18:00:00"
+  },
+  {
+    "id": "VAL_20260713_PF001",
+    "portfolio_id": "PF001",
+    "valuation_date": "2026-07-13T00:00:00",
+    "nav": 125244520.55,
+    "total_assets": 125244520.55,
+    "total_liabilities": 0.0,
+    "unit_value": 1.2524,
+    "share_count": 100000000,
+    "created_at": "2026-07-13T18:00:00"
+  },
+  {
+    "id": "VAL_20260713_PF002",
+    "portfolio_id": "PF002",
+    "valuation_date": "2026-07-13T00:00:00",
+    "nav": 238461095.89,
+    "total_assets": 238461095.89,
+    "total_liabilities": 0.0,
+    "unit_value": 2.3846,
+    "share_count": 100000000,
+    "created_at": "2026-07-13T18:00:00"
+  }
+]

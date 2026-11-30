@@ -1,0 +1,31 @@
+# Runtime 统一部署配置示例（VER-004 扫描对象：只含可公开字段与环境变量占位）
+# 五个声明槽位；orchestrator 由 Orchestrator FEAT-001 交付装配入口，已转正可装配。
+state_root: runtime/state
+workspace_root: runtime/workspace
+
+credentials:
+  llm_api_key:
+    env: BUILDER_LLM_API_KEY
+    required: true
+
+agents:
+  orchestrator:
+    module: builder_orchestrator
+    host: 127.0.0.1
+    port: 8310
+  intent-ingestion:
+    module: intent_ingestion
+    host: 127.0.0.1
+    port: 8311
+  data-factory:
+    module: data_factory
+    host: 127.0.0.1
+    port: 8312
+  intent-agent-developer:
+    module: developer
+    host: 127.0.0.1
+    port: 8313
+  evaluation:
+    module: evaluation_agent
+    host: 127.0.0.1
+    port: 8314

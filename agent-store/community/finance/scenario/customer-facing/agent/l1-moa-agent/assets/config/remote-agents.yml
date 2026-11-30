@@ -1,0 +1,21 @@
+# =============================================================================
+# L1 子智能体远端地址（由 application.yml 的 spring.config.import 加载）
+#
+# 直连模式：候选 adapter 与这里的 name 一一对应，地址为下游 A2A 服务基础地址
+# （框架自动访问 <url>/a2a 与 <url>/.well-known/agent-card.json）。
+#
+# 理财购买 L2：
+#   L2 工程  ../l2-moa-agent-wealth-purchase（默认端口 18090，本工程按 18091 联调）
+# =============================================================================
+openjiuwen:
+  service:
+    a2a:
+      remote-agents:
+        - name: l2-moa-agent-wealth-purchase
+          url: ${L2_WEALTH_PURCHASE_URL:http://127.0.0.1:18091}
+          streaming: true
+          timeout-seconds: ${L2_WEALTH_PURCHASE_TIMEOUT_SECONDS:300}
+
+moa:
+  orchestration:
+    candidate-pack: ${MOA_CANDIDATE_PACK:./assets/config/pack.yaml}

@@ -1,0 +1,28 @@
+# 端到端测试最小场景配置（test scope，不侵入 demo main 资源）。
+# 仅用于驱动 DeepAgent ReAct 循环走到 call_versatile → a2a_delegate 委派链路。
+actrule:
+  # 限制最大执行步数（足够跑完一轮 call_versatile 委派 + 续传）
+  max_steps: 15
+
+  # 必须开启任务循环：DeepAgent.invokeInternal 在 enableTaskLoop=false 时
+  # 直接返回 debug 回显（agent_name/mode/workspace/inputs），不执行 ReAct 循环、
+  # 不调用 LLM。开启后才会真正走 ReAct → LLM → call_versatile 委派链路。
+  enable_task_loop: true
+
+  # 关闭 Skill 系统，避免 skill 目录依赖
+  skill_mode: none
+
+  # 允许调用的工具列表（核心：call_versatile 触发网关委派）
+  allowed_tools:
+      - call_versatile
+      - call_subagent
+      - call_mcp
+      - ask_user
+      - cancel_task
+
+  # 单个工具调用次数上限
+  tool_limits:
+    call_versatile: 50
+    call_subagent: 50
+    call_mcp: 50
+    ask_user: 50

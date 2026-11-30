@@ -1,0 +1,129 @@
+scenarios:
+- id: default
+  name: 默认场景
+  # 默认场景：前端/未指定场景时使用。复用通用场景的权重，避免所有检测器权重为 0 被全旁路。
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: tongyong
+  name: 通用场景
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: invoice
+  name: 电子发票-火车票
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.4
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: football
+  name: 足球票（非制式票据）
+  weights:
+    CNNDetection: 0.0
+    UniversalFakeDetect: 0.0
+    AIDE: 0.0
+    SAFE: 0.0
+    MIRROR: 0.0
+    NFA-ViT: 0.0
+    DocTamper (AI): 0.0
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    OCR+Laplacian (AI): 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.0
+    OCR+Laplacian (Semantic Text): 0.0
+- id: sc_0596e7
+  name: 足球票-235B-VL
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: sc_667a04
+  name: 足球票-Qwen3-VL-32B
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: sc_b8b2c2
+  name: 足球票-Qwen3.5-27B
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3
+- id: sc_611460
+  name: 足球票_最佳实践
+  weights:
+    CNNDetection: 0.3
+    UniversalFakeDetect: 0.4
+    AIDE: 0.3
+    SAFE: 0.3
+    MIRROR: 0.3
+    NFA-ViT: 0.3
+    DocTamper (AI): 0.3
+    'HF: demo_model_001': 0.0
+    'HF: demo_model_002 (SigLIP)': 0.0
+    MVSS-Net (Tampering): 1.0
+    DocTamper: 1.5
+    OCR+Laplacian (Semantic Text): 2.0
+    OCR+Laplacian (AI): 0.3

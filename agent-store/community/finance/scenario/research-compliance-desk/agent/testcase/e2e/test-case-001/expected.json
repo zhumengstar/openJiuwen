@@ -1,0 +1,12 @@
+{
+  "disclaimer_required": true,
+  "finding_count": 2,
+  "forbidden_hits": true,
+  "required_keys": [
+    "finding_count",
+    "findings",
+    "summary",
+    "disclaimer"
+  ],
+  "skill_id": "research-compliance-scan"
+}

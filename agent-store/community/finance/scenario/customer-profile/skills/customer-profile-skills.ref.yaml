@@ -1,0 +1,31 @@
+# 场景 skills/ 引用声明
+# 规范出处：community/finance/README.md（scenario/*/skills 用 *.ref.yaml 指向 workshop/ 精品资产）
+# 本场景无跨场景可复用 Skill，精品真源即本仓 dryrun/backend/.agents/skills/，
+# 故显式声明不外引，避免被判定为「漏放 .ref.yaml」。
+name: customer-profile-skills
+zh_name: 客户画像技能集
+no-external-ref: true
+reason: >-
+  9 个 Skill 均为场景专属业务规则，绑定本场景 Evidence/Claim/State 权威链、
+  Principal 授权门卫与领域服务，脱离 dryrun/ 无法运行；按规范场景内不应长期保留
+  workshop/ 精品资产的实现副本，因此不引用 workshop/，精品真源留在场景内。
+local_source: ../dryrun/backend/.agents/skills/
+skills:
+  - name: customer-insight
+    zh_name: 客户洞察 Skill
+  - name: customer-timeline
+    zh_name: 客户时间线 Skill
+  - name: relationship-graph
+    zh_name: 关系图谱 Skill
+  - name: nba-plan
+    zh_name: NBA 建议 Skill
+  - name: prospect-list
+    zh_name: 名单经营 Skill
+  - name: action-assist
+    zh_name: 行动助手 Skill
+  - name: action-outcome
+    zh_name: 行动结果 Skill
+  - name: value-funnel
+    zh_name: 行动效果 Skill
+  - name: referral-handoff
+    zh_name: 转介协作 Skill

@@ -1,0 +1,40 @@
+{
+  "repayment": {
+    "CS-2026-001": {
+      "ebitda": 28500000,
+      "interest_coverage": 2.1,
+      "short_term_debt": 86000000,
+      "cash_balance": 5800000,
+      "cash_to_short_debt": 0.067,
+      "next_payment_due": "2026-12-20",
+      "next_payment_amount": 6800000
+    },
+    "CS-2026-002": {
+      "ebitda": 6200000,
+      "interest_coverage": 4.2,
+      "short_term_debt": 9000000,
+      "cash_balance": 2600000,
+      "cash_to_short_debt": 0.289,
+      "next_payment_due": "2026-12-20",
+      "next_payment_amount": 1800000
+    },
+    "CS-2026-003": {
+      "ebitda": 4800000,
+      "interest_coverage": 3.8,
+      "short_term_debt": 5000000,
+      "cash_balance": 1800000,
+      "cash_to_short_debt": 0.36,
+      "next_payment_due": "2026-12-20",
+      "next_payment_amount": 2700000
+    },
+    "CS-2026-004": {
+      "ebitda": 1500000,
+      "interest_coverage": 0.9,
+      "short_term_debt": 21000000,
+      "cash_balance": 900000,
+      "cash_to_short_debt": 0.043,
+      "next_payment_due": "2026-12-20",
+      "next_payment_amount": 2100000
+    }
+  }
+}

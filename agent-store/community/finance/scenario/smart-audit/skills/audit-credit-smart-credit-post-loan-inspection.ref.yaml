@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/smart-audit/audit-credit-smart-credit-post-loan-inspection
+kind: workshop-skill
+name: audit-credit-smart-credit-post-loan-inspection
+source:
+  path: community/finance/workshop/skills/smart-audit/audit-credit-smart-credit-post-loan-inspection

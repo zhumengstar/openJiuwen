@@ -1,0 +1,21 @@
+{
+  "team": "xx",
+  "competition": "Agent 职场长程生存与晋升挑战",
+  "version": "v0.78-quarter-feasible-set",
+  "formal_highest_score": 61.29,
+  "source_archive": {
+    "name": "v0.78-quarter-feasible-set-team-xx.zip",
+    "sha256": "04b2438c92c8e83c7cb9c93484ba9e81260113a51b95e3dbd9c3bb3b86ddc840"
+  },
+  "files": {
+    "solution/manifest.json": {
+      "sha256": "afea204b92e922c97648816a4e3cb8d2e7ee77d3828f482aaa9afa7602202a77",
+      "bytes": 626
+    },
+    "solution/skills/career-controller/SKILL.md": {
+      "sha256": "abbb0f03e0f6e64e814a703d7b08a1ea9baeff6ade07ac0dff5aa170f4127aa8",
+      "bytes": 14441
+    }
+  },
+  "note": "solution files are byte-identical to the original team-xx submission; documentation and metadata are added for open-source distribution."
+}

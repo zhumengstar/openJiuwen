@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "consumer.name" . }}-frontend
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name | quote }}, app.kubernetes.io/component: frontend}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/instance: {{ .Release.Name | quote }}, app.kubernetes.io/component: frontend, consumer.cce/traffic: open}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: {{ include "consumer.nodeSelector" (dict "root" . "selector" .Values.frontend.nodeSelector) }}
+      {{- include "consumer.pullSecrets" . | nindent 6 }}
+      containers:
+        - name: frontend
+          securityContext:
+            seccompProfile: {type: Unconfined}
+          image: {{ include "consumer.image" (dict "root" . "id" "frontend") | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{name: web, containerPort: 80}]
+          env:
+            - name: NGINX_BACKEND_UPSTREAM
+              value: {{ printf "http://%s-backend:5055" (include "consumer.name" .) | quote }}
+            - name: NGINX_TYPEDB_UPSTREAM
+              value: {{ printf "http://%s-backend:9991" (include "consumer.name" .) | quote }}
+          startupProbe: {httpGet: {path: /, port: web}, periodSeconds: 5, failureThreshold: 30}
+          readinessProbe: {httpGet: {path: /, port: web}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /, port: web}, periodSeconds: 30, failureThreshold: 3}

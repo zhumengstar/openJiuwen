@@ -1,0 +1,91 @@
+# 数据源连接、LLM 网关等配置(env 可覆盖)
+# env 覆盖规则: 前缀 OBSERVE_ + 嵌套用 __ 分隔
+#   例: OBSERVE_STORAGE__TTL_DAYS=30
+#   例: OBSERVE_STORAGE__DATASOURCES__CLICKHOUSE__PASSWORD=xxx
+env: dev
+
+storage:
+  # 默认数据源名，须出现在下方 datasources 中
+  default_source: clickhouse
+  # 平台表统一前缀
+  table_prefix: obs_
+  # 明细层默认保留天数，用于建表 TTL 模板
+  ttl_days: 7
+  datasources:
+    clickhouse:
+      dialect: clickhouse
+      host: 127.0.0.1
+      port: 8123
+      username: default
+      password: ""
+      database: agent_observe
+      pool_size: 8
+      connect_timeout: 5.0
+      query_timeout: 30.0
+      connect_retries: 2
+      acquire_timeout: 5.0
+    doris:
+      dialect: doris
+      host: 127.0.0.1
+      port: 9030
+      username: root
+      password: ""
+      database: agent_observe
+      pool_size: 8
+      connect_timeout: 5.0
+      query_timeout: 30.0
+      connect_retries: 2
+      acquire_timeout: 5.0
+    mysql:
+      dialect: mysql
+      host: 127.0.0.1
+      port: 3306
+      username: root
+      password: ""
+      database: agent_observe
+      pool_size: 8
+      connect_timeout: 5.0
+      query_timeout: 30.0
+      connect_retries: 2
+      acquire_timeout: 5.0
+    postgresql:
+      dialect: postgresql
+      host: 127.0.0.1
+      port: 5432
+      username: postgres
+      password: ""
+      database: agent_observe
+      pool_size: 8
+      connect_timeout: 5.0
+      query_timeout: 30.0
+      connect_retries: 2
+      acquire_timeout: 5.0
+    gaussdb:
+      dialect: gaussdb
+      host: 127.0.0.1
+      port: 5432
+      username: gaussdb
+      password: ""
+      database: agent_observe
+      pool_size: 8
+      connect_timeout: 5.0
+      query_timeout: 30.0
+      connect_retries: 2
+      acquire_timeout: 5.0
+
+llm:
+  base_url: ""
+  api_key: ""
+  model: ""
+  timeout: 60.0
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  api_prefix: /api/v1
+
+logging:
+  # 日志级别: DEBUG / INFO / WARNING / ERROR / CRITICAL
+  level: INFO
+  # json: 结构化单行输出(采集用)；text: 本地开发阅读
+  format: json

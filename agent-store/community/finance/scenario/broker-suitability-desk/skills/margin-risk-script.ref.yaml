@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/broker-suitability-desk/margin-risk-script
+kind: workshop-skill
+name: margin-risk-script
+source:
+  path: community/finance/workshop/skills/broker-suitability-desk/margin-risk-script

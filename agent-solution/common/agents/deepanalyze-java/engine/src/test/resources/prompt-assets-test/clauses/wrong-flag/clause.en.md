@@ -1,0 +1,1 @@
+Test clause English text.

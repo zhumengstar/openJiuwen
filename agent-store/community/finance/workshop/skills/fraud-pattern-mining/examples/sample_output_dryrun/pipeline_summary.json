@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "n_accounts": 47,
+  "n_features": 316,
+  "has_feature_trade": true,
+  "output_dir": "./",
+  "files": {
+    "features": "./features.csv",
+    "cluster_result": "./cluster_result.csv",
+    "cluster_signatures": "./cluster_signatures.json",
+    "dashboard": "./fraud_pattern_dashboard.html"
+  },
+  "n_clusters": 3,
+  "noise_ratio": 0.5957446808510638,
+  "cluster_sizes": {
+    "0": 7,
+    "1": 6,
+    "2": 6
+  }
+}

@@ -1,0 +1,93 @@
+global:
+  clusterFlavor: ''
+  imageDelivery:
+    pullSecretNames: []
+  resolvedImages: {}
+  auth:
+    issuer: ''
+    audience: ''
+  integration:
+    serviceTokenSecret:
+      name: ''
+      key: ''
+  access:
+    elb:
+      id: ''
+    protocol: HTTPS
+    listenerPort: 443
+    tlsSecretName: ''
+    routes: []
+    protocols:
+      enabled: false
+      forwardedAllowIps: ''
+    mcp:
+      enabled: false
+      listenerPort: 8443
+      tlsSecretName: ''
+      routes: []
+consumer:
+  nodeSelector: {}
+  persistence:
+    existingClaim: ''
+  mcp:
+    publicBaseUrl: ''
+    tokenSecret:
+      name: ''
+      key: ''
+  environmentSecretName: ''
+  ingress:
+    elbClass: ''
+sharedAuth:
+  nodeSelector: {}
+  persistence:
+    existingClaim: ''
+  adminTokenSecret:
+    name: ''
+    key: ''
+  bootstrapPasswordSecret:
+    name: ''
+    key: ''
+  enableRegistration: true
+  userMaxCount: 0
+  accessTtlSeconds: 900
+  refreshTtlSeconds: 259200
+maintenance:
+  enabled: false
+  component: runtime
+  action: inspect
+  operationId: ''
+  imageId: opsctl-runtime
+  command: []
+checks:
+  enabled: false
+  action: pull
+  operationId: ''
+  imageId: backend
+  nodeName: ''
+  command:
+  - sh
+  - -c
+  - exit 0
+
+frontend:
+  nodeSelector: {}
+
+# Managed by the upgrade entry point; services remain closed until verification.
+maintenanceGate: open
+upgradeBackup:
+  runtimeSnapshotClass: ''
+  authSnapshotClass: ''
+  solverSnapshotClass: ''
+  retainGroups: 2
+
+solver:
+  enabled: false
+  nodeSelector: {}
+  persistence:
+    existingClaim: ''
+  tokenSecret:
+    name: ''
+    key: ''
+  defaultBindingEnabled: false
+  bindingRevisionId: connector-binding-unconfigured
+  credentialRef: secret://solver/ortools-primary

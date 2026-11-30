@@ -1,0 +1,20 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "FRAMEWORK_GENERAL_START {tool_name}"
+    tool_end: "FRAMEWORK_GENERAL_END {tool_name}"
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "FRAMEWORK_A_START"
+      tool_end: "FRAMEWORK_A_END"
+      description_keywords:
+        - keyword: "FRAMEWORK_KEY"
+          tool_start: "FRAMEWORK_KEY_START"
+          tool_end: "FRAMEWORK_KEY_END"
+    intent_b:
+      tool_start: "FRAMEWORK_B_START"
+      tool_end: "FRAMEWORK_B_END"
+      description_keywords:
+        - keyword: "FRAMEWORK_B_KEY"
+          tool_start: "FRAMEWORK_B_KEY_START"
+          tool_end: "FRAMEWORK_B_KEY_END"
+

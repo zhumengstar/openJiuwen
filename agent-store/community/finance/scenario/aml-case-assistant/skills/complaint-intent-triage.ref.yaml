@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/aml-case-assistant/complaint-intent-triage
+kind: workshop-skill
+name: complaint-intent-triage
+source:
+  path: community/finance/workshop/skills/aml-case-assistant/complaint-intent-triage

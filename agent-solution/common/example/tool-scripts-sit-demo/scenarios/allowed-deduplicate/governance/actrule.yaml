@@ -1,0 +1,13 @@
+actrule:
+  max_subtasks: 6
+  max_steps: 8
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - tscript_probe
+    - tscript_probe
+    - tscript_unknown
+    - bash
+    - skill_tool
+    - todo_create
+    - tscript_tail

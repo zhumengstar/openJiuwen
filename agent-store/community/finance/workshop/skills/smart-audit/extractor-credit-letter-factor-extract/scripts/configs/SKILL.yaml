@@ -1,0 +1,66 @@
+# Skill 配置文件
+# 信用证专用提取 Skill - 两阶段流程（8提示词并行提取）
+
+name: 信用证专用提取器
+credential_type: 信用证
+version: 3.0.0
+description: 信用证凭证专用提取 Skill，采用两阶段流程：VL模型提取HTML + 8个LLM并行提取结构化数据
+
+# 入口配置
+entry:
+  module: extractor
+  function: extract
+
+# 接口定义
+interface:
+  input:
+    images: List[str]      # Base64 图片列表
+    vl_config: dict        # VL 配置（用于图片转HTML）
+    llm_config: dict       # LLM 配置（用于HTML提取结构化数据），可选，若不提供则使用 vl_config
+    custom_prompt: Optional[str]  # 自定义提取Prompt（可选），传入时使用单一提示词模式
+  output:
+    success: bool
+    data: dict             # 结构化提取结果
+    html_contents: List[str]  # VL阶段生成的HTML（用于调试）
+    raw_responses: dict    # 各LLM提示词的原始响应（用于调试）
+    error_code: Optional[int]
+    error_message: Optional[str]
+
+# 流程说明
+workflow:
+  stage_1:
+    name: "VL HTML提取"
+    description: "使用VL视觉语言模型将每张图片转换为结构化HTML文档"
+    config_file: "vlm_prompt.md"
+
+  stage_2:
+    name: "LLM并行结构化提取"
+    description: "将多张图片的HTML合并后，使用8个LLM文本模型并行提取结构化JSON数据，最后合并输出"
+    config_files:
+      - "keywords_1.md"     # B2, 40A, 31D, 50, 59
+      - "keywords_2.md"     # 32B, 44A, 44B, 44E, 44F
+      - "keywords_3.md"     # 39A, 41A, 43P, 43T, 44C
+      - "keywords_4.md"     # 71D, 48, 49, 57A, Second Beneficiary
+      - "keywords_5.md"     # 42C
+      - "keywords_45A.md"   # 45A（货物描述）
+      - "keywords_46A.md"   # 46A（单据要求）
+      - "keywords_47A.md"   # 47A（附加条款）
+
+# 字段分配说明
+field_mapping:
+  keywords_1:
+    fields: ["B2-Receiver's BIC Code", "40A-Form of Documentary Credit", "31D-Date and Place of Expiry", "50-Applicant", "59-Beneficiary"]
+  keywords_2:
+    fields: ["32B-Currency Code, Amount", "44A-Place of Taking in Charge", "44B-Place of Final Destination", "44E-Port of Loading", "44F-Port of Discharge"]
+  keywords_3:
+    fields: ["39A-Percentage Credit Amount Tolerance", "41A-Available With...By...", "43P-Partial Shipments", "43T-Transhipment", "44C-Latest Date of Shipment"]
+  keywords_4:
+    fields: ["71D-Charges", "48-Period for Presentation", "49-Confirmation Instructions", "57A-Advise Through Bank", "Second Beneficiary"]
+  keywords_5:
+    fields: ["42C-Drafts at..."]
+  keywords_45A:
+    fields: ["45A-Description of Goods and/or Services"]
+  keywords_46A:
+    fields: ["46A-Documents Required"]
+  keywords_47A:
+    fields: ["47A-Additional Conditions"]

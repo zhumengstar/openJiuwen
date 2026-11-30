@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主体违约风险评估模型</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/core.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <span class="navbar-brand">🏦 Entity Risk Logistic Model</span>
+      <span class="navbar-text text-light ms-2">主体违约风险评估引擎</span>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="/wiki">📖 业务逻辑说明</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <!-- 工作流步骤指示器 -->
+    <div class="steps-bar mb-4">
+      <div class="step active" data-step="1"><span class="step-num">1</span><span class="step-label">模拟数据</span></div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="2"><span class="step-num">2</span><span class="step-label">训练模型</span></div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="3"><span class="step-num">3</span><span class="step-label">查看结果</span></div>
+    </div>
+
+    <!-- Step 1: 参数配置 + 模拟数据生成 -->
+    <div class="card mb-4" id="section-config">
+      <div class="card-header"><strong>Step 1 — 参数配置 & 模拟数据生成</strong></div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label">样本数量</label>
+            <input type="number" class="form-control" id="inp-n-samples" value="5000" min="100" max="50000" step="100">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">违约样本比例</label>
+            <input type="number" class="form-control" id="inp-risk-ratio" value="0.15" min="0.01" max="0.5" step="0.01">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">随机种子</label>
+            <input type="number" class="form-control" id="inp-seed" value="42" min="0" max="9999">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100" id="btn-simulate" onclick="doSimulate()">⚡ 生成数据</button>
+          </div>
+          <div class="col-md-2">
+            <span class="status-badge" id="status-sim"></span>
+          </div>
+        </div>
+        <!-- 数据预览 -->
+        <div class="mt-3" id="sim-preview" style="display:none">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6>数据概览</h6>
+            <div>
+              <button class="btn btn-sm btn-outline-secondary" onclick="downloadData()" title="导出全量模拟数据 CSV">📥 导出全量数据</button>
+              <span class="text-muted ms-2" id="sim-summary-text"></span>
+            </div>
+          </div>
+          <div class="table-responsive" style="max-height:240px">
+            <table class="table table-sm table-hover" id="tbl-preview"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: 模型参数 + 训练 -->
+    <div class="card mb-4" id="section-train">
+      <div class="card-header"><strong>Step 2 — 模型训练 & 评估</strong></div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-2">
+            <label class="form-label">正则化类型</label>
+            <select class="form-select" id="inp-penalty">
+              <option value="l1">L1 (稀疏)</option>
+              <option value="l2">L2 (岭回归)</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">正则化强度 C</label>
+            <input type="number" class="form-control" id="inp-C" value="1.0" min="0.01" max="100" step="0.1">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">最大分箱数</label>
+            <input type="number" class="form-control" id="inp-max-bins" value="10" min="3" max="20">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">IV 阈值</label>
+            <input type="number" class="form-control" id="inp-iv-threshold" value="0.02" min="0" max="0.5" step="0.01">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">VIF 阈值</label>
+            <input type="number" class="form-control" id="inp-vif-threshold" value="10.0" min="2" max="50" step="0.5">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-success w-100" id="btn-train" onclick="doTrain()" disabled>🚀 开始训练</button>
+          </div>
+        </div>
+        <div class="progress mt-3" id="train-progress-container" style="display:none; height:6px">
+          <div class="progress-bar progress-bar-striped progress-bar-animated" id="train-progress" style="width:0%"></div>
+        </div>
+        <span class="mt-2 status-badge" id="status-train"></span>
+      </div>
+    </div>
+
+    <!-- Step 3: 结果展示 -->
+    <div id="section-results" style="display:none">
+
+      <!-- 核心指标卡片 -->
+      <div class="row g-2 mb-3" id="metrics-cards"></div>
+
+      <!-- 图表 & 详情 Tabs -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs" id="result-tabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-report" type="button">📋 分析报告</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-llm" type="button">🤖 智能分析</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button">📊 模型摘要</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-charts" type="button">📈 评估图表</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-features" type="button">🔍 特征分析</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-entities" type="button">⚠️ 高风险主体</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-trace" type="button" id="tab-trace-btn">🔬 计算追溯</button></li>
+          </ul>
+        </div>
+        <div class="card-body tab-content" id="tab-content-container">
+          <!-- Tab: 分析报告 -->
+          <div class="tab-pane fade show active" id="tab-report">
+            <div id="report-content"><p class="text-muted text-center py-5">训练完成后自动生成分析报告...</p></div>
+          </div>
+          <!-- Tab: 智能分析 -->
+          <div class="tab-pane fade" id="tab-llm">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6>大模型智能分析建议</h6>
+              <button class="btn btn-sm btn-primary" onclick="loadLlmAnalysis()">🤖 生成智能分析</button>
+            </div>
+            <div class="alert alert-light border small text-muted mb-2">
+              调用大模型对评估结果深度解读，
+              未配置时自动回退内置规则建议。需在环境变量中配置 <code>MAAS_API_KEY</code> 等。
+            </div>
+            <div id="llm-content"><p class="text-muted text-center py-5">点击「生成智能分析」获取详细分析建议...</p></div>
+          </div>
+          <!-- Tab: 模型摘要 -->
+          <div class="tab-pane fade" id="tab-summary">
+            <div id="summary-content"></div>
+          </div>
+          <!-- Tab: 图表 -->
+          <div class="tab-pane fade" id="tab-charts">
+            <div class="row" id="charts-grid"></div>
+          </div>
+          <!-- Tab: 特征分析 -->
+          <div class="tab-pane fade" id="tab-features">
+            <div class="row">
+              <div class="col-md-6" id="feature-importance-container"></div>
+              <div class="col-md-6" id="feature-coef-container"></div>
+            </div>
+            <div class="mt-3" id="iv-table-container"></div>
+          </div>
+          <!-- Tab: 高风险主体 -->
+          <div class="tab-pane fade" id="tab-entities">
+            <div class="d-flex justify-content-between mb-2">
+              <h6>Top 高风险主体</h6>
+              <button class="btn btn-sm btn-outline-secondary" onclick="downloadReport()">📥 下载完整报告 CSV</button>
+            </div>
+            <div class="table-responsive" id="top-risk-table"></div>
+          </div>
+          <!-- Tab: 计算追溯 -->
+          <div class="tab-pane fade" id="tab-trace">
+            <div id="trace-content"><p class="text-muted text-center py-5">训练完成后自动展示中间计算过程...</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-muted mt-4 mb-3">
+      <small>Entity Risk Logistic Model v1.0 · Apache 2.0 License · 全部数据为模拟生成</small>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

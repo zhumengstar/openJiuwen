@@ -1,0 +1,131 @@
+server:
+  port: ${MOA_AGENT_PORT:18098}
+
+spring:
+  application:
+    name: moa-agent
+
+openjiuwen:
+  service:
+    agent-id: ${MOA_AGENT_ID:moa-agent}
+    agentcore:
+      response-metadata:
+        enabled: true
+      request-context:
+        enabled: true
+    llm:
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      model-name: ${LLM_MODEL:}
+      temperature: 0.0
+      top-p: 0.8
+      timeout: 60s
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: todo_intent_delegate
+          name: 任务规划与委派
+          description: "完整请求意图分流；任务规划与候选绑定；风险确认后冻结计划并串行委派下游服务"
+    external:
+      sandbox:
+        enabled: ${OPENJIUWEN_SANDBOX_ENABLED:true}
+        timeout-ms: ${OPENJIUWEN_SANDBOX_TIMEOUT_MS:30000}
+        servers:
+          - server-id: ${OPENJIUWEN_SANDBOX_SERVER_ID:default}
+            service-url: ${OPENJIUWEN_SANDBOX_SERVICE_URL:http://127.0.0.1:8321}
+            sandbox-type: ${OPENJIUWEN_SANDBOX_TYPE:jiuwenbox}
+            launcher-type: ${OPENJIUWEN_SANDBOX_LAUNCHER_TYPE:pre_deploy}
+            on-stop: ${OPENJIUWEN_SANDBOX_ON_STOP:delete}
+            root-path: ${OPENJIUWEN_SANDBOX_ROOT_PATH:.}
+            container-scope: SESSION
+    # 自定义 A2A 网关开关：enabled=true 时远端委派改走网关
+    # （base-url + json-rpc-path 拼接，默认 /a2a/{agentName}），每请求携带
+    # token header（服务凭证）与 userid header（从会话入口捕获的入站 headers
+    # 中按 userid-source-header 取，见 MoaCustomRestAdapter.toA2ARequest 的
+    # metadata["headers"]）；关闭/缺省时按业务部署配置中的 remote-agents 直连。
+    # 网关模式不拉取 AgentCard（ephemeral card，协议版本固定 CURRENT），
+    # 网关必须支持 SSE 流式响应。
+    a2a-gateway:
+      enabled: ${A2A_GATEWAY_ENABLED:false}
+      base-url: ${A2A_GATEWAY_BASE_URL:}
+      token: ${A2A_GATEWAY_TOKEN:}
+      json-rpc-path: /a2a/{agentCard}
+      userid-source-header: userid
+      call-timeout-seconds: 300
+    custom-rest:
+      # AgentEnvExplorer buildSSEPath 同款模式；@PostMapping 直接读该模板
+      query-path: /v1/{project_id}/agents/{agent_id}/conversations/{conversation_id}
+
+moa:
+  narration:
+    enabled: ${MOA_NARRATION_ENABLED:true}
+    max-requests: 256
+    request-lifetime: 5m
+  # 本地业务 Skill：默认使用单定义，执行时创建隔离实例，不另开服务端口。
+  skill-agent:
+    enabled: ${SKILL_AGENT_ENABLED:false}
+    agent-id: ${SKILL_AGENT_ID:skill-agent}
+    workspace: ${SKILL_AGENT_WORKSPACE:skill-agent-workspace}
+    root: ${SKILL_ASSET_ROOT:}
+    entry: ${SKILL_ENTRY:}
+    max-iterations: 100
+    script-timeout-seconds: ${MOA_SKILL_SCRIPT_TIMEOUT_SECONDS:30}
+    operations: {}
+    sandbox-server-id: ${MOA_SANDBOX_SERVER_ID:${OPENJIUWEN_SANDBOX_SERVER_ID:default}}
+    # SKILL 候选 adapter 须与 agent-id 一致；启用前由业务补充资产和授权操作。
+    # 多资源包仍可改用 definitions；此时顶层 root/entry/operations 必须为空，不可混用。
+  # 框架服务带出：有效原生建议优先，其次可选只读 Skill，最后业务规则；不使用操作 definitions。
+  service-lead-out:
+    # 直接向前端展示；由调用方统一展示时可改 RESPONSE_METADATA。
+    delivery: ${MOA_SERVICE_LEAD_OUT_DELIVERY:FRONTEND}
+    # 仅控制只读 Skill，不关闭原生建议解析和规则回退；启用前由业务提供 root/entry。
+    skill-enabled: ${MOA_SERVICE_LEAD_OUT_SKILL_ENABLED:false}
+    agent-id: ${MOA_SERVICE_LEAD_OUT_AGENT_ID:lead-out-agent}
+    workspace: ${MOA_SERVICE_LEAD_OUT_WORKSPACE:lead-out-workspace}
+    root: ${MOA_SERVICE_LEAD_OUT_SKILL_ROOT:}
+    entry: ${MOA_SERVICE_LEAD_OUT_SKILL_ENTRY:}
+    max-iterations: ${MOA_SERVICE_LEAD_OUT_MAX_ITERATIONS:6}
+    timeout: ${MOA_SERVICE_LEAD_OUT_TIMEOUT:8s}
+    concurrency: ${MOA_SERVICE_LEAD_OUT_CONCURRENCY:2}
+    max-input-characters: ${MOA_SERVICE_LEAD_OUT_MAX_INPUT_CHARACTERS:64000}
+    # 模型上下文的字段白名单（点分路径），默认不带入原始 metadata 或完整业务回执。
+    metadata-keys: []
+    result-fields: []
+    # 仅允许展示建议，不改变执行风险或跳过确认；默认不推荐高风险或已办理能力。
+    high-risk-capability-ids: []
+    repeatable-capability-ids: []
+    follow-up:
+      enabled: true
+      ttl: 5m
+      queries: {}
+      context-pointers: []
+    # 可用 file: 或 classpath: 资源；基座不内置业务规则。也可由业务覆盖内联 rules。
+    rules-resource: ${MOA_SERVICE_LEAD_OUT_RULES_RESOURCE:}
+    rules: []
+  orchestration:
+    # 默认不提供业务能力；部署时指定独立候选包或注册 CandidatePack Bean。
+    candidate-pack: ${MOA_CANDIDATE_PACK:classpath:candidates/empty.yaml}
+    workspace: ${MOA_WORKSPACE:moa-agent}
+    analysis-timeout: ${MOA_ANALYSIS_TIMEOUT:15s}
+    arbitration-timeout: ${MOA_ARBITRATION_TIMEOUT:30s}
+    arbitration-max-tokens: ${MOA_ARBITRATION_MAX_TOKENS:1024}
+    cardinality-max-tokens: ${MOA_CARDINALITY_MAX_TOKENS:1024}
+    arbitration-thinking-enabled: ${MOA_ARBITRATION_THINKING_ENABLED:false}
+    cardinality-thinking-enabled: ${MOA_CARDINALITY_THINKING_ENABLED:false}
+    condition:
+      timeout: ${MOA_CONDITION_TIMEOUT:30s}
+      max-tokens: ${MOA_CONDITION_MAX_TOKENS:1024}
+      max-input-characters: ${MOA_CONDITION_MAX_INPUT_CHARACTERS:65536}
+      thinking-enabled: ${MOA_CONDITION_THINKING_ENABLED:false}
+    max-iterations: ${MOA_MAX_ITERATIONS:100}
+  llm:
+    # 自定义模型请求头（可选）：网关用 userId/token 鉴权时配置（空值不发送）。
+    # 约定 LLM_API_KEY 填 token 同值（SDK 原生客户端强制 api_key 非空，
+    # 出网 Authorization: Bearer <token> + userId/token 双发，网关容忍多余 Bearer）
+    headers:
+      userId: ${LLM_HEADER_USERID:}
+      token: ${LLM_HEADER_TOKEN:}

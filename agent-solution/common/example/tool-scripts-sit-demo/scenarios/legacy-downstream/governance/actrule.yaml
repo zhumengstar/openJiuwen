@@ -1,0 +1,11 @@
+actrule:
+  max_subtasks: 8
+  max_steps: 10
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - call_mcp
+    - call_versatile
+  tool_limits:
+    call_mcp: 2
+    call_versatile: 2

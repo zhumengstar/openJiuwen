@@ -1,0 +1,12 @@
+# 原版模板「并行深度检索」(mode=graph) —— 双路检索并行 → 汇总
+blueprint:
+  id: 并行深度检索
+  type: dag
+  members:
+    - {id: semantic-searcher, instruction: 作为语义检索员，用语义检索收集证据}
+    - {id: exact-searcher, instruction: 作为精确检索员，用精确匹配收集证据}
+    - {id: summarizer, instruction: 作为汇总分析师，合并双路证据并给出结论}
+  steps:
+    - {id: semantic, member: semantic-searcher}
+    - {id: exact, member: exact-searcher}
+    - {id: summary, member: summarizer, depends_on: [semantic, exact]}

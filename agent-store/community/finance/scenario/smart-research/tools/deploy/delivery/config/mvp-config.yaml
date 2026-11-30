@@ -1,0 +1,26 @@
+# 写作引擎外置配置（容器挂载 /app/mvp-config.yaml，漏挂时静默回落内置默认配置）
+chapter:
+  collector-enabled: true          # 取材分离开关
+
+# 联网检索源名（ReportAgentFactory.webSourceUsable 的判定依据之一）：provider 名**非空**
+# 即视为「web 源已配置」。真实检索走 MCP web_search_{provider}（需挂同名 web-search 服务且
+# .env 配好对应 SEARCH_API_KEY），此处只填名字、不放密钥。
+# 留空 = 无 web 源 —— 此时智能体必须另绑知识库或挂 MCP，否则写作会被硬门拒绝：
+#   「无可用检索源（未接知识库/未挂MCP/联网搜索未配置），拒绝开始写作」
+# 若只想跑通主链路（不追求真实来源链接），可临时填入一个已注册的 provider 名降级放行。
+# web_search:
+#   provider: <provider-name>
+
+# 工具白名单：写作阶段的工具启用开关
+# 非空=仅此清单内工具可调，空=回退代码内置默认工具集
+tools:
+  enabled:
+    - search_kb
+    - fetch_section
+    - get_chapter_content
+    - check_quality
+    - notify_coordinator
+    - web_search
+    - save_section
+    - query_progress
+    - query_detail

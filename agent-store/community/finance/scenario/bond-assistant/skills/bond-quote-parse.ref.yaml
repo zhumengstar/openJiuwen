@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/bond-quote-parse
+kind: workshop-skill
+name: bond-quote-parse
+source:
+  path: community/finance/workshop/skills/bond-quote-parse

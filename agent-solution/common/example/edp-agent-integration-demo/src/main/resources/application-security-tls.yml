@@ -1,0 +1,16 @@
+# D4：同时开启总开关与 tls 子开关，入站切换为 HTTPS（单向 TLS）
+# 证书由 scripts/generate-tls-material.ps1 生成到 ./tls/
+server:
+  port: ${EDPA_TLS_SERVER_PORT:8443}
+
+openjiuwen:
+  service:
+    security:
+      enabled: true
+      tls:
+        enabled: true
+        client-auth: none            # none(单向 TLS)；need(mTLS)
+        key-store: file:./tls/server.p12
+        key-store-password: demo-tls-pass
+        key-store-type: PKCS12
+        certificate-expiry-policy: warn

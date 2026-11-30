@@ -1,0 +1,5 @@
+blueprint:
+  id: demo-team
+  type: single
+  members:
+    - {id: only, instruction: 演示}

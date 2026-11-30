@@ -1,0 +1,4 @@
+jiuwenswarm-resources/src/main/resources/** -whitespace
+mvnw.cmd text eol=crlf -whitespace
+# Unified patches encode empty context lines as a single space; preserve that syntax.
+frontend/web/patches/**/*.patch whitespace=-blank-at-eol

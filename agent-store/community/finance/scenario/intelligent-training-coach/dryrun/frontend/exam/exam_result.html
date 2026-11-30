@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 考试结果</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入ECharts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 手机顶部细节 */
+        .phone-top {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 110px); /* 调整高度计算以适应页眉 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 用户信息卡片 */
+        .user-card {
+            background-color: #f0f9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background-color: #1976d2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .user-rank {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-bottom: 5px;
+        }
+
+        .user-score {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .user-score .passed-status {
+            color: #4caf50;
+        }
+
+        .user-score .failed-status {
+            color: #f44336;
+        }
+
+        .exam-stats {
+            margin-top: 5px;
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        .exam-stat-item {
+            margin-bottom: 3px;
+        }
+
+        /* 整体表现 */
+        .overall-performance {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .radar-chart {
+            background-color: #f0f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* ECharts雷达图容器 */
+        #radarChart {
+            width: 100%;
+            height: 260px;
+            margin: 0px auto;
+        }
+
+        /* 得分详情 */
+        .score-details {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .score-label {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .score-value {
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        /* 总结 */
+        .summary {
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+
+        .summary-item {
+            margin-bottom: 10px;
+        }
+
+        .summary-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-content {
+            margin-left: 10px;
+        }
+
+        /* 操作按钮 */
+
+        /* 评价详情 - 阶段卡片 */
+        .stage-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stage-title-bold {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0d47a1;
+            margin-bottom: 8px;
+            padding-top: 12px;
+            padding-right: 30px;
+            border-top: 1px solid #ddd;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        .stage-title-bold::after {
+            content: '';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid #0d47a1;
+            border-bottom: 2px solid #0d47a1;
+            transform: translateY(-65%) rotate(45deg);
+            transition: transform 0.3s ease;
+        }
+
+        .stage-title-bold.collapsed::after {
+            transform: translateY(-50%) rotate(-45deg);
+        }
+
+        .stage-content {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        .stage-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .stage-title-bold:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .bold-label {
+            font-weight: bold;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 3px;
+            margin-top: 6px;
+        }
+
+        .score-detail {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            padding-left: 4px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .detail-text {
+            font-size: 13px;
+            color: #222;
+            margin-bottom: 4px;
+            padding-left: 4px;
+            line-height: 1.5;
+        }
+
+        .score-number {
+            color: #000;
+            font-weight: bold;
+        }
+
+        .detail-list {
+            list-style-type: disc;
+            padding-left: 16px;
+            margin: 4px 0;
+            font-size: 13px;
+            color: #222;
+            line-height: 1.5;
+        }
+
+        .detail-list li {
+            margin-bottom: 2px;
+        }
+
+        .objection-item {
+            margin-bottom: 8px;
+            margin-top: 6px;
+            border-top: 1px dashed #ccc;
+        }
+
+        .objection-item:first-child {
+            border-top: none;
+        }
+
+        .objection-item-first {
+            border-top: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .record-button {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .retry-button {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            vertical-align: middle;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: #7B61FF;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: 0s; }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+        }
+
+        .exam-stat-item {
+            color: #000;
+        }
+        
+        .exam-stat-item > span {
+            color:  #666;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">9:30</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">考试结果</div>
+                <i class="fas fa-cog config-icon"></i>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+
+                <!-- 用户信息卡片 -->
+                <div class="user-card">
+                    <img src="../images/agent_avatar.png" alt="学员甲头像" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px;">
+                    <div class="user-info">
+                        <div class="user-rank">本次陪练中排名第 15</div>
+                        <div class="user-score">
+                            <span id="scoreDisplay">得分</span>
+                        </div>
+                        <div class="exam-stats">
+                        <div class="exam-stat-item">陪练客户：<span id="customerNameDisplay">未知</span></div>
+                            <div class="exam-stat-item">对话时长：<span>1分钟01秒</span></div>
+                            <div class="exam-stat-item">参与时间：<span id="examDate"></span><span id="examTime"></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 整体表现 -->
+                <div class="overall-performance">
+                    <div class="section-title">整体表现</div>
+                    <div class="radar-chart">
+                        <!-- ECharts雷达图容器 -->
+                        <div id="radarChart">
+                            <div class="loading">结果评估中 <div class="loading-dots"><span></span><span></span><span></span></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 评价详情 -->
+                <div class="section-title">评价详情</div>
+                <div class="summary" id="detail-evaluation"></div>
+
+                <!-- 操作按钮 -->
+                <div class="action-buttons">
+                    <button class="action-button retry-button" onclick="retryExam()">再练一次</button>
+                </div>
+            </div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+        
+        // 返回上一页
+        function goBack() {
+            window.location.href = '/exam/index.html';
+        }
+
+        // 折叠展开阶段详情
+        function toggleStage(titleEl) {
+            const contentEl = titleEl.nextElementSibling;
+            if (contentEl && contentEl.classList.contains('stage-content')) {
+                titleEl.classList.toggle('collapsed');
+                contentEl.classList.toggle('collapsed');
+            }
+        }
+        
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+
+        // 再练一次
+        function retryExam() {
+            window.location.href = '/exam/index.html';
+        }
+
+        // 从URL参数中获取客户姓名
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 格式化时间
+        function formatTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return {
+                date: `${year}年${month}月${day}日`,
+                time: `${hours}:${minutes}:${seconds}`
+            };
+        }
+
+        // 初始化ECharts雷达图
+        document.addEventListener('DOMContentLoaded', function () {
+            // 从URL参数获取客户姓名和conversation_id
+            const customerName = getQueryParam('customer_name') || '学员甲';
+            const conversationId = getQueryParam('conversation_id') || localStorage.getItem('currentConversationId') || 'default_conversation';
+            console.info("name", customerName);
+            console.info("conversation_id", conversationId);
+            
+            // 更新客户姓名显示
+            document.getElementById('customerNameDisplay').textContent = customerName;
+            
+            // 设置考试时间
+            const now = new Date();
+            const timeInfo = formatTime(now);
+            document.getElementById('examDate').textContent = timeInfo.date;
+            document.getElementById('examTime').textContent = timeInfo.time;
+            
+            // 构造阶段点评结果文件的URL
+            const stageFeedbackFileName = `stage_feedback_${conversationId}.json`;
+            
+            // 轮询等待阶段点评数据写入完成（标识位=1）
+            function pollStageFeedbackStatus() {
+                return fetch(`/api/stage_feedback_status?conversation_id=${conversationId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const status = data.status;
+                        console.log(`阶段点评状态: ${status} (conversation_id: ${conversationId})`);
+                        if (status === 1) {
+                            // 已完成，读取JSON文件（最多重试3次以避免竞态）
+                            let retryCount = 0;
+                            const tryReadFile = () => {
+                                return fetch(`/stage_feedback_result/${stageFeedbackFileName}`)
+                                    .then(response => {
+                                        if (!response.ok) {
+                                            if (retryCount < 3) {
+                                                retryCount++;
+                                                return new Promise(resolve => setTimeout(() => resolve(tryReadFile()), 1000));
+                                            }
+                                            throw new Error(`HTTP error! status: ${response.status}`);
+                                        }
+                                        return response.json();
+                                    });
+                            };
+                            return tryReadFile();
+                        } else if (status === 0) {
+                            // 正在处理，3秒后再次轮询
+                            return new Promise(resolve => {
+                                setTimeout(() => resolve(pollStageFeedbackStatus()), 3000);
+                            });
+                        } else {
+                            // status=-1，未开始，尝试直接读取JSON文件
+                            return fetch(`/stage_feedback_result/${stageFeedbackFileName}`)
+                                .then(response => {
+                                    if (!response.ok) {
+                                        // 文件不存在，3秒后再次轮询
+                                        return new Promise(resolve => {
+                                            setTimeout(() => resolve(pollStageFeedbackStatus()), 3000);
+                                        });
+                                    }
+                                    return response.json();
+                                });
+                        }
+                    });
+            }
+            
+            // 开始轮询
+            pollStageFeedbackStatus()
+                .then(stageFeedbackResult => {
+                    // stageFeedbackResult是一个数组，包含多个阶段点评数据
+                    console.log('阶段点评结果:', stageFeedbackResult);
+                    
+                    if (!Array.isArray(stageFeedbackResult) || stageFeedbackResult.length === 0) {
+                        console.error('阶段点评数据为空');
+                        return;
+                    }
+                    
+                    // 合并所有阶段的modules数据
+                    let allModules = [];
+                    stageFeedbackResult.forEach(stageData => {
+                        if (stageData.modules && Array.isArray(stageData.modules)) {
+                            allModules = allModules.concat(stageData.modules);
+                        }
+                    });
+                    
+                    console.log('合并后的modules数据:', allModules);
+
+                    // 雷达图6个固定维度（按顺序：开场破冰、需求挖掘、方案讲解、异议处理、成交促成、价值塑造）
+                    const RADAR_DIMENSIONS = ['开场破冰', '需求挖掘', '方案讲解', '异议处理', '成交促成', '价值塑造'];
+
+                    // 阶段名称到雷达维度的映射
+                    const stageToDimension = {
+                        '约访': '开场破冰',
+                        '寒暄': '开场破冰',
+                        '事实发现': '需求挖掘',
+                        '产服讲解': '方案讲解',
+                        '异议话题处理': '异议处理',
+                        '成交': '成交促成'
+                    };
+
+                    // 模块标题到雷达维度的映射（用于产服讲解中的子模块）
+                    const moduleTitleToDimension = {
+                        '方案讲解': '方案讲解',
+                        '价值塑造': '价值塑造'
+                    };
+
+                    // 初始化6个维度的得分
+                    const dimensionScores = {};
+                    RADAR_DIMENSIONS.forEach(dim => {
+                        dimensionScores[dim] = { obtained: 0, total: 0 };
+                    });
+
+                    // 工具函数：累加 sub_score 算 obtained（得分），grand_score 算 total（满分）
+                    function calcModuleScore(module) {
+                        if (!module) return { obtained: 0, total: 0 };
+                        let obtained = 0;
+                        if (Array.isArray(module.score_breakdown)) {
+                            module.score_breakdown.forEach(item => {
+                                if (Array.isArray(item.sub_dimensions) && item.sub_dimensions.length > 0) {
+                                    item.sub_dimensions.forEach(sub => {
+                                        obtained += sub.sub_score || 0;
+                                    });
+                                } else {
+                                    obtained += item.sub_score || 0;
+                                }
+                            });
+                        }
+                        const total = module.grand_score || 0;
+                        return { obtained, total };
+                    }
+
+                    // 遍历所有阶段数据，按6个雷达维度聚合得分
+                    stageFeedbackResult.forEach(stageData => {
+                        if (!stageData.modules || !Array.isArray(stageData.modules)) return;
+                        const stageName = stageData.stage_name;
+
+                        stageData.modules.forEach(module => {
+                            // 产服讲解阶段：根据module_title映射到方案讲解或价值塑造
+                            if (stageName === '产服讲解') {
+                                const moduleTitle = module.module_title || '';
+                                const targetDim = moduleTitleToDimension[moduleTitle];
+                                if (targetDim && dimensionScores[targetDim]) {
+                                    const s = calcModuleScore(module);
+                                    dimensionScores[targetDim].obtained += s.obtained;
+                                    dimensionScores[targetDim].total += s.total;
+                                }
+                            } else {
+                                // 其他阶段：按stage_name映射
+                                const radarDim = stageToDimension[stageName];
+                                if (radarDim && dimensionScores[radarDim]) {
+                                    const s = calcModuleScore(module);
+                                    dimensionScores[radarDim].obtained += s.obtained;
+                                    dimensionScores[radarDim].total += s.total;
+                                }
+                            }
+                        });
+                    });
+
+                    // 辅助函数：将\n或\\n分隔的文本转换为无序列表HTML
+                    function formatToList(text, appendLastLine = '') {
+                        if (!text && !appendLastLine) return '';
+                        if (!text && appendLastLine) return `<div class="detail-text">${appendLastLine}</div>`;
+                        // 处理JSON中的\\n转义和真实的\n换行
+                        const normalizedText = text.replace(/\\n/g, '\n');
+                        const lines = normalizedText.split('\n').filter(line => line.trim() !== '');
+                        if (appendLastLine) {
+                            lines.push(appendLastLine);
+                        }
+                        if (lines.length <= 1) return `<div class="detail-text">${lines[0]}</div>`;
+                        return `<ul class="detail-list">${lines.map(line => `<li>${line}</li>`).join('')}</ul>`;
+                    }
+
+                    console.log('各维度得分:', dimensionScores);
+
+                    // 计算总分 = 6个雷达维度之和（已自动排除价值塑造被重复计算）
+                    let totalObtainedScore = 0;
+                    let totalTotalScore = 0;
+                    RADAR_DIMENSIONS.forEach(dim => {
+                        totalObtainedScore += dimensionScores[dim].obtained;
+                        totalTotalScore += dimensionScores[dim].total;
+                    });
+
+                    const totalScorePercentage = totalTotalScore > 0 ? Math.round((totalObtainedScore / totalTotalScore) * 100) : 0;
+
+                    // 更新得分显示
+                    const scoreElement = document.getElementById('scoreDisplay');
+                    if (scoreElement) {
+                        const passed = totalScorePercentage >= 60 ? '已通过' : '未通过';
+                        const passedClass = totalScorePercentage >= 60 ? 'passed-status' : 'failed-status';
+                        scoreElement.textContent = `${totalObtainedScore}/${totalTotalScore}分`;
+                        scoreElement.className = passedClass;
+                    }
+
+                    // 评价详情：按6个雷达维度渲染，与雷达图一致
+                    const detailEvaluationContainer = document.getElementById('detail-evaluation');
+                    if (detailEvaluationContainer) {
+                        detailEvaluationContainer.innerHTML = '';
+
+                        // 按6个雷达维度聚合数据
+                        const dimensionModules = {};
+                        RADAR_DIMENSIONS.forEach(dim => {
+                            dimensionModules[dim] = {
+                                modules: [],
+                                scoreBreakdown: [],
+                                totalObtained: 0,
+                                totalMax: 0,
+                                performanceAnalysis: [],
+                                optimizationSuggestions: []
+                            };
+                        });
+
+                        stageFeedbackResult.forEach(stageData => {
+                            if (!stageData.modules || !Array.isArray(stageData.modules)) return;
+                            const stageName = stageData.stage_name || '';
+
+                            stageData.modules.forEach(module => {
+                                const scoreBreakdown = module.score_breakdown || [];
+                                const moduleTitle = module.module_title || '';
+
+                                if (stageName === '异议话题处理') {
+                                    // 异议处理：每个score_breakdown项单独收集
+                                    const dim = '异议处理';
+                                    scoreBreakdown.forEach(scoreItem => {
+                                        dimensionModules[dim].scoreBreakdown.push({
+                                            ...scoreItem,
+                                            stageName: stageName
+                                        });
+                                    });
+                                    if (module.performance_analysis) {
+                                        dimensionModules[dim].performanceAnalysis.push(module.performance_analysis);
+                                    }
+                                    if (module.optimization_suggestions) {
+                                        dimensionModules[dim].optimizationSuggestions.push(module.optimization_suggestions);
+                                    }
+                                    const modScore = calcModuleScore(module);
+                                    dimensionModules[dim].totalObtained += modScore.obtained;
+                                    dimensionModules[dim].totalMax += modScore.total;
+                                } else if (stageName === '产服讲解') {
+                                    // 产服讲解：根据module_title映射到方案讲解或价值塑造
+                                    const targetDim = moduleTitleToDimension[moduleTitle];
+                                    if (targetDim && dimensionModules[targetDim]) {
+                                        scoreBreakdown.forEach(scoreItem => {
+                                            dimensionModules[targetDim].scoreBreakdown.push(scoreItem);
+                                        });
+                                        if (module.performance_analysis) {
+                                            dimensionModules[targetDim].performanceAnalysis.push(module.performance_analysis);
+                                        }
+                                        if (module.optimization_suggestions) {
+                                            dimensionModules[targetDim].optimizationSuggestions.push(module.optimization_suggestions);
+                                        }
+                                        const modScore = calcModuleScore(module);
+                                        dimensionModules[targetDim].totalObtained = modScore.obtained;
+                                        dimensionModules[targetDim].totalMax = modScore.total;
+                                    }
+                                } else {
+                                    // 其他阶段：映射到雷达维度
+                                    const radarDim = stageToDimension[stageName];
+                                    if (radarDim && dimensionModules[radarDim]) {
+                                        scoreBreakdown.forEach(scoreItem => {
+                                            dimensionModules[radarDim].scoreBreakdown.push(scoreItem);
+                                        });
+                                        if (module.performance_analysis) {
+                                            dimensionModules[radarDim].performanceAnalysis.push(module.performance_analysis);
+                                        }
+                                        if (module.optimization_suggestions) {
+                                            dimensionModules[radarDim].optimizationSuggestions.push(module.optimization_suggestions);
+                                        }
+                                        const modScore = calcModuleScore(module);
+                                        dimensionModules[radarDim].totalObtained += modScore.obtained;
+                                        dimensionModules[radarDim].totalMax += modScore.total;
+                                    }
+                                }
+                            });
+                        });
+
+                        // 渲染6个维度
+                        RADAR_DIMENSIONS.forEach(dim => {
+                            const dimData = dimensionModules[dim];
+                            if (dimData.scoreBreakdown.length === 0 && dimData.performanceAnalysis.length === 0) return;
+
+                            let html = `<div class="stage-title-bold" onclick="toggleStage(this)">${dim}（${dimData.totalObtained}/${dimData.totalMax}分）</div>`;
+                            html += `<div class="stage-content">`;
+
+                            const isObjectionStage = dim === '异议处理';
+
+                            if (isObjectionStage) {
+                                // 异议处理：按异议条目展示
+                                dimData.scoreBreakdown.forEach((scoreItem, index) => {
+                                    const objectionTitle = scoreItem.dimension || '';
+                                    // 异议条目得分=累加 sub_dimensions sub_score；满分=item.total_score
+                                    let objectionScore = 0;
+                                    if (Array.isArray(scoreItem.sub_dimensions)) {
+                                        scoreItem.sub_dimensions.forEach(sub => {
+                                            objectionScore += sub.sub_score || 0;
+                                        });
+                                    }
+                                    const objectionMaxScore = scoreItem.total_score || 0;
+                                    const objectionAnalysis = scoreItem.performance_analysis || '';
+                                    const objectionSuggestions = scoreItem.optimization_suggestions || '';
+
+                                    const itemClass = index === 0 ? 'objection-item objection-item-first' : 'objection-item';
+                                    html += `<div class="${itemClass}">`;
+                                    html += `<div class="bold-label">${objectionTitle}（${objectionScore}/${objectionMaxScore}分）</div>`;
+
+                                    // LSCPA子维度
+                                    if (Array.isArray(scoreItem.sub_dimensions) && scoreItem.sub_dimensions.length > 0) {
+                                        let lscpaItems = scoreItem.sub_dimensions.map(sub => 
+                                            `${sub.dimension}(<span class="score-number">${sub.sub_score}分</span>)`
+                                        ).join(' + ');
+                                        html += `<div class="bold-label">得分明细：</div><div class="detail-text">${lscpaItems}</div>`;
+                                    }
+
+                                    if (objectionAnalysis) {
+                                        html += `<div class="bold-label">表现分析：</div>${formatToList(objectionAnalysis, `合计得分：${objectionScore}/${objectionMaxScore}分。`)}`;
+                                    }
+                                    if (objectionSuggestions) {
+                                        html += `<div class="bold-label">优化建议：</div>${formatToList(objectionSuggestions)}`;
+                                    }
+                                    html += `</div>`;
+                                });
+                            } else {
+                                // 非异议阶段：普通展示
+                                let scoreDetailItems = dimData.scoreBreakdown.map(item => {
+                                    const name = item.dimension || '';
+                                    const sub = item.sub_score || 0;
+                                    return `${name}(<span class="score-number">${sub}分</span>)`;
+                                }).join(' + ');
+                                html += `<div class="bold-label">得分明细：</div><div class="detail-text">${scoreDetailItems}</div>`;
+
+                                let mergedAnalysis = dimData.performanceAnalysis.join('\n');
+                                if (mergedAnalysis) {
+                                    html += `<div class="bold-label">表现分析：</div>${formatToList(mergedAnalysis, `合计得分：${dimData.totalObtained}/${dimData.totalMax}分。`)}`;
+                                }
+                                let mergedSuggestions = dimData.optimizationSuggestions.join('\n');
+                                if (mergedSuggestions) {
+                                    html += `<div class="bold-label">优化建议：</div>${formatToList(mergedSuggestions)}`;
+                                }
+                            }
+
+                            html += `</div>`; // 关闭 stage-content
+
+                            detailEvaluationContainer.innerHTML += html;
+                        });
+                    }
+                    
+                    // 构建雷达图数据（转换为6分制）
+                    const radarData = RADAR_DIMENSIONS.map(dim => {
+                        const scoreInfo = dimensionScores[dim];
+                        const percentage = scoreInfo.total > 0 ? (scoreInfo.obtained / scoreInfo.total) * 6 : 0;
+                        return Math.min(percentage, 6);
+                    });
+
+                    // 雷达图指标名称和最大值（每个维度标题换行显示：维度名 + 得分/满分）
+                    const formatNum = (val) => Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
+                    const indicators = RADAR_DIMENSIONS.map((dim) => {
+                        const scoreInfo = dimensionScores[dim];
+                        const scoreLabel = scoreInfo.total > 0
+                            ? `${dim}\n${formatNum(scoreInfo.obtained)}/${formatNum(scoreInfo.total)}分`
+                            : `${dim}\n0/0分`;
+                        return {
+                            name: scoreLabel,
+                            max: 6
+                        };
+                    });
+
+                    // 检查echarts是否成功加载
+                    if (typeof echarts === 'undefined') {
+                        console.error('ECharts failed to load');
+                        const radarChartContainer = document.getElementById('radarChart');
+                        if (radarChartContainer) {
+                            radarChartContainer.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表加载失败</div>';
+                        }
+                        return;
+                    }
+                    
+                    // 基于准备好的dom，初始化echarts实例
+                    var myChart = echarts.init(document.getElementById('radarChart'));
+
+                    // 指定图表的配置项和数据
+                    var option = {
+                        title: {
+                            show: false
+                        },
+                        tooltip: {
+                            show: false
+                        },
+                        legend: {
+                            show: false
+                        },
+                        radar: {
+                            // 雷达图形状
+                            shape: 'polygon',
+                            // 指示器
+                            indicator: indicators,
+                            // 雷达图半径
+                            radius: '60%',
+                            center: ['50%', '50%'],
+                            splitNumber: 4,
+                            axisName: {
+                                color: '#333',
+                                fontSize: 10,
+                                fontWeight: 'normal',
+                                lineHeight: 14,
+                                margin: 8
+                            },
+                            splitLine: {
+                                lineStyle: {
+                                    color: '#ccc'
+                                }
+                            },
+                            axisLine: {
+                                lineStyle: {
+                                    color: '#ccc'
+                                }
+                            },
+                            splitArea: {
+                                show: false
+                            }
+                        },
+                        series: [{
+                            name: '得分',
+                            type: 'radar',
+                            // 数据
+                            data: [
+                                {
+                                    value: radarData,
+                                    name: '得分',
+                                    itemStyle: {
+                                        color: '#1976d2'
+                                    },
+                                    lineStyle: {
+                                        color: '#1976d2'
+                                    },
+                                    areaStyle: {
+                                        color: 'rgba(25, 118, 210, 0.3)'
+                                    }
+                                }
+                            ]
+                        }]
+                    };
+
+                    // 使用刚指定的配置项和数据显示图表。
+                    myChart.setOption(option);
+
+                    // 监听窗口大小变化，自适应图表大小
+                    window.addEventListener('resize', function () {
+                        myChart.resize();
+                    });
+                })
+                .catch(error => {
+                    console.error('获取评估结果时出错:', error);
+                    document.getElementById('radarChart').innerHTML = 
+                        '<div class="loading">加载评估结果失败</div>';
+                });
+        });
+    </script>
+</body>
+
+</html>

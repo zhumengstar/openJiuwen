@@ -1,0 +1,63 @@
+# 银行 FTP 客户转移定价 — 引擎配置
+# 所有参数均可通过代码 API 或环境变量覆盖
+
+# ---------- 模拟数据配置 ----------
+simulator:
+  n_customers: 200               # 模拟客户数量
+  n_deposits: 300                # 负债端（存款）业务笔数
+  n_loans: 250                   # 资产端（贷款）业务笔数
+  seed: 42                       # 随机种子，保证可复现
+  corporate_ratio: 0.30          # 对公客户占比
+  date_start: "2023-01-01"       # 业务起息日最早日期
+  date_end: "2025-01-01"         # 业务起息日最晚日期
+
+# ---------- 收益率曲线配置 ----------
+curve:
+  tenors: [0D, 1M, 3M, 6M, 1Y, 3Y, 5Y]   # 期限点
+  base_rates: [0.0150, 0.0180, 0.0200, 0.0220, 0.0250, 0.0300, 0.0330]  # 基准利率（小数）
+
+# ---------- FTP 定价点差配置 ----------
+ftp:
+  method: match_maturity          # 默认定价方法: match_maturity / cashflow
+  # 流动性溢价（小数，即基点/10000）
+  liquidity_premium_liability: 0.0015   # 负债端流动性溢价（存款给资金中心的稳定资金）
+  liquidity_premium_asset: 0.0010       # 资产端流动性溢价
+  # 客户风险等级加点（1=低风险 ... 5=高风险）
+  risk_spread_by_level:
+    1: 0.0000
+    2: 0.0008
+    3: 0.0015
+    4: 0.0025
+    5: 0.0040
+  # 抵质押调整
+  collateral_discount: 0.0010           # 有抵质押 → 减点
+  no_collateral_penalty: 0.0015         # 无抵质押 → 加点
+  # 存款类型点差（定期越长期限，稳定资金溢价越高）
+  deposit_type_spread:
+    活期: -0.0010
+    定期3M: 0.0005
+    定期6M: 0.0010
+    定期1Y: 0.0015
+    定期3Y: 0.0020
+  # 贷款类型点差
+  loan_type_spread:
+    流贷: 0.0010
+    固贷: 0.0015
+    项目贷: 0.0025
+
+# ---------- 客户盈利 / EVA 配置 ----------
+customer_profit:
+  capital_ratio: 0.10             # 资本占用系数（贷款本金 × 系数 = 资本占用）
+  capital_cost_rate: 0.10         # 资本成本率（ROE 目标）
+
+# ---------- 场景模拟配置 ----------
+scenario:
+  rate_up_bps: 50                 # 升息场景（基点）
+  rate_down_bps: -50              # 降息场景（基点）
+
+# ---------- 输出配置 ----------
+output:
+  export_csv: true
+  export_excel: true
+  export_report: true
+  output_dir: output

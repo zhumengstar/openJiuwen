@@ -1,0 +1,10 @@
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.mov filter=lfs diff=lfs merge=lfs -text
+community/EDPAgent/deployment/*.sh text eol=lf
+community/finance/workshop/tools/jiuwenbox_build_ext/**/*.sh text eol=lf
+community/PerStream/ckpts/projection_mlp.pt filter=lfs diff=lfs merge=lfs -text
+community/PerStream/dataset/ego4d_passive.json filter=lfs diff=lfs merge=lfs -text
+community/PerStream/dataset/ego4d_proactive.json filter=lfs diff=lfs merge=lfs -text
+community/PerStream/dataset/drivenact_passive.json filter=lfs diff=lfs merge=lfs -text
+community/PerStream/dataset/drivenact_proactive.json filter=lfs diff=lfs merge=lfs -text

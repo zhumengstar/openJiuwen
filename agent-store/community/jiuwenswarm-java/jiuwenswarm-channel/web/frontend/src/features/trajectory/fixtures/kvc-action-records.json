@@ -1,0 +1,73 @@
+[
+  {
+    "resourceSpans": [
+      {
+        "scopeSpans": [
+          {
+            "spans": [
+              {
+                "traceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "spanId": "2000000000000001",
+                "name": "kvc prefetch",
+                "kind": "INTERNAL",
+                "startTimeUnixNano": "1000000000",
+                "endTimeUnixNano": "2500000000",
+                "attributes": [
+                  { "key": "gen_ai.conversation.id", "value": { "stringValue": "kvc-session" } },
+                  { "key": "openjiuwen.agent.mode", "value": { "stringValue": "work" } },
+                  { "key": "openjiuwen.execution.subject.id", "value": { "stringValue": "main" } },
+                  { "key": "openjiuwen.execution.subject.display_name", "value": { "stringValue": "Assistant" } },
+                  { "key": "openjiuwen.execution.subject.kind", "value": { "stringValue": "main_agent" } },
+                  { "key": "openjiuwen.execution.subject.session_id", "value": { "stringValue": "kvc-session" } },
+                  { "key": "openjiuwen.trajectory.record.kind", "value": { "stringValue": "kvc" } },
+                  { "key": "openjiuwen.trajectory.schema_version", "value": { "stringValue": "2" } },
+                  { "key": "openjiuwen.kvc.action", "value": { "stringValue": "prefetch" } },
+                  { "key": "openjiuwen.kvc.cache_id", "value": { "stringValue": "kvc-session" } },
+                  { "key": "openjiuwen.kvc.trigger", "value": { "stringValue": "session_prepare" } },
+                  { "key": "openjiuwen.kvc.result", "value": { "stringValue": "ok" } }
+                ],
+                "status": { "code": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "resourceSpans": [
+      {
+        "scopeSpans": [
+          {
+            "spans": [
+              {
+                "traceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+                "spanId": "2000000000000002",
+                "name": "kvc evict",
+                "kind": "INTERNAL",
+                "startTimeUnixNano": "6000000000",
+                "endTimeUnixNano": "7500000000",
+                "attributes": [
+                  { "key": "gen_ai.conversation.id", "value": { "stringValue": "kvc-session" } },
+                  { "key": "openjiuwen.agent.mode", "value": { "stringValue": "team" } },
+                  { "key": "openjiuwen.execution.subject.id", "value": { "stringValue": "worker" } },
+                  { "key": "openjiuwen.execution.subject.display_name", "value": { "stringValue": "worker" } },
+                  { "key": "openjiuwen.execution.subject.kind", "value": { "stringValue": "team_member" } },
+                  { "key": "openjiuwen.execution.subject.session_id", "value": { "stringValue": "kvc-session" } },
+                  { "key": "openjiuwen.trajectory.record.kind", "value": { "stringValue": "kvc" } },
+                  { "key": "openjiuwen.trajectory.schema_version", "value": { "stringValue": "2" } },
+                  { "key": "openjiuwen.kvc.action", "value": { "stringValue": "evict" } },
+                  { "key": "openjiuwen.kvc.cache_id", "value": { "stringValue": "team:kvc-session:team:TeamA:member:worker" } },
+                  { "key": "openjiuwen.kvc.trigger", "value": { "stringValue": "member_lifecycle" } },
+                  { "key": "openjiuwen.kvc.result", "value": { "stringValue": "failed" } },
+                  { "key": "openjiuwen.kvc.detail", "value": { "stringValue": "evict boom" } }
+                ],
+                "status": { "code": 2, "message": "evict boom" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

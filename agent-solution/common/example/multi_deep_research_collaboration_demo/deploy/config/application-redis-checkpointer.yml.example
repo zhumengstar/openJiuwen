@@ -1,0 +1,18 @@
+# Redis connection for the agent container. Keep credentials on the deployment host.
+openjiuwen:
+  service:
+    middleware:
+      checkpointer:
+        type: redis
+        redis-ref: default
+        ttl-seconds: 86400
+      redis:
+        default:
+          type: standalone
+          # For Redis published on the Docker host at port 6380.
+          # If Redis is a sibling Compose service, use its service name (for example: redis) and port 6379.
+          host: host.docker.internal
+          port: 6380
+          database: 0
+          timeout-ms: 3000
+          encrypted-password: "REPLACE_WITH_YOUR_REDIS_PASSWORD"

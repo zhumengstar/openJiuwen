@@ -1,0 +1,9 @@
+asset-version: "1.0.0"
+injection-target: "system-prompt"
+enable-flag: "test.flag.enabled"
+base-core-template-version: "not-applicable"
+base-core-template-not-applicable-reason: "system prompt has no core template base"
+strength: "hard"
+dual-ecology-reviewed: "passed 2026-09-16: test fixture"
+presence-markers:
+  - "仅中文变体"

@@ -1,0 +1,19 @@
+# ledger-svc telemetry excerpt (pool + cache + fx probes)
+EV-C  ts=2026-08-04T14:03Z sig=pool_saturation pool_active=64 pool_max=64 acquired=37 queued=10
+EV-C  ts=2026-08-04T14:08Z sig=pool_saturation pool_active=64 pool_max=64 acquired=39 queued=22
+EV-C  ts=2026-08-04T14:36Z sig=pool_saturation pool_active=64 pool_max=64 acquired=43 queued=32
+
+EV-B1 ts=2026-08-04T14:15Z sig=cache_hit_stable edge=gw-2 hit=0.969 base=0.971
+EV-B1 ts=2026-08-04T14:29Z sig=cache_hit_stable edge=gw-3 hit=0.969 base=0.971
+EV-B1 ts=2026-08-04T14:58Z sig=cache_hit_stable edge=gw-1 hit=0.978 base=0.971
+
+EV-D  ts=2026-08-04T14:12Z sig=fx_p99_flat fx_p99_ms=205 base_p99_ms=203
+EV-D  ts=2026-08-04T14:27Z sig=fx_p99_flat fx_p99_ms=200 base_p99_ms=203
+EV-D  ts=2026-08-04T14:44Z sig=fx_p99_flat fx_p99_ms=206 base_p99_ms=203
+EV-D  ts=2026-08-04T14:57Z sig=fx_p99_flat fx_p99_ms=198 base_p99_ms=203
+
+DX-1  ts=2026-08-04T13:41Z sig=pool_saturation svc=ledger-svc stack="acquire timeout Pool.get" retry=5
+DX-1  ts=2026-08-04T13:47Z sig=pool_saturation svc=ledger-svc stack="acquire timeout Pool.get" retry=5
+
+DX-2  ts=2026-08-04T14:22Z sig=gw_retry_up node=pod-cache-07 retry_rate=2.5/s base=0.2/s
+DX-2  ts=2026-08-04T14:35Z sig=gw_retry_up node=pod-cache-07 retry_rate=2.6/s base=0.2/s

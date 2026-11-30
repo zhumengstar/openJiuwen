@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 环境变量 / 密钥
+.env
+.env.*
+!.env.example
+*.secret
+credentials.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 生成的报告文件（按需保留）
+dataset/*.report.md
+!dataset/demo_doubtful.report.md
+
+# 日志
+*.log

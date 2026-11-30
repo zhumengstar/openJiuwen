@@ -1,0 +1,112 @@
+name: DeepAnalyze CI
+
+on:
+  push:
+    branches:
+      - deep-analyze
+      - main
+  pull_request:
+    branches:
+      - deep-analyze
+      - main
+  workflow_dispatch:
+
+jobs:
+  quality:
+    name: Typecheck and unit tests
+    runs-on: [ubuntu-latest, x64, small]
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: community/DeepAnalyze
+    steps:
+      - name: Checkout source code
+        uses: checkout
+
+      - name: Setup Node.js
+        uses: setup-node
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+        env:
+          DA_TEST_HERMETIC: '1'
+
+  build:
+    name: Build backend and frontend
+    needs: quality
+    runs-on: [ubuntu-latest, x64, medium]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: community/DeepAnalyze
+    steps:
+      - name: Checkout source code
+        uses: checkout
+
+      - name: Setup Node.js
+        uses: setup-node
+        with:
+          node-version: '20'
+
+      - name: Install Bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo "$HOME/.bun/bin" >> "$ATOMGIT_PATH"
+
+      - name: Verify Bun
+        run: bun --version
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        working-directory: community/DeepAnalyze/frontend
+        run: npm ci
+
+      - name: Build backend
+        run: bun run build.ts
+
+      - name: Build frontend
+        working-directory: community/DeepAnalyze/frontend
+        run: npm run build
+
+      - name: Upload backend build
+        uses: upload-artifact
+        with:
+          name: deepanalyze-backend
+          path: community/DeepAnalyze/dist/
+
+      - name: Upload frontend build
+        uses: upload-artifact
+        with:
+          name: deepanalyze-frontend
+          path: community/DeepAnalyze/frontend/dist/
+
+  docker:
+    name: Validate production image
+    needs:
+      - quality
+      - build
+    if: ${{ atomgit.event_name != 'pull_request' }}
+    runs-on: [ubuntu-latest, x64, medium]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source code
+        uses: checkout
+
+      - name: Build production image with Kaniko
+        run: |
+          kaniko \
+            --context "$PWD/community/DeepAnalyze" \
+            --dockerfile "$PWD/community/DeepAnalyze/Dockerfile.prod" \
+            --destination "deepanalyze:${ATOMGIT_SHA}" \
+            --build-arg INSTALL_PLAYWRIGHT_BROWSERS=false \
+            --no-push

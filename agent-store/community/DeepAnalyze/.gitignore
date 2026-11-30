@@ -1,0 +1,81 @@
+node_modules/
+dist/
+data/
+*.db
+*.onnx
+.cache/
+.env
+frontend/node_modules/
+frontend/dist/
+logs/
+*.pid
+.superpowers/
+cc_test/
+pip-wheels/
+test-results/
+
+# Reference codebases cloned for study (not part of DA)
+refcode/
+
+# Build artifacts and temporary outputs
+output/
+frontend/output/
+.playwright-mcp/
+
+# Local database/skill backups and CSV dumps
+*_backup.csv
+db_skills_backup.csv
+skill_cleanup_backup.csv
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Historical benchmark results (regenerated per run)
+tests/benchmark/4benchmark-results/
+
+# External benchmark datasets (large, regenerated per run)
+tests/benchmark/datasets/
+
+# Per-iteration benchmark outputs (regenerated per run)
+tests/benchmark/iteration-results/
+
+# Large ML model caches (downloaded per environment)
+whisper-models/
+
+# Test artifacts (screenshots, debug captures, run results)
+tests/benchmark/results/
+tests/e2e/screenshots/
+tests/e2e/_debug_*.png
+tests/screenshots/
+
+# Local config with API keys (use config/default.yaml.example as template)
+config/default.yaml
+
+# Local screenshot / capture output — never track
+tmp/
+/screenshot*_tmp.cjs
+old_code/
+
+# Local Codex skills (not part of the repository)
+.codex/skills/
+# Internal development and migration documents (not part of the release)
+docs/CODE-CLEANUP-PLAN.md
+docs/DA任务状态面设计说明-致DA后端.md
+docs/DA数据面-Schema基线与租户分析.md
+docs/DeepAnalyze-功能基线-测试指导.md
+docs/Java-API-分批实施计划.md
+docs/Java同步更改通知-034-044迁移字段变更.md
+docs/TS-Strangler-Fig-实施指南.md
+docs/long-text-fix-roadmap-2026-07-05.md
+docs/long-text-quality-audit-2026-07-05.md
+
+# Generated local audit outputs
+security-audit-*.json
+
+/.tmp-f13/
+
+/.tmp-e2e/
+
+/ts-api.stdout.log
+
+/ts-api.stderr.log

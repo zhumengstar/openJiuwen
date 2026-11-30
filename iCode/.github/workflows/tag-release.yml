@@ -1,0 +1,55 @@
+name: Tag Release
+
+on:
+  push:
+    branches: [main]
+    paths: [pyproject.toml]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  tag:
+    name: Create version tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Check if version changed
+        id: version
+        run: |
+          current=$(grep -m1 '^version' pyproject.toml | sed 's/version = "\(.*\)"/\1/')
+          previous=$(git show HEAD~1:pyproject.toml 2>/dev/null | grep -m1 '^version' | sed 's/version = "\(.*\)"/\1/' || echo "")
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          if [ "$current" != "$previous" ] && [ -n "$current" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Version changed: $previous → $current"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Version unchanged ($current), skipping tag"
+          fi
+
+      - name: Create and push tag
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          tag="v${{ steps.version.outputs.current }}"
+          if git ls-remote --tags origin "$tag" | grep -q "$tag"; then
+            echo "Tag $tag already exists, skipping"
+            exit 0
+          fi
+          git tag "$tag"
+          git push origin "$tag"
+          echo "Created tag: $tag"
+
+      # CD runs only when dispatched, so dispatch it on the tag pushed above: a run
+      # on a release tag is the only kind the `pypi` environment lets publish to
+      # PyPI, and `ref` makes it build that tag.
+      - name: Trigger CD pipeline
+        if: steps.version.outputs.changed == 'true'
+        run: gh workflow run cd.yml --ref "v${{ steps.version.outputs.current }}" -f ref="v${{ steps.version.outputs.current }}"
+        env:
+          GH_TOKEN: ${{ github.token }}

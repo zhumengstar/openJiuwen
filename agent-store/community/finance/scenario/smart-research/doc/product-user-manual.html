@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRC 产品使用手册 · Finance Report Creator</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#dee0e3;
+    --blue:#3370ff; --bluebg:#e8f0ff; --green:#00b42a; --greenbg:#e8ffea;
+    --orange:#ff7d00; --orangebg:#fff3e8; --red:#f53f3f; --redbg:#ffece8;
+    --purple:#722ed1; --purplebg:#f5e8ff; --gray:#86909c; --graybg:#f2f3f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);
+    color:var(--ink);line-height:1.78;padding:24px;max-width:1080px;margin:0 auto}
+  h1{font-size:26px;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;color:var(--sub);font-size:13px;margin-bottom:26px}
+  h2{font-size:19px;margin:34px 0 12px;padding:8px 14px;border-radius:6px;
+    background:var(--bluebg);color:var(--blue);border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:22px 0 8px}
+  h4{font-size:14.5px;margin:14px 0 6px;color:var(--sub)}
+  p{margin:9px 0}
+  ul,ol{margin:6px 0 6px 24px}
+  li{margin:5px 0}
+  code{background:var(--graybg);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+  pre{background:#22242a;color:#e8e8e8;padding:12px 16px;border-radius:8px;overflow-x:auto;
+    font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;margin:10px 0}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;background:#fff;
+    border-radius:8px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--graybg);font-weight:600}
+
+  .hero{background:linear-gradient(135deg,#3370ff,#5b8cff);color:#fff;border-radius:14px;
+    padding:22px 28px;margin:18px 0;text-align:center}
+  .hero .big{font-size:18px;font-weight:700;line-height:1.6}
+  .hero .small{font-size:12.5px;opacity:.92;margin-top:8px}
+
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .role{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);border-top:3px solid var(--blue)}
+  .role:nth-child(2){border-top-color:var(--green)}
+  .role:nth-child(3){border-top-color:var(--purple)}
+  .role b{display:block;font-size:14.5px;margin-bottom:5px}
+  .role span{font-size:12.5px;color:var(--sub)}
+
+  .steps{counter-reset:s;list-style:none;margin:10px 0}
+  .steps>li{counter-increment:s;position:relative;padding:7px 12px 7px 40px;margin:5px 0;
+    background:#fff;border:1px solid var(--line);border-radius:8px;font-size:13.5px;line-height:1.6}
+  .steps>li::before{content:counter(s);position:absolute;left:11px;top:50%;transform:translateY(-50%);
+    background:var(--blue);color:#fff;width:19px;height:19px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .steps>li>b{margin-right:2px}
+
+  .note{background:var(--orangebg);border-left:4px solid var(--orange);padding:11px 15px;
+    margin:12px 0;border-radius:0 6px 6px 0;font-size:13.5px}
+  .note.ok{background:var(--greenbg);border-color:var(--green)}
+  .note.info{background:var(--bluebg);border-color:var(--blue)}
+  .note.warn{background:var(--redbg);border-color:var(--red)}
+
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin:2px 4px 2px 0}
+  .t-blue{background:var(--bluebg);color:var(--blue)}
+  .t-green{background:var(--greenbg);color:var(--green)}
+  .t-orange{background:var(--orangebg);color:var(--orange)}
+  .t-purple{background:var(--purplebg);color:var(--purple)}
+  .t-red{background:var(--redbg);color:var(--red)}
+  .t-gray{background:var(--graybg);color:var(--gray)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .two>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 17px;font-size:13.5px}
+  .two>div b{display:block;margin-bottom:6px;font-size:14.5px}
+
+  figure.video{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:12px 12px 10px}
+  figure.video video{width:100%;display:block;border-radius:8px;background:#000}
+  figure.video figcaption{font-size:12.5px;color:var(--sub);text-align:center;margin-top:8px}
+
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:600;font-size:14px}
+  details[open] summary{margin-bottom:8px;color:var(--blue)}
+  details p,details ul{font-size:13.5px}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--sub);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>FRC 产品使用手册</h1>
+<div class="sub">Finance Report Creator · 从一份资料到一份可交付报告</div>
+
+<div class="hero">
+  <div class="big">上传资料 → 分章写作 → 核验修订 → 导出交付；发现规则缺口时，由业务专家把经验补成可执行规则</div>
+  <div class="small">操作时抓住三个问题：<b>输入是什么、系统做了什么、拿什么验证结果。</b></div>
+</div>
+
+<div class="note info"><b>进度条不等于任务成功，按钮可点击也不等于报告已经符合岗位要求。</b>验收标准始终是：关键事实有出处，缺项不靠猜。</div>
+
+<h2>一、角色与入口</h2>
+
+<div class="roles">
+  <div class="role">
+    <b>业务人员 / 复核人员</b>
+    <span>生成报告、核对来源、处理质检问题、修订后复检；在用户工作台操作</span>
+  </div>
+  <div class="role">
+    <b>场景管理员（开发 / 运营）</b>
+    <span>复用岗位模板、调整章节与信源、创建智能体、管理知识库等资源；在管理后台操作</span>
+  </div>
+  <div class="role">
+    <b>业务专家</b>
+    <span>把经验转成 Skill：从样例起步或通过引导问答补齐口径、规则与例外</span>
+  </div>
+</div>
+
+<div class="note info">阅读路径：<b>业务人员</b>从第三章读起，<b>业务专家</b>从第四章读起，<b>场景管理员</b>从第二章读起。</div>
+
+<table>
+  <tr><th>入口</th><th>地址</th><th>面向</th></tr>
+  <tr><td>管理后台</td><td><code>http://&lt;机器IP&gt;:8080/</code></td><td>场景管理员、系统管理员</td></tr>
+  <tr><td>用户工作台</td><td><code>http://&lt;机器IP&gt;:8080/user/</code></td><td>业务人员、复核人员</td></tr>
+</table>
+<p>首次登录请立即修改初始密码。账号由管理员创建并绑定岗位，岗位决定可访问的资源范围。</p>
+
+<h2>二、智能体配置与管理</h2>
+
+<p>主要用户：<b>场景管理员</b>（开发、运营与实施人员）。核心是两件事：<b>配置并发布智能体</b>、<b>管理可复用资源</b>。</p>
+
+<h3>2.1 配置与发布</h3>
+<p>客户提出一个新的分析要求时，<b>先找合适模板，往往比从零创建更合理</b>。两条路径：</p>
+
+<div class="two">
+  <div>
+    <b>路径一 · 复用已有模板</b>
+    选择已有岗位配置 → 只调整必要差异（信源、章节、Skill 绑定）→ 用样本试跑 → 确认发布。以试跑结果验收，不以「创建成功」提示为准。
+  </div>
+  <div>
+    <b>路径二 · 定义新报告任务</b>
+    没有合适模板时，先明确服务哪个岗位、回答什么问题、交付给谁 → 建立章节结构 → 关联数据源与已有 Skill → 列出资产缺口交业务专家补齐。最终应得到<b>可验证的任务定义和资产缺口清单</b>，而不是一个空名称。
+  </div>
+</div>
+
+<h4>配置分两层</h4>
+<table>
+  <tr><th>层级</th><th>规定什么</th></tr>
+  <tr><td><b>全局属性</b></td><td>允许使用的信源、溯源要求、质检等级</td></tr>
+  <tr><td><b>章节属性</b></td><td>本章使用的 Skill、规则，以及前置依赖</td></tr>
+</table>
+<p>依赖关系决定执行顺序：例如回款分析与账龄分析可按条件<b>并行</b>推进，风险判断<b>等待</b>所需依据就绪。<b>执行顺序与并行范围由依赖编排决定，不是模型临时选择。</b></p>
+
+<div class="note"><b>试跑要验证「配置说什么，运行就能证明什么」。</b>能力开关的触发条件与调用结果需逐条核对，异常路径（阻塞、补证、人工接管）也要看。试跑满意后发布，<b>发布保留版本与回滚入口</b>。</div>
+
+<figure class="video">
+  <video controls preload="metadata" src="assets/agent-create.mp4"></video>
+  <figcaption>演示 · 智能体创建 —— 发布可执行的报告智能体</figcaption>
+</figure>
+
+<h3>2.2 资源管理</h3>
+<p>管理后台统一维护四类资源，多智能体复用：</p>
+<table>
+  <tr><th>资源</th><th>管理要点</th></tr>
+  <tr><td><b>Skill</b></td><td>上传技能包 → 发布 → 绑定智能体；绑定后<b>用户端刷新即生效</b>，无需重新部署</td></tr>
+  <tr><td><b>模型</b></td><td>模型服务端点、密钥与角色对应关系；密钥加密入库</td></tr>
+  <tr><td><b>MCP 服务</b></td><td>检索源等外部能力注册与启停；注册后<b>还需创建智能体时勾选</b>，才会下发给写手</td></tr>
+  <tr><td><b>知识库</b></td><td>连接与检索配置；仅勾选知识库的智能体受影响</td></tr>
+</table>
+<p style="font-size:12.5px;color:var(--sub)">注：MCP 服务是检索源等外部能力的标准接入方式（技术名词），配置由场景管理员完成，业务人员无需关心。</p>
+<p>资源权限与版本按岗位维护，<b>岗位决定可访问的资源范围</b>；资源的使用情况与变更在后台可查、可追踪。</p>
+
+<figure class="video">
+  <video controls preload="metadata" src="assets/resource-management.mp4"></video>
+  <figcaption>演示 · 资源管理 —— 统一管理 Skill、模型、MCP 与知识库</figcaption>
+</figure>
+
+<h2>三、报告生成与核验</h2>
+
+<p>主要用户：<b>业务人员、复核人员</b>（客户经理、研究员与复核人员）。流程即首屏五步：准备资料 → 分章写作 → 核验问题 → 修订复检 → 导出交付。</p>
+
+<h3>3.1 生成与修订</h3>
+<p>按章节生成，按岗位加载 Skill。生成前先确认材料可靠：</p>
+<ul>
+  <li>上传后查看解析出的章节与表格，<b>确认结构没有丢失</b>；</li>
+  <li>检索命中的内容要<b>确实支持当前任务</b>；</li>
+  <li>两个来源数字不一致时<b>不要让系统悄悄选一个</b>——保留差异、采信理由和待补材料，由业务人员裁定。</li>
+</ul>
+<p>结束这一步应同时看到三样东西：<b>可用资料、依据、缺口</b>。</p>
+
+<h4>生成中的两种改写与自由写作</h4>
+<div class="two">
+  <div>
+    <b>片段精修</b>
+    只改指定段落。适用于个别表述、数字或口径调整——影响范围最小，不会牵动其他章节。
+  </div>
+  <div>
+    <b>整章重写</b>
+    整章重新生成。适用于该章资料发生实质性变化，或整体结构不符合要求。
+  </div>
+</div>
+<ul>
+  <li>正文<b>按章节流式输出</b>，进度可查询；进度是过程信号，不代表该章已经通过质检。</li>
+  <li>运行过程中若质检发现问题，会<b>定向补写</b>问题章节，而不是全文重来。</li>
+</ul>
+<div class="note"><b>断点续写：验证恢复的真正做法是中断后重启任务，核对已保存的内容和剩余工作</b>——而非看进度条继续走。全量报告正常需 20~40 分钟，中途中断属正常情况。</div>
+
+<h4>修订：先看影响范围</h4>
+<p>用户补充资料触发修订时（例：客户补充了回款材料），定位对应章节、加入新信息、提出明确修改要求，<b>重点看影响范围</b>——风险章节若依赖财务分析，也要检查是否需要同步调整。<b>不应因为新增一份资料就默认把全文重新生成一遍。</b></p>
+
+<figure class="video">
+  <video controls preload="metadata" src="assets/report-generation.mp4"></video>
+  <figcaption>演示 · 报告生成 —— 选段精修、整章重写与断点续写</figcaption>
+</figure>
+
+<h3>3.2 核验与交付</h3>
+<p style="font-size:12.5px;color:var(--sub)">本节讲「看到什么、怎么操作」；三层质检与六维评分的机制原理见《产品介绍手册》第六章。</p>
+
+<h4>三层质检：先看问题出在哪一层</h4>
+<table>
+  <tr><th>层级</th><th>检查什么</th><th>看到什么</th></tr>
+  <tr><td><b>章级</b></td><td>本章是否满足岗位规则（Skill）要求（日期 / 枚举 / 必填 / 一致性）</td><td>该章缺哪项规定内容、哪个字段不合规</td></tr>
+  <tr><td><b>报告级</b></td><td>跨章数字与口径是否一致</td><td>哪两章的数字对不上、差异是多少</td></tr>
+  <tr><td><b>语义级</b></td><td>固定规则之外的问题</td><td>结论是否套模板、论证是否成立</td></tr>
+</table>
+<p>一次触发产生<b>同批次的分级清单</b>，每条意见标明层级和严重程度。</p>
+
+<h4>六维评分：分数与依据对账</h4>
+<p>
+  <span class="tag t-blue">合规遵从</span>
+  <span class="tag t-blue">数据溯源</span>
+  <span class="tag t-blue">逻辑闭环</span>
+  <span class="tag t-blue">内容完整</span>
+  <span class="tag t-blue">章节编排</span>
+  <span class="tag t-blue">观点独立</span>
+</p>
+<ul>
+  <li>评分意见<b>定位到章节和栏位</b>，扣分同时给出依据——分数、理由和建议必须能够对账；每个维度多轮评估并披露分歧。</li>
+</ul>
+<div class="note warn"><b>不要被高总分掩盖未处理的重大问题。</b>缺陷应逐项给出处置状态；未接入或异常的检查也要如实呈现。</div>
+
+<h4>溯源：从正文回到来源</h4>
+<ul>
+  <li>正文中的<b>角标引用</b>可展开查看出处（文档、页码、片段）。</li>
+  <li>支持<b>按时间顺序回放</b>整个处理过程：执行了哪些动作、引用了什么锚点、依据什么作出判断——既能核验「数据从哪来」，也能核验「为什么这样写」。</li>
+</ul>
+
+<h4>修订后复检，人工确认后交付</h4>
+<p>质检问题触发修订时（例：经营章与财务章营收口径不一致），点击问题 → 定位涉及内容 → 展开出处核对口径。很多表面矛盾来自口径不同，<b>不能一看到两个数就机械判错</b>。修订后的闭环：</p>
+<ol class="steps">
+  <li><b>确认问题</b>——逐条确认，不批量放行</li>
+  <li><b>执行修订</b>——系统保留<b>原值、新值和原因</b></li>
+  <li><b>复检</b>——检查问题是否真的消除</li>
+  <li><b>复评</b>——检查报告质量是否改善，评分变化以真实执行结果为准</li>
+</ol>
+<p>支持 <b>docx / pdf / md</b> 三种格式导出（PDF 中文字体已内置）；来源与核验记录、待核事项在报告中一并可见，<b>人工确认后交付</b>。</p>
+<div class="note ok">结束时应该能说清楚四件事：<b>发现了什么、依据是什么、改了哪里、是否复验。</b></div>
+
+<figure class="video">
+  <video controls preload="metadata" src="assets/sdk-qc.mp4"></video>
+  <figcaption>演示 · SDK 与质检 —— 问题可定位，过程可追踪</figcaption>
+</figure>
+
+<h2>四、业务规则（Skill）生成与沉淀</h2>
+
+<p>主要用户：<b>业务专家</b>（资深报告作者、业务规则维护人员）。给专家一份合格样例，把经验变成可执行规则，减少手写技术配置。过程分两段：</p>
+<ul>
+  <li><b>样例启动与规则补齐</b>——提供章节、样例、数据源与写作要点，从样例与模板形成候选 Skill，通过问答明确口径、例外与验收标准；</li>
+  <li><b>验证与复用</b>——用样例试跑、业务人员确认后发布入库、管理版本，随业务持续优化与复用。</li>
+</ul>
+
+<h3>4.1 路径一 · 从样例提取</h3>
+<p>适用于<b>要求相对清楚</b>的常规章节。</p>
+<ol class="steps">
+  <li><b>提供输入</b>——章节样例、数据来源、写作要点</li>
+  <li><b>提炼草案</b>——系统提炼指引与规则草案</li>
+  <li><b>展示待确认项</b>——明确哪些内容来自样例、哪些是补充要求，<b>把歧义摆出来</b></li>
+  <li><b>专家确认</b></li>
+  <li><b>配套生成</b>——生成 Skill 与配套规则文件，检查结构</li>
+  <li><b>试跑校验</b>——用真实资料试跑，看要求是否在实际报告里被保留下来</li>
+</ol>
+<div class="note warn"><b>资产能够加载，与报告质量合格是两次不同的验收。</b>结束时应给出：候选文件、来源映射、试跑报告、待解决问题。</div>
+
+<h3>4.2 路径二 · 专家引导问答</h3>
+<p>适用于<b>复杂的风险判断</b>——专家常说「关注异常」，但系统不知道异常从哪里开始。</p>
+<p>工具把一句经验判断，追问成有<b>期间、阈值、口径和例外</b>的具体要求：</p>
+<table>
+  <tr><th>追问</th><th>要问出什么</th></tr>
+  <tr><td>按什么期间和标准判断？</td><td>期间、阈值、口径</td></tr>
+  <tr><td>缺少依据怎么办？</td><td><b>保留待核事项，而不是自动生成一个数值</b></td></tr>
+  <tr><td>谁处理例外？</td><td>责任边界</td></tr>
+  <tr><td>什么证据足够？</td><td>证据标准</td></tr>
+  <tr><td>用哪些正常和异常样本验收？</td><td>验收口径</td></tr>
+</table>
+<p>每次回答都应有<b>来源或确认状态</b>，最终形成可审核的指引和规则草案。专家确认后，用真实资料试跑，比较输出是否符合业务预期，修订后<b>明确适用范围和版本</b>。</p>
+<div class="note ok">要点：专家经验如何从一句抽象提醒，变成<b>可执行、可检查、例外有处理边界</b>的规则。</div>
+
+<figure class="video">
+  <video controls preload="metadata" src="assets/skill-generation.mp4"></video>
+  <figcaption>演示 · Skill 生成 —— 沉淀可复用的业务 Skill</figcaption>
+</figure>
+
+<h2>五、常见问题</h2>
+
+<details>
+  <summary>报告生成很久没有反应，是卡住了吗？</summary>
+  <p>全量报告正常 20~40 分钟（多章并行、逐节生成）。系统会自动看住任务：长时间无任何输出会被判定卡死并处理。若长时间无输出且无进度更新，请联系管理员查看服务日志。</p>
+</details>
+
+<details>
+  <summary>检索没有找到内容，报告还能继续吗？</summary>
+  <p>能。检索源未配置或暂时不可用时，写作<b>不会中断</b>——缺料的小节会如实标注，不会编造内容。这属于降级而非失败。</p>
+</details>
+
+<details>
+  <summary>两个来源的数字不一致，系统会怎么处理？</summary>
+  <p>不会悄悄选一个。系统按权威等级与时间戳仲裁；仍冲突则标记「数据存疑待核」交给报告层，由业务人员裁定。未做仲裁时也会在事件记录中留下「存在冲突未仲裁」的痕迹。</p>
+</details>
+
+<details>
+  <summary>为什么有些数字查不到出处？</summary>
+  <p>检查该章的溯源等级配置。溯源能力按智能体统一设置；此外，若某处来源确实无法解回（例如网页已失效），系统遵循「宁缺毋错」原则——<b>不补一个可能错误的来源</b>，而是留空并标记。</p>
+</details>
+
+<details>
+  <summary>修订之后分数没有上涨，正常吗？</summary>
+  <p>正常，且不应预设分数一定上涨。评分变化以真实执行结果为准；有些修订解决的是合规或完整性问题，不一定体现在总分上。请关注<b>具体缺陷是否消除</b>。</p>
+</details>
+
+<details>
+  <summary>质检显示「通过」，报告就一定合格吗？</summary>
+  <p>不是。质检覆盖的是规则可判定的部分与语义层面的常见问题，<b>最终专业结论仍需业务人员确认</b>。系统提供的是检查与依据，不是替代判断。</p>
+</details>
+
+<details>
+  <summary>新建智能体时提示名称重复，但我看不到同名智能体？</summary>
+  <p>若曾发布失败或中途退出，预热的草稿会占住名称（页面上不可见）。请换名发布，或联系管理员清理草稿记录。</p>
+</details>
+
+<details>
+  <summary>技能包上传后用户端没变化？</summary>
+  <p>确认已<b>发布</b>并<b>绑定</b>到对应智能体。绑定后用户端刷新即可生效，不需要重新部署。若仍未生效，检查是否绑定了正确的智能体。</p>
+</details>
+
+<footer>
+  FRC · Finance Report Creator —— 产品使用手册<br>
+  本手册按目标体验描述操作路径；具体界面与能力以实际交付版本为准。
+</footer>
+
+</body>
+</html>

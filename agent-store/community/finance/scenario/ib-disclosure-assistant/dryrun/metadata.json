@@ -1,0 +1,7 @@
+{
+  "name": "ib-disclosure-assistant",
+  "title": "投行信息披露助手",
+  "title_en": "ib-disclosure-assistant",
+  "port": 8120,
+  "demo_mode": true
+}

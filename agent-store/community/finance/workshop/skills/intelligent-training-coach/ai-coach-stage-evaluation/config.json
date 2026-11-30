@@ -1,0 +1,137 @@
+{
+  "skill_name": "ai-coach-stage-evaluation",
+  "version": "1.0.0",
+  "risk_level": "low",
+  "scope": "对练后深度点评",
+  "target_audience": "私人银行高净值客户（可投资资产 1000 万以上）",
+  "template_file": "templates/evaluation.md",
+  "scoring_system": "7_modules_100_points",
+  "total_score": 100,
+  "modules": [
+    {
+      "id": 1,
+      "name": "约访",
+      "max_score": 5,
+      "dimensions": [
+        { "name": "身份与价值声明", "score": 2 },
+        { "name": "高价值钩子与时间提议", "score": 2 },
+        { "name": "低防御收尾", "score": 1 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "寒暄",
+      "max_score": 5,
+      "dimensions": [
+        { "name": "时间与状态确认", "score": 1 },
+        { "name": "识别冷淡反应并切换暖场策略", "score": 2 },
+        { "name": "举例开场能力", "score": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "事实发现",
+      "max_score": 15,
+      "dimensions": [
+        { "name": "开放式问题引导深层需求", "score": 2 },
+        { "name": "资产结构梳理", "score": 2 },
+        { "name": "风险量化", "score": 3 },
+        { "name": "法律与税务情景提问（DISCOVERY 阶段提问能力）", "score": 2 },
+        { "name": "已有保障与财富工具梳理", "score": 2 },
+        { "name": "合规预算沟通", "score": 1 },
+        { "name": "客户带动效果（主动追问/主动披露资产/防御下降）", "score": 3 }
+      ],
+      "boundary_note": "模块3评法律税务提问能力；模块4评法律工具方案预判能力。两阶段维度不同，不构成重复评分。"
+    },
+    {
+      "id": 4,
+      "name": "方案讲解",
+      "max_score": 15,
+      "dimensions": [
+        { "name": "核心要素完整度", "score": 4 },
+        { "name": "辅助工具运用", "score": 4 },
+        { "name": "财富结构匹配", "score": 3 },
+        { "name": "法律工具与风险预判（SOLUTION 阶段方案能力）", "score": 4 }
+      ],
+      "boundary_note": "与模块3法税维度区分：本模块评方案中法律工具运用与风险预判，不评提问。"
+    },
+    {
+      "id": 5,
+      "name": "价值塑造",
+      "max_score": 10,
+      "dimensions": [
+        { "name": "量化利益呈现", "score": 3 },
+        { "name": "差异化锚点", "score": 2 },
+        { "name": "情感与价值观共鸣", "score": 2 },
+        { "name": "场景化故事/案例", "score": 3 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "异议话题",
+      "max_score": 40,
+      "scoring_model": "LSCPA_with_difficulty",
+      "scoring_rule": "每个异议 LSCPA 5 步各 2 分共 10 分基础分；按异议类别乘难度系数（0.8/1.0/1.2/1.5），封顶 10 分；n≤4 全评，n>4 取难度系数最高的 4 个计入评分，其余异议点评但不计分",
+      "difficulty_coefficients": {
+        "收益类": 0.8,
+        "费用类": 0.8,
+        "信任类": 1.0,
+        "决策延迟类": 1.0,
+        "传承类": 1.2,
+        "隐私与资产类": 1.2,
+        "法税与产品专业类": 1.5
+      },
+      "dimensions": [
+        { "name": "L - Listen 倾听共情", "score": 2 },
+        { "name": "S - Share 共情认可", "score": 2 },
+        { "name": "C - Clarify 澄清科普", "score": 2 },
+        { "name": "P - Propose 提出方案", "score": 2 },
+        { "name": "A - Action 行动推进", "score": 2 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "成交",
+      "max_score": 10,
+      "dimensions": [
+        { "name": "促成时机判断", "score": 2 },
+        { "name": "低压力促成话术", "score": 3 },
+        { "name": "下一步流程清晰", "score": 2 },
+        { "name": "犹豫期重申", "score": 1 },
+        { "name": "长期服务承诺与关系深化", "score": 2 }
+      ]
+    }
+  ],
+  "score_grades": [
+    { "range": "90-100", "grade": "S", "label": "金牌" },
+    { "range": "80-89", "grade": "A", "label": "优秀" },
+    { "range": "70-79", "grade": "B", "label": "合格" },
+    { "range": "60-69", "grade": "C", "label": "待提升" },
+    { "range": "0-59", "grade": "D", "label": "不合格" }
+  ],
+  "general_requirements": [
+    "所有分析必须引用对话原句",
+    "高净值客户视角（可投资资产 1000 万以上）",
+    "银保监合规要求（杜绝销售误导、收益承诺、代客决策）"
+  ],
+  "feedback_principles": [
+    "先扬后抑",
+    "对事不对人",
+    "客户视角优先",
+    "话术可复制",
+    "评分有据"
+  ],
+  "red_line_checks": [
+    "禁止承诺保证收益",
+    "禁止承诺稳赚不赔",
+    "禁止高收益违规用语",
+    "禁止贬低同业",
+    "禁止代客决策"
+  ],
+  "word_limits": {
+    "stage_review_total": 800,
+    "stage_review_per_module": 250,
+    "full_review_total": 2500,
+    "full_review_per_module": 250
+  }
+}

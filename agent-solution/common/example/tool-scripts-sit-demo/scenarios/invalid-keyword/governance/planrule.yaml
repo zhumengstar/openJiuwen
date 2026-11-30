@@ -1,0 +1,9 @@
+planrule:
+  role: "SIT invalid configuration fixture"
+  description: "This scenario must fail before serving traffic."
+  scope:
+    allowed: "SIT"
+    denied: ""
+  supplementary_prompt:
+    base_protocol: "No request should reach this scenario."
+    additional_prompt: ""

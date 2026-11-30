@@ -1,0 +1,2794 @@
+use afs::config::{
+    Cli, Config, DataMode, DfsLocalCopy, DfsReplicaFailurePolicy, MetaStoreBackend, Role,
+};
+use clap::{CommandFactory, Parser};
+
+#[test]
+fn workspace_api_requires_node_mount_and_outlet() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("workspace.toml");
+    let resolve = |role, text: &str| {
+        std::fs::write(&path, text).unwrap();
+        Config::resolve(
+            role,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+    };
+    let outlet = "fs='ownerfs'\nownerfs_mount='/mnt/ownerfs'\noutlet_public_root='/opt/adx/workspaces'\noutlet_import_root='/opt/adx/imports'\noutlet_users_root='/opt/adx/nfs/users'\noutlet_nfs_addr='10.0.0.1'\n";
+    let api = "[ownerfs_workspace_api]\nlisten='127.0.0.1:18889'\n";
+    assert!(
+        resolve(Role::Node, "")
+            .unwrap()
+            .ownerfs_workspace_api
+            .is_none()
+    );
+    assert!(resolve(Role::Node, api).is_err());
+    assert!(resolve(Role::Meta, &format!("{outlet}{api}")).is_err());
+    assert!(
+        resolve(Role::Node, &format!("{outlet}{api}"))
+            .unwrap()
+            .ownerfs_workspace_api
+            .is_some()
+    );
+    assert!(
+        resolve(
+            Role::Node,
+            &format!("grpc_listen='127.0.0.1:18889'\n{outlet}{api}")
+        )
+        .is_err()
+    );
+    assert!(resolve(Role::Node, "ownerfs_workspace_default_uid=4294967295\n").is_err());
+}
+
+#[test]
+fn p2_w2_native_write_limits_use_cli_file_defaults_and_bounded_resources() {
+    fn limits(config: &Config) -> (u64, usize, usize, u64) {
+        (
+            config.dfs_dirty_budget_bytes,
+            config.dfs_unpublished_descriptors,
+            config.dfs_upload_inflight_chunks,
+            config.dfs_background_commit_ms,
+        )
+    }
+    let defaults = (64 * 1024 * 1024, 1024, 8, 5000);
+    assert_eq!(
+        limits(&Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap()),
+        defaults
+    );
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("native-write.toml");
+    for values in [
+        (4 * 1024 * 1024, 1, 1, 1),
+        defaults,
+        (16 * 1024 * 1024, 32, 4, 60000),
+    ] {
+        std::fs::write(&path, format!(
+            "dfs_dirty_budget_bytes={}\ndfs_unpublished_descriptors={}\ndfs_upload_inflight_chunks={}\ndfs_background_commit_ms={}\n",
+            values.0, values.1, values.2, values.3,
+        )).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(limits(&file), values);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-dirty-budget-bytes",
+                "67108864",
+                "--dfs-unpublished-descriptors",
+                "1024",
+                "--dfs-upload-inflight-chunks",
+                "8",
+                "--dfs-background-commit-ms",
+                "5000",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(limits(&cli), defaults);
+    }
+}
+
+#[cfg(all(feature = "ownerfs", feature = "dfs"))]
+#[test]
+fn p2_w2_complete_node_examples_resolve_top_level_write_limits() {
+    let contents = include_str!("../../build/config/examples/afs/node.toml");
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("node.toml");
+    std::fs::write(&path, contents).unwrap();
+    let config = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap_or_else(|error| panic!("deployment complete example does not resolve: {error}"));
+    assert_eq!(config.dfs_dirty_budget_bytes, 64 * 1024 * 1024);
+    assert_eq!(config.dfs_unpublished_descriptors, 1024);
+    assert_eq!(config.dfs_upload_inflight_chunks, 8);
+    assert_eq!(config.dfs_background_commit_ms, 5000);
+    assert_eq!(config.dfs_catalog_commit_queue, 256);
+    assert_eq!(config.trusted_node_certs.len(), 1);
+    assert!(config.trusted_node_certs.contains_key("node-a"));
+}
+
+#[test]
+fn p2_w2_invalid_native_limits_are_not_silently_replaced() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("native-write.toml");
+    for (key, flag, value) in [
+        ("dfs_dirty_budget_bytes", "--dfs-dirty-budget-bytes", "0"),
+        (
+            "dfs_dirty_budget_bytes",
+            "--dfs-dirty-budget-bytes",
+            "4194303",
+        ),
+        (
+            "dfs_dirty_budget_bytes",
+            "--dfs-dirty-budget-bytes",
+            "67108865",
+        ),
+        (
+            "dfs_unpublished_descriptors",
+            "--dfs-unpublished-descriptors",
+            "0",
+        ),
+        (
+            "dfs_unpublished_descriptors",
+            "--dfs-unpublished-descriptors",
+            "1025",
+        ),
+        (
+            "dfs_upload_inflight_chunks",
+            "--dfs-upload-inflight-chunks",
+            "0",
+        ),
+        (
+            "dfs_upload_inflight_chunks",
+            "--dfs-upload-inflight-chunks",
+            "9",
+        ),
+        (
+            "dfs_background_commit_ms",
+            "--dfs-background-commit-ms",
+            "0",
+        ),
+        (
+            "dfs_background_commit_ms",
+            "--dfs-background-commit-ms",
+            "60001",
+        ),
+    ] {
+        std::fs::write(&path, format!("{key}={value}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{key}={value}");
+        let error =
+            Config::resolve(Role::Node, Cli::parse_from(["afs-node", flag, value])).unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{flag} {value}");
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from([
+                    "afs-node",
+                    "--config",
+                    path.to_str().unwrap(),
+                    "--dfs-dirty-budget-bytes",
+                    "67108864",
+                    "--dfs-unpublished-descriptors",
+                    "1024",
+                    "--dfs-upload-inflight-chunks",
+                    "8",
+                    "--dfs-background-commit-ms",
+                    "5000",
+                ])
+            )
+            .is_ok(),
+            "CLI must override the invalid file field: {key}"
+        );
+    }
+}
+
+#[test]
+fn p2_r7_readahead_is_opt_in_and_only_a_bounded_distance() {
+    assert_eq!(
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node"]))
+            .unwrap()
+            .dfs_readahead_max_bytes,
+        0
+    );
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("node.toml");
+    for distance in [0, 8 * 1024 * 1024, 32 * 1024 * 1024] {
+        std::fs::write(&path, format!("dfs_readahead_max_bytes={distance}\n")).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(file.dfs_readahead_max_bytes, distance);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-readahead-max-bytes",
+                "0",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(cli.dfs_readahead_max_bytes, 0);
+    }
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--dfs-readahead-max-bytes", "33554433"])
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn p2_r5_flight_limit_cli_is_exposed() {
+    assert!(
+        Cli::try_parse_from(["afs-node", "--dfs-fetch-max-inflight-objects", "8"]).is_ok(),
+        "the bounded native fill-flight limit must be accepted by the public CLI"
+    );
+}
+
+#[test]
+fn p2_r5_flight_limit_is_bounded_and_file_cli_defaults_agree() {
+    assert_eq!(
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node"]))
+            .unwrap()
+            .dfs_fetch_max_inflight_objects,
+        8
+    );
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("node.toml");
+    for limit in [1, 4, 8] {
+        std::fs::write(&path, format!("dfs_fetch_max_inflight_objects={limit}\n")).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(file.dfs_fetch_max_inflight_objects, limit);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-fetch-max-inflight-objects",
+                "2",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(cli.dfs_fetch_max_inflight_objects, 2);
+    }
+    for limit in [0, 9] {
+        std::fs::write(&path, format!("dfs_fetch_max_inflight_objects={limit}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("1..=8"));
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from([
+                    "afs-node",
+                    "--dfs-fetch-max-inflight-objects",
+                    &limit.to_string(),
+                ]),
+            )
+            .is_err()
+        );
+        let overridden = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-fetch-max-inflight-objects",
+                "2",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(overridden.dfs_fetch_max_inflight_objects, 2);
+    }
+}
+
+#[test]
+fn p2_w3_catalog_queue_bounds_and_cli_precedence() {
+    assert_eq!(
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node"]))
+            .unwrap()
+            .dfs_catalog_commit_queue,
+        256
+    );
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("node.toml");
+    for limit in [1, 16, 256] {
+        std::fs::write(&path, format!("dfs_catalog_commit_queue={limit}\n")).unwrap();
+        let config = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(config.dfs_catalog_commit_queue, limit);
+        let config = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-catalog-commit-queue",
+                "2",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(config.dfs_catalog_commit_queue, 2);
+    }
+    for limit in [0, 257] {
+        std::fs::write(&path, format!("dfs_catalog_commit_queue={limit}\n")).unwrap();
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()])
+            )
+            .is_err()
+        );
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from(["afs-node", "--dfs-catalog-commit-queue", &limit.to_string()])
+            )
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn p2_w0_sidecar_queue_is_bounded_and_file_cli_defaults_agree() {
+    assert_eq!(
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node"]))
+            .unwrap()
+            .dfs_sidecar_install_queue,
+        64
+    );
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("node.toml");
+    for limit in [1, 32, 64] {
+        std::fs::write(&path, format!("dfs_sidecar_install_queue={limit}\n")).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(file.dfs_sidecar_install_queue, limit);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-sidecar-install-queue",
+                "2",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(cli.dfs_sidecar_install_queue, 2);
+    }
+    for limit in [0, 65] {
+        std::fs::write(&path, format!("dfs_sidecar_install_queue={limit}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("1..=64"));
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from([
+                    "afs-node",
+                    "--dfs-sidecar-install-queue",
+                    &limit.to_string()
+                ])
+            )
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn p2_c1a_outboard_wait_defaults_and_file_cli_boundaries() {
+    let defaults = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(defaults.dfs_outboard_work_wait_ms, 2);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    for wait in [0, 2, 50] {
+        std::fs::write(&path, format!("dfs_outboard_work_wait_ms={wait}\n")).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(file.dfs_outboard_work_wait_ms, wait);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-outboard-work-wait-ms",
+                "1",
+            ]),
+        )
+        .unwrap();
+        assert_eq!(cli.dfs_outboard_work_wait_ms, 1);
+    }
+    std::fs::write(&path, "dfs_outboard_work_wait_ms=51\n").unwrap();
+    let error = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap_err();
+    assert!(error.to_string().contains("0..=50"));
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--dfs-outboard-work-wait-ms", "51",])
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn node_rejects_explicit_meta_placement_switch() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    for enabled in ["false", "true"] {
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--ownerfs-mkdir-load-balance", enabled]),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("only valid for afs-meta"));
+        std::fs::write(&path, format!("ownerfs_mkdir_load_balance = {enabled}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("only valid for afs-meta"));
+    }
+}
+
+#[test]
+fn ownerfs_mkdir_load_balance_is_opt_in() {
+    let default = Config::resolve(Role::Meta, Cli::parse_from(["afs-meta"])).unwrap();
+    let default = serde_json::to_value(default).unwrap();
+    assert_eq!(
+        default.get("ownerfs_mkdir_load_balance"),
+        Some(&serde_json::Value::Bool(false))
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("meta.toml");
+    for enabled in [false, true] {
+        std::fs::write(&path, format!("ownerfs_mkdir_load_balance = {enabled}\n")).unwrap();
+        let configured = Config::resolve(
+            Role::Meta,
+            Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(configured).unwrap()["ownerfs_mkdir_load_balance"],
+            enabled
+        );
+        let override_value = if enabled { "false" } else { "true" };
+        let overridden = Config::resolve(
+            Role::Meta,
+            Cli::parse_from([
+                "afs-meta",
+                "--config",
+                path.to_str().unwrap(),
+                "--ownerfs-mkdir-load-balance",
+                override_value,
+            ]),
+        )
+        .unwrap();
+        assert_eq!(overridden.ownerfs_mkdir_load_balance, !enabled);
+    }
+}
+
+#[cfg(feature = "ownerfs")]
+#[test]
+fn ownerfs_adopt_on_startup_is_opt_in_and_node_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    let resolve = |role, text: &str| {
+        std::fs::write(&path, text).unwrap();
+        Config::resolve(
+            role,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+    };
+    let ownerfs = "fs='ownerfs'\nownerfs_mount='/mnt/ownerfs'\n";
+
+    let default = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert!(!default.ownerfs_adopt_on_startup, "default must be off");
+    assert!(
+        !resolve(Role::Node, ownerfs)
+            .unwrap()
+            .ownerfs_adopt_on_startup
+    );
+    assert!(
+        resolve(
+            Role::Node,
+            &format!("{ownerfs}ownerfs_adopt_on_startup=true\n")
+        )
+        .unwrap()
+        .ownerfs_adopt_on_startup
+    );
+
+    let error = resolve(Role::Node, "fs='dfs'\nownerfs_adopt_on_startup=true\n").unwrap_err();
+    assert!(error.to_string().contains("requires Node with fs=ownerfs"));
+    let error = resolve(
+        Role::Meta,
+        &format!("{ownerfs}ownerfs_adopt_on_startup=true\n"),
+    )
+    .unwrap_err();
+    assert!(error.to_string().contains("requires Node with fs=ownerfs"));
+}
+
+/// The storage root used to be hardcoded to `<data_dir>/ownerfs`, which made it
+/// impossible to point adoption at an existing data parent.
+#[test]
+fn ownerfs_data_dir_defaults_to_the_private_root_and_follows_data_dir() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("ownerfs-data-dir.toml");
+    let resolve = |role, text: &str| {
+        std::fs::write(&path, text).unwrap();
+        Config::resolve(
+            role,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+    };
+
+    let default = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(
+        default.ownerfs_data_dir,
+        default.data_dir.join("ownerfs"),
+        "default storage root must stay under data_dir"
+    );
+
+    let derived = resolve(Role::Node, "fs='ownerfs'\ndata_dir='/srv/afs/data'\n").unwrap();
+    assert_eq!(
+        derived.ownerfs_data_dir,
+        std::path::PathBuf::from("/srv/afs/data/ownerfs")
+    );
+
+    let adopted = resolve(
+        Role::Node,
+        "fs='ownerfs'\ndata_dir='/srv/afs/data'\nownerfs_data_dir='/home/agentos/.users'\n",
+    )
+    .unwrap();
+    assert_eq!(
+        adopted.ownerfs_data_dir,
+        std::path::PathBuf::from("/home/agentos/.users")
+    );
+
+    let error = resolve(Role::Node, "ownerfs_data_dir='relative/root'\n").unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("ownerfs_data_dir must be absolute")
+    );
+    let error = resolve(Role::Node, "fs='dfs'\nownerfs_data_dir='/srv/ownerfs'\n").unwrap_err();
+    assert!(error.to_string().contains("ownerfs_data_dir requires Node"));
+    let error = resolve(Role::Meta, "ownerfs_data_dir='/srv/ownerfs'\n").unwrap_err();
+    assert!(error.to_string().contains("ownerfs_data_dir requires Node"));
+}
+
+#[cfg(all(feature = "ownerfs", feature = "dfs"))]
+#[test]
+fn hixl_defaults_off_with_roce_transport_without_changing_existing_data_mode() {
+    let cfg = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(cfg.data_mode, DataMode::Grpc);
+    let printed = serde_json::to_value(&cfg).unwrap();
+    assert_eq!(printed["hixl"]["transport"], "roce");
+    assert_eq!(printed["hixl"]["buffer_pool_count"], 4);
+    assert_eq!(printed["hixl"]["buffer_pool_size_mib"], 8);
+    assert_eq!(printed["hixl"]["session_idle_ms"], 20000);
+    assert!(printed["hixl"].get("device_listen_port").is_some());
+    assert!(printed["hixl"]["device_listen_port"].is_null());
+    let options = cfg.hixl.runtime_options_per_device().remove(0);
+    assert_eq!(options.transport, afs_transport::hixl::ReadTransport::Roce);
+    assert_eq!(options.device_listen_port, None);
+    assert_eq!(options.buffer_pool_count, 4);
+    assert_eq!(options.buffer_pool_size_mib, 8);
+}
+
+#[test]
+fn disabled_hixl_table_is_accepted_without_native_dependencies() {
+    let cfg = resolve_hixl_table(
+        "data_mode='grpc'",
+        "window_bytes=4194304\nreceive_slots=2\nexport_slots=2",
+    )
+    .unwrap();
+    assert_eq!(cfg.data_mode, DataMode::Grpc);
+    let printed = serde_json::to_value(&cfg).unwrap();
+    assert_eq!(printed["hixl"]["receive_slots"], 2);
+}
+
+fn resolve_hixl_table(prefix: &str, table: &str) -> afs_error::Result<Config> {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    std::fs::write(&path, format!("{prefix}\n[hixl]\n{table}\n")).unwrap();
+    Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+}
+
+#[test]
+fn hixl_toml_accepts_device_listen_port_independent_of_engine_id() {
+    let cfg = resolve_hixl_table(
+        "",
+        "engine_id='192.0.2.10:7920'
+device_listen_port=27666",
+    )
+    .unwrap();
+    let printed = serde_json::to_value(&cfg).unwrap();
+    assert_eq!(printed["hixl"]["engine_id"], "192.0.2.10:7920");
+    assert_eq!(printed["hixl"]["device_listen_port"], 27666);
+    assert_eq!(
+        cfg.hixl.runtime_options_per_device()[0].device_listen_port,
+        Some(27666)
+    );
+
+    let cfg = resolve_hixl_table("", "device_listen_port=65535").unwrap();
+    assert_eq!(cfg.hixl.device_listen_port, Some(65535));
+    assert_eq!(
+        cfg.hixl.runtime_options_per_device()[0].device_listen_port,
+        Some(65535)
+    );
+}
+
+#[test]
+fn hixl_link_and_buffer_pool_are_independent() {
+    for (table, link, pool) in [
+        ("", "roce", false),
+        ("transport='roce'\nbuffer_pool=true", "roce", true),
+        (HCCS_BUFFER_POOL, "hccs", true),
+    ] {
+        let cfg = resolve_hixl_table("", table).unwrap();
+        let options = cfg.hixl.runtime_options_per_device().remove(0);
+        assert_eq!(options.transport.to_string(), link);
+        assert_eq!(options.buffer_pool, pool);
+    }
+    assert!(
+        resolve_hixl_table("", "transport='hccs'\nbuffer_pool=false")
+            .unwrap_err()
+            .message()
+            .contains("buffer_pool")
+    );
+}
+
+const HCCS_BUFFER_POOL: &str = "transport='hccs'\nbuffer_pool=true";
+
+#[test]
+fn hixl_accepts_hccs_buffer_pool_bounds_and_maps_them_to_runtime_options() {
+    for (count, size_mib) in [(1, 1), (64, 1), (1, 64), (32, 8), (4, 8), (7, 9)] {
+        let cfg = resolve_hixl_table(
+            "",
+            &format!(
+                "{HCCS_BUFFER_POOL}\nbuffer_pool_count={count}\nbuffer_pool_size_mib={size_mib}"
+            ),
+        )
+        .unwrap_or_else(|error| panic!("HCCS pool count={count}, size={size_mib} MiB: {error}"));
+        let printed = serde_json::to_value(&cfg).unwrap();
+        assert_eq!(printed["hixl"]["transport"], "hccs");
+        assert_eq!(printed["hixl"]["buffer_pool_count"], count);
+        assert_eq!(printed["hixl"]["buffer_pool_size_mib"], size_mib);
+        let options = cfg.hixl.runtime_options_per_device().remove(0);
+        assert_eq!(options.transport, afs_transport::hixl::ReadTransport::Hccs);
+        assert_eq!(options.buffer_pool_count, count);
+        assert_eq!(options.buffer_pool_size_mib, size_mib);
+    }
+}
+
+#[test]
+fn hixl_rejects_typed_values_outside_their_bounds_at_the_config_boundary() {
+    let invalid_values = [
+        // Ports are typed u16 values; zero reaches device port validation.
+        "device_listen_port=0",
+        "device_listen_port=-1",
+        "device_listen_port=65536",
+        "transport='hccs_buffer_pool'",
+    ];
+    let invalid_pool_options = [
+        "buffer_pool_count=0",
+        "buffer_pool_count=65",
+        "buffer_pool_size_mib=0",
+        "buffer_pool_size_mib=65",
+        // The pool budget is capped at 512 MiB with checked arithmetic.
+        "buffer_pool_count=33\nbuffer_pool_size_mib=8",
+        "buffer_pool_count=32\nbuffer_pool_size_mib=9",
+        "buffer_pool_count=9223372036854775807\nbuffer_pool_size_mib=64",
+    ];
+    let tables = invalid_values.into_iter().map(str::to_owned).chain(
+        invalid_pool_options
+            .into_iter()
+            .map(|options| format!("{HCCS_BUFFER_POOL}\n{options}")),
+    );
+    for table in tables {
+        let error = resolve_hixl_table("", &table)
+            .err()
+            .unwrap_or_else(|| panic!("invalid HIXL config was accepted: {table}"));
+        assert!(
+            !error.to_string().contains("unknown field"),
+            "a typed field must reach validation: {table}: {error}"
+        );
+    }
+}
+
+#[test]
+fn hixl_rejects_unbounded_pools_and_unknown_options() {
+    for table in [
+        "window_bytes=0",
+        "window_bytes=4194305",
+        "receive_slots=0",
+        "export_slots=129",
+        "device_id=-1",
+        "window_byets=1024",
+        // Renamed to ownerfs_read_group_*; no alias is kept.
+        "ownerfs_window_bytes=16777216",
+        "ownerfs_max_inflight=1",
+        "ownerfs_host_budget_bytes=268435456",
+    ] {
+        assert!(resolve_hixl_table("", table).is_err(), "{table}");
+    }
+}
+
+#[cfg(all(feature = "ownerfs", feature = "dfs"))]
+#[test]
+fn auto_hixl_requires_node_identity_and_concrete_endpoint() {
+    let table = "engine_id='127.0.0.1:7920'";
+    assert!(
+        resolve_hixl_table("fs='ownerfs'\ndata_mode='auto'", table)
+            .unwrap_err()
+            .message()
+            .contains("mTLS")
+    );
+    for address in ["0.0.0.0:7920", "127.0.0.1:0", "224.0.0.1:7920", "node:7920"] {
+        assert!(
+            resolve_hixl_table(
+                "fs='ownerfs'\ndata_mode='auto'",
+                &format!("engine_id='{address}'")
+            )
+            .is_err()
+        );
+    }
+}
+
+#[cfg(all(feature = "ownerfs", feature = "dfs"))]
+#[test]
+fn explicit_hixl_requires_ownerfs_without_dfs_and_the_native_feature() {
+    let identity = "tls_encryption_enabled=true\ntls_ca_certificate='/tmp/ca.pem'\ntls_identity_certificate='/tmp/node.pem'\ntls_identity_private_key='/tmp/node.key'\ntls_server_name='node'\n[trusted_node_certs]\npeer='/tmp/peer.pem'";
+    let engine = "engine_id='127.0.0.1:7920'\ntrusted_peers=['peer']";
+    let auto =
+        resolve_hixl_table(&format!("fs='all'\ndata_mode='auto'\n{identity}"), engine).unwrap();
+    assert_eq!(auto.data_mode, DataMode::Auto);
+    let mixed =
+        resolve_hixl_table(&format!("fs='all'\ndata_mode='hixl'\n{identity}"), engine).unwrap_err();
+    assert!(mixed.message().contains("unsupported for DFS"));
+    let explicit = resolve_hixl_table(
+        &format!("fs='ownerfs'\ndata_mode='hixl'\n{identity}"),
+        engine,
+    );
+    if cfg!(feature = "hixl") {
+        assert_eq!(explicit.unwrap().data_mode, DataMode::Hixl);
+    } else {
+        assert!(explicit.unwrap_err().message().contains("not compiled"));
+    }
+}
+
+#[cfg(feature = "ownerfs")]
+#[test]
+fn enabled_hixl_requires_a_tls_bound_subset_of_trusted_nodes() {
+    let prefix = "fs='ownerfs'
+data_mode='auto'
+tls_encryption_enabled=true
+tls_ca_certificate='/tmp/ca.pem'
+tls_identity_certificate='/tmp/node.pem'
+tls_identity_private_key='/tmp/node.key'
+tls_server_name='node'
+[trusted_node_certs]
+peer='/tmp/peer.pem'";
+    for peers in ["[]", "['other']", "['']"] {
+        let table = format!(
+            "engine_id='127.0.0.1:7920'
+trusted_peers={peers}"
+        );
+        let error = resolve_hixl_table(prefix, &table).unwrap_err();
+        assert!(error.message().contains("hixl.trusted_peers"));
+    }
+    let cfg = resolve_hixl_table(
+        prefix,
+        "engine_id='127.0.0.1:7920'
+trusted_peers=['peer']",
+    )
+    .unwrap();
+    assert_eq!(cfg.hixl.trusted_peers, ["peer"]);
+    assert!(!cfg.hixl.ownerfs_buffered_writes);
+    assert!(!cfg.hixl.ownerfs_snapshot_reads);
+}
+
+#[test]
+fn shipped_examples_resolve_with_mutual_tls_and_node_identity_binding() {
+    let examples =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../build/config/examples/afs");
+    let meta_path = examples.join("meta.toml");
+    let node_path = examples.join("node.toml");
+    let meta = Config::resolve(
+        Role::Meta,
+        Cli::parse_from(["afs-meta", "--config", meta_path.to_str().unwrap()]),
+    )
+    .unwrap();
+    let node = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", node_path.to_str().unwrap()]),
+    )
+    .unwrap();
+
+    assert!(meta.ownerfs && meta.dfs);
+    assert!(node.ownerfs && node.dfs);
+    assert_eq!(meta.trusted_node_certs.len(), 1);
+    assert_eq!(node.trusted_node_certs.len(), 1);
+    assert!(
+        node.meta_endpoint
+            .as_deref()
+            .unwrap()
+            .starts_with("https://")
+    );
+    assert!(
+        node.non_product_options().is_empty(),
+        "the shipped examples must not start with test-only or diagnostic options"
+    );
+    assert!(meta.non_product_options().is_empty());
+    let printed = serde_json::to_value(&node).unwrap();
+    assert_eq!(printed["hixl"]["transport"], "roce");
+    for tls in [meta.tls_config(), node.tls_config()] {
+        assert!(matches!(
+            tls,
+            afs_transport::TlsConfig::MutualTls {
+                encryption_enabled: false,
+                ..
+            }
+        ));
+    }
+}
+
+#[test]
+fn file_values_are_overridden_only_by_explicit_cli() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    std::fs::write(&path, "id='file-node'\ngrpc_listen='127.0.0.1:9901'\n").unwrap();
+    let cli = Cli::parse_from([
+        "afs-node",
+        "--config",
+        path.to_str().unwrap(),
+        "--id",
+        "cli-node",
+    ]);
+    let cfg = Config::resolve(Role::Node, cli).unwrap();
+    assert_eq!(cfg.id, "cli-node");
+    assert_eq!(cfg.grpc_listen.to_string(), "127.0.0.1:9901");
+}
+#[test]
+fn unknown_field_is_rejected() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("bad.toml");
+    std::fs::write(&path, "fs_mdoe='all'").unwrap();
+    let cli = Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]);
+    assert!(
+        Config::resolve(Role::Node, cli)
+            .unwrap_err()
+            .to_string()
+            .contains("unknown field")
+    );
+}
+#[test]
+fn invalid_limits_and_uncompiled_mode_fail() {
+    let cli = Cli::parse_from(["afs-node", "--timeout-ms", "0"]);
+    assert!(Config::resolve(Role::Node, cli).is_err());
+    #[cfg(not(feature = "ownerfs"))]
+    {
+        let cli = Cli::parse_from(["afs-node", "--fs", "ownerfs"]);
+        assert!(Config::resolve(Role::Node, cli).is_err());
+    }
+    #[cfg(not(feature = "dfs"))]
+    {
+        let cli = Cli::parse_from(["afs-node", "--fs", "dfs"]);
+        assert!(Config::resolve(Role::Node, cli).is_err());
+    }
+}
+
+#[test]
+fn p3_settings_default_is_local_file_without_retired_endpoints() {
+    let cfg = Config::resolve(Role::Meta, Cli::parse_from(["afs-meta"])).unwrap();
+    assert_eq!(cfg.meta_store, MetaStoreBackend::LocalFile);
+    let output = serde_json::to_value(&cfg).unwrap();
+    assert!(output.get("etcd_endpoint").is_none());
+    assert!(output.get("redis_endpoint").is_none());
+    assert_eq!(output["meta_redis_url"], serde_json::Value::Null);
+    assert_eq!(output["meta_etcd_endpoints"], serde_json::json!([]));
+    assert_eq!(output["meta_store_prefix"], "afs/meta");
+    assert_eq!(output["meta_etcd_max_request_bytes"], 1536 * 1024);
+}
+
+/// R16: the Redis and etcd Meta logs are the `meta-redis` / `meta-etcd`
+/// features. A Meta built without one refuses that `meta_store` when the
+/// configuration resolves, with a message naming the feature, instead of
+/// starting and failing on first use.
+#[cfg(not(all(feature = "meta-redis", feature = "meta-etcd")))]
+#[test]
+fn r16_meta_store_without_its_backend_feature_is_refused() {
+    let cases: Vec<(&str, &[&str], &str)> = vec![
+        #[cfg(not(feature = "meta-redis"))]
+        (
+            "redis",
+            &["--meta-redis-url", "redis://10.0.0.1:6379/0"],
+            "meta-redis",
+        ),
+        #[cfg(not(feature = "meta-etcd"))]
+        (
+            "etcd",
+            &["--meta-etcd-endpoints", "http://10.0.0.1:2379"],
+            "meta-etcd",
+        ),
+    ];
+    for (store, endpoint, feature) in cases {
+        let cli = Cli::parse_from(
+            ["afs-meta", "--meta-store", store]
+                .into_iter()
+                .chain(endpoint.iter().copied()),
+        );
+        let error = Config::resolve(Role::Meta, cli).unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{store}");
+        assert!(error.message().contains(feature), "{store}: {error}");
+    }
+}
+
+/// R16: `redis` and `etcd` are Meta log backends, each requiring its own
+/// endpoint and rejecting the other's; the retired `etcd_endpoint` /
+/// `redis_endpoint` keys stay rejected; Nodes reject every Meta store key;
+/// printed configuration hides URL credentials.
+#[cfg(all(feature = "meta-redis", feature = "meta-etcd"))]
+#[test]
+fn r16_redis_and_etcd_backends_need_their_own_endpoint() {
+    let redis = Config::resolve(
+        Role::Meta,
+        Cli::parse_from([
+            "afs-meta",
+            "--meta-store",
+            "redis",
+            "--meta-redis-url",
+            "redis://:secret@10.0.0.1:6379/0",
+            "--meta-store-prefix",
+            "afs/cluster-a",
+        ]),
+    )
+    .unwrap();
+    assert_eq!(redis.meta_store, MetaStoreBackend::Redis);
+    let printed = serde_json::to_value(&redis).unwrap();
+    assert_eq!(printed["meta_redis_url"], "redis://***@10.0.0.1:6379/0");
+    assert!(!printed.to_string().contains("secret"));
+    let etcd = Config::resolve(
+        Role::Meta,
+        Cli::parse_from([
+            "afs-meta",
+            "--meta-store",
+            "etcd",
+            "--meta-etcd-endpoints",
+            "http://10.0.0.1:2379,http://10.0.0.2:2379",
+            "--meta-etcd-max-request-bytes",
+            "10485760",
+        ]),
+    )
+    .unwrap();
+    assert_eq!(etcd.meta_store, MetaStoreBackend::Etcd);
+    assert_eq!(etcd.meta_etcd_endpoints.len(), 2);
+    assert_eq!(etcd.meta_etcd_max_request_bytes, 10 * 1024 * 1024);
+    // etcd's quota holds the log: its default WAL bound is half the local one.
+    assert_eq!(etcd.meta_wal_max_bytes, 512 * 1024 * 1024);
+    assert_eq!(redis.meta_wal_max_bytes, 1024 * 1024 * 1024);
+    for args in [
+        &["--meta-store", "redis"][..],
+        &["--meta-store", "etcd"],
+        &[
+            "--meta-store",
+            "redis",
+            "--meta-etcd-endpoints",
+            "http://e:2379",
+        ],
+        &[
+            "--meta-store",
+            "etcd",
+            "--meta-redis-url",
+            "redis://r:6379/0",
+        ],
+        &["--meta-redis-url", "redis://r:6379/0"],
+        &["--meta-etcd-endpoints", "http://e:2379"],
+        &[
+            "--meta-store",
+            "etcd",
+            "--meta-etcd-endpoints",
+            "http://e:2379",
+            "--meta-etcd-max-request-bytes",
+            "1024",
+        ],
+        &[
+            "--meta-store",
+            "redis",
+            "--meta-redis-url",
+            "redis://r:6379/0",
+            "--meta-store-prefix",
+            "bad/",
+        ],
+        &[
+            "--meta-store",
+            "redis",
+            "--meta-redis-url",
+            "redis://r:6379/0",
+            "--meta-store-prefix",
+            "a*b",
+        ],
+    ] {
+        let cli = Cli::parse_from(std::iter::once("afs-meta").chain(args.iter().copied()));
+        let error = Config::resolve(Role::Meta, cli).unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{args:?}");
+    }
+    for (flag, value) in [
+        ("--etcd-endpoint", "http://127.0.0.1:2379"),
+        ("--redis-endpoint", "redis://127.0.0.1:6379/0"),
+    ] {
+        assert!(
+            Cli::try_parse_from(["afs-meta", flag, value]).is_err(),
+            "retired CLI option accepted: {flag}={value}"
+        );
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store.toml");
+    for (text, accepted) in [
+        (
+            "meta_store='redis'\nmeta_redis_url='redis://127.0.0.1:6379/0'",
+            true,
+        ),
+        (
+            "meta_store='etcd'\nmeta_etcd_endpoints=['http://127.0.0.1:2379']",
+            true,
+        ),
+        ("meta_store='etcd'", false),
+        ("meta_store='redis'", false),
+        ("etcd_endpoint='http://127.0.0.1:2379'", false),
+        ("redis_endpoint='redis://127.0.0.1:6379/0'", false),
+    ] {
+        std::fs::write(&path, text).unwrap();
+        let result = Config::resolve(
+            Role::Meta,
+            Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+        );
+        assert_eq!(result.is_ok(), accepted, "{text}: {result:?}");
+    }
+    for args in [
+        &["--meta-redis-url", "redis://r:6379/0"][..],
+        &["--meta-etcd-endpoints", "http://e:2379"],
+        &["--meta-store-prefix", "p"],
+    ] {
+        let cli = Cli::parse_from(std::iter::once("afs-node").chain(args.iter().copied()));
+        assert!(Config::resolve(Role::Node, cli).is_err(), "{args:?}");
+    }
+}
+#[test]
+fn p3_settings_finite_policy_defaults_match_the_approved_plan() {
+    let cfg = Config::resolve(Role::Meta, Cli::parse_from(["afs-meta"])).unwrap();
+    let output = serde_json::to_value(cfg).unwrap();
+    for (key, value) in [
+        ("meta_checkpoint_wal_bytes", 128 * 1024 * 1024_u64),
+        ("meta_checkpoint_wal_records", 1_000_000),
+        ("meta_checkpoint_interval_ms", 60_000),
+        ("meta_wal_segment_bytes", 64 * 1024 * 1024),
+        ("meta_request_retention_ms", 86_400_000),
+        ("meta_request_outcomes_max", 1_000_000),
+        ("meta_request_bytes_max", 256 * 1024 * 1024),
+        ("meta_watch_events_max", 1_000_000),
+        ("meta_watch_bytes_max", 64 * 1024 * 1024),
+        ("meta_watch_retention_ms", 3_600_000),
+    ] {
+        assert_eq!(
+            output[key],
+            serde_json::json!(value),
+            "missing or wrong default: {key}"
+        );
+    }
+}
+#[test]
+fn p3_settings_finite_policy_toml_cli_precedence_and_zero_rejection() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("policy.toml");
+    let fields = [
+        ("meta_checkpoint_wal_bytes", 1_048_576_u64),
+        ("meta_checkpoint_wal_records", 128),
+        ("meta_checkpoint_interval_ms", 1000),
+        ("meta_wal_segment_bytes", 1_048_576),
+        ("meta_request_retention_ms", 5000),
+        ("meta_request_outcomes_max", 128),
+        ("meta_request_bytes_max", 1_048_576),
+        ("meta_watch_events_max", 128),
+        ("meta_watch_bytes_max", 1_048_576),
+        ("meta_watch_retention_ms", 5000),
+    ];
+    for (key, value) in fields {
+        std::fs::write(&path, format!("{key}={value}\n")).unwrap();
+        let cfg = Config::resolve(
+            Role::Meta,
+            Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(cfg).unwrap()[key],
+            serde_json::json!(value)
+        );
+        let flag = format!("--{}", key.replace('_', "-"));
+        let alternate = (value * 2).to_string();
+        let cfg = Config::resolve(
+            Role::Meta,
+            Cli::try_parse_from([
+                "afs-meta",
+                "--config",
+                path.to_str().unwrap(),
+                &flag,
+                &alternate,
+            ])
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(cfg).unwrap()[key],
+            serde_json::json!(value * 2)
+        );
+        std::fs::write(&path, format!("{key}=0\n")).unwrap();
+        assert!(
+            Config::resolve(
+                Role::Meta,
+                Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()])
+            )
+            .is_err(),
+            "zero policy accepted: {key}"
+        );
+    }
+}
+#[test]
+fn meta_store_defaults_to_local_file_and_cli_overrides_toml() {
+    let default = Config::resolve(Role::Meta, Cli::parse_from(["afs-meta"])).unwrap();
+    assert_eq!(default.meta_store, MetaStoreBackend::LocalFile);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("meta.toml");
+    std::fs::write(&path, "meta_store = 'memory'\n").unwrap();
+    let file = Config::resolve(
+        Role::Meta,
+        Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert_eq!(file.meta_store, MetaStoreBackend::InMemory);
+    let cli = Config::resolve(
+        Role::Meta,
+        Cli::parse_from([
+            "afs-meta",
+            "--config",
+            path.to_str().unwrap(),
+            "--meta-store",
+            "local-file",
+        ]),
+    )
+    .unwrap();
+    assert_eq!(cli.meta_store, MetaStoreBackend::LocalFile);
+}
+
+#[test]
+fn p3_log_limits_defaults_cli_override_and_invalid_bounds() {
+    fn limits(cfg: &Config) -> (usize, usize, u64) {
+        (
+            cfg.meta_record_max_bytes,
+            cfg.meta_batch_max_bytes,
+            cfg.meta_wal_max_bytes,
+        )
+    }
+    let defaults = afs::meta::store::local_log::LocalLogOptions::default();
+    assert_eq!(
+        limits(&Config::resolve(Role::Meta, Cli::parse_from(["afs-meta"])).unwrap()),
+        (
+            defaults.record_max_bytes,
+            defaults.batch_max_bytes,
+            defaults.wal_max_bytes
+        )
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("meta.toml");
+    std::fs::write(&path, "meta_store='local-file'\nmeta_record_max_bytes=1024\nmeta_batch_max_bytes=2048\nmeta_wal_max_bytes=16384\nmeta_wal_segment_bytes=8192\n").unwrap();
+    let file = Config::resolve(
+        Role::Meta,
+        Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert_eq!(limits(&file), (1024, 2048, 16384));
+    let cli = Config::resolve(
+        Role::Meta,
+        Cli::parse_from([
+            "afs-meta",
+            "--config",
+            path.to_str().unwrap(),
+            "--meta-record-max-bytes",
+            "4096",
+            "--meta-batch-max-bytes",
+            "8192",
+            "--meta-wal-max-bytes",
+            "32768",
+        ]),
+    )
+    .unwrap();
+    assert_eq!(limits(&cli), (4096, 8192, 32768));
+    for (record, batch, wal) in [
+        (0u64, 2048u64, 16384u64),
+        (255, 2048, 16384),
+        (2048, 1024, 16384),
+        (1024, 2048, 4096),
+        (1024, 2048, 6143),
+        (4294967296, 4294967296, 8589934592),
+    ] {
+        std::fs::write(&path, format!("meta_record_max_bytes={record}\nmeta_batch_max_bytes={batch}\nmeta_wal_max_bytes={wal}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Meta,
+            Cli::parse_from(["afs-meta", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    }
+}
+
+#[test]
+fn p3_settings_reject_segment_above_wal_and_excessive_timer() {
+    for args in [
+        vec!["afs-meta", "--meta-wal-segment-bytes", "1073741825"],
+        vec![
+            "afs-meta",
+            "--meta-checkpoint-interval-ms",
+            "18446744073709551615",
+        ],
+    ] {
+        assert_eq!(
+            Config::resolve(Role::Meta, Cli::parse_from(args))
+                .unwrap_err()
+                .code(),
+            afs_error::CONFIG_INVALID
+        );
+    }
+}
+
+#[test]
+fn volatile_meta_policy_defaults_to_false_and_cli_overrides_toml() {
+    let default = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert!(!default.allow_volatile_meta);
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    std::fs::write(&path, "allow_volatile_meta = true\n").unwrap();
+    let file = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert!(file.allow_volatile_meta);
+
+    let cli = Config::resolve(
+        Role::Node,
+        Cli::parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--allow-volatile-meta",
+            "false",
+        ]),
+    )
+    .unwrap();
+    assert!(!cli.allow_volatile_meta);
+}
+
+#[test]
+fn removed_native_workspace_keys_are_rejected() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    for text in [
+        "experimental_native_workspace=false\n",
+        "[native_workspace]\ncontrol_dir='/tmp/native-control'\n",
+    ] {
+        std::fs::write(&path, text).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("unknown field"), "{error}");
+    }
+    assert!(Cli::try_parse_from(["afs-node", "--experimental-native-workspace", "false"]).is_err());
+}
+
+#[cfg(feature = "ownerfs")]
+#[test]
+fn ownerfs_workspace_bind_is_default_off_and_refuses_incomplete_or_wrong_backend() {
+    let cfg = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert!(!cfg.experimental_ownerfs_workspace_bind);
+    assert!(cfg.ownerfs_workspace_bind.is_none());
+
+    // Non-Node role should still be rejected.
+    assert!(
+        Config::resolve(
+            Role::Meta,
+            Cli::parse_from([
+                "afs-meta",
+                "--fs",
+                "ownerfs",
+                "--ownerfs-mount",
+                "/tmp/owner",
+                "--experimental-ownerfs-workspace-bind",
+                "true",
+                "--ownerfs-workspace-egress-root",
+                "/tmp/egress",
+            ])
+        )
+        .is_err()
+    );
+
+    // Node role without [ownerfs_workspace_bind] should now succeed — the section
+    // is optional; bindmount is triggered dynamically by mkdir. The egress root
+    // is required.
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--fs",
+                "ownerfs",
+                "--ownerfs-mount",
+                "/tmp/owner",
+                "--experimental-ownerfs-workspace-bind",
+                "true",
+                "--ownerfs-workspace-egress-root",
+                "/tmp/egress",
+            ])
+        )
+        .is_ok()
+    );
+
+    // Node role with bind enabled but no egress root must fail.
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from([
+                "afs-node",
+                "--fs",
+                "ownerfs",
+                "--ownerfs-mount",
+                "/tmp/owner",
+                "--experimental-ownerfs-workspace-bind",
+                "true",
+            ])
+        )
+        .is_err()
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    std::fs::write(
+        &path,
+        "fs='dfs'\nownerfs_mount='/tmp/owner'\nexperimental_ownerfs_workspace_bind=true\n[ownerfs_workspace_bind]\nworkspace='ws'\n",
+    )
+    .unwrap();
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()])
+        )
+        .is_err()
+    );
+}
+
+#[cfg(feature = "ownerfs")]
+#[test]
+fn ownerfs_workspace_bind_validates_workspace_name_and_explicit_off_override() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    let base = "fs='ownerfs'\nownerfs_mount='/tmp/owner'\nownerfs_workspace_egress_root='/tmp/egress'\nexperimental_ownerfs_workspace_bind=true\n[ownerfs_workspace_bind]\nworkspace='ws'\n";
+    std::fs::write(&path, base).unwrap();
+    let cfg = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert!(cfg.experimental_ownerfs_workspace_bind);
+    assert_eq!(
+        cfg.ownerfs_workspace_bind
+            .as_ref()
+            .map(|bind| bind.workspace.as_str()),
+        Some("ws")
+    );
+    assert_eq!(
+        cfg.ownerfs_workspace_egress_root.as_deref(),
+        Some(std::path::Path::new("/tmp/egress"))
+    );
+
+    for invalid in ["", ".", "..", "nested/ws", "ws/leaf", "ws\u{0}leaf"] {
+        std::fs::write(
+            &path,
+            format!(
+                "fs='ownerfs'\nownerfs_mount='/tmp/owner'\nownerfs_workspace_egress_root='/tmp/egress'\nexperimental_ownerfs_workspace_bind=true\n[ownerfs_workspace_bind]\nworkspace={invalid:?}\n"
+            ),
+        )
+        .unwrap();
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()])
+            )
+            .is_err(),
+            "workspace {invalid:?} should be rejected"
+        );
+    }
+
+    std::fs::write(&path, base).unwrap();
+    let cfg = Config::resolve(
+        Role::Node,
+        Cli::parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--experimental-ownerfs-workspace-bind",
+            "false",
+        ]),
+    )
+    .unwrap();
+    assert!(!cfg.experimental_ownerfs_workspace_bind);
+    assert!(cfg.ownerfs_workspace_bind.is_some());
+}
+
+#[cfg(feature = "dfs")]
+fn external_config(extra: &str) -> afs_error::Result<Config> {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("s3.toml");
+    std::fs::write(&path, format!("fs='dfs'\n{extra}\n[dfs_external_backend]\nstore_id='test-fs'\ngeneration='generation-1'\nendpoint='http://127.0.0.1:8333'\nbucket='afs-test'\nregion='us-east-1'\nallow_http=true\n")).unwrap();
+    Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+}
+
+#[test]
+#[cfg(feature = "dfs")]
+fn external_backend_is_explicit_and_fixed_single_copy() {
+    let config = external_config("").unwrap();
+    let external = config.dfs_external_backend.as_ref().unwrap();
+    assert_eq!(external.store_id, "test-fs");
+    assert_eq!(config.dfs_desired_copies, 1);
+    for counts in [
+        "dfs_desired_copies=3",
+        "dfs_local_copy='none'",
+        "dfs_desired_copies=2\ndfs_sync_required_copies=2",
+    ] {
+        assert!(external_config(counts).is_err(), "must reject {counts}");
+    }
+    let ordinary =
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node", "--fs", "dfs"])).unwrap();
+    assert!(ordinary.dfs_external_backend.is_none());
+}
+
+#[test]
+#[cfg(feature = "dfs")]
+fn external_backend_validates_identity_transport_and_credentials_without_exposing_secrets() {
+    let mut config = external_config("").unwrap();
+    let external = config.dfs_external_backend.as_mut().unwrap();
+    external.generation = "../escape".into();
+    assert!(external.validate().is_err());
+    external.generation = "generation-1".into();
+    external.allow_http = false;
+    assert!(external.validate().is_err());
+    external.allow_http = true;
+    external.credentials_file = Some("relative.json".into());
+    assert!(external.validate().is_err());
+    assert!(
+        !serde_json::to_string(&config)
+            .unwrap()
+            .contains("secret_access_key")
+    );
+}
+
+#[test]
+#[cfg(feature = "dfs")]
+fn external_backend_cache_is_optional_and_rejects_unbounded_or_relative_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cache.toml");
+    let base = "fs='dfs'\n[dfs_external_backend]\nstore_id='test-fs'\ngeneration='1'\nendpoint='http://127.0.0.1:8333'\nbucket='afs-test'\nregion='us-east-1'\nallow_http=true\n";
+    let cache = "[dfs_external_backend.cache]\ndirectory='/var/tmp/afs-content-cache'\ncapacity_bytes=67108864\npending_bytes=8388608\n";
+    std::fs::write(&path, format!("{base}{cache}")).unwrap();
+    let resolve = || {
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+    };
+    assert!(
+        resolve().is_ok(),
+        "explicit bounded cache ON must be accepted"
+    );
+    for bad in [
+        cache.replace("/var/tmp/afs-content-cache", "relative/cache"),
+        cache.replace("capacity_bytes=67108864", "capacity_bytes=0"),
+        cache.replace("pending_bytes=8388608", "pending_bytes=0"),
+        cache.replace("pending_bytes=8388608", "pending_bytes=134217728"),
+    ] {
+        std::fs::write(&path, format!("{base}{bad}")).unwrap();
+        assert!(
+            resolve().is_err(),
+            "invalid cache budget/path must be rejected"
+        );
+    }
+    std::fs::write(&path, base).unwrap();
+    assert!(
+        resolve().is_ok(),
+        "omitting cache preserves OFF configuration"
+    );
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn peer_disk_cache_is_opt_in_and_requires_an_isolated_bounded_directory() {
+    let default =
+        Config::resolve(Role::Node, Cli::parse_from(["afs-node", "--fs", "dfs"])).unwrap();
+    assert!(default.dfs_peer_cache.is_none());
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+    let base = "fs='dfs'\ndata_dir='/srv/afs/data'\ndfs_mount='/mnt/afs'\n[dfs_peer_cache]\ndirectory='/srv/afs/peer-cache'\ncapacity_bytes=268435456\n";
+    std::fs::write(&path, base).unwrap();
+    let resolve = |role| {
+        Config::resolve(
+            role,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+    };
+    let cfg = resolve(Role::Node).unwrap();
+    let cache = cfg.dfs_peer_cache.unwrap();
+    assert_eq!(cache.capacity_bytes, 256 * 1024 * 1024);
+    assert_eq!(cache.directory, std::path::Path::new("/srv/afs/peer-cache"));
+    assert!(resolve(Role::Meta).is_err());
+    for bad in [
+        base.replace("'/srv/afs/peer-cache'", "'relative'"),
+        base.replace("'/srv/afs/peer-cache'", "'/'"),
+        base.replace("'/srv/afs/peer-cache'", "'/srv/../cache'"),
+        base.replace("'/srv/afs/peer-cache'", "'/srv/afs/data/cache'"),
+        base.replace("'/srv/afs/peer-cache'", "'/srv/afs'"),
+        base.replace("'/srv/afs/peer-cache'", "'/mnt/afs/cache'"),
+        base.replace("capacity_bytes=268435456", "capacity_bytes=0"),
+        base.replace("capacity_bytes=268435456", "capacity_bytes=1099511627777"),
+        base.replace(
+            "capacity_bytes=268435456",
+            "capacity_bytes=268435456\nresident_bytes=4194304",
+        ),
+    ] {
+        std::fs::write(&path, bad).unwrap();
+        assert!(resolve(Role::Node).is_err());
+    }
+}
+
+#[test]
+fn native_write_buffer_idle_baseline_is_not_a_live_quota() {
+    let default = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(
+        serde_json::to_value(default).unwrap()["dfs_write_buffer_idle_bytes"],
+        134_217_728_u64
+    );
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("node.toml");
+    for bytes in [0_u64, 4096, 1_u64 << 40] {
+        std::fs::write(&path, format!("dfs_write_buffer_idle_bytes = {bytes}\n")).unwrap();
+        let config = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(config).unwrap()["dfs_write_buffer_idle_bytes"],
+            bytes
+        );
+    }
+    std::fs::write(&path, "dfs_write_buffer_idle_bytes = 1099511627777\n").unwrap();
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()])
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn read_diagnostics_default_off_and_explicit_cli_overrides_file() {
+    let default = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert!(!default.dfs_read_diagnostics_enabled);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("diagnostic.toml");
+    std::fs::write(&path, "dfs_read_diagnostics_enabled=true\n").unwrap();
+    let from_file = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert!(from_file.dfs_read_diagnostics_enabled);
+    let from_cli = Config::resolve(
+        Role::Node,
+        Cli::parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--dfs-read-diagnostics-enabled",
+            "false",
+        ]),
+    )
+    .unwrap();
+    assert!(!from_cli.dfs_read_diagnostics_enabled);
+}
+
+#[cfg(feature = "ownerfs")]
+#[test]
+fn ownerfs_workspace_bind_requires_isolated_egress_root() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("node.toml");
+
+    // Missing egress root already covered above; now exercise path shape.
+    for (name, egress) in [
+        ("relative", "relative/egress"),
+        ("parent traversal", "/tmp/../owner-egress"),
+        ("under mount", "/tmp/owner/egress"),
+        ("under data dir", "/tmp/afs-x/data/egress"),
+    ] {
+        std::fs::write(
+            &path,
+            format!(
+                "fs='ownerfs'\ndata_dir='/tmp/afs-x/data'\nownerfs_mount='/tmp/owner'\nownerfs_workspace_egress_root={egress:?}\nexperimental_ownerfs_workspace_bind=true\n[ownerfs_workspace_bind]\nworkspace='ws'\n"
+            ),
+        )
+        .unwrap();
+        let resolved = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        );
+        assert!(
+            resolved.is_err(),
+            "egress root {name:?} ({egress:?}) should be rejected"
+        );
+    }
+
+    // An isolated absolute egress root is accepted.
+    std::fs::write(
+        &path,
+        "fs='ownerfs'\ndata_dir='/tmp/afs-x/data'\nownerfs_mount='/tmp/owner'\nownerfs_workspace_egress_root='/srv/egress'\nexperimental_ownerfs_workspace_bind=true\n[ownerfs_workspace_bind]\nworkspace='ws'\n",
+    )
+    .unwrap();
+    let cfg = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert_eq!(
+        cfg.ownerfs_workspace_egress_root.as_deref(),
+        Some(std::path::Path::new("/srv/egress"))
+    );
+}
+
+#[test]
+fn fuse_execution_and_dfs_cache_defaults_are_explicit() {
+    let cfg = Config::resolve(Role::Node, Cli::default()).unwrap();
+    let value = serde_json::to_value(cfg).unwrap();
+    for (key, expected) in [
+        ("fuse_threads", serde_json::json!(4)),
+        ("fuse_clone_fd", serde_json::json!(true)),
+        ("fuse_workers", serde_json::json!(32)),
+        ("fuse_max_readahead_bytes", serde_json::json!(16777216)),
+    ] {
+        assert_eq!(value.get(key), Some(&expected), "missing/wrong {key}");
+    }
+    // Retired switches (S1a-7): keep_cache is always on, TTLs are always 0.
+    for key in [
+        "dfs_fuse_keep_cache",
+        "dfs_fuse_entry_ttl_ms",
+        "dfs_fuse_attr_ttl_ms",
+    ] {
+        assert!(value.get(key).is_none(), "retired {key} still resolved");
+    }
+}
+
+#[test]
+fn retired_dfs_fuse_cache_switches_are_rejected() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    for line in [
+        "dfs_fuse_keep_cache=false",
+        "dfs_fuse_entry_ttl_ms=0",
+        "dfs_fuse_attr_ttl_ms=0",
+    ] {
+        std::fs::write(&path, format!("{line}\n")).unwrap();
+        assert!(
+            Config::resolve(
+                Role::Node,
+                Cli {
+                    config: Some(path.clone()),
+                    ..Cli::default()
+                },
+            )
+            .is_err(),
+            "retired file key accepted: {line}"
+        );
+    }
+    for flag in [
+        "--dfs-fuse-keep-cache",
+        "--dfs-fuse-entry-ttl-ms",
+        "--dfs-fuse-attr-ttl-ms",
+    ] {
+        assert!(
+            Cli::try_parse_from(["afs-node", flag, "0"]).is_err(),
+            "retired flag accepted: {flag}"
+        );
+    }
+}
+
+#[test]
+fn fuse_execution_settings_merge_file_cli_and_validate_boundaries() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(
+        &path,
+        "fuse_threads=1\nfuse_clone_fd=false\nfuse_workers=1\nfuse_max_readahead_bytes=16777216\n",
+    )
+    .unwrap();
+    let cfg = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--fuse-threads",
+            "64",
+            "--fuse-workers",
+            "1024",
+        ])
+        .expect("public FUSE options must be recognized"),
+    )
+    .unwrap();
+    let value = serde_json::to_value(cfg).unwrap();
+    assert_eq!(value["fuse_threads"], 64);
+    assert_eq!(value["fuse_workers"], 1024);
+    assert_eq!(value["fuse_clone_fd"], false);
+    assert_eq!(value["fuse_max_readahead_bytes"], 16777216);
+}
+
+#[test]
+fn fuse_execution_settings_reject_out_of_range_values_before_startup() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    for (key, number) in [
+        ("fuse_threads", 0),
+        ("fuse_threads", 65),
+        ("fuse_workers", 0),
+        ("fuse_workers", 1025),
+        ("fuse_max_readahead_bytes", 16777217),
+    ] {
+        std::fs::write(&path, format!("{key}={number}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+        assert!(
+            error.to_string().contains("FUSE"),
+            "wrong range failure: {error}"
+        );
+    }
+}
+
+#[test]
+fn p2_dfs_version_cache_bytes_default_and_file_configuration() {
+    let defaults =
+        serde_json::to_value(Config::resolve(Role::Node, Cli::default()).unwrap()).unwrap();
+    assert_eq!(defaults["dfs_version_cache_bytes"], 32 * 1024 * 1024);
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(&path, "dfs_version_cache_bytes=4194304\n").unwrap();
+    let config = Config::resolve(
+        Role::Node,
+        Cli {
+            config: Some(path),
+            ..Cli::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::to_value(config).unwrap()["dfs_version_cache_bytes"],
+        4 * 1024 * 1024
+    );
+}
+
+#[test]
+fn p2_dfs_version_cache_bytes_cli_overrides_file() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(&path, "dfs_version_cache_bytes=4194304\n").unwrap();
+    let cli = Cli::try_parse_from([
+        "afs-node",
+        "--config",
+        path.to_str().unwrap(),
+        "--dfs-version-cache-bytes",
+        "8388608",
+    ])
+    .expect("version cache byte retention has a public Node option");
+    let config = Config::resolve(Role::Node, cli).unwrap();
+    assert_eq!(
+        serde_json::to_value(config).unwrap()["dfs_version_cache_bytes"],
+        8 * 1024 * 1024
+    );
+}
+
+#[test]
+fn p2_dfs_version_cache_bytes_configuration_bounds() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    for bytes in [32_u64 * 1024 * 1024, 1024 * 1024 * 1024] {
+        std::fs::write(&path, format!("dfs_version_cache_bytes={bytes}\n")).unwrap();
+        let config = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_value(config).unwrap()["dfs_version_cache_bytes"],
+            bytes
+        );
+    }
+    for bytes in [0_u64, 1024 * 1024 * 1024 + 1, 4 * 1024 * 1024 * 1024] {
+        std::fs::write(&path, format!("dfs_version_cache_bytes={bytes}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+        assert!(error.to_string().contains("version cache"), "{error}");
+    }
+    for bytes in ["0", "1073741825"] {
+        let cli = Cli::try_parse_from(["afs-node", "--dfs-version-cache-bytes", bytes])
+            .expect("byte option accepts an integer before configuration validation");
+        assert_eq!(
+            Config::resolve(Role::Node, cli).unwrap_err().code(),
+            afs_error::CONFIG_INVALID
+        );
+    }
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_rejects_one_byte_before_node_start() {
+    let error = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from(["afs-node", "--dfs-version-cache-bytes", "1"]).unwrap(),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    assert!(error.to_string().contains("version cache"), "{error}");
+    assert!(error.to_string().contains("minimum"), "{error}");
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_rejects_table_larger_than_byte_limit() {
+    let error = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from([
+            "afs-node",
+            "--dfs-version-cache-entries",
+            "65536",
+            "--dfs-version-cache-bytes",
+            "4194304",
+        ])
+        .unwrap(),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    assert!(error.to_string().contains("minimum"), "{error}");
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_checks_file_bytes_with_cli_entry_override() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(
+        &path,
+        "dfs_version_cache_entries=1\ndfs_version_cache_bytes=4194304\n",
+    )
+    .unwrap();
+    let error = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--dfs-version-cache-entries",
+            "65536",
+        ])
+        .unwrap(),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_checks_file_entries_with_cli_byte_override() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(
+        &path,
+        "dfs_version_cache_entries=65536\ndfs_version_cache_bytes=33554432\n",
+    )
+    .unwrap();
+    let error = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--dfs-version-cache-bytes",
+            "4194304",
+        ])
+        .unwrap(),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_cli_can_repair_invalid_file_combination() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(
+        &path,
+        "dfs_version_cache_entries=65536\ndfs_version_cache_bytes=4194304\n",
+    )
+    .unwrap();
+    for override_args in [
+        ["--dfs-version-cache-entries", "1"],
+        ["--dfs-version-cache-bytes", "33554432"],
+    ] {
+        let cli = Cli::try_parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            override_args[0],
+            override_args[1],
+        ])
+        .unwrap();
+        Config::resolve(Role::Node, cli).unwrap();
+    }
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_version_cache_accepts_exact_reported_floor_and_rejects_one_less() {
+    let mut previous_minimum = 0;
+    for entries in [1_usize, 4096, 65536] {
+        let entries = entries.to_string();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::try_parse_from([
+                "afs-node",
+                "--dfs-version-cache-entries",
+                &entries,
+                "--dfs-version-cache-bytes",
+                "1",
+            ])
+            .unwrap(),
+        )
+        .unwrap_err();
+        let message = error.to_string();
+        let minimum: u64 = message
+            .split("minimum ")
+            .nth(1)
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(minimum > previous_minimum);
+        assert!(minimum <= 32 * 1024 * 1024);
+        previous_minimum = minimum;
+        eprintln!("version cache entries={entries} minimum_bytes={minimum}");
+        for bytes in [minimum - 1, minimum, minimum + 1] {
+            let bytes_arg = bytes.to_string();
+            let result = Config::resolve(
+                Role::Node,
+                Cli::try_parse_from([
+                    "afs-node",
+                    "--dfs-version-cache-entries",
+                    &entries,
+                    "--dfs-version-cache-bytes",
+                    &bytes_arg,
+                ])
+                .unwrap(),
+            );
+            if bytes < minimum {
+                assert_eq!(result.unwrap_err().code(), afs_error::CONFIG_INVALID);
+            } else {
+                assert_eq!(result.unwrap().dfs_version_cache_bytes, bytes);
+            }
+        }
+    }
+}
+
+#[cfg(all(not(feature = "dfs"), feature = "ownerfs"))]
+#[test]
+fn c1b_owner_only_build_does_not_require_dfs_version_cache_storage() {
+    let config = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from(["afs-node", "--dfs-version-cache-bytes", "1"]).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(config.dfs_version_cache_bytes, 1);
+}
+
+#[cfg(feature = "dfs")]
+#[test]
+fn c1b_meta_role_does_not_allocate_the_node_version_cache() {
+    let config = Config::resolve(
+        Role::Meta,
+        Cli::try_parse_from(["afs-meta", "--dfs-version-cache-bytes", "1"]).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(config.dfs_version_cache_bytes, 1);
+}
+
+#[test]
+fn dfs_version_cache_capacity_has_bounded_file_cli_configuration() {
+    let defaults =
+        serde_json::to_value(Config::resolve(Role::Node, Cli::default()).unwrap()).unwrap();
+    assert_eq!(defaults["dfs_version_cache_entries"], 4096);
+
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    std::fs::write(&path, "dfs_version_cache_entries=7\n").unwrap();
+    let file_config = Config::resolve(
+        Role::Node,
+        Cli {
+            config: Some(path.clone()),
+            ..Cli::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::to_value(file_config).unwrap()["dfs_version_cache_entries"],
+        7
+    );
+    let cli_config = Config::resolve(
+        Role::Node,
+        Cli::try_parse_from([
+            "afs-node",
+            "--config",
+            path.to_str().unwrap(),
+            "--dfs-version-cache-entries",
+            "1",
+        ])
+        .expect("the version cache capacity is a public Node option"),
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::to_value(cli_config).unwrap()["dfs_version_cache_entries"],
+        1
+    );
+
+    for capacity in [0, 65537] {
+        std::fs::write(&path, format!("dfs_version_cache_entries={capacity}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+        assert!(error.to_string().contains("version cache"), "{error}");
+    }
+}
+
+#[test]
+fn p2_r6_serve_capacity_options_are_exposed() {
+    let parsed = Cli::try_parse_from([
+        "afs-node",
+        "--dfs-peer-serve-resident-objects",
+        "2",
+        "--dfs-peer-serve-payload-bytes",
+        "16777216",
+    ]);
+    assert!(
+        parsed.is_ok(),
+        "public serve configuration: {:?}",
+        parsed.err()
+    );
+}
+
+#[test]
+fn p2_r6_serve_defaults_match_approved_capacity() {
+    let config =
+        serde_json::to_value(Config::resolve(Role::Node, Cli::default()).unwrap()).unwrap();
+    assert_eq!(config["dfs_peer_serve_resident_objects"], 2);
+    assert_eq!(config["dfs_peer_serve_payload_bytes"], 16 * 1024 * 1024);
+}
+
+#[test]
+fn p2_t1_serve_wait_default_and_file_cli_share_one_bound() {
+    let parsed = Cli::try_parse_from(["afs-node", "--dfs-peer-serve-wait-ms", "0"]).unwrap();
+    assert_eq!(
+        Config::resolve(Role::Node, parsed)
+            .unwrap()
+            .dfs_peer_serve_wait_ms,
+        0
+    );
+    let defaults = Config::resolve(Role::Node, Cli::default()).unwrap();
+    assert_eq!(defaults.dfs_peer_serve_wait_ms, 20);
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    for wait in [0, 1, 20, 50] {
+        std::fs::write(&path, format!("dfs_peer_serve_wait_ms={wait}\n")).unwrap();
+        let file = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(file.dfs_peer_serve_wait_ms, wait);
+        let cli = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                dfs_peer_serve_wait_ms: Some(0),
+                ..Cli::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(cli.dfs_peer_serve_wait_ms, 0);
+    }
+    std::fs::write(&path, "dfs_peer_serve_wait_ms=51\n").unwrap();
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path),
+                ..Cli::default()
+            }
+        )
+        .is_err()
+    );
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli {
+                dfs_peer_serve_wait_ms: Some(51),
+                ..Cli::default()
+            }
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn p2_r6_serve_file_cli_capacity_is_bounded() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("node.toml");
+    let resolve_file = || {
+        Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+    };
+    for (objects, bytes) in [
+        (1, 4 * 1024 * 1024),
+        (2, 16 * 1024 * 1024),
+        (16, 64 * 1024 * 1024),
+    ] {
+        std::fs::write(
+            &path,
+            format!(
+                "dfs_peer_serve_resident_objects={objects}\ndfs_peer_serve_payload_bytes={bytes}\n"
+            ),
+        )
+        .unwrap();
+        let config = resolve_file().unwrap();
+        assert_eq!(config.dfs_peer_serve_resident_objects, objects);
+        assert_eq!(config.dfs_peer_serve_payload_bytes, bytes);
+    }
+    for (objects, bytes) in [
+        (0, 16777216_u64),
+        (17, 16777216),
+        (2, 0),
+        (2, 4194303),
+        (2, 67108865),
+    ] {
+        std::fs::write(
+            &path,
+            format!(
+                "dfs_peer_serve_resident_objects={objects}\ndfs_peer_serve_payload_bytes={bytes}\n"
+            ),
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_file().unwrap_err().code(),
+            afs_error::CONFIG_INVALID
+        );
+        let error = Config::resolve(
+            Role::Node,
+            Cli::try_parse_from([
+                "afs-node",
+                "--dfs-peer-serve-resident-objects",
+                &objects.to_string(),
+                "--dfs-peer-serve-payload-bytes",
+                &bytes.to_string(),
+            ])
+            .unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+        let overridden = Config::resolve(
+            Role::Node,
+            Cli::try_parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-peer-serve-resident-objects",
+                "2",
+                "--dfs-peer-serve-payload-bytes",
+                "8388608",
+            ])
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(overridden.dfs_peer_serve_resident_objects, 2);
+        assert_eq!(overridden.dfs_peer_serve_payload_bytes, 8 * 1024 * 1024);
+    }
+}
+
+#[test]
+fn p2_r1_source_cache_options_are_exposed() {
+    let parsed = Cli::try_parse_from([
+        "afs-node",
+        "--dfs-source-cache-max-ms",
+        "5000",
+        "--dfs-source-lookahead-chunks",
+        "64",
+        "--dfs-source-cache-bytes",
+        "4194304",
+    ]);
+    assert!(
+        parsed.is_ok(),
+        "public source cache configuration: {:?}",
+        parsed.err()
+    );
+}
+
+#[test]
+fn p2_r1_source_cache_defaults_match_bounded_reuse() {
+    let config =
+        serde_json::to_value(Config::resolve(Role::Node, Cli::default()).unwrap()).unwrap();
+    assert_eq!(config["dfs_source_cache_max_ms"], 5000);
+    assert_eq!(config["dfs_source_lookahead_chunks"], 64);
+    assert_eq!(config["dfs_source_cache_bytes"], 4 * 1024 * 1024);
+    assert!(config.get("dfs_read_source_cache_ttl_ms").is_none());
+}
+
+#[test]
+fn p2_r1_source_cache_limits_resolve_after_cli_overrides() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("source-cache.toml");
+    for (max_ms, chunks, bytes) in [(0, 0, 0), (5000, 64, 4194304), (60000, 128, 4194304)] {
+        std::fs::write(&path, format!(
+            "dfs_source_cache_max_ms={max_ms}\ndfs_source_lookahead_chunks={chunks}\ndfs_source_cache_bytes={bytes}\n"
+        )).unwrap();
+        let config = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                config.dfs_source_cache_max_ms,
+                config.dfs_source_lookahead_chunks,
+                config.dfs_source_cache_bytes
+            ),
+            (max_ms, chunks, bytes)
+        );
+    }
+    for (max_ms, chunks, bytes) in [
+        (60001, 64, 4194304),
+        (5000, 129, 4194304),
+        (5000, 64, 4194305),
+    ] {
+        std::fs::write(&path, format!(
+            "dfs_source_cache_max_ms={max_ms}\ndfs_source_lookahead_chunks={chunks}\ndfs_source_cache_bytes={bytes}\n"
+        )).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli {
+                config: Some(path.clone()),
+                ..Cli::default()
+            },
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+        let overridden = Config::resolve(
+            Role::Node,
+            Cli::try_parse_from([
+                "afs-node",
+                "--config",
+                path.to_str().unwrap(),
+                "--dfs-source-cache-max-ms",
+                "5000",
+                "--dfs-source-lookahead-chunks",
+                "64",
+                "--dfs-source-cache-bytes",
+                "4194304",
+            ])
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                overridden.dfs_source_cache_max_ms,
+                overridden.dfs_source_lookahead_chunks,
+                overridden.dfs_source_cache_bytes
+            ),
+            (5000, 64, 4194304)
+        );
+        let error = Config::resolve(
+            Role::Node,
+            Cli::try_parse_from([
+                "afs-node",
+                "--dfs-source-cache-max-ms",
+                &max_ms.to_string(),
+                "--dfs-source-lookahead-chunks",
+                &chunks.to_string(),
+                "--dfs-source-cache-bytes",
+                &bytes.to_string(),
+            ])
+            .unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    }
+}
+
+#[test]
+fn p2_r1_replaced_source_cache_name_is_rejected_explicitly() {
+    assert!(Cli::try_parse_from(["afs-node", "--dfs-read-source-cache-ttl-ms", "500"]).is_err());
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("old-source-cache.toml");
+    std::fs::write(&path, "dfs_read_source_cache_ttl_ms=500\n").unwrap();
+    let error = Config::resolve(
+        Role::Node,
+        Cli {
+            config: Some(path),
+            ..Cli::default()
+        },
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    assert!(error.to_string().contains("dfs_read_source_cache_ttl_ms"));
+}
+
+#[test]
+fn unified_native_read_has_no_user_sync_async_switch() {
+    assert!(Cli::try_parse_from(["afs-node", "--dfs-read-async", "true"]).is_err());
+    let config = Config::resolve(Role::Node, Cli::default()).unwrap();
+    let json = serde_json::to_value(&config).unwrap();
+    assert!(json["dfs_read_pipeline"].get("enabled").is_none());
+    assert!(
+        serde_json::from_value::<afs::node::read::admission::ReadPipelineLimits>(
+            serde_json::json!({"enabled":false})
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn tls_encryption_defaults_off_without_disabling_identity() {
+    let cfg = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--id", "tls-default"]),
+    )
+    .unwrap();
+    let value = serde_json::to_value(&cfg).unwrap();
+    assert_eq!(
+        value["tls_encryption_enabled"],
+        serde_json::Value::Bool(false)
+    );
+}
+
+#[test]
+fn tls_encryption_cli_file_precedence_and_identity_are_independent() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("tls.toml");
+    for role in [Role::Node, Role::Meta] {
+        std::fs::write(&path, "tls_encryption_enabled=true\ntls_ca_certificate='ca'\ntls_identity_certificate='cert'\ntls_identity_private_key='key'\ntls_server_name='localhost'\n").unwrap();
+        let cfg = Config::resolve(
+            role,
+            Cli::parse_from(["afs", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap();
+        assert!(matches!(
+            cfg.tls_config(),
+            afs_transport::TlsConfig::MutualTls {
+                encryption_enabled: true,
+                ..
+            }
+        ));
+        let cfg = Config::resolve(
+            role,
+            Cli::parse_from([
+                "afs",
+                "--config",
+                path.to_str().unwrap(),
+                "--tls-encryption-enabled",
+                "false",
+            ]),
+        )
+        .unwrap();
+        assert!(matches!(
+            cfg.tls_config(),
+            afs_transport::TlsConfig::MutualTls {
+                encryption_enabled: false,
+                ..
+            }
+        ));
+    }
+    assert!(
+        Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs", "--tls-encryption-enabled", "true"])
+        )
+        .is_err()
+    );
+}
+
+fn resolve_toml(role: Role, body: &str) -> afs_error::Result<Config> {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("config.toml");
+    std::fs::write(&path, body).unwrap();
+    Config::resolve(
+        role,
+        Cli::parse_from(["afs", "--config", path.to_str().unwrap()]),
+    )
+}
+
+#[test]
+fn data_mode_keeps_its_toml_cli_and_printed_names() {
+    let auto = resolve_toml(Role::Meta, "data_mode = 'auto'\n").unwrap();
+    assert_eq!(auto.data_mode, DataMode::Auto);
+    assert_eq!(serde_json::to_value(&auto).unwrap()["data_mode"], "auto");
+    let grpc = Config::resolve(Role::Meta, Cli::parse_from(["afs", "--data-mode", "grpc"]));
+    assert_eq!(grpc.unwrap().data_mode, DataMode::Grpc);
+    let default = Config::resolve(Role::Meta, Cli::default()).unwrap();
+    assert_eq!(serde_json::to_value(default).unwrap()["data_mode"], "grpc");
+
+    let rdma = Cli::parse_from(["afs", "--data-mode", "rdma"]);
+    assert_eq!(rdma.data_mode, Some(DataMode::Rdma));
+    let resolved = Config::resolve(Role::Meta, rdma);
+    if cfg!(feature = "rdma") {
+        assert_eq!(resolved.unwrap().data_mode, DataMode::Rdma);
+    } else {
+        assert_eq!(resolved.unwrap_err().code(), afs_error::CONFIG_INVALID);
+    }
+
+    let error = resolve_toml(Role::Meta, "data_mode = 'tcp'\n").unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    assert!(
+        error
+            .to_string()
+            .contains("expected one of `grpc`, `rdma`, `hixl`, `auto`"),
+        "{error}"
+    );
+    let error = Cli::try_parse_from(["afs", "--data-mode", "tcp"]).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("[possible values: grpc, rdma, hixl, auto]"),
+        "{error}"
+    );
+}
+
+#[test]
+fn dfs_replica_failure_policy_defaults_to_degrade_with_one_copy_and_bounds_the_floor() {
+    let default = Config::resolve(Role::Meta, Cli::default()).unwrap();
+    assert_eq!(
+        default.dfs_replica_failure_policy,
+        DfsReplicaFailurePolicy::Degrade
+    );
+    assert_eq!(default.dfs_min_degraded_copies, 1);
+    for (name, value) in [
+        ("degrade", DfsReplicaFailurePolicy::Degrade),
+        ("strict", DfsReplicaFailurePolicy::Strict),
+    ] {
+        let file = resolve_toml(
+            Role::Meta,
+            &format!("dfs_replica_failure_policy = '{name}'\n"),
+        )
+        .unwrap();
+        assert_eq!(file.dfs_replica_failure_policy, value);
+        assert_eq!(
+            serde_json::to_value(&file).unwrap()["dfs_replica_failure_policy"],
+            name
+        );
+        let cli = Cli::parse_from(["afs", "--dfs-replica-failure-policy", name]);
+        assert_eq!(
+            Config::resolve(Role::Meta, cli)
+                .unwrap()
+                .dfs_replica_failure_policy,
+            value
+        );
+    }
+    let two = resolve_toml(
+        Role::Meta,
+        "dfs_desired_copies = 2\ndfs_sync_required_copies = 2\ndfs_min_degraded_copies = 2\n",
+    )
+    .unwrap();
+    assert_eq!(two.dfs_min_degraded_copies, 2);
+    for floor in [
+        "dfs_min_degraded_copies = 0\n",
+        "dfs_desired_copies = 2\ndfs_sync_required_copies = 1\ndfs_min_degraded_copies = 2\n",
+    ] {
+        let error = resolve_toml(Role::Meta, floor).unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{floor}");
+    }
+}
+
+#[test]
+fn dfs_local_copy_keeps_its_toml_cli_and_printed_names() {
+    for (name, value) in [
+        ("required", DfsLocalCopy::Required),
+        ("preferred", DfsLocalCopy::Preferred),
+        ("none", DfsLocalCopy::None),
+    ] {
+        let file = resolve_toml(Role::Meta, &format!("dfs_local_copy = '{name}'\n")).unwrap();
+        assert_eq!(file.dfs_local_copy, value);
+        assert_eq!(serde_json::to_value(&file).unwrap()["dfs_local_copy"], name);
+        let cli = Cli::parse_from(["afs", "--dfs-local-copy", name]);
+        assert_eq!(
+            Config::resolve(Role::Meta, cli).unwrap().dfs_local_copy,
+            value
+        );
+    }
+    let default = Config::resolve(Role::Meta, Cli::default()).unwrap();
+    assert_eq!(default.dfs_local_copy, DfsLocalCopy::Required);
+
+    let error = resolve_toml(Role::Meta, "dfs_local_copy = 'always'\n").unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    assert!(
+        error
+            .to_string()
+            .contains("expected one of `required`, `preferred`, `none`"),
+        "{error}"
+    );
+    let error = Cli::try_parse_from(["afs", "--dfs-local-copy", "always"]).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("[possible values: required, preferred, none]"),
+        "{error}"
+    );
+}
+
+#[test]
+fn test_only_and_diagnostic_flags_are_accepted_but_hidden_from_help() {
+    let mut command = Cli::command();
+    let help = command.render_long_help().to_string();
+    for flag in [
+        "allow-volatile-meta",
+        "peer-endpoint",
+        "dfs-read-diagnostics-enabled",
+    ] {
+        assert!(!help.contains(flag), "--{flag} must not be in --help");
+    }
+    assert!(help.contains("--meta-store"));
+    let cli = Cli::parse_from([
+        "afs",
+        "--allow-volatile-meta",
+        "true",
+        "--peer-endpoint",
+        "https://127.0.0.1:7500",
+        "--dfs-read-diagnostics-enabled",
+        "true",
+    ]);
+    assert_eq!(cli.allow_volatile_meta, Some(true));
+    assert_eq!(cli.peer_endpoint.as_deref(), Some("https://127.0.0.1:7500"));
+    assert_eq!(cli.dfs_read_diagnostics_enabled, Some(true));
+}
+
+#[test]
+fn non_product_options_report_exactly_what_is_enabled() {
+    let default = Config::resolve(Role::Meta, Cli::default()).unwrap();
+    assert!(default.non_product_options().is_empty());
+    let enabled = resolve_toml(
+        Role::Meta,
+        "allow_volatile_meta = true\npeer_endpoint = 'https://127.0.0.1:7500'\n\
+         dfs_read_diagnostics_enabled = true\nfs = 'dfs'\n\
+         [dfs_external_backend]\nstore_id = 's'\ngeneration = '1'\n\
+         endpoint = 'http://127.0.0.1:8333'\nbucket = 'b'\nregion = 'r'\nallow_http = true\n",
+    )
+    .unwrap();
+    assert_eq!(
+        enabled.non_product_options(),
+        [
+            ("allow_volatile_meta", "test-only"),
+            ("dfs_external_backend.allow_http", "test-only"),
+            ("peer_endpoint", "diagnostic"),
+            ("dfs_read_diagnostics_enabled", "diagnostic"),
+        ]
+    );
+}
+
+/// S4-16: background scrub defaults (on at 32 MiB/s, 300 s start delay,
+/// 24 h round interval), 0 turns it off, out-of-range values are rejected
+/// from TOML and CLI.
+#[test]
+fn s4c_scrub_settings_default_on_and_reject_out_of_range() {
+    let defaults = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(
+        (
+            defaults.dfs_scrub_bytes_per_second,
+            defaults.dfs_scrub_start_delay_seconds,
+            defaults.dfs_scrub_round_interval_seconds,
+        ),
+        (32 * 1024 * 1024, 300, 86_400)
+    );
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("scrub.toml");
+    std::fs::write(
+        &path,
+        "dfs_scrub_bytes_per_second=0\ndfs_scrub_start_delay_seconds=0\ndfs_scrub_round_interval_seconds=1\n",
+    )
+    .unwrap();
+    let off = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            off.dfs_scrub_bytes_per_second,
+            off.dfs_scrub_start_delay_seconds,
+            off.dfs_scrub_round_interval_seconds,
+        ),
+        (0, 0, 1)
+    );
+    for (key, flag, value) in [
+        (
+            "dfs_scrub_bytes_per_second",
+            "--dfs-scrub-bytes-per-second",
+            "1048575",
+        ),
+        (
+            "dfs_scrub_bytes_per_second",
+            "--dfs-scrub-bytes-per-second",
+            "1073741825",
+        ),
+        (
+            "dfs_scrub_start_delay_seconds",
+            "--dfs-scrub-start-delay-seconds",
+            "86401",
+        ),
+        (
+            "dfs_scrub_round_interval_seconds",
+            "--dfs-scrub-round-interval-seconds",
+            "0",
+        ),
+        (
+            "dfs_scrub_round_interval_seconds",
+            "--dfs-scrub-round-interval-seconds",
+            "2592001",
+        ),
+    ] {
+        std::fs::write(&path, format!("{key}={value}\n")).unwrap();
+        let error = Config::resolve(
+            Role::Node,
+            Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+        )
+        .unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{key}={value}");
+        let error =
+            Config::resolve(Role::Node, Cli::parse_from(["afs-node", flag, value])).unwrap_err();
+        assert_eq!(error.code(), afs_error::CONFIG_INVALID, "{flag} {value}");
+    }
+}
+
+/// Performance batch 1 (A): the DFS kernel entry/attribute TTL defaults to
+/// 1 s, 0 turns kernel caching off, and values above 60 s are rejected from
+/// TOML and CLI.
+#[test]
+fn dfs_kernel_cache_ttl_defaults_to_one_second_and_rejects_out_of_range() {
+    let defaults = Config::resolve(Role::Node, Cli::parse_from(["afs-node"])).unwrap();
+    assert_eq!(defaults.dfs_kernel_cache_ttl_ms, 1_000);
+    let off = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--dfs-kernel-cache-ttl-ms", "0"]),
+    )
+    .unwrap();
+    assert_eq!(off.dfs_kernel_cache_ttl_ms, 0);
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("ttl.toml");
+    std::fs::write(&path, "dfs_kernel_cache_ttl_ms=60000\n").unwrap();
+    let max = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap();
+    assert_eq!(max.dfs_kernel_cache_ttl_ms, 60_000);
+    std::fs::write(&path, "dfs_kernel_cache_ttl_ms=60001\n").unwrap();
+    let error = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--config", path.to_str().unwrap()]),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+    let error = Config::resolve(
+        Role::Node,
+        Cli::parse_from(["afs-node", "--dfs-kernel-cache-ttl-ms", "60001"]),
+    )
+    .unwrap_err();
+    assert_eq!(error.code(), afs_error::CONFIG_INVALID);
+}

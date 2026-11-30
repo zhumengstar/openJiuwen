@@ -1,0 +1,69 @@
+server:
+  port: ${VERIFY_DEMO_PORT:18297}
+
+spring:
+  application:
+    name: agentcore-instance-customizer-verify-demo
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+verify:
+  # hosted = 单进程托管 agent-a/agent-b；singleton = 非托管单 Agent（用于 init-fail-fast 验证）
+  deployment: ${VERIFY_DEPLOYMENT:hosted}
+  # 托管默认 Agent 的注册 ID（空 = 不设默认实例）
+  default-agent: ${VERIFY_DEFAULT_AGENT:}
+  customizer:
+    # canary (默认) | fail | reserved | none（none = 不注册任何自定义器）
+    mode: ${VERIFY_CUSTOMIZER_MODE:canary}
+
+openjiuwen:
+  demo:
+    verify:
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:dummy}
+      api-base: ${LLM_API_BASE:http://127.0.0.1:9}
+      model-name: ${LLM_MODEL:dummy}
+      ssl-verify: ${LLM_SSL_VERIFY:false}
+      max-iterations: ${VERIFY_MAX_ITERATIONS:4}
+      workspace-path: ${VERIFY_WORKSPACE:target/verify-workspaces}
+      # 按任务工厂 destroy 是否抛错（AC-15 清理失败路径）
+      factory-destroy-throws: ${VERIFY_FACTORY_DESTROY_THROWS:false}
+      # 按任务工厂产出的对象类型：deepagent | plain（FR-11 类型边界）
+      factory-agent-type: ${VERIFY_FACTORY_AGENT_TYPE:deepagent}
+  service:
+    service-id: agentcore-instance-customizer-verify-demo
+    guardrail:
+      # reserved 变体必须在启动时置 true，否则不存在护栏安装点可失败
+      enabled: ${VERIFY_GUARDRAIL_ENABLED:false}
+    query:
+      webflux:
+        enabled: true
+    a2a:
+      agent-description: "FEAT-056 hosted AgentInstanceCustomizer verification"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      agents:
+        agent-a:
+          agent-name: "verify-hosted-agent-a"
+          agent-description: "Hosted verification instance A"
+          skills:
+            - id: "verify_a"
+              name: "Verify Hosted A"
+              description: "Answers as hosted verification instance A"
+              tags: ["verify", "hosted", "agent-a"]
+        agent-b:
+          agent-name: "verify-hosted-agent-b"
+          agent-description: "Hosted verification instance B"
+          skills:
+            - id: "verify_b"
+              name: "Verify Hosted B"
+              description: "Answers as hosted verification instance B"
+              tags: ["verify", "hosted", "agent-b"]
+
+logging:
+  file:
+    name: logs/agentcore-instance-customizer-verify-demo.log

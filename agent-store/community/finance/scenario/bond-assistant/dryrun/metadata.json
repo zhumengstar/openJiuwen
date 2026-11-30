@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "id": "bond-assistant",
+  "name": "bond-assistant",
+  "version": "0.1.0",
+  "updated_at": "2026-07-16T00:00:00Z",
+  "description": "债券报价助手：群聊语料经 Skill/MCP 调用解析服务，Web 管理房间与报价落库",
+  "author": {
+    "name": "openJiuwen",
+    "email": "",
+    "github": ""
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "bond", "quote", "parser", "agent", "mcp"],
+  "category": "finance",
+  "runtime": {
+    "language": "python",
+    "framework": "flask"
+  },
+  "entry": {
+    "bootstrap": "scripts/bootstrap.sh",
+    "start": "scripts/start.sh"
+  }
+}

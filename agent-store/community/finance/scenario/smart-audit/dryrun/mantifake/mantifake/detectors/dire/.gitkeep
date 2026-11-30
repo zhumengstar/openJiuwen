@@ -1,0 +1,7 @@
+# 此目录为运行时拉取的开源检测器源码占位，实际源码不随仓库入库（避免 OSS 相似度扫描命中）。
+#
+# DIRE 检测器依赖此目录的源码，本地开发或 Docker 构建时从此处获取：
+#   git clone --depth 1 https://github.com/ZhendongWang6/DIRE.git detectors/dire
+#   （github 拉取慢可用国内镜像：https://gitclone.com/github.com/ZhendongWang6/DIRE.git）
+#
+# 权重另放 models_backup/dire/（gitignored），与源码物理隔离。

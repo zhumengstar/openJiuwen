@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "disclaimer",
+    "announcement_type"
+  ],
+  "properties": {
+    "announcement_type": {
+      "type": "string"
+    },
+    "required_fields": {
+      "type": "array"
+    },
+    "missing_fields": {
+      "type": "array"
+    },
+    "completeness": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

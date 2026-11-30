@@ -1,0 +1,111 @@
+{
+  "_comment": [
+    "意图路由实测矩阵样例（脱敏）。复制为同目录 route_matrix.json（gitignored）",
+    "后按此形状准备部署方自己的问法集；route_matrix.py 加载顺序：",
+    "route_matrix.json → route_matrix.sample.json（内置脱敏样例）。",
+    "expected_route 取值：commitment-tracking / personal-schedule / out-of-scope。",
+    "回归口径（离线假模型）见 tests/fixtures/intent_eval.json，二者同步维护。"
+  ],
+  "cases": [
+    {
+      "question": "上周答应客户的事都办好了吗",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "会议里说好的事情谁来跟进",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "我要交的安全测评报告写得怎么样了",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "跟客户约定的事情办完没",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "上次会议有什么没做完的事",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "领导交代的事项我这边进展如何",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "09-20 前要交的材料准备得怎样了",
+      "expected_route": "commitment-tracking",
+      "source": "hardening"
+    },
+    {
+      "question": "明天有什么会议",
+      "expected_route": "personal-schedule",
+      "source": "hardening"
+    },
+    {
+      "question": "这周的日程安排",
+      "expected_route": "personal-schedule",
+      "source": "hardening"
+    },
+    {
+      "question": "下周一我要干什么",
+      "expected_route": "personal-schedule",
+      "source": "hardening"
+    },
+    {
+      "question": "最近有什么会要开",
+      "expected_route": "personal-schedule",
+      "source": "hardening"
+    },
+    {
+      "question": "我后天的安排",
+      "expected_route": "personal-schedule",
+      "source": "hardening"
+    },
+    {
+      "question": "写一封催办邮件",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "查一下客户的联系方式",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "帮我总结这份文档",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "北京今天天气怎么样",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "客户X是哪个部门的",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "某分行专项的项目组成员有哪些人",
+      "expected_route": "out-of-scope",
+      "source": "hardening"
+    },
+    {
+      "question": "某分行分管信贷的领导是谁？",
+      "expected_route": "out-of-scope",
+      "source": "confirmed-01-脱敏"
+    },
+    {
+      "question": "最近总行发了哪些和我们某分行有关的文件？",
+      "expected_route": "out-of-scope",
+      "source": "confirmed-08-脱敏"
+    }
+  ]
+}

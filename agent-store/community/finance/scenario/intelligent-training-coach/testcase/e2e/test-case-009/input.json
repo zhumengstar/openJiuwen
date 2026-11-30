@@ -1,0 +1,15 @@
+{
+  "save_request": {
+    "originalFileName": "E2E测试知识文件.txt",
+    "points": [
+      {
+        "关键知识点": "产品类型为增额终身寿险",
+        "实践示例": "示例保险示例产品终身寿险",
+        "阶段": "产服讲解",
+        "阶段目标": "归纳产品核心信息"
+      }
+    ]
+  },
+  "query_file_name": "E2E测试知识文件.json",
+  "delete_file_name": "E2E测试知识文件.json"
+}

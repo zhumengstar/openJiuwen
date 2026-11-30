@@ -1,0 +1,7 @@
+scriptconfig:
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "VALID_EMPTY_START"
+      tool_end: "VALID_EMPTY_END"
+      description_keywords: []
+

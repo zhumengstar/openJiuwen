@@ -1,0 +1,120 @@
+/**
+ * Copyright (c) 2025 Bytedance Ltd. and/or its affiliates
+ * SPDX-License-Identifier: MIT
+ */
+
+.draggable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.group-item {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid var(--workflow-border-input);
+  border-radius: 6px;
+  min-height: 22px;
+}
+
+.group-item:hover {
+  border-color: var(--accent-primary);
+  background: var(--workflow-bg-hover);
+}
+
+.group-item.dragging {
+  opacity: 0.8;
+  box-shadow: var(--workflow-shadow-node);
+  z-index: 1000;
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 22px;
+  color: #999999;
+  cursor: grab;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.drag-handle:hover {
+  color: #666666;
+}
+
+.drag-handle.dragging {
+  cursor: grabbing;
+}
+
+.drag-handle.disabled {
+  color: #cccccc;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.delete-button {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  opacity: 1;
+  color: #999999;
+}
+
+.delete-button.disabled {
+  color: #cccccc;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #999999;
+  text-align: center;
+}
+
+.empty-icon {
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 12px;
+}
+
+.add-item-section {
+  margin-top: 4px;
+}
+
+.read-only .group-item {
+  border-color: #d9d9d9;
+  background: transparent;
+}
+
+.read-only .drag-handle {
+  display: none;
+}

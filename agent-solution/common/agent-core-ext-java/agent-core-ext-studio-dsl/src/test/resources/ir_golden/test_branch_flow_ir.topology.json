@@ -1,0 +1,21 @@
+{
+  "schemaVersion" : "1",
+  "workflowId" : "12f02117-1f04-4335-8f51-4dee2cfef013",
+  "componentIds" : [ "node_1733812161860", "node_1733812188761", "node_1733812192009", "node_end", "node_start" ],
+  "startId" : "node_start",
+  "endId" : "node_end",
+  "edges" : [ [ "node_1733812188761", "node_end" ], [ "node_1733812192009", "node_end" ], [ "node_start", "node_1733812161860" ] ],
+  "streamEdges" : [ ],
+  "workflowStreaming" : true,
+  "crossCutting" : {
+    "workflowIoLogLevel" : null,
+    "workflowStreamEnabled" : null,
+    "nodes" : {
+      "node_end" : {
+        "ioLogLevel" : null,
+        "streamEnabled" : true
+      }
+    }
+  },
+  "modelNames" : [ "ss" ]
+}

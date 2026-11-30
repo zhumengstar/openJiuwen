@@ -1,0 +1,25 @@
+# Web框架
+flask>=3.0
+flask-cors>=4.0
+flask-wtf>=1.2
+
+# 科学计算
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+statsmodels>=0.14
+
+# 数据源（可选，按需安装）
+# akshare>=1.12    # A股数据（取消注释以安装）
+# yfinance>=0.2    # 美股/港股数据（取消注释以安装）
+
+# 报告生成
+openpyxl>=3.1
+matplotlib>=3.7
+
+# 工具
+python-dotenv>=1.0
+pyyaml>=6.0
+
+# 大模型智能分析（OpenAI 兼容，可选；未安装时自动回退规则建议）
+openai>=1.0.0

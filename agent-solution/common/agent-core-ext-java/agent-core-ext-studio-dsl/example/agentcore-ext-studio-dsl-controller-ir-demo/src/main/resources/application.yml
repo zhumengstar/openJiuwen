@@ -1,0 +1,67 @@
+server:
+  port: ${DEMO_PORT:18191}
+
+spring:
+  application:
+    name: ControllerIrDemo
+
+openjiuwen:
+  service:
+    # agentcore（非 agentcore-ext）：匹配 agent-service-adapters-agentcore 的 JiuwenCoreAgentHandler
+    handler: agentcore
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    # 统一 Redis（与 EDPA 同源约定）：studio-dsl 运行期（IR 工作流 ConversationVals /
+    # Questioner / KB 缓存）经 StudioDslRedisAccess 取统一实例。checkpointer.type=redis
+    # 激活 agent-runtime 适配层的 RuntimeRedisClient 自动装配（RedisMiddlewareAutoConfiguration），
+    # 宿主 ControllerIrRedisConfiguration 在启动期 install / 关闭期 uninstall。
+    # 连接参数支持环境变量注入（REDIS_HOST/REDIS_PORT/REDIS_DB/REDIS_TIMEOUT_MS）；
+    # 密码为平台密文（encrypted-password），本地无密码 Redis 留空。
+    middleware:
+      checkpointer:
+        type: redis
+        redis-ref: default
+      redis:
+        default:
+          type: standalone                   # 或 cluster（与 EDPA 同 vocabulary）
+          host: ${REDIS_HOST:localhost}
+          port: ${REDIS_PORT:6379}
+          database: ${REDIS_DB:0}
+          timeout-ms: ${REDIS_TIMEOUT_MS:5000}
+          encrypted-password: ${REDIS_PASSWORD_ENCRYPTED:}
+    a2a:
+      agent-name: "ControllerIrDemo"
+      agent-description: "手机银行助手：控制器 IR 离线 bundle 装配（FEAT-031 §7 StudioIrSdk.loadAgentGroupFromBundle → HierarchicalAgentGroup）运行在 java-runtime 上"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      skills:
+        - id: "mobile_banking_assistant"
+          name: "Mobile banking assistant"
+          description: "手机银行助手：闲聊 / 理财 / 贷款功能咨询（控制器 IR 从离线 bundle 装配，真实 LLM 意图识别与工作流，需 LLM_API_KEY）"
+          tags: ["controller-ir", "bundle", "multi-agent", "controller"]
+          examples: ["你好", "理财功能怎么用", "我想了解一下贷款", "介绍一下手机银行的功能"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+
+# LLM 配置占位：真实值只来自环境变量，密钥绝不写进本文件。
+# 变量名：LLM_API_KEY 必填（无 key 装配期模型映射强校验直接失败并给出指引）；端点
+# LLM_API_BASE 或 LLM_BASE_URL；模型 LLM_MODEL_NAME 或 LLM_MODEL；provider LLM_MODEL_TYPE。
+# 可选：DEMO_CODE_EXEC_ENV=sandbox 让 code 节点走 agent-core-java 沙箱；
+# 实际连接配置由 SECURITY_SANDBOX_* 环境变量（或 studio.dsl.sandbox.* 系统属性）提供，
+# 不写入本文件。详见 README「沙箱代码执行（可选）」。
+llm:
+  api-key: ${LLM_API_KEY:}
+  api-base: ${LLM_BASE_URL:}
+  model-name: ${LLM_MODEL:}
+  model-type: ${LLM_MODEL_TYPE:OpenAI}
+
+logging:
+  level:
+    com.openjiuwen.studio.dsl.multiagent: INFO
+    com.openjiuwen.example.studiodsl.controllerir: DEBUG
+    com.openjiuwen.service.adapters.agentcore: DEBUG
+    com.openjiuwen.service.app.orchestrator: DEBUG

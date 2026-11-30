@@ -1,0 +1,25 @@
+[Unit]
+Description=债券报价助手后端服务 (bond_assistant)
+After=network.target mariadb.service
+
+[Service]
+Type=simple
+TimeoutStartSec=300
+User=root
+Group=root
+WorkingDirectory=/path/to/project/backend
+ExecStartPre=/bin/mkdir -p /path/to/project/log
+ExecStartPre=/bin/chown root:root /path/to/project/log
+ExecStartPre=/bin/bash /path/to/project/scripts/download_vendor_js.sh
+Environment="PYTHONPATH=/path/to/project"
+Environment="PATH=/path/to/project/backend/venv/bin:/usr/bin:/bin"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+ExecStart=/path/to/project/backend/venv/bin/python -m gunicorn -c gunicorn_config.py app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

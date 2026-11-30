@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "description": "fund-collection 发布包文件清单（按 Profile 区分）",
+  "profiles": {
+    "contract": {
+      "description": "契约包：宿主 registerSkill + Java VersatileClient，不含 Python 自测运行时",
+      "artifact": "dist/fund-collection-skill-contract-{version}.zip",
+      "shared_files": [
+        "SKILL.md",
+        "README.md",
+        "CHANGELOG.md",
+        "metadata.json",
+        "docs/资金归集Skill测试和部署指导文档.md",
+        "resources/config.yaml",
+        "resources/contracts/shared-files.json",
+        "resources/schemas/collection-input-schema-v1.json",
+        "resources/schemas/collection-output-schema-v1.json",
+        "resources/schemas/terminal-states.json",
+        "resources/contracts/hitl-confirmations.md",
+        "resources/contracts/workflow-branches.md",
+        "resources/contracts/fixed-phrases.md",
+        "resources/contracts/command-codes.md",
+        "resources/contracts/openjiuwen-interaction.md",
+        "resources/contracts/openjiuwen-capabilities.md",
+        "resources/contracts/response-formats.md",
+        "resources/contracts/README.md",
+        "resources/data/demo-users.json",
+        "resources/data/products.json",
+        "examples/T1-happy-path.json",
+        "examples/T2-sufficient-balance.json",
+        "examples/handoff-success.json",
+        "scripts/normalize_result.py"
+      ]
+    },
+    "full": {
+      "description": "完整包：含 scripts/runtime + tests，可跑 pytest 与 CLI",
+      "artifact": "dist/fund-collection-skill-full-{version}.zip",
+      "includes_contract": true,
+      "additional_paths": [
+        "scripts/runtime/",
+        "tests/",
+        "docs/",
+        "scripts/package-skill.ps1"
+      ]
+    }
+  }
+}

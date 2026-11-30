@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "id": "<scenario-name>-agent",
+  "version": "0.1.0",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "description": "<Agent 功能的简要描述>",
+  "author": {
+    "name": "<姓名或团队>",
+    "email": "optional@example.com",
+    "github": "https://github.com/yourusername"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "<子域>"],
+  "category": "financial"
+}

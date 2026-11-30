@@ -1,0 +1,88 @@
+{
+  "_comment": "冒烟测试预期结果配置文件。每个 key 为图片文件名，value 为该图片的预期输出。",
+  "t0.jpg": {
+    "expected_ai_risk": "low",
+    "expected_tamper_risk": "low",
+    "expected_verdict": "pass"
+  },
+  "t1.jpg": {
+    "expected_detectors_ok": [
+      "DocTamper",
+      "OCR+Laplacian (Semantic Text)",
+      "UniversalFakeDetect",
+      "CNNDetection",
+      "AIDE"
+    ],
+    "expected_fields": {},
+    "expected_risk_level": "high",
+    "expected_verdict": "tampered_suspected",
+    "expected_ai_risk": "low",
+    "expected_tamper_risk": "high"
+  },
+  "t2.png": {
+    "expected_detectors_ok": [
+      "DocTamper",
+      "OCR+Laplacian (Semantic Text)",
+      "UniversalFakeDetect",
+      "CNNDetection",
+      "AIDE"
+    ],
+    "expected_fields": {},
+    "expected_risk_level": "high",
+    "expected_verdict": "ai_suspected",
+    "expected_ai_risk": "high",
+    "expected_tamper_risk": "low"
+  },
+  "t3.jpg": {
+    "expected_detectors_ok": [
+      "DocTamper",
+      "OCR+Laplacian (Semantic Text)",
+      "UniversalFakeDetect",
+      "CNNDetection",
+      "AIDE"
+    ],
+    "expected_fields": {},
+    "expected_risk_level": "high",
+    "expected_verdict": "ai_suspected",
+    "expected_ai_risk": "high",
+    "expected_tamper_risk": "low"
+  },
+  "t5.jpg": {
+    "expected_detectors_ok": [
+      "DocTamper",
+      "OCR+Laplacian (Semantic Text)",
+      "UniversalFakeDetect",
+      "CNNDetection",
+      "AIDE"
+    ],
+    "expected_fields": {},
+    "expected_risk_level": "high",
+    "expected_verdict": "pass",
+    "expected_ai_risk": "low",
+    "expected_tamper_risk": "low"
+  },
+  "t1.1.jpg": {
+    "expected_ai_risk": "low",
+    "expected_tamper_risk": "high",
+    "expected_verdict": "tampered_suspected"
+  },
+  "t1.2.jpg": {
+    "expected_ai_risk": "low",
+    "expected_tamper_risk": "low"
+  },
+  "t4.png": {
+    "expected_ai_risk": "low",
+    "expected_verdict": "tampered_suspected",
+    "expected_tamper_risk": "high"
+  },
+  "t5.1-AI-AI_GEN_TOOL_B.jpg": {
+    "expected_ai_risk": "high",
+    "expected_verdict": "ai_suspected",
+    "expected_tamper_risk": "low"
+  },
+  "t5.2-AI-AI_GEN_TOOL_B.png": {
+    "expected_ai_risk": "high",
+    "expected_verdict": "ai_suspected",
+    "expected_tamper_risk": "low"
+  }
+}

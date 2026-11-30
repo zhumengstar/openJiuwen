@@ -1,0 +1,26 @@
+# fin-mcp-server 独立容器编排（形态 B：MCP 检索服务单独容器化，lead 仍为独立进程）
+# 与 tools/deploy/delivery/docker-compose.yml 的 fin-mcp-server service 同口径；
+# 检索凭证经 --env-file 注入（部署目录 .env 的 SEARCH_*/PETAL_SEARCH_*/BOCHA_*/SMARTNET_* 段），不入镜像。
+#
+# 构建镜像（context = tools/fin-mcp-server/，需先 mvn package 出 target/fin-mcp-server-0.2.0.jar）：
+#   docker build -t fin-mcp-server:0.2.0 tools/fin-mcp-server
+# 启动：
+#   docker compose -f tools/fin-mcp-server/docker-compose.mcp.yml --env-file <部署目录>/.env up -d
+services:
+  fin-mcp-server:
+    image: fin-mcp-server:${FIN_IMAGE_TAG:-0.2.0}
+    container_name: fin-mcp-server
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      TZ: Asia/Shanghai
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-petal}
+      PETAL_SEARCH_BASE_URL: ${PETAL_SEARCH_BASE_URL:-}
+      PETAL_SEARCH_API_KEY: ${PETAL_SEARCH_API_KEY:-}
+      BOCHA_API_KEY: ${BOCHA_API_KEY:-}
+      # 智能联网搜索：三项配齐即入路由表
+      SMARTNET_BASE_URL: ${SMARTNET_BASE_URL:-}
+      SMARTNET_APP_ID: ${SMARTNET_APP_ID:-}
+      SMARTNET_SEARCH_ID: ${SMARTNET_SEARCH_ID:-}
+      JAVA_TOOL_OPTIONS: "-Xmx512m -Dfile.encoding=UTF-8"

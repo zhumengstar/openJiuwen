@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "broker-suitability-desk-agent"
+version = "0.1.0"
+description = "证券经纪适当性工作台 OpenJiuwen Agent"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openjiuwen==0.1.12",
+    "python-dotenv>=1.0",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+runtime = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "sse-starlette>=3.3.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["broker_suitability_desk*"]
+
+[project.scripts]
+broker-suitability-desk-serve = "broker_suitability_desk.service_cli:main"

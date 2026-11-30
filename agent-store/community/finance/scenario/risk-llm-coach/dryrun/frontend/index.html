@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>risk-llm-coach · 风险智能交互</title>
+<style>
+  :root { --primary:#2b6cb0; --bg:#f4f6f8; --card:#ffffff; --border:#e2e8f0; --text:#1a202c; --muted:#718096; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { padding:10px 18px; background:linear-gradient(90deg,#1a365d,#2b6cb0); color:#fff; display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:17px; margin:0; }
+  header .sub { font-size:12px; opacity:.85; }
+  .wrap { flex:1; display:flex; min-height:0; }
+  /* 左侧对话 */
+  .chat-pane { width:380px; min-width:320px; border-right:1px solid var(--border); background:var(--card); display:flex; flex-direction:column; }
+  .chat-log { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .suggests { padding:8px 10px 2px; border-top:1px solid var(--border); background:#f7fafc; max-height:150px; overflow-y:auto; }
+  .suggests .label { font-size:11px; color:var(--muted); margin-bottom:5px; }
+  .suggests .row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+  .chip-btn { border:1px solid #bee3f8; background:#ebf8ff; color:#2b6cb0; border-radius:999px;
+    padding:3px 10px; font-size:12px; cursor:pointer; line-height:1.4; text-align:left; }
+  .chip-btn:hover { background:#d3eafd; }
+  .msg { max-width:88%; padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+  .msg.user { align-self:flex-end; background:#2b6cb0; color:#fff; }
+  .msg.assistant { align-self:flex-start; background:#edf2f7; }
+  .msg.sys { align-self:center; background:#fefcbf; color:#744210; font-size:12px; }
+  .chat-input { display:flex; gap:8px; padding:10px; border-top:1px solid var(--border); }
+  .chat-input input { flex:1; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+  .chat-input button { padding:9px 16px; border:none; border-radius:8px; background:var(--primary); color:#fff; cursor:pointer; }
+  .chat-input button:disabled { opacity:.6; }
+  /* 右：结果 */
+  .result-pane { flex:1; overflow-y:auto; padding:16px 18px; }
+  .empty { color:var(--muted); text-align:center; margin-top:80px; }
+  .empty .big { font-size:22px; margin-bottom:6px; }
+  .engine-banner { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:4px 12px; border-radius:999px; font-size:13px; }
+  .card-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; margin-bottom:16px; }
+  .metric { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+  .metric .k { font-size:12px; color:var(--muted); }
+  .metric .v { font-size:16px; font-weight:600; margin-top:2px; word-break:break-all; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; margin-bottom:14px; overflow:hidden; }
+  .panel-head { padding:9px 30px 9px 14px; font-weight:600; font-size:14px; background:#f7fafc; border-bottom:1px solid var(--border); cursor:pointer; user-select:none; position:relative; }
+  .panel-head:hover { background:#edf2f7; }
+  .panel-head::after { content:"▾"; position:absolute; right:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; }
+  .panel.collapsed .panel-head::after { content:"▸"; }
+  .panel.collapsed .panel-body { display:none; }
+  .panel-body { padding:12px 14px; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; }
+  th,td { border:1px solid var(--border); padding:5px 8px; text-align:left; }
+  th { background:#f7fafc; }
+  .chart-row { display:flex; flex-wrap:wrap; gap:12px; }
+  .chart-row img { max-width:48%; min-width:300px; border:1px solid var(--border); border-radius:8px; }
+  .md { font-size:13.5px; line-height:1.75; }
+  .md h3,.md h4 { margin:10px 0 6px; }
+  .md ul { margin:4px 0; padding-left:20px; }
+  .md code { background:#edf2f7; padding:1px 5px; border-radius:4px; }
+  .tabs { display:flex; gap:6px; margin:10px 0; }
+  .tabs button { border:1px solid var(--border); background:#fff; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .tabs button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .tag { font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏦 risk-llm-coach · 银行风控智能问答</h1>
+  <span class="sub">流动性 / 市场 / 操作 / FTP / 债项违约 / 企业评级 — 模拟计量教学演示</span>
+</header>
+
+<div class="wrap">
+  <!-- 左侧对话 -->
+  <section class="chat-pane">
+    <div class="chat-log" id="chatLog"></div>
+    <div class="suggests" id="suggestBox"></div>
+    <div class="chat-input">
+      <input id="msgInput" placeholder="例如：分析银行流动性覆盖率是否达标？" />
+      <button id="sendBtn">发送</button>
+    </div>
+  </section>
+
+  <!-- 右侧结果 -->
+  <section class="result-pane" id="resultPane">
+    <div class="empty" id="emptyBox">
+      <div class="big">💬 输入一句风险诉求开始</div>
+      我会自动路由到相应风控引擎，生成模拟数据并展示：<br/>
+      指标卡片 · 计算过程 · 图表 · 业务逻辑说明
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const chatLog = document.getElementById("chatLog");
+const resultPane = document.getElementById("resultPane");
+const input = document.getElementById("msgInput");
+const btn = document.getElementById("sendBtn");
+let history = []; // {role, content}
+let current = null; // 当前 result
+
+/* ---------- Markdown 迷你渲染 ---------- */
+function mdRender(src) {
+  if (!src) return "";
+  let s = String(src);
+  s = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const esc = s;
+  s = esc
+    .replace(/```[\s\S]*?```/g, (m) => "<pre>" + m.replace(/```/g, "") + "</pre>")
+    .replace(/^###\s*(.+)$/gm, "<h4>$1</h4>")
+    .replace(/^##\s*(.+)$/gm, "<h3>$1</h3>")
+    .replace(/^#\s*(.+)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^[-*]\s+(.+)$/gm, "• $1")
+    .replace(/\n{2,}/g, "\n");
+  return "<div class='md'>" + s.replace(/\n/g, "<br/>") + "</div>";
+}
+
+/* ---------- 聊天 ---------- */
+function addMsg(role, html) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = html;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+function addSys(text) {
+  const div = document.createElement("div");
+  div.className = "msg sys";
+  div.textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+async function send(textArg) {
+  const text = (textArg === undefined ? input.value : textArg).trim();
+  if (!text || btn.disabled) return;
+  input.value = "";
+  addMsg("user", esc(text));
+  history.push({ role: "user", content: text });
+  btn.disabled = true;
+  addMsg("assistant", "⏳ 正在路由并调用风控引擎（模拟计量）…");
+  try {
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, history: history.slice(-12) }),
+    });
+    const data = await resp.json();
+    chatLog.lastChild.remove();
+    if (!data.success) {
+      addMsg("assistant", esc(data.detail || "服务异常"));
+      history.push({ role: "assistant", content: data.detail || "服务异常" });
+      return;
+    }
+    if (data.help) {
+      addMsg("assistant", mdRender(data.reply));
+      history.push({ role: "assistant", content: data.reply });
+    } else {
+      addMsg("assistant", mdRender(data.reply));
+      history.push({ role: "assistant", content: data.reply });
+      renderResult(data);
+    }
+  } catch (err) {
+    chatLog.lastChild.remove();
+    addMsg("assistant", "网络错误：" + err);
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+btn.onclick = () => send();
+input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+
+/* 快捷话术（覆盖 6 大模块，点击即触发演示） */
+const QUICK = [
+  { g: "💧 流动性", items: [
+    "分析银行流动性覆盖率 LCR 与净稳定资金比例 NSFR 是否达标",
+    "模拟活期存款挤兑压力，测算现金流生存周期",
+    "看 30 天现金流缺口并在 90 天前是否有转正" ] },
+  { g: "📈 市场风险", items: [
+    "计算交易组合 10 天 VaR 并做压力测试",
+    "模拟收益率曲线陡峭化对组合市值影响",
+    "算内部模型法与标准法市场风险资本" ] },
+  { g: "🛡 操作风险", items: [
+    "统计操作风险损失事件并输出新标准法资本",
+    "做 RCSA 自评估找出高风险单元",
+    "监控 KRI 关键风险指标是否超限" ] },
+  { g: "💰 FTP 定价", items: [
+    "做一笔 FTP 内部资金转移定价与客户盈利分析",
+    "利率上移 100bp 对 FTP 定价与盈利的影响" ] },
+  { g: "📊 债项违约", items: [
+    "对 5000 笔债项计算违约概率并生成评分卡",
+    "分析债项违约模型 AUC 与 KS 表现" ] },
+  { g: "🏢 企业评级", items: [
+    "评估 3000 家企业主体信用评级与违约概率",
+    "查看企业评级评分卡风险等级分布" ] },
+];
+function buildSuggestions() {
+  const box = document.getElementById("suggestBox");
+  if (!box) return;
+  let html = "<div class='label'>💡 快捷话术（点击直接调用对应引擎演示）</div>";
+  QUICK.forEach((group) => {
+    html += "<div class='row'>" +
+      group.items.map((t) =>
+        "<button class='chip-btn' title='" + esc(group.g) + "' onclick=\"quickSend(this.textContent)\">" +
+        esc(t) + "</button>").join("") + "</div>";
+  });
+  box.innerHTML = html;
+}
+function quickSend(text) { send(text); }
+buildSuggestions();
+
+/* ---------- 结果渲染 ---------- */
+function renderResult(data) {
+  const result = data.result || {};
+  const intent = data.intent || {};
+  current = result;
+  const parts = [];
+
+  parts.push("<div class='engine-banner'>" +
+    "<span class='chip'>⚙ " + esc(intent.label || "") + "</span>" +
+    "<span class='chip'>命中关键词：" + esc((intent.matched_keywords || []).join("、") || "—") + "</span>" +
+    "<span class='chip'>路由：" + (intent.routed_by === "llm" ? "大模型精化" : "规则") + "</span>" +
+    "<span class='tag'>参数版本 " + esc(result.param_version || "-") +
+      " · 引擎 v" + esc(result.engine_version || "-") +
+      " · 耗时 " + esc(result.elapsed_seconds || "-") + "s</span></div>");
+
+  // 指标卡片
+  const cards = result.summary_rows || [];
+  if (cards.length) {
+    parts.push("<div class='card-row'>" + cards.map((c) =>
+      "<div class='metric'><div class='k'>" + esc(c.name) + "</div>" +
+      "<div class='v'>" + esc(c.value) + "</div></div>").join("") + "</div>");
+  }
+  // 图表
+  const charts = result.charts || [];
+  if (charts.length) {
+    parts.push("<div class='panel'><div class='panel-head'>📊 图表</div><div class='panel-body'>" +
+      "<div class='chart-row'>" + charts.map((c) =>
+        "<img src='/api/artifact?path=" + encodeURIComponent(c.file) +
+        "' alt='" + esc(c.name) + "' title='" + esc(c.name) + "' />").join("") +
+      "</div></div></div>");
+  }
+  // 计算过程 narrative
+  if (result.narrative) {
+    parts.push("<div class='panel'><div class='panel-head'>📐 计算过程与业务逻辑</div>" +
+      "<div class='panel-body'>" + mdRender(result.narrative) + "</div></div>");
+  }
+  // 章节明细
+  (result.sections || []).forEach((sec, i) => {
+    let html = "<div class='panel'><div class='panel-head'>📋 " + esc(sec.title || ("章节 " + i)) + "</div><div class='panel-body'>";
+    if ((sec.rows || []).length) {
+      html += "<table><tbody>" + sec.rows.map((r) =>
+        "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>").join("") + "</tbody></table>";
+    }
+    (sec.tables || []).forEach((tb) => {
+      if (tb.columns && tb.columns.length) {
+        html += "<p class='tag'>" + esc(tb.caption || "") + "</p><table><thead><tr>" +
+          tb.columns.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+          tb.rows.map((r) => "<tr>" + r.map((v) => "<td>" + esc(v) + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table>";
+      }
+    });
+    parts.push(html + "</div></div>");
+  });
+  // —— 仿真数据明细 ——
+  const dataInfo = result.data || { tables: [], csv_files: [] };
+  if (dataInfo.tables.length) {
+    let dhtml = "";
+    dataInfo.tables.forEach((tb) => {
+      const csv = dataInfo.csv_files.find((c) => c.name === tb.caption);
+      dhtml += "<p class='tag'>" + esc(tb.caption) +
+        (csv ? " · <a href='/api/artifact?path=" + encodeURIComponent(csv.file) +
+          "&download=1'>下载 CSV</a>" : "") + "</p>";
+      if (tb.columns && tb.columns.length) {
+        dhtml += "<table><thead><tr>" + tb.columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          tb.rows.map((r) => "<tr>" + r.map((v) => "<td>" + esc(v) + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table>";
+      }
+    });
+    parts.push("<div class='panel'><div class='panel-head'>🗂 本次仿真数据明细（前 " +
+      (dataInfo.tables[0].rows.length) + " 行预览，可整表下载 CSV）</div>" +
+      "<div class='panel-body'>" + dhtml + "</div></div>");
+  }
+  // —— 智能分析报告 ——
+  parts.push("<div class='panel'><div class='panel-head'>📄 智能分析报告</div>" +
+    "<div class='panel-body'><div id='reportBody' class='md'>正在生成…</div>" +
+    "<div class='tabs'><button onclick='genReport(true)'>🔄 重新生成（大模型）</button>" +
+    "<button onclick='downloadReport()'>⬇ 下载报告 .md</button></div></div></div>");
+
+  // 业务逻辑文档 tab
+  const eid = intent.engine_id;
+  parts.push("<div class='panel'><div class='panel-head'>📖 引擎业务逻辑说明（文档）</div>" +
+    "<div class='panel-body'><div class='tabs'>" +
+    "<button onclick=\"loadDoc('" + eid + "','intro',this)\" class='active'>业务介绍</button>" +
+    "<button onclick=\"loadDoc('" + eid + "','algorithm',this)\">算法规格（公式映射）</button>" +
+    "</div><div id='docBody' class='md'>加载中…</div></div></div>");
+  parts.push("<div class='tag'>⚠ " + esc(result.disclaimer || "") + "</div>");
+
+  resultPane.innerHTML = parts.join("");
+  resultPane.scrollTop = 0;
+  if (intent.engine_id) loadDoc(intent.engine_id, "intro");
+  genReport(false);
+}
+
+let reportText = "";
+async function genReport(regenerate) {
+  const body = document.getElementById("reportBody");
+  if (!body) return;
+  body.textContent = "正在生成…";
+  try {
+    const resp = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ regenerate: !!regenerate }),
+    });
+    const data = await resp.json();
+    if (!data.success) { body.textContent = data.detail || "报告不可用"; return; }
+    reportText = data.markdown || "";
+    const srcTxt = data.source === "engine-llm"
+      ? "引擎自带大模型（" + (data.model || "") + "）"
+      : (data.source === "llm" ? "risk-llm-coach 大模型（" + (data.model || "") + "）"
+        : "risk-llm-coach 规则模板");
+    body.innerHTML = mdRender(reportText) + "<div class='tag'>来源：" + srcTxt +
+      " · 不构成监管结论</div>";
+  } catch (e) { body.textContent = "报告生成失败：" + e; }
+}
+function downloadReport() {
+  if (!reportText) return;
+  const blob = new Blob([reportText], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "risk_analysis_report.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function loadDoc(engineId, kind, btnEl) {
+  if (btnEl) {
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+    btnEl.classList.add("active");
+  }
+  const body = document.getElementById("docBody");
+  if (!body) return;
+  body.textContent = "加载中…";
+  try {
+    const resp = await fetch("/api/engine/" + engineId + "/doc?kind=" + kind);
+    const data = await resp.json();
+    body.innerHTML = data.success ? mdRender(data.markdown) : "<i>该引擎暂无此文档</i>";
+  } catch (e) { body.textContent = "加载失败：" + e; }
+}
+
+/* 起始提示 */
+addSys("可直接用自然语言提问，我会自动路由到：流动性 / 市场风险 / 操作风险 / FTP 定价 / 债项违约 / 企业评级 引擎（全部为模拟计量教学演示）。");
+
+/* 右侧面板折叠/展开（事件委托，兼容动态渲染内容） */
+document.addEventListener("click", (e) => {
+  const head = e.target && e.target.closest ? e.target.closest(".panel-head") : null;
+  if (!head) return;
+  const panel = head.parentElement;
+  if (panel && panel.classList.contains("panel")) {
+    panel.classList.toggle("collapsed");
+  }
+});
+</script>
+</body>
+</html>

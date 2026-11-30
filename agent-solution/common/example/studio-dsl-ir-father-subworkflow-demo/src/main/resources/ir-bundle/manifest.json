@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1",
+  "mainIr": "parent/ea2aa6c9-parent.json",
+  "irPathToLocal": {
+    "workflow/ir/bd67022c-27e1-429b-a72c-15b167fc47cc/bd67022c-27e1-429b-a72c-15b167fc47cc_1789887419967.json": "child-desc/bd67022c-intent-desc.json",
+    "workflow/ir/b50ce817-4700-4deb-adfa-c19e593ed268/b50ce817-4700-4deb-adfa-c19e593ed268_1789887373571.json": "child-similar/b50ce817-intent-similar.json",
+    "bd67022c-27e1-429b-a72c-15b167fc47cc": "child-desc/bd67022c-intent-desc.json",
+    "b50ce817-4700-4deb-adfa-c19e593ed268": "child-similar/b50ce817-intent-similar.json"
+  },
+  "modelMapping": "model-mapping.json"
+}

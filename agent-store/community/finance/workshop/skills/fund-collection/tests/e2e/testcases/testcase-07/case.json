@@ -1,0 +1,20 @@
+{
+  "id": "testcase-07",
+  "alias": "T7",
+  "category": "failure",
+  "title": "更改方案后仍不足",
+  "description": "U10003 拒绝后 change，仍无法凑齐 → COLLECTION_FAILED",
+  "userId": "U10003",
+  "amount": 5000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "plan1",
+    "no",
+    "change"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_FAILED",
+    "handoff": false
+  }
+}

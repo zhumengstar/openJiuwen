@@ -1,0 +1,17 @@
+# =============================================================================
+# L1 候选目录（意图 → 子智能体）
+#
+# kind: AGENT  表示委派给远端子智能体；adapter 必须与
+# assets/config/remote-agents.yml 中 openjiuwen.service.a2a.remote-agents[].name 一致。
+# intent 与 L2 候选 cap.skill.finance.purchase 的 intent（理财组合办理）一致，
+# 便于下游直接命中该能力，不再二次歧义仲裁。
+# =============================================================================
+candidates:
+  - id: cap.agent.wealth.purchase
+    name: 理财购买
+    description: 理财产品推荐与购买全流程（推荐、换一批、选品、资金筹划、购买），由理财购买子智能体办理
+    utterances: [我要买理财, 我要购买理财, 买理财, 购买理财, 推荐理财产品, 理财产品推荐, 帮我选个理财]
+    keywords: [理财, 基金, 财富, 买理财, 购买理财, 理财购买, 选理财]
+    risk: LOW
+    kind: AGENT
+    versatile: { adapter: l2-moa-agent-wealth-purchase, intent: 理财组合办理 }

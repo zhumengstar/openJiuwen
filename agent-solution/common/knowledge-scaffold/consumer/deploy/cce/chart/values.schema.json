@@ -1,0 +1,671 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clusterFlavor": {
+          "enum": [
+            "standard",
+            "turbo"
+          ]
+        },
+        "imageDelivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pullSecretNames": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "pullSecretNames"
+          ]
+        },
+        "resolvedImages": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[^/\\s]+/[^\\s@]+@sha256:[0-9a-f]{64}$"
+          }
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "issuer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "issuer",
+            "audience"
+          ]
+        },
+        "integration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "serviceTokenSecret": {
+              "$ref": "#/definitions/secretRef"
+            }
+          },
+          "required": [
+            "serviceTokenSecret"
+          ]
+        },
+        "access": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "elb": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "protocol": {
+              "enum": [
+                "HTTP",
+                "HTTPS"
+              ]
+            },
+            "listenerPort": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "tlsSecretName": {
+              "type": "string"
+            },
+            "routes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "host": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^/"
+                  },
+                  "pathType": {
+                    "const": "Prefix"
+                  },
+                  "endpointId": {
+                    "enum": [
+                      "frontend",
+                      "mcp"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "host",
+                  "path",
+                  "pathType",
+                  "endpointId"
+                ]
+              }
+            },
+            "mcp": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "listenerPort": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                },
+                "tlsSecretName": {
+                  "type": "string"
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "host": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^/"
+                      },
+                      "pathType": {
+                        "const": "Prefix"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "host",
+                      "path",
+                      "pathType"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "enabled",
+                "listenerPort",
+                "tlsSecretName",
+                "routes"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "enabled": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "tlsSecretName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "routes": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "protocols": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "forwardedAllowIps": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "enabled",
+                "forwardedAllowIps"
+              ]
+            }
+          },
+          "required": [
+            "elb",
+            "protocol",
+            "listenerPort",
+            "tlsSecretName",
+            "routes"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "protocol": {
+                    "const": "HTTPS"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "tlsSecretName": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "routes": {
+                    "contains": {
+                      "properties": {
+                        "endpointId": {
+                          "const": "mcp"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "protocol": {
+                    "const": "HTTPS"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "clusterFlavor",
+        "imageDelivery",
+        "resolvedImages",
+        "auth",
+        "integration",
+        "access"
+      ]
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeSelector": {
+          "$ref": "#/definitions/nodeSelector"
+        },
+        "persistence": {
+          "$ref": "#/definitions/persistence"
+        },
+        "mcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "publicBaseUrl": {
+              "type": "string"
+            },
+            "tokenSecret": {
+              "$ref": "#/definitions/secretRef"
+            }
+          },
+          "required": [
+            "publicBaseUrl",
+            "tokenSecret"
+          ]
+        },
+        "environmentSecretName": {
+          "type": "string"
+        },
+        "ingress": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "elbClass": {
+              "enum": [
+                "union",
+                "performance"
+              ]
+            }
+          },
+          "required": [
+            "elbClass"
+          ]
+        }
+      },
+      "required": [
+        "nodeSelector",
+        "persistence",
+        "mcp",
+        "environmentSecretName",
+        "ingress"
+      ]
+    },
+    "sharedAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeSelector": {
+          "$ref": "#/definitions/nodeSelector"
+        },
+        "persistence": {
+          "$ref": "#/definitions/persistence"
+        },
+        "adminTokenSecret": {
+          "$ref": "#/definitions/secretRef"
+        },
+        "bootstrapPasswordSecret": {
+          "$ref": "#/definitions/secretRef"
+        },
+        "enableRegistration": {
+          "type": "boolean"
+        },
+        "userMaxCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accessTtlSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 3600
+        },
+        "refreshTtlSeconds": {
+          "type": "integer",
+          "minimum": 60
+        }
+      },
+      "required": [
+        "nodeSelector",
+        "persistence",
+        "adminTokenSecret",
+        "bootstrapPasswordSecret",
+        "enableRegistration"
+      ]
+    },
+    "maintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "component": {
+          "enum": [
+            "runtime",
+            "auth",
+            "solver"
+          ]
+        },
+        "action": {
+          "enum": [
+            "inspect",
+            "initialize",
+            "migrate",
+            "verify"
+          ]
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "imageId": {
+          "enum": [
+            "opsctl-runtime",
+            "backend"
+          ]
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "enabled",
+        "component",
+        "action",
+        "operationId",
+        "imageId",
+        "command"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "action",
+        "operationId",
+        "imageId",
+        "nodeName",
+        "command"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "action": {
+          "enum": [
+            "pull",
+            "health"
+          ]
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "imageId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeName": {
+          "type": "string"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "frontend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeSelector": {
+          "$ref": "#/definitions/nodeSelector"
+        }
+      },
+      "required": [
+        "nodeSelector"
+      ]
+    },
+    "maintenanceGate": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ]
+    },
+    "upgradeBackup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtimeSnapshotClass": {
+          "type": "string"
+        },
+        "authSnapshotClass": {
+          "type": "string"
+        },
+        "retainGroups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "solverSnapshotClass": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "runtimeSnapshotClass",
+        "authSnapshotClass",
+        "retainGroups"
+      ]
+    },
+    "solver": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "nodeSelector": {
+          "$ref": "#/definitions/nodeSelector"
+        },
+        "persistence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "existingClaim": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "existingClaim"
+          ]
+        },
+        "tokenSecret": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "key"
+          ]
+        },
+        "defaultBindingEnabled": {
+          "type": "boolean"
+        },
+        "bindingRevisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credentialRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "enabled",
+        "persistence",
+        "tokenSecret",
+        "nodeSelector",
+        "defaultBindingEnabled",
+        "bindingRevisionId",
+        "credentialRef"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "persistence": {
+                "$ref": "#/definitions/persistence"
+              },
+              "tokenSecret": {
+                "$ref": "#/definitions/secretRef"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "global",
+    "consumer",
+    "sharedAuth",
+    "maintenance"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "maintenance": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "maintenance": {
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "secretRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "key"
+      ]
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existingClaim": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "existingClaim"
+      ]
+    }
+  }
+}

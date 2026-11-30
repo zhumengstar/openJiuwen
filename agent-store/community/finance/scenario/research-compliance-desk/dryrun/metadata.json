@@ -1,0 +1,7 @@
+{
+  "name": "research-compliance-desk",
+  "title": "研报合规审阅台",
+  "title_en": "research-compliance-desk",
+  "port": 8160,
+  "demo_mode": true
+}

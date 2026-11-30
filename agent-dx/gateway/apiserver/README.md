@@ -1,0 +1,80 @@
+# ADX API Server
+
+Rust public management HTTP service, binary `adx-apiserver`, in the root Cargo workspace. It owns API Key validation/cache, HTTP validation and compatibility responses, Environment ownership caching, immutable-target retries, snapshot/key endpoints and Agent route forwarding. Lifecycle state and scheduling stay in Adxlet and Coordinator.
+
+Requests are converted directly to the generated Environment RPC types. There is no Go adapter, function payload, generic Signal dispatch or legacy protobuf dependency. Public Environment paths and base64 JSON response envelopes remain compatible with the Environment SDK. Existing `functionProxyId` in a resume response is a public compatibility field containing the node ID.
+
+Environment management operations enter through `environment_service::EnvironmentService`; Platform remains the lifecycle authority. HTTP and embedded callers share `prepare_create`/`create_request` for Environment request validation, EnvironmentSpec conversion and configured runtime injection. Agent-specific `CreateEnvironment`/`ExecutionSpec` conversion lives in `adx_activator::environment_request`, shared by its HTTP and local adapters. The API Server implements the local `EnvironmentApplication` bridge over the same service `Arc`, without HTTP loopback. Ingress Environment v2 and Inline endpoints have been removed. Jiuwen file access uses the shared Ingress Environment directory and data-plane path; Execd credentials remain private to that data plane.
+
+The API Server also owns the legacy-compatible scheduler HTTP paths while
+Coordinator owns their state and decisions. `/global-scheduler/resources` reads the
+watched in-memory node directory and renders the legacy `resource.fragment`
+shape; `/api/environment/v1/resources` keeps the ADX `items` shape. Administrator-only
+`/global-scheduler/scheduling_queue` reads the bounded, memory-only central
+wait queue. Each waiting entry includes `schedulingRequirements.runtimeClass`,
+the resolved runtime that a candidate node must support.
+`POST /global-scheduler/node/localschedulingstatus?node_id=...`
+pauses new allocation to a node and `DELETE` removes that pause. Existing
+Environments keep running. The pause is persisted by Coordinator and is not cleared by
+Adxlet heartbeats; local pressure or reconciliation can still keep a
+resumed node closed.
+API Server performs the administrator check before either internal RPC. Coordinator
+does not repeat user or component authorization so trusted internal controllers
+can use the same operations directly.
+Both resource shapes include CPU millicores, Memory/Disk MiB and whole-card
+`GPU/<model>` or `NPU/<model>` capacity and allocatable counts.
+Both paths expose scheduling resources. Online nodes with admission disabled
+retain their ID, labels and status 1, but report zero CPU/Memory/Disk capacity
+and allocatable values and omit GPU/NPU resource entries. The legacy cluster
+totals include only nodes accepting new allocations. The watched directory and
+Coordinator ledger retain the underlying capacity and existing allocations;
+resuming admission makes the current resources visible again.
+
+## Modules
+
+| Module | Responsibility |
+|---|---|
+| `volumes.rs` | Tenant Volume validation and direct management RPCs, shared with embedded Activator |
+| `contract.rs` | Typed public JSON validation, resources, environment and affinity conversion |
+| `http.rs` | REST routes, authentication boundary, JSON/SSE responses and Agent compatibility forwarding |
+| `environment_service.rs` | Environment lifecycle semantics, create replay handling and durable-result checks |
+| `activator.rs` | Composition bridge implementing Activator’s local Environment application interface; no Agent execution-spec conversion |
+| `clients.rs` | mTLS RPC clients, Redis discovery, API Key validation and ownership reads |
+| `ownership.rs` | Bounded LRU caches with fixed expiration |
+| `operations.rs` | Pause/delete/snapshot with pinned identity; resume through Coordinator EnsureRunning |
+| `ingress.rs` | Default in-process Ingress lifecycle; same service as the standalone binary |
+| `config.rs`, `main.rs` | Configuration, HTTPS or literal-loopback HTTP, graceful shutdown |
+
+```bash
+cargo test --locked -p adx-apiserver -j 2
+cargo build --locked -p adx-apiserver -j 2
+./target/debug/adx-apiserver --config /path/to/api.json
+```
+
+The unified deployment role is `apiserver`. It embeds Ingress by default while preserving separate API Server and Ingress TLS identities and listeners. Set `ingress_mode: standalone` to run `adx-ingress` as a second process. Both modes use `gateway::ingress::IngressService`. In embedded mode, Ingress's health `/metrics` endpoint exports Linux process resource metrics for the hosting `adx-apiserver` PID, including both API Server and Ingress work. Collect this endpoint once; the embedded roles have one resource footprint. The sampler is shared with Coordinator and adxlet, and does not require a Collector sidecar to inspect the business process's `/proc`. Certificate identities trusted by Coordinator and Adxlet use `apiserver`. Certificates are supplied by deployment and loaded on process start. A TLS identity is still required for internal RPC when the public HTTP listener uses `loopback_http`.
+
+The API always uses the verified tenant, not tenant fields supplied in a request. Existing-environment node operations use the local ownership directory. Manual resume shares Coordinator EnsureRunning with Ingress traffic demand, using authoritative ownership for local-first admission and shared-checkpoint fallback. Reload first queries Coordinator for the latest committed record, so a just-completed workload checkpoint does not depend on its directory update arriving first; lookup failure prevents reload execution. Ordinary directory misses do not trigger an authoritative lookup. A successful create is returned only after the cache contains the same assignment generation and at least the published Running revision; an older directory event is refreshed before the response. A retry preserves the original assignment and lifecycle revision, and rejects a changed ownership generation. Only Published results are acknowledged as successful; SQLite Journaled results remain unavailable until publication. Within the original create deadline, a Pending retry drives the same node/generation through Coordinator and the serialized Adxlet controller. Terminal Failed results remain terminal for create replay. Cold backend preparation uses the total create budget; Execd initialization and readiness have their separate initialization budget. The absolute deadline requires synchronized clocks and a coordinated API Server/Coordinator/Adxlet upgrade.
+
+Creates with `snapshotId` go directly to Coordinator even in `local_first` mode. Coordinator resolves the snapshot template and, unless the caller supplies placement rules, prefers its source node across scheduling shards for S3/AFS/JuiceFS. Other eligible nodes provide fallback when the source cannot admit the request; local-only snapshots retain a hard source-node constraint.
+
+For E2B `POST /v2/sandboxes`, `Unavailable` from the shared create call or its subsequent control/detail reads maps to HTTP 500. The instance may already exist, so this response must not invite the E2B SDK's automatic retry of HTTP 503 with a new sandbox identity. Authentication and template-preflight failures retain their existing mappings, including 503; create timeouts remain 504, and other E2B routes retain their existing mappings. This adapter rule does not change the native ADX error contract, add request deduplication, or roll back a possibly successful create.
+
+The API Server's legacy `/api/agent` compatibility routes forward to `agent_address` when configured and preserve streaming responses. The separate Agent v2 entrypoint in embedded Ingress may call an in-process Activator; Agent authorization and product rules remain in the Agent layer.
+
+See [HTTP contract](docs/environment-lifecycle-api.md), [failure behavior](docs/environment-runtime-failure.md), [deployment](../../docs/testing/process-deployment.md), and [Rust migration status](../../docs/testing/rust-apiserver.md).
+
+Local bind mounts accept `host_path`/`hostPath` when exactly one source is present; `rw` is preserved. Paths refer to sources visible to the node runtime. API Server `allowed_host_paths` limits these source paths: a `"*"` entry permits every valid host path, omitted or `[]` denies every inline Local mount, and a configured path permits itself and its descendants by path-component boundaries. Shipped API Server and deployment examples explicitly select `["*"]`; an explicit override such as `[]` or a list of paths replaces that default. Rejected mounts return HTTP 403 `PERMISSION_DENIED` before creation. This covers Environment HTTP, embedded Agent and E2B creation, including specifications built from templates. Local bind mounts can set `create_if_missing: true` (default false) to create the final directory on the node; parents must already exist and symlinks are rejected during creation. Optional `create_options: {"uid":10001,"gid":10001,"mode":"0700"}` sets ownership and permissions only for newly created directories and requires `create_if_missing: true`; existing directories are unchanged. Source-path availability and node filesystem access remain deployment responsibilities; see the [Local mount contract](docs/environment-lifecycle-api.md#local-mount-sources) for configuration and enforcement boundaries.
+
+Volume endpoints and reference mounts are documented in the [Volume API](../../platform/api/http/volumes.md). The API Server forwards occupancy and initialization decisions to Coordinator.
+
+## Creation metrics
+
+Set the optional private `metrics_listen` address (example `127.0.0.1:19093`) to expose creation request counters, final application-call outcomes, in-flight calls and duration histograms at `GET /metrics`. SSE acceptance is separate from background completion. Successful actual-new-call latency excludes replay/reuse and unknown outcomes. Bounded errors include scheduling failures; rejections are separate from admitted calls. First committed creation success is counted by Coordinator. See the [Sandbox metric contract](../../docs/testing/sandbox-observability.md) for the call success ratio, Redis authority boundaries and local collection tests. See [observability capacity](../../docs/testing/observability-capacity.md) for dashboard queries and collection.
+
+Explicit public HTTP/HTTPS listener lists and per-listener route restrictions use `ADX_DATA_PLANE_INGRESS_LISTENERS` in both embedded and standalone mode; see [Gateway listener configuration](../README.md#explicit-ingress-listeners). An explicit HTTP-only list needs no public TLS certificate. It does not change internal RPC security or the default listener behavior.
+
+## Graceful shutdown
+
+On SIGTERM the process begins draining: new management operations are rejected before acceptance with the structured not-started contract (HTTP 503 with `Connection: close`), `/readyz` turns 503, and `/healthz` keeps answering 200 — on both the main listener and the optional plain-HTTP `readiness_listen` probe port (for kubelet httpGet probes in mTLS deployments). The metrics and readiness listeners serve through the whole drain window, so probes get an immediate answer instead of hanging on an un-polled listener, and new connections are accepted and rejected with the same contract instead of hanging in the accept backlog until process exit. Management HTTP tasks, background create-stream tasks and in-process embedded Activator operations (EnvironmentService calls plus the Activator's own reconciliation/preparation job gauge) then drain within one shared shutdown budget; stragglers are aborted when it expires, and the embedded Ingress drains in parallel over the same budget.
+
+Coordinator calls retry across a primary change when the rejection carries `adx-not-accepted` (guaranteed not enqueued): the same request identity is retried against the next primary within the original budget; pure reads additionally retry plain `Unavailable`.

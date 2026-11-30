@@ -1,0 +1,15 @@
+# Use the same discovery profile in all three processes.
+openjiuwen:
+  service:
+    a2a:
+      registry:
+        tenant-id: ${RDC_TENANT_ID:travel-demo-mixed-hotel-static}
+        discovery:
+          enabled: true
+        registration:
+          enabled: false
+      remote-agents:
+        - name: travel-hotel
+          url: "${TRAVEL_HOTEL_A2A_URL:http://127.0.0.1:${TRAVEL_HOTEL_PORT:18093}/a2a/agents/travel-hotel}"
+          timeout-seconds: 300
+          streaming: true

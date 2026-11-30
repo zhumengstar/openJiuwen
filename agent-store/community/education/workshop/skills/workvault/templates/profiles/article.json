@@ -1,0 +1,14 @@
+{
+  "name": "article",
+  "primaryKey": "title",
+  "outputDir": "文章",
+  "filenameTemplate": "{{record.title}}",
+  "template": "---\ntype: article\n{{#if record.source}}source: {{record.source}}\n{{/if}}date: {{dateFormat record.date}}\n---\n# {{record.title}}\n\n## 摘要\n{{record.summary}}\n\n## 要点\n{{#each record.points}}\n- {{this}}\n{{/each}}\n\n## 来源\n{{record.source}}\n",
+  "frontmatter": [
+    "title",
+    "source",
+    "date"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

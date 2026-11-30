@@ -1,0 +1,19 @@
+# 核心依赖（编排器自身）
+numpy>=1.24.0
+pandas>=2.0.0
+pydantic>=2.0.0
+
+# Web 演示（FastAPI 后端）
+fastapi>=0.110
+uvicorn>=0.27
+
+# 交互式看板（Streamlit，可选演示）
+streamlit>=1.30
+
+# 配置与请求
+pyyaml>=6.0
+requests>=2.31
+python-dotenv>=1.0
+
+# 大模型调用（OpenAI 兼容接口；缺省自动回退规则建议）
+openai>=1.0.0

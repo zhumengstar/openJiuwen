@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ APP_NAME }}</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ====== Header ====== -->
+<header class="topbar">
+  <div class="topbar-left">
+    <h1>{{ APP_NAME }}</h1>
+    <div class="sub">{{ APP_SUBTITLE }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-export" href="/export" target="_blank">导出监管报送</a>
+    <a class="btn btn-primary" href="/add">新增评估</a>
+  </div>
+</header>
+
+<!-- ====== Tabs ====== -->
+{% set active = active or 'list' %}
+{% if active == 'index' %}{% set active = 'list' %}{% endif %}
+<nav class="tabs">
+  <a class="tab {% if active == 'list' %}active{% endif %}" href="/">应用总览 <span class="cnt" id="cntAll">0</span></a>
+  <a class="tab {% if active == 'add' %}active{% endif %}" href="/add">新增应用评估</a>
+  <a class="tab {% if active == 'heat' %}active{% endif %}" href="/heat">四级热力矩阵</a>
+  <a class="tab {% if active == 'control' %}active{% endif %}" href="/control">风险管控矩阵</a>
+</nav>
+
+<!-- ====== Main ====== -->
+<main class="wrap">
+
+  <!-- View 1: 应用总览 -->
+  <section class="view {% if active == 'list' %}active{% endif %}" id="view-list">
+    <div class="stat-row" id="statRow"></div>
+    <div class="toolbar">
+      <div class="seg">
+        <button class="active" data-mode="card" onclick="setListMode('card')">卡片视图</button>
+        <button data-mode="table" onclick="setListMode('table')">表格视图</button>
+      </div>
+      <div class="grow"></div>
+      <select class="filter" id="filterRisk" onchange="renderList()">
+        <option value="">全部风险等级</option>
+        <option value="高风险">高风险</option>
+        <option value="中高风险">中高风险</option>
+        <option value="中风险">中风险</option>
+        <option value="低风险">低风险</option>
+      </select>
+      <select class="filter" id="filterSrc" onchange="renderList()">
+        <option value="">全部来源</option>
+        <option value="known">已知案例</option>
+        <option value="custom">新增应用</option>
+      </select>
+      <input class="search" id="searchInput" placeholder="搜索应用名称…" oninput="renderList()">
+    </div>
+    <div id="listContainer"></div>
+  </section>
+
+  <!-- View 2: 新增应用评估 -->
+  <section class="view {% if active == 'add' %}active{% endif %}" id="view-add">
+
+    <div class="seg seg-mode" style="margin-bottom:18px">
+      <button class="active" data-mode="single" onclick="switchAddMode('single')">单个评估</button>
+      <button data-mode="batch" onclick="switchAddMode('batch')">批量导入</button>
+    </div>
+
+    <!-- 单个评估 -->
+    <div id="mode-single" class="form-layout">
+      <div class="panel">
+        <h3>新增人工智能应用风险评估</h3>
+        <div class="hint">填写应用名称并选择五大风险影响因素等级，系统将依据《场景分类方法》与《风险分级方法》自动计算分类分级结果。</div>
+        <div class="field">
+          <label>应用名称 <span class="req">*</span></label>
+          <input class="input-txt" id="appName" placeholder="例如：智能投顾系统">
+        </div>
+        <div id="formDims"></div>
+        <div class="form-actions">
+          <button class="btn btn-eval" onclick="evalNewApp()">评估风险等级</button>
+          <button class="btn btn-ghost" onclick="resetForm()">重置</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>评估结果</h3>
+        <div class="hint">选择五维等级后点击「评估风险等级」查看分类分级结果与雷达图。</div>
+        <div id="resultArea">
+          <div class="empty-result">
+            <div class="empty-icon">⚖</div>
+            请在左侧完成五维等级选择后点击评估
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 批量导入 -->
+    <div id="mode-batch" style="display:none">
+      <div class="panel" style="max-width:920px;margin:0 auto">
+        <h3>批量导入应用评估</h3>
+        <div class="hint">支持通过文件上传或文本粘贴两种方式批量导入应用数据，系统将自动评估每个应用的风险等级并保存到应用总览。</div>
+
+        <div class="hint-box">
+          <b>数据列说明（共 6 列）</b>：每行一个应用，字段以逗号分隔，顺序如下：
+          <table class="col-guide">
+            <thead>
+              <tr><th>列序</th><th>列名</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A</td><td>应用名称</td><td>应用名称（必填，不能为空）</td></tr>
+              <tr><td>B</td><td>业务场景</td><td>业务场景重要性等级：L1 / L2 / L3</td></tr>
+              <tr><td>C</td><td>应用规模</td><td>应用规模等级：L1 / L2 / L3</td></tr>
+              <tr><td>D</td><td>对客影响</td><td>对客影响度等级：L1 / L2 / L3</td></tr>
+              <tr><td>E</td><td>模型依赖</td><td>模型依赖度等级：L1 / L2 / L3</td></tr>
+              <tr><td>F</td><td>模型复杂</td><td>模型复杂度等级：L1 / L2 / L3</td></tr>
+            </tbody>
+          </table>
+          <div class="col-note">等级值仅接受 L1（低）/ L2（中）/ L3（高），不区分大小写。文本粘贴时以 # 开头的行视为注释跳过。</div>
+        </div>
+
+        <div class="upload-zone">
+          <div class="upload-head">
+            <span class="upload-label">方式一：文件上传（推荐）</span>
+            <span class="upload-hint">支持 .xlsx / .csv 格式</span>
+          </div>
+          <div class="upload-row">
+            <input type="file" id="batchFile" accept=".csv,.xlsx,.xls" class="file-input">
+            <button class="btn btn-ghost" onclick="downloadTemplate()">下载导入模板</button>
+            <button class="btn btn-eval" onclick="uploadBatchFile()">上传并导入</button>
+          </div>
+          <div class="upload-note">建议先下载模板，按格式填写后上传。第一行为表头（自动跳过），从第二行开始为数据行。</div>
+        </div>
+
+        <div class="divider"><span>或</span></div>
+
+        <div class="paste-zone">
+          <div class="upload-head">
+            <span class="upload-label">方式二：文本粘贴</span>
+            <span class="upload-hint">每行一个应用，字段以逗号分隔</span>
+          </div>
+          <div class="field">
+            <label>批量应用数据 <span class="req">*</span></label>
+            <textarea id="batchInput" rows="10" class="input-txt batch-textarea" placeholder="应用名称,场景,规模,影响,依赖,复杂&#10;智能投顾系统,L3,L2,L3,L3,L3&#10;智能审批助手,L2,L3,L2,L2,L3&#10;..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-eval" onclick="batchImport()">批量导入并评估</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('batchInput').value=''">清空</button>
+            <button class="btn btn-ghost" onclick="fillBatchExample()">填充示例</button>
+          </div>
+        </div>
+
+        <div id="batchResult" style="margin-top:18px"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- View 3: 四级热力矩阵 -->
+  <section class="view {% if active == 'heat' %}active{% endif %}" id="view-heat">
+    <div class="dist-grid">
+      <div class="panel">
+        <h3>四级风险分布</h3>
+        <div class="hint">全部应用按风险等级（高 / 中高 / 中 / 低）分布统计</div>
+        <div id="distChart"></div>
+      </div>
+      <div class="panel">
+        <h3>五维风险影响因素雷达总览</h3>
+        <div class="hint">各风险等级应用的五维平均等级对比</div>
+        <div id="avgRadar" style="height:300px"></div>
+      </div>
+    </div>
+    <div class="heat-section">
+      <h3>应用 × 五维因素 热力矩阵</h3>
+      <div class="hdesc">每行代表一个应用，每列代表一个风险影响因素，单元格颜色按等级着色（L3=红 / L2=橙 / L1=绿），最右侧为综合风险等级。应用按风险等级分组。</div>
+      <div style="overflow-x:auto">
+        <table class="heat-table" id="heatTable"></table>
+      </div>
+      <div class="legend">
+        <span class="item"><span class="sw hc-l3"></span> L3（高风险因素）</span>
+        <span class="item"><span class="sw hc-l2"></span> L2（中风险因素）</span>
+        <span class="item"><span class="sw hc-l1"></span> L1（低风险因素）</span>
+        <span class="item">右侧色块：</span>
+        <span class="item"><span class="sw" style="background:var(--c-high)"></span> 高风险</span>
+        <span class="item"><span class="sw" style="background:var(--c-mhigh)"></span> 中高风险</span>
+        <span class="item"><span class="sw" style="background:var(--c-mid)"></span> 中风险</span>
+        <span class="item"><span class="sw" style="background:var(--c-low)"></span> 低风险</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- View 4: 风险管控矩阵 -->
+  <section class="view {% if active == 'control' %}active{% endif %}" id="view-control">
+    <div class="panel" style="margin-bottom:18px">
+      <h3>风险管控矩阵</h3>
+      <div class="hint">依据应用风险等级匹配差异化的上线前 / 上线后风险管控要求。点击下方等级查看对应管控措施及系统内关联应用。</div>
+    </div>
+    <div class="ctrl-tabs" id="ctrlTabs"></div>
+    <div id="ctrlBody"></div>
+    <div class="ctrl-related" id="ctrlRelated"></div>
+  </section>
+
+  <!-- View 5: 导出监管报送 -->
+  <section class="view {% if active == 'export' %}active{% endif %}" id="view-export">
+    <div class="panel" style="max-width:720px;margin:0 auto">
+      <h3>导出监管报送矩阵</h3>
+      <div class="hint">填写封面信息后生成包含全部应用数据的监管报送 Excel 报表（6 个工作表）。</div>
+      <form action="/export/generate" method="post" class="export-form">
+        <div class="form-grid">
+          <div class="field">
+            <label>机构名称 <span class="req">*</span></label>
+            <input class="input-txt" name="org_name" placeholder="例如：示例银行" required>
+          </div>
+          <div class="field">
+            <label>统一社会信用代码</label>
+            <input class="input-txt" name="credit_code" placeholder="18 位统一社会信用代码">
+          </div>
+          <div class="field">
+            <label>报告期</label>
+            <input class="input-txt" name="report_period" placeholder="例如：2025年度">
+          </div>
+          <div class="field">
+            <label>报送日期</label>
+            <input class="input-txt" name="submit_date" type="date">
+          </div>
+          <div class="field">
+            <label>联系人</label>
+            <input class="input-txt" name="contact_person" placeholder="联系人姓名">
+          </div>
+          <div class="field">
+            <label>联系电话</label>
+            <input class="input-txt" name="contact_phone" placeholder="联系电话">
+          </div>
+          <div class="field">
+            <label>分管负责人签字</label>
+            <input class="input-txt" name="leader_sign" placeholder="负责人姓名">
+          </div>
+          <div class="field">
+            <label>监管联系人</label>
+            <input class="input-txt" name="regulator_contact" placeholder="监管联络人">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-eval">生成监管报送 Excel</button>
+          <a class="btn btn-ghost" href="/">返回总览</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<!-- ====== Modal ====== -->
+<div class="modal-bg" id="defModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh">
+      <h3 id="defTitle"></h3>
+      <button class="close-x" onclick="closeModal()" aria-label="关闭">×</button>
+    </div>
+    <div class="mb" id="defBody"></div>
+  </div>
+</div>
+
+<!-- ====== Toast ====== -->
+<div class="toast" id="toast"></div>
+
+<!-- ====== Footer ====== -->
+<footer class="footer-note">
+  {{ APP_NAME }} · 依据《场景分类方法》《风险分级方法》《风险管控矩阵》构建 · 监管报送矩阵报表支持动态 Excel 导出
+</footer>
+
+<!-- ====== JS Config ====== -->
+<script>
+window.APP_CONFIG = {
+  DIMENSIONS: {{ DIMENSIONS | tojson }},
+  LEVELS: {{ LEVELS | tojson }},
+  RISK_META: {{ RISK_META | tojson }},
+  DIM_DEFS: {{ DIM_DEFS | tojson }},
+  DIM_HINTS: {{ DIM_HINTS | tojson }},
+  STAT_DESC: {{ STAT_DESC | tojson }},
+  CONTROL_MATRIX: {{ CONTROL_MATRIX | tojson }},
+};
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

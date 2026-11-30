@@ -1,0 +1,4 @@
+# 理财顾问场景：话术配置（安全验证 Demo 精简版）
+scriptconfig:
+  general_scripts:
+    out_of_scope: "抱歉，该业务暂不在服务范围内。"

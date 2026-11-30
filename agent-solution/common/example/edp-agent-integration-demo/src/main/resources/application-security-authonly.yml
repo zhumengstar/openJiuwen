@@ -1,0 +1,7 @@
+# D2：仅开启 auth 子开关，不开启 security.enabled 总开关
+# 预期：鉴权不生效（总开关是 AND 闸门，单独开子开关无效）
+openjiuwen:
+  service:
+    security:
+      auth:
+        enabled: true

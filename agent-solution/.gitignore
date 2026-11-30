@@ -1,0 +1,113 @@
+# Dependencies
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local Codex configuration
+/.codex/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+build/
+out/
+target/
+.flattened-pom.xml
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+# Local intent demo model configuration; keep the example template tracked.
+**/application-intent_local.yml
+*.key
+*.pem
+
+# /test/ 仅忽略仓库根目录下的本地脚本/数据（评测/跑批/人工标注/run 产物）。
+# 收窄说明：原 `test/`（无前导斜杠）会误伤所有 Maven `src/test/`，导致 Java 单元测试
+# 被静默忽略；改为 `/test/` 仅匹配仓库根，与既有惯例（registry/agent-bus 的 src/test 入库）一致。
+/test/
+
+# evoagent 运行产物（GU/golden_data/intermediate 等 workspace 产物）
+common/agent-evolve/evoagent/workspace/
+
+# Logs
+*.log
+/logs/
+# 全局：各模块运行期日志目录。根因是依赖链上 agent-core-java 的 jar 自带 logback.xml，
+# 其 LOG_HOME 兜底为相对路径 logs，落点 = JVM 工作目录（surefire 下 = 各模块 basedir），
+# 因此每个跑过测试或应用的模块目录都会长出 logs/run|interface|performance。
+**/logs/
+# 例外：loop-forest 的 bench 治理脚本与归档结果需入库，白名单细则见下方 loop-forest 段。
+!common/agents/loop-forest/logs/
+
+# Cache
+.cache/
+*.cache
+
+# EDPA runtime artifacts (todo store, checkstyle report)
+.todo/
+checkstyle-result.xml
+common/example/edp-agent-integration-demo/tls/
+
+# MR description working copies (not production code)
+MR_*.md
+
+# TestRun artifacts — local/manual only, do not commit or merge
+TestRun/
+TestRun.rar
+/.pipeline/
+docs/superpowers/
+
+# Local temp scripts and Trae skills — not for production
+/temp/
+.trae/skills/edpa-test-locator/
+
+# Local test reports and tools — not for production
+# SIT fixture 生成物：Allure 报告、运行日志（含 .log.gz）与 fixture 级 logs 目录不纳入实现变更
+allure-results/
+**/allure-results/
+**/logs/
+*.log.gz
+common/agents/edp-agent-java/scenarios/wealth-demo/test/git_changes_report.md
+common/agents/edp-agent-java/scenarios/wealth-demo/test/test_report_*.md
+common/agents/edp-agent-java/scenarios/wealth-demo/test/test_output_*.json
+redis_hgetall.py
+redis_hgetall2.py
+redis_query.ps1
+redis_query.py
+tool-counter-redis-plan.md
+common/agents/loop-forest/logs/**/*.log
+# 语料资产例外：sdx_a3 证据池是密封答案的哈希守门对象（缺失=守门测试红）
+!common/agents/loop-forest/src/test/resources/bench/v2/corpus/sdx_a3/evidence-pool.log
+# 例外：策展证据小文件（55 行触发记录）——原始 console 一律不入库（gz/jsonl 归档）
+!common/agents/loop-forest/logs/gov/gov-smoke-t60-triggers.log
+common/agents/loop-forest/logs/*
+!common/agents/loop-forest/logs/gov/
+common/agents/loop-forest/logs/gov/*
+!common/agents/loop-forest/logs/gov/run-s2x-matrix.sh
+!common/agents/loop-forest/logs/gov/run-s2x-smoke.sh
+!common/agents/loop-forest/logs/gov/run-s2x2-matrix.sh
+!common/agents/loop-forest/logs/gov/run-s2x2-smoke2.sh
+!common/agents/loop-forest/logs/gov/run-s2x2-smoke3.sh
+!common/agents/loop-forest/logs/gov/run-staleness-smoke.sh
+!common/agents/loop-forest/logs/gov/run-p7-smoke.sh
+!common/agents/loop-forest/logs/gov/run-s2x3-recommended.sh
+common/agents/loop-forest/docs/
+common/agents/loop-forest/.claims/
+common/agents/loop-forest/tools/
+common/agents/loop-forest/smoke.sh
+.codecheckcli

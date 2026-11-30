@@ -1,0 +1,131 @@
+# =============================================================================
+# risk-llm-coach 引擎注册表（教学编排配置）
+# =============================================================================
+# 说明：
+#   1. 列出可编排的底层风控引擎（同仓 scenario/ 下兄弟工程）；
+#   2. 关键词表用于本地规则路由（无大模型环境也可命中）；命中后用大模型
+#      精化参数；两者均不可用时回退规则默认参数；
+#   3. 引擎仅在本机被**子进程**按 project 调用（debt/entity 引擎包同名
+#      risk_engine，进程隔离避免模块冲突），全部数据为模拟合成。
+#   4. 实际路径、依赖以仓库布局为准；修改仓库后请同步本表。
+
+engines:
+  - id: liqrisk
+    label: 流动性风险计量（LCR / NSFR / 缺口）
+    engine_package: liqrisk_engine
+    agent_dir: bank-liqrisk-kit/agent
+    doc_dir: bank-liqrisk-kit/doc
+    keywords:
+      流动性: 3
+      LCR: 3
+      流动性覆盖率: 3
+      NSFR: 2
+      净稳定资金: 2
+      现金流缺口: 2
+      缺口: 1
+      挤兑: 2
+      存款流失: 1
+      优质流动性资产: 2
+    defaults:
+      n_assets: 150
+      n_liabs: 120
+      n_ob: 30
+      seed: 42
+
+  - id: mktrisk
+    label: 市场风险计量（VaR / sVaR / 标准法资本）
+    engine_package: mktrisk_engine
+    agent_dir: bank-mktrisk-kit/agent
+    doc_dir: bank-mktrisk-kit/doc
+    keywords:
+      市场风险: 3
+      VaR: 3
+      风险价值: 3
+      sVaR: 3
+      交易账户: 2
+      收益率曲线: 2
+      利率风险: 1
+      汇率风险: 1
+      股票风险: 1
+      商品风险: 1
+      久期: 2
+    defaults:
+      n_trading: 90
+      n_banking: 80
+      seed: 42
+
+  - id: oprisk
+    label: 操作风险计量（LDC / RCSA / KRI / 资本）
+    engine_package: oprisk_engine
+    agent_dir: bank-oprisk-kit/agent
+    doc_dir: bank-oprisk-kit/doc
+    keywords:
+      操作风险: 3
+      损失事件: 2
+      欺诈: 2
+      RCSA: 2
+      KRI: 2
+      基本指标法: 2
+      新标准法: 2
+    defaults:
+      n_events: 500
+      n_units: 12
+      n_kris: 30
+      n_scenarios: 20
+      seed: 42
+
+  - id: ftp
+    label: 内部资金转移定价 FTP 与客户盈利
+    engine_package: ftp_engine
+    agent_dir: bank-ftp-transfer-pricing/agent
+    doc_dir: bank-ftp-transfer-pricing/doc
+    keywords:
+      FTP: 3
+      内部资金转移定价: 3
+      资金转移定价: 2
+      定价: 1
+      利差: 1
+      客户盈利: 2
+      存贷款利差: 2
+    defaults:
+      n_customers: 200
+      n_deposits: 300
+      n_loans: 250
+      seed: 42
+
+  - id: debt
+    label: 债项违约风险 Logistic（违约概率 / 评分）
+    engine_package: risk_engine
+    agent_dir: debt-risk-logistic-model/agent
+    doc_dir: debt-risk-logistic-model/doc
+    keywords:
+      债务违约: 3
+      违约概率: 3
+      债券违约: 2
+      债项评级: 2
+      评分卡: 1
+      logistic: 2
+      回收率: 2
+      LGD: 2
+    defaults:
+      n_samples: 5000
+      risk_ratio: 0.15
+      seed: 42
+
+  - id: entity
+    label: 企业主体违约风险 Logistic（主体评级 / 评分）
+    engine_package: risk_engine
+    agent_dir: entity-risk-logistic-model/agent
+    doc_dir: entity-risk-logistic-model/doc
+    keywords:
+      企业评级: 3
+      主体评级: 3
+      客户评级: 2
+      企业违约: 2
+      主体违约: 3
+      财务指标: 1
+      评级: 1
+    defaults:
+      n_samples: 5000
+      risk_ratio: 0.12
+      seed: 42

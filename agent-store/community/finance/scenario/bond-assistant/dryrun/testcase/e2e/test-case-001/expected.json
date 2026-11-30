@@ -1,0 +1,45 @@
+{
+  "room_id": "room001",
+  "message_count": 2,
+  "required_fields": [
+    "institution_name"
+  ],
+  "advertisement": {
+    "ad_success": 1,
+    "merged_context": {
+      "issuer_name": "示例投资集团有限公司",
+      "issue_code": "24示例K1,24示例K2",
+      "credit_rating": "评级AAA/-",
+      "issue_scale": "不超过20亿",
+      "issue_date": "2026-09-23",
+      "bookrunner": "示例证券"
+    },
+    "items": [
+      {
+        "corpus_id": 0,
+        "success": true,
+        "parse_result": {
+          "issuer_name": "示例投资集团有限公司",
+          "issue_code": "24示例K1,24示例K2",
+          "credit_rating": "评级AAA/-",
+          "issue_scale": "不超过20亿",
+          "issue_date": "2026-09-23",
+          "bookrunner": "示例证券"
+        }
+      }
+    ]
+  },
+  "quote_count": 1,
+  "match_mode": "unordered",
+  "quotes": [
+    {
+      "speaker_name": "员工甲",
+      "institution_name": "示例资管甲",
+      "tranche_name": "24示例K2",
+      "bid_quantity": 7000.0,
+      "volume_raw": "7000万",
+      "holding_type": "上市",
+      "status": "new"
+    }
+  ]
+}

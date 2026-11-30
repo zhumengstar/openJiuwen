@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/tools/test-case-generate
+kind: workshop-tool
+name: test-case-generate
+source:
+  path: community/finance/workshop/tools/test-case-generate

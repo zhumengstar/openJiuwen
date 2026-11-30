@@ -1,0 +1,185 @@
+{
+  "testSuite": "Material Review Page E2E Tests",
+  "baseUrl": "http://localhost:3000",
+  "timeout": 30000,
+  "screenshotDir": ".playwright-mcp/material-review",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "testCases": [
+    {
+      "id": "test-1",
+      "name": "页面初始加载",
+      "description": "验证页面正确加载，显示申请基本信息和材料清单",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "导航到材料审核页面",
+        "验证页面标题和申请编号",
+        "验证材料清单卡片显示",
+        "验证默认选中第一个材料"
+      ]
+    },
+    {
+      "id": "test-2",
+      "name": "材料导航验证",
+      "description": "验证左侧材料导航列表功能和样式",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "验证材料清单显示所有材料项",
+        "验证待审核材料显示数量badge",
+        "点击不同材料项切换",
+        "验证选中状态样式变化"
+      ]
+    },
+    {
+      "id": "test-3",
+      "name": "源文档预览验证",
+      "description": "验证中间栏源文档预览功能",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "验证文档预览区域显示",
+        "验证文档图片加载",
+        "验证文档坐标高亮框显示",
+        "测试页面切换功能"
+      ]
+    },
+    {
+      "id": "test-4",
+      "name": "解析结果Tab验证",
+      "description": "验证解析结果Tab显示和编辑功能",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "验证解析结果Tab默认选中",
+        "验证字段列表显示",
+        "验证字段编辑功能",
+        "验证编辑后保存状态"
+      ]
+    },
+    {
+      "id": "test-5",
+      "name": "校验结论Tab验证",
+      "description": "验证校验结论Tab显示和交互",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "切换到校验结论Tab",
+        "验证校验结果列表显示",
+        "验证错误/警告信息展示",
+        "验证结论状态指示器"
+      ]
+    },
+    {
+      "id": "test-6",
+      "name": "操作记录侧边栏验证",
+      "description": "验证操作记录侧边栏功能",
+      "priority": "P1",
+      "enabled": true,
+      "steps": [
+        "点击打开操作记录侧边栏",
+        "验证操作记录列表显示",
+        "验证操作时间、操作人信息",
+        "验证关闭侧边栏功能"
+      ]
+    },
+    {
+      "id": "test-7",
+      "name": "底部操作栏验证",
+      "description": "验证底部操作按钮功能",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "验证操作按钮显示（通过/打回）",
+        "点击通过按钮验证交互",
+        "点击打回按钮验证交互",
+        "验证操作确认对话框"
+      ]
+    },
+    {
+      "id": "test-8",
+      "name": "完整审核流程验证",
+      "description": "端到端验证完整的材料审核流程",
+      "priority": "P0",
+      "enabled": true,
+      "steps": [
+        "依次审核所有材料",
+        "标记问题材料为打回",
+        "标记正常材料为通过",
+        "提交审核结果",
+        "验证提交成功反馈"
+      ]
+    },
+    {
+      "id": "test-9",
+      "name": "响应式布局验证",
+      "description": "验证不同屏幕尺寸下的布局适配",
+      "priority": "P2",
+      "enabled": false,
+      "steps": [
+        "测试1920x1080分辨率",
+        "测试1366x768分辨率",
+        "验证布局自适应",
+        "验证功能可用性"
+      ]
+    },
+    {
+      "id": "test-10",
+      "name": "异常情况处理验证",
+      "description": "验证各种边界条件和异常处理",
+      "priority": "P1",
+      "enabled": true,
+      "steps": [
+        "验证无材料数据时的显示",
+        "验证文档加载失败时的处理",
+        "验证网络错误时的提示",
+        "验证操作失败时的反馈"
+      ]
+    }
+  ],
+  "testData": {
+    "applicationId": "CR0000000002",
+    "applicantName": "客户甲",
+    "applicantIdCard": "000000********0000",
+    "bankAccount": "00000000****0000000",
+    "bankName": "示例银行A",
+    "loanAmount": 50000,
+    "materials": [
+      {
+        "id": "mat-001",
+        "name": "身份证",
+        "status": "pending",
+        "pageCount": 2
+      },
+      {
+        "id": "mat-002",
+        "name": "银行流水",
+        "status": "pending",
+        "pageCount": 3,
+        "hasIssues": true
+      },
+      {
+        "id": "mat-003",
+        "name": "收入证明",
+        "status": "pending",
+        "pageCount": 1
+      }
+    ]
+  },
+  "expectedBehaviors": {
+    "pageLoadTime": "< 3s",
+    "documentPreviewLoad": "< 2s",
+    "tabSwitchDelay": "< 500ms",
+    "buttonClickResponse": "< 300ms"
+  },
+  "accessibility": {
+    "enabled": true,
+    "standards": ["WCAG 2.1 AA"],
+    "checkKeyboardNavigation": true,
+    "checkColorContrast": true,
+    "checkAriaLabels": true
+  }
+}

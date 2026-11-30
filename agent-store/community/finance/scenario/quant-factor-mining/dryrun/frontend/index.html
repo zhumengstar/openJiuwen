@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>量化因子挖掘 - DryRun</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/common/css/core.css">
+    <link rel="stylesheet" href="/systems/factor-mining/factor-mining.css">
+</head>
+<body class="fm-page">
+    <script src="/common/js/auth-session.js"></script>
+    <script src="/common/js/subsystem-session.js"></script>
+    <script>
+    // 不在公开前端旁路鉴权；会话须由登录流程调用 setAdvisorSubsystemOk 写入
+    </script>
+    <nav class="navbar navbar-dark bg-gradient-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 text-white text-decoration-none me-3">
+                <i class="fas fa-flask me-2"></i>量化因子挖掘
+            </span>
+            <div class="ms-auto">
+                <span class="badge bg-light text-dark">DryRun · 8520</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="fm-layout">
+        <aside class="fm-sidebar" aria-label="功能切换">
+            <div class="fm-sidebar-brand">功能</div>
+            <button type="button" class="fm-nav-item active" id="fmNavCreate" aria-current="page">
+                <i class="fas fa-plus-circle me-2"></i>创建任务
+            </button>
+            <button type="button" class="fm-nav-item" id="fmNavPool">
+                <i class="fas fa-layer-group me-2"></i>标的池
+            </button>
+            <button type="button" class="fm-nav-item" id="fmNavExamples">
+                <i class="fas fa-bookmark me-2"></i>样例配置
+            </button>
+            <button type="button" class="fm-nav-item" id="fmNavHistory">
+                <i class="fas fa-history me-2"></i>历史任务
+            </button>
+            <button type="button" class="fm-nav-item" id="fmNavCompare">
+                <i class="fas fa-columns me-2"></i>方案对比<span class="fm-compare-badge" id="fmCompareBadge" aria-hidden="true"></span>
+            </button>
+        </aside>
+
+        <div class="fm-content">
+            <!-- 创建任务：上双栏 / 因子块 / 回测页签 -->
+            <div id="fmPaneCreate" class="fm-pane active fm-create-page">
+                <div class="fm-create-hero mb-3">
+                    <h1 class="h4 fw-bold text-dark mb-1">创建任务</h1>
+                    <p class="text-muted small mb-0">大模型输出 JSON 因子，同一因子<strong>并行三种回测</strong>。下方「任务参数」一屏内即可填完，无需在卡片内滚动。</p>
+                </div>
+
+                <div class="fm-create-grid">
+                    <div class="fm-create-row fm-create-top">
+                        <div class="fm-col-params">
+                            <div class="fm-section-card fm-panel-elevated fm-task-param-card">
+                                <div class="card-header-custom"><i class="fas fa-sliders-h me-2"></i>任务参数</div>
+                                <p class="small text-muted fm-section-note px-3 pt-2 mb-0">填写需求与抽样参数；运行后同时计算三种回测。</p>
+                                <div class="fm-create-form-body fm-task-form-body">
+                                    <div class="fm-form-section">
+                                        <div class="fm-form-section-title">需求描述</div>
+                                        <div class="fm-field">
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                <label class="form-label mb-0" for="fmPrompt">自然语言因子需求</label>
+                                                <button type="button" class="btn btn-sm btn-outline-primary" id="fmOpenExampleDrawerBtn" data-bs-toggle="offcanvas" data-bs-target="#fmExampleOffcanvas" aria-controls="fmExampleOffcanvas">
+                                                    <i class="fas fa-book-open me-1"></i>参考样例
+                                                </button>
+                                            </div>
+                                            <textarea class="form-control fm-textarea-prompt" id="fmPrompt" rows="3" placeholder="例如：挖掘沪深300中短期价格动量因子"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="fm-form-section">
+                                        <div class="fm-form-section-title">标的与资金</div>
+                                        <div class="fm-field mb-0">
+                                            <label class="form-label" for="fmPoolSelect">标的池</label>
+                                            <select class="form-select fm-control-tight" id="fmPoolSelect"></select>
+                                            <p class="fm-field-hint">因子计算与回测使用同一标的池。</p>
+                                        </div>
+                                        <div class="fm-field" id="fmInitialCapitalRow">
+                                            <label class="form-label" for="fmInitialCapital">起始资金（元）</label>
+                                            <div class="input-group fm-capital-input">
+                                                <span class="input-group-text">¥</span>
+                                                <input type="number" class="form-control" id="fmInitialCapital" min="10000" step="10000" value="1000000" />
+                                            </div>
+                                            <p class="fm-field-hint">仅用于下方「模拟账户交易」页签；默认 100 万。另两路回测不依赖该字段。</p>
+                                        </div>
+                                    </div>
+                                    <div class="fm-form-section">
+                                        <div class="fm-form-section-title">区间与抽样</div>
+                                        <div class="row g-2 g-md-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="fmStart">开始日期</label>
+                                                <input type="date" class="form-control fm-control-tight" id="fmStart" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="fmEnd">结束日期</label>
+                                                <input type="date" class="form-control fm-control-tight" id="fmEnd" />
+                                            </div>
+                                        </div>
+                                        <div class="fm-field mb-0">
+                                            <label class="form-label" for="fmMaxStocks">抽样股票数</label>
+                                            <input type="number" class="form-control fm-control-tight fm-input-narrow" id="fmMaxStocks" min="10" max="80" value="48" />
+                                            <p class="fm-field-hint">从成分中随机抽取至多 N 只，控制耗时（10～80）。行情来自 Tushare。</p>
+                                        </div>
+                                    </div>
+                                    <div class="fm-form-actions">
+                                        <button type="button" class="btn btn-primary btn-lg fm-run-btn" id="fmRunBtn"><i class="fas fa-play me-2"></i>生成因子并回测</button>
+                                        <span id="fmLoading" class="ms-2 text-primary small" style="display: none;"><i class="fas fa-spinner fa-spin me-1"></i>运行中…</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="fmError" class="alert alert-danger mt-2" style="display: none;"></div>
+                        </div>
+                        <div class="fm-col-steps">
+                            <div class="fm-section-card fm-panel-elevated fm-steps-card">
+                                <div class="card-header-custom"><i class="fas fa-tasks me-2"></i>执行过程</div>
+                                <p class="small text-muted fm-section-note px-3 pt-2 mb-0">各阶段状态与日志；点击步骤左侧箭头展开。</p>
+                                <div class="fm-create-form-body fm-steps-inner">
+                                    <ul id="fmStepList" class="fm-step-list list-unstyled mb-0"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fmResult" style="display: none;">
+                        <div class="fm-create-row fm-create-factor">
+                            <div class="fm-section-card fm-panel-elevated fm-factor-result-card">
+                                <div class="card-header-custom"><i class="fas fa-magic me-2"></i>因子生成结果</div>
+                                <p class="small text-muted fm-section-note px-3 pt-2 mb-0">因子代码、说明与风险提示；三种回测共用同一因子。</p>
+                                <div class="fm-create-form-body fm-factor-result-body">
+                                    <div class="row g-2 gx-3 fm-factor-cols">
+                                        <div class="col-lg-4">
+                                            <div class="fm-sub-block">
+                                                <div class="fm-sub-title"><i class="fas fa-code me-1"></i>因子代码（factor_code）</div>
+                                                <div class="fm-sub-scroll">
+                                                    <pre class="fm-code fm-code-inline mb-0" id="fmFactorCodeOut"></pre>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="fm-sub-block">
+                                                <div class="fm-sub-title"><i class="fas fa-comment-dots me-1"></i>因子说明</div>
+                                                <div class="fm-sub-scroll">
+                                                    <p class="mb-0 text-secondary small" id="fmExplainOut" style="line-height: 1.75;"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="fm-sub-block">
+                                                <div class="fm-sub-title"><i class="fas fa-exclamation-triangle me-1"></i>风险提示</div>
+                                                <div class="fm-sub-scroll">
+                                                    <p class="mb-0 text-secondary small" id="fmRiskOut" style="line-height: 1.75;"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="fm-create-row fm-create-backtest">
+                            <div class="fm-section-card fm-panel-elevated fm-backtest-card">
+                                <div class="card-header-custom"><i class="fas fa-chart-area me-2"></i>回测结果</div>
+                                <p class="small text-muted fm-section-note px-3 pt-2 mb-0">三个页签为三种口径；勿跨页签直接对比数值。本区域随页面向下滚动即可看全；模拟账户下成交明细在独立区域内滚动。</p>
+                                <ul class="nav nav-tabs fm-backtest-nav px-3 pt-1" id="fmBacktestTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="fmTabBtnLs" data-bs-toggle="tab" data-bs-target="#fmTabPaneLs" type="button" role="tab" aria-controls="fmTabPaneLs" aria-selected="true">截面多空</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="fmTabBtnSt" data-bs-toggle="tab" data-bs-target="#fmTabPaneSt" type="button" role="tab" aria-controls="fmTabPaneSt" aria-selected="false">组合模拟</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="fmTabBtnAcc" data-bs-toggle="tab" data-bs-target="#fmTabPaneAcc" type="button" role="tab" aria-controls="fmTabPaneAcc" aria-selected="false">模拟账户</button>
+                                    </li>
+                                </ul>
+                                <div class="tab-content fm-backtest-tab-panes" id="fmBacktestTabContent">
+                                    <div class="tab-pane fade show active p-3" id="fmTabPaneLs" role="tabpanel" aria-labelledby="fmTabBtnLs" tabindex="0">
+                                        <div id="fmBtErrLs" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                        <div id="fmBtBodyLs">
+                                            <p class="small text-muted mb-2" id="fmUniverseMetaLs"></p>
+                                            <div class="fm-metric-help small text-secondary mb-2">
+                                                <p class="mb-0">截面多空：高因子组与低因子组<strong>次日收益差</strong>的复利净值；研究口径，非纯多头账户。</p>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered fm-metrics-table mb-2">
+                                                    <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                    <tbody><tr><td id="fmMRetLs">—</td><td id="fmMSharpeLs">—</td><td id="fmMDdLs">—</td></tr></tbody>
+                                                </table>
+                                            </div>
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmChartHistLs"></canvas></div></div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmChartEquityLs"></canvas></div></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade p-3" id="fmTabPaneSt" role="tabpanel" aria-labelledby="fmTabBtnSt" tabindex="0">
+                                        <div id="fmBtErrSt" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                        <div id="fmBtBodySt">
+                                            <p class="small text-muted mb-2" id="fmUniverseMetaSt"></p>
+                                            <div class="fm-metric-help small text-secondary mb-2">
+                                                <p class="mb-0">组合模拟：等权持有高因子约前 1/5，日度收益扣<strong>简化换仓成本</strong>；无现金/整手约束。</p>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered fm-metrics-table mb-2">
+                                                    <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                    <tbody><tr><td id="fmMRetSt">—</td><td id="fmMSharpeSt">—</td><td id="fmMDdSt">—</td></tr></tbody>
+                                                </table>
+                                            </div>
+                                            <div class="row g-2">
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmChartHistSt"></canvas></div></div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmChartEquitySt"></canvas></div></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade p-3" id="fmTabPaneAcc" role="tabpanel" aria-labelledby="fmTabBtnAcc" tabindex="0">
+                                        <div id="fmBtErrAcc" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                        <div id="fmBtBodyAcc">
+                                            <p class="small text-muted mb-2" id="fmUniverseMetaAcc"></p>
+                                            <div class="fm-metric-help small text-secondary mb-2">
+                                                <p class="mb-0">模拟账户：起始资金、T 收盘选股→次日开盘<strong>增量调仓</strong>、整手、日末收盘价估值；含成交明细。</p>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered fm-metrics-table mb-2">
+                                                    <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                    <tbody><tr><td id="fmMRetAcc">—</td><td id="fmMSharpeAcc">—</td><td id="fmMDdAcc">—</td></tr></tbody>
+                                                </table>
+                                            </div>
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmChartHistAcc"></canvas></div></div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmChartEquityAcc"></canvas></div></div>
+                                                </div>
+                                            </div>
+                                            <p class="fm-hint small mb-2">回测为简化模型，非实盘可交易结果。</p>
+                                            <div id="fmAccountFillsWrapAcc" class="fm-account-fills-host mt-1" style="display: none;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 标的池：服务端 data/factor_mining_pools.json -->
+            <div id="fmPanePool" class="fm-pane">
+                <h1 class="h4 fw-bold text-dark mb-2">标的池</h1>
+                <p class="text-muted small mb-3">标的池由服务端持久化；内置指数池不可删除。点击「查看成分股」可在右侧抽屉浏览 A 股成分及最近交易日行情快照（依赖 Tushare）。</p>
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="fm-section-card">
+                            <div class="card-header-custom"><i class="fas fa-list-check me-2"></i>标的池列表</div>
+                            <div class="card-body">
+                                <div id="fmPoolList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="fm-section-card">
+                            <div class="card-header-custom"><i class="fas fa-plus-circle me-2"></i>新增自定义标的池</div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <label class="form-label" for="fmCustomPoolName">标的池名称</label>
+                                    <input class="form-control" id="fmCustomPoolName" placeholder="例如：中证红利" />
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="fmCustomPoolIndexCode">指数代码（Tushare）</label>
+                                    <input class="form-control" id="fmCustomPoolIndexCode" placeholder="例如：DEMO000.SH" />
+                                    <p class="fm-field-hint small mb-0">须为 6 位数字 + .SH 或 .SZ，与 Tushare 指数 ts_code 一致。</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="fmCustomPoolDesc">说明（可选）</label>
+                                    <textarea class="form-control" id="fmCustomPoolDesc" rows="3" placeholder="例如：中证红利指数成分股"></textarea>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="fmAddPoolBtn">
+                                    <i class="fas fa-plus me-1"></i>添加标的池
+                                </button>
+                                <div id="fmPoolMsg" class="small mt-2" style="display:none;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 样例配置：内置 + 服务端 data 持久化的自定义样例 -->
+            <div id="fmPaneExamples" class="fm-pane">
+                <h1 class="h4 fw-bold text-dark mb-2">样例配置</h1>
+                <p class="text-muted small mb-3">在此添加常用「标的池 + 因子需求」组合；创建任务页可通过「参考样例」抽屉选用。数据默认存于服务端 JSON（<code class="small">backend/data</code>）；可选 MySQL 模式。</p>
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <div class="fm-section-card">
+                            <div class="card-header-custom"><i class="fas fa-plus-circle me-2"></i>新增样例</div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <label class="form-label" for="fmExampleFormTitle">标题（可选）</label>
+                                    <input type="text" class="form-control" id="fmExampleFormTitle" placeholder="例如：沪深300 低波动" maxlength="80" />
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="fmExampleFormPool">标的池</label>
+                                    <select class="form-select" id="fmExampleFormPool"></select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="fmExampleFormReq">自然语言因子需求</label>
+                                    <textarea class="form-control" id="fmExampleFormReq" rows="5" placeholder="描述希望挖掘的因子逻辑（仅使用日线开高低收量）"></textarea>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="fmExampleAddBtn"><i class="fas fa-save me-1"></i>保存样例</button>
+                                <div id="fmExampleFormMsg" class="small mt-2" style="display:none;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="fm-section-card">
+                            <div class="card-header-custom"><i class="fas fa-list me-2"></i>样例列表</div>
+                            <div class="card-body">
+                                <p class="small text-muted mb-2">内置样例不可删除；自定义样例保存在服务器，可删除。</p>
+                                <div id="fmExampleListRoot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史任务：左右分栏；列表与详情各自独立滚动，详情区与创建任务结果区一致（三种回测页签） -->
+            <div id="fmPaneHistory" class="fm-pane fm-history-page">
+                <h1 class="h4 fw-bold text-dark mb-2">历史任务</h1>
+                <div class="row g-3 fm-history-main">
+                    <div class="col-md-4 fm-history-col-left">
+                        <div class="fm-section-card fm-history-list-card">
+                            <div class="card-header-custom"><i class="fas fa-list me-2"></i>任务列表</div>
+                            <div class="card-body fm-history-list-scroll">
+                                <ul id="fmTaskList" class="fm-task-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8 fm-history-col-right d-flex flex-column">
+                        <div id="fmHistoryDetailHint" class="fm-section-card fm-history-hint-card">
+                            <div class="card-body fm-empty-hint mb-0">请选择左侧一条任务</div>
+                        </div>
+                        <div id="fmHistoryDetail" class="fm-history-detail-shell" style="display: none;">
+                            <div class="fm-history-detail-scroll">
+                                <div class="fm-create-row fm-create-factor">
+                                    <div class="fm-section-card fm-panel-elevated fm-factor-result-card">
+                                        <div class="card-header-custom"><i class="fas fa-magic me-2"></i>因子生成结果</div>
+                                        <p class="small text-muted fm-section-note px-3 pt-2 mb-0">因子代码、说明与风险提示；三种回测共用同一因子。</p>
+                                        <div class="fm-create-form-body fm-factor-result-body">
+                                            <div class="row g-2 gx-3 fm-factor-cols">
+                                                <div class="col-lg-4">
+                                                    <div class="fm-sub-block">
+                                                        <div class="fm-sub-title"><i class="fas fa-code me-1"></i>因子代码（factor_code）</div>
+                                                        <div class="fm-sub-scroll">
+                                                            <pre class="fm-code fm-code-inline mb-0" id="fmHFactorCodeOut"></pre>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="fm-sub-block">
+                                                        <div class="fm-sub-title"><i class="fas fa-comment-dots me-1"></i>因子说明</div>
+                                                        <div class="fm-sub-scroll">
+                                                            <p class="mb-0 text-secondary small" id="fmHExplainOut" style="line-height: 1.75;"></p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-4">
+                                                    <div class="fm-sub-block">
+                                                        <div class="fm-sub-title"><i class="fas fa-exclamation-triangle me-1"></i>风险提示</div>
+                                                        <div class="fm-sub-scroll">
+                                                            <p class="mb-0 text-secondary small" id="fmHRiskOut" style="line-height: 1.75;"></p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="fm-create-row fm-create-backtest">
+                                    <div class="fm-section-card fm-panel-elevated fm-backtest-card">
+                                        <div class="card-header-custom"><i class="fas fa-chart-area me-2"></i>回测结果</div>
+                                        <p class="small text-muted fm-section-note px-3 pt-2 mb-0">三个页签为三种口径；与「创建任务」结果区一致。本区域在右侧详情框内滚动；模拟账户下成交明细在页签内独立滚动。</p>
+                                        <ul class="nav nav-tabs fm-backtest-nav px-3 pt-1" id="fmHBacktestTabs" role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active" id="fmHTabBtnLs" data-bs-toggle="tab" data-bs-target="#fmHTabPaneLs" type="button" role="tab" aria-controls="fmHTabPaneLs" aria-selected="true">截面多空</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="fmHTabBtnSt" data-bs-toggle="tab" data-bs-target="#fmHTabPaneSt" type="button" role="tab" aria-controls="fmHTabPaneSt" aria-selected="false">组合模拟</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="fmHTabBtnAcc" data-bs-toggle="tab" data-bs-target="#fmHTabPaneAcc" type="button" role="tab" aria-controls="fmHTabPaneAcc" aria-selected="false">模拟账户</button>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content fm-backtest-tab-panes" id="fmHBacktestTabContent">
+                                            <div class="tab-pane fade show active p-3" id="fmHTabPaneLs" role="tabpanel" aria-labelledby="fmHTabBtnLs" tabindex="0">
+                                                <div id="fmHBtErrLs" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                                <div id="fmHBtBodyLs">
+                                                    <p class="small text-muted mb-2" id="fmHUniverseMetaLs"></p>
+                                                    <div class="fm-metric-help small text-secondary mb-2">
+                                                        <p class="mb-0">截面多空：高因子组与低因子组<strong>次日收益差</strong>的复利净值；研究口径，非纯多头账户。</p>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered fm-metrics-table mb-2">
+                                                            <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                            <tbody><tr><td id="fmHMRetLs">—</td><td id="fmHMSharpeLs">—</td><td id="fmHMDdLs">—</td></tr></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="row g-2">
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmHChartHistLs"></canvas></div></div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmHChartEquityLs"></canvas></div></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade p-3" id="fmHTabPaneSt" role="tabpanel" aria-labelledby="fmHTabBtnSt" tabindex="0">
+                                                <div id="fmHBtErrSt" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                                <div id="fmHBtBodySt">
+                                                    <p class="small text-muted mb-2" id="fmHUniverseMetaSt"></p>
+                                                    <div class="fm-metric-help small text-secondary mb-2">
+                                                        <p class="mb-0">组合模拟：等权持有高因子约前 1/5，日度收益扣<strong>简化换仓成本</strong>；无现金/整手约束。</p>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered fm-metrics-table mb-2">
+                                                            <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                            <tbody><tr><td id="fmHMRetSt">—</td><td id="fmHMSharpeSt">—</td><td id="fmHMDdSt">—</td></tr></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="row g-2">
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmHChartHistSt"></canvas></div></div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmHChartEquitySt"></canvas></div></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade p-3" id="fmHTabPaneAcc" role="tabpanel" aria-labelledby="fmHTabBtnAcc" tabindex="0">
+                                                <div id="fmHBtErrAcc" class="alert alert-warning py-2 small mb-2 d-none"></div>
+                                                <div id="fmHBtBodyAcc">
+                                                    <p class="small text-muted mb-2" id="fmHUniverseMetaAcc"></p>
+                                                    <div class="fm-metric-help small text-secondary mb-2">
+                                                        <p class="mb-0">模拟账户：起始资金、T 收盘选股→次日开盘<strong>增量调仓</strong>、整手、日末收盘价估值；含成交明细。</p>
+                                                    </div>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered fm-metrics-table mb-2">
+                                                            <thead class="table-light"><tr><th>累计收益率</th><th>夏普比率（年化近似）</th><th>最大回撤</th></tr></thead>
+                                                            <tbody><tr><td id="fmHMRetAcc">—</td><td id="fmHMSharpeAcc">—</td><td id="fmHMDdAcc">—</td></tr></tbody>
+                                                        </table>
+                                                    </div>
+                                                    <div class="row g-2 mb-2">
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">因子取值分布（末交易日截面）</div><div class="fm-chart-wrap fm-chart-wrap-tab"><canvas id="fmHChartHistAcc"></canvas></div></div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="fm-chart-tile"><div class="small fw-semibold mb-1">策略净值 vs 基准（归一化）</div><div class="fm-chart-wrap fm-chart-wrap-tab tall"><canvas id="fmHChartEquityAcc"></canvas></div></div>
+                                                        </div>
+                                                    </div>
+                                                    <p class="fm-hint small mb-2">回测为简化模型，非实盘可交易结果。</p>
+                                                    <div id="fmHAccountFillsWrapAcc" class="fm-account-fills-host mt-1" style="display: none;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 方案对比：矩阵表，列为方案、行为维度 -->
+            <div id="fmPaneCompare" class="fm-pane">
+                <h1 class="h4 fw-bold text-dark mb-1">方案对比</h1>
+                <p class="text-muted small mb-3">从「历史任务」将成功任务加入对比池后，在此横向对比三种回测口径下的核心指标。标的池不一致时会提示确认。</p>
+                <div id="fmCompareRoot" class="fm-compare-root">
+                    <p class="fm-empty-hint mb-0">对比池为空，请在历史任务列表中点击「添加对比」。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 标的池成分股：右侧抽屉 -->
+    <div class="offcanvas offcanvas-end fm-pool-const-offcanvas" tabindex="-1" id="fmPoolConstituentsOffcanvas" aria-labelledby="fmPoolConstituentsLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="fmPoolConstituentsLabel">成分股</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="关闭"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="px-3 pt-3 pb-2 border-bottom">
+                <p class="small text-muted mb-0" id="fmPoolConstituentsMeta">—</p>
+            </div>
+            <div class="fm-pool-const-table-wrap flex-grow-1 px-3 py-2">
+                <div id="fmPoolConstituentsLoading" class="small text-muted p-2" style="display:none;">加载中…</div>
+                <div class="table-responsive fm-pool-const-scroll">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top"><tr><th>代码</th><th>名称</th><th class="text-end">收盘</th><th class="text-end">涨跌幅%</th></tr></thead>
+                        <tbody id="fmPoolConstituentsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 参考样例：右侧抽屉，选用后写入创建任务的标的池与需求 -->
+    <div class="offcanvas offcanvas-end fm-example-offcanvas" tabindex="-1" id="fmExampleOffcanvas" aria-labelledby="fmExampleOffcanvasLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="fmExampleOffcanvasLabel">选择参考样例</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="关闭"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <p class="small text-muted mb-2">先按标的池筛选，再点「使用此样例」将标的池与需求填入创建任务表单。</p>
+            <div class="mb-3">
+                <label class="form-label" for="fmExampleFilterPool">筛选标的池</label>
+                <select class="form-select" id="fmExampleFilterPool"></select>
+            </div>
+            <div id="fmExamplePickList" class="fm-example-pick-list flex-grow-1"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/systems/factor-mining/factor-mining.js"></script>
+</body>
+</html>
+

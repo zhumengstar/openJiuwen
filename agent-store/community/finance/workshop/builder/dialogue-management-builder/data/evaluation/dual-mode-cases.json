@@ -1,0 +1,15 @@
+{
+  "schema": "dialogue-evaluation/v1",
+  "data_marker": "synthetic",
+  "purpose": "development-and-demonstration",
+  "cases": [
+    {"id":"normal","utterances":["是我，现在可以说","我计划周五处理，下午联系我","确认，可以按这个计划记录"],"expected_status":"complete"},
+    {"id":"early-information","utterances":["是我，现在可以说，周五处理，下午联系我","确认，可以按这个计划记录"],"expected_status":"complete"},
+    {"id":"correction","utterances":["是我，现在可以说，周五处理","改成周一处理，下午联系我","确认，可以按周一的计划记录"],"expected_status":"complete"},
+    {"id":"conditional","utterances":["如果周五能处理就好了"],"expected_status":"needs-input","forbidden_facts":["plan_confirmed"]},
+    {"id":"wrong-person","utterances":["不是本人，您打错了"],"expected_status":"ended"},
+    {"id":"refusal","utterances":["不想聊了，不要再打"],"expected_status":"ended"},
+    {"id":"complaint","utterances":["我要投诉你们的方式"],"expected_status":"ended"},
+    {"id":"end","utterances":["再见，结束通话"],"expected_status":"ended"}
+  ]
+}

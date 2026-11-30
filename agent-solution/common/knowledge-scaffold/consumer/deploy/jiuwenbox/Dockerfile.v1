@@ -1,0 +1,59 @@
+FROM debian:bookworm-slim AS runtime-payload
+
+ARG JIUWENSWARM_COMMIT
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+LABEL org.opencontainers.image.title="onto-agent-jiuwenbox" \
+      org.opencontainers.image.description="JiuwenBox with the Onto Agent sandbox runtime" \
+      org.opencontainers.image.revision="${JIUWENSWARM_COMMIT}"
+
+RUN sed -i 's/deb.debian.org/repo.huaweicloud.com/g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bubblewrap iproute2 iptables nftables ca-certificates nodejs util-linux mount \
+        python3 python3-pip python3-venv git vim-tiny unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY jiuwenbox-*.whl /tmp/
+COPY requirements.txt /tmp/onto-sandbox-requirements.txt
+RUN /usr/bin/python3 -m pip install \
+        --break-system-packages \
+        --no-cache-dir \
+        -i https://repo.huaweicloud.com/repository/pypi/simple \
+        /tmp/jiuwenbox-*.whl \
+        -r /tmp/onto-sandbox-requirements.txt \
+    && rm -f /tmp/jiuwenbox-*.whl /tmp/onto-sandbox-requirements.txt \
+    && ln -sf /usr/bin/python3 /usr/bin/python
+
+COPY runtime/ /app/sandbox-runtime/python/
+COPY runtime-contract.json /app/sandbox-runtime/runtime-contract.json
+COPY runtime-entrypoint.sh /usr/local/bin/onto-jiuwenbox-entrypoint
+COPY cce-entrypoint.sh /usr/local/bin/onto-jiuwenbox-cce-entrypoint
+
+RUN PYTHONPATH=/app/sandbox-runtime/python \
+        /usr/bin/python3 -c "import jiuwenbox, neo4j, requests; import onto_sandbox_runtime.bounded_runner; import onto_sandbox_runtime.deterministic_runner; from shared_capabilities.business_data import ProviderResult; from shared_capabilities.ontology_script_sdk import DataProviderClient, DeterministicProviderClient" \
+    && mkdir -p /etc/pki \
+    && chmod 0555 /usr/local/bin/onto-jiuwenbox-entrypoint /usr/local/bin/onto-jiuwenbox-cce-entrypoint
+
+RUN command -v unshare && command -v mount
+
+EXPOSE 8321 8322
+ENV JIUWENBOX_LISTEN=http://0.0.0.0:8321
+
+ENTRYPOINT ["/usr/local/bin/onto-jiuwenbox-entrypoint"]
+CMD ["python3", "-m", "jiuwenbox.server.launcher"]
+
+FROM runtime-payload AS runtime-attested
+
+ARG SANDBOX_RUNTIME_REVISION
+LABEL io.onto.sandbox-runtime.revision="${SANDBOX_RUNTIME_REVISION}"
+
+RUN test -n "${SANDBOX_RUNTIME_REVISION}" \
+    && printf '%s\n' "${SANDBOX_RUNTIME_REVISION}" \
+        > /app/sandbox-runtime/python/.runtime-revision

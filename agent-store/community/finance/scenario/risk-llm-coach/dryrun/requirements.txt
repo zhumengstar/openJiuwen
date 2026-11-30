@@ -1,0 +1,18 @@
+# risk-llm-coach Web 演示依赖
+fastapi>=0.110
+uvicorn>=0.27
+python-dotenv>=1.0
+requests>=2.31
+pyyaml>=6.0
+
+# 底层风控引擎（编排运行所需；建议使用与本机一致的完整环境）
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+openpyxl>=3.1
+scipy>=1.10
+scikit-learn>=1.2
+statsmodels>=0.14
+
+# 大模型交互（OpenAI 兼容；缺省自动回退本地规则/模板）
+openai>=1.0.0

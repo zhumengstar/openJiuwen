@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "category",
+    "urgency"
+  ],
+  "properties": {
+    "category": {
+      "type": "string"
+    },
+    "urgency": {
+      "type": "string"
+    },
+    "next_step": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# 压缩提示词完整性条款元数据。
+# 必备字段：asset-version / injection-target / enable-flag；压缩面资产条件必备 base-core-template-version。
+asset-version: "1.0.0"
+injection-target: "compression.output-rules"
+enable-flag: "deepanalyze.prompt-assembly.compression.enabled"
+base-core-template-version: "0.1.15"
+strength: "hard"
+dual-ecology-reviewed: "passed 2026-09-16: wording uses standard skill-file and citation terminology only; no DA-ecology-only constructs."
+presence-markers:
+  - "Identifier integrity check"
+  - "doc_xxx"
+  - "page_xxx"
+  - "MUST NOT be simplified"

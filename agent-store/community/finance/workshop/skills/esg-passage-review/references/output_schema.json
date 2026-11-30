@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "disclaimer",
+    "present_themes"
+  ],
+  "properties": {
+    "present_themes": {
+      "type": "array"
+    },
+    "gap_themes": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

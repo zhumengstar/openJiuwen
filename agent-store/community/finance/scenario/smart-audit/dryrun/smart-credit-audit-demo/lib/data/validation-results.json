@@ -1,0 +1,102 @@
+{
+  "CR0000000002": {
+    "银行流水": {
+      "materialType": "bank_statement",
+      "status": "partial_failed",
+      "summary": {
+        "passed": 2,
+        "failed": 1,
+        "total": 3
+      },
+      "items": [
+        {
+          "id": "image_quality",
+          "ruleName": "图像完整性",
+          "validationStatus": "failed",
+          "failureReason": "图像存在明显反光和模糊状况。流水第1页、第2页被透明塑料袋覆盖，产生高光反射，严重影响文字区域清晰度。",
+          "affectedPages": [1, 2]
+        },
+        {
+          "id": "content_completeness",
+          "ruleName": "内容完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        },
+        {
+          "id": "period_completeness",
+          "ruleName": "周期完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        }
+      ]
+    },
+    "身份证（正反面）": {
+      "materialType": "id_card",
+      "status": "all_passed",
+      "summary": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3
+      },
+      "items": [
+        {
+          "id": "image_quality",
+          "ruleName": "图像完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        },
+        {
+          "id": "content_completeness",
+          "ruleName": "内容完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        },
+        {
+          "id": "validity_check",
+          "ruleName": "有效性校验",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        }
+      ]
+    }
+  },
+  "CR0000000003": {
+    "银行流水": {
+      "materialType": "bank_statement",
+      "status": "all_passed",
+      "summary": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3
+      },
+      "items": [
+        {
+          "id": "image_quality",
+          "ruleName": "图像完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        },
+        {
+          "id": "content_completeness",
+          "ruleName": "内容完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        },
+        {
+          "id": "period_completeness",
+          "ruleName": "周期完整性",
+          "validationStatus": "passed",
+          "failureReason": null,
+          "affectedPages": []
+        }
+      ]
+    }
+  }
+}

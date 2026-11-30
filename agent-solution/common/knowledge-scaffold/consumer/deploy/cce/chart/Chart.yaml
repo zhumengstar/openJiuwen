@@ -1,0 +1,8 @@
+apiVersion: v2
+name: consumer-cce
+description: Knowledge consumer CCE deployment using existing cluster resources
+type: application
+version: 0.1.1
+appVersion: "0.1.0"
+annotations:
+  consumer.cce/platform: linux-amd64

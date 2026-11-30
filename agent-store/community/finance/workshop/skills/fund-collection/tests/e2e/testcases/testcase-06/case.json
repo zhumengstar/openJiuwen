@@ -1,0 +1,21 @@
+{
+  "id": "testcase-06",
+  "alias": "T6",
+  "category": "cancel",
+  "title": "拒绝第二笔后彻底取消",
+  "description": "备选方案第二笔拒绝 → recovery 选 cancel → COLLECTION_CANCELLED",
+  "userId": "U10001",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "plan1",
+    "yes",
+    "no",
+    "cancel"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_CANCELLED",
+    "handoff": false
+  }
+}

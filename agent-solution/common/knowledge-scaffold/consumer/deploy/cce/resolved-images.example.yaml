@@ -1,0 +1,8 @@
+# Synthetic placeholders only; use the verified SWR manifest digests.
+global:
+  resolvedImages:
+    backend: registry.example.com/example-app/backend@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    frontend: registry.example.com/example-app/frontend@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    auth-server: registry.example.com/example-app/auth-server@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    jiuwenbox: registry.example.com/example-app/jiuwenbox@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    opsctl-runtime: registry.example.com/example-app/opsctl-runtime@sha256:0000000000000000000000000000000000000000000000000000000000000000

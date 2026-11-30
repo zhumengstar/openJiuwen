@@ -1,0 +1,77 @@
+server:
+  port: ${VERSATILE_AGENT_PORT:8191}
+  tomcat:
+    max-swallow-size: 2MB              # Tomcat 连接异常时丢弃的未读取数据最大字节数（非请求体大小限制，对 JSON 请求体不生效）
+    max-http-form-post-size: 2MB      # 仅限制 application/x-www-form-urlencoded 表单 POST 大小（对 JSON 请求体不生效）
+  max-http-request-header-size: 8KB   # 限制 HTTP 请求头大小
+
+deep-agent:
+  # 输入安全配置（需依赖 edp-agent-engine 的 EdpaInputSecurityFilter 才生效）
+  input-security:
+    enabled: ${EDPA_INPUT_SECURITY_ENABLED:true}        # 输入安全 Filter 总开关
+    max-text-length: ${EDPA_MAX_TEXT_LENGTH:100000}     # 单条文本最大长度
+    max-parts-count: ${EDPA_MAX_PARTS_COUNT:100}        # parts 数组最大元素数
+    max-body-size: ${EDPA_MAX_BODY_SIZE:2097152}        # HTTP 请求体最大字节数（默认 2MB）
+
+openjiuwen:
+  service:
+    agent-id: versatile-agent
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-description: "Remote runtime that processes banking and external business workflows through Versatile HTTP/SSE."
+      skills:
+        - id: "banking_workflow"
+          name: "Banking Workflow"
+          description: "Process banking workflow requests such as account balance lookup, transfer preparation, and follow-up business steps through the configured Versatile HTTP/SSE workflow."
+    versatile:
+
+      # 走意图识别（一级控制器）路径：Mock 根据 inputs.intent 在 scenarios/ 中匹配场景，
+      # 而非写死单个 workflow。FastAPI 路由为 /v1/{project_id}/agent-manager/workflows/{workflow_id}/conversations/{conversation_id}。
+      url-template: ${VERSATILE_URL:http://127.0.0.1:30001/v1/0/agent-manager/workflows/versatile/conversations/{conversation_id}}
+      timeout: ${VERSATILE_TIMEOUT:600s}
+      # false 使用 JVM 默认的证书链和主机名校验；true 同时跳过这两项校验。
+      insecure-skip-verify: ${VERSATILE_INSECURE_SKIP_VERIFY:false}
+      forward-header-whitelist:
+        - stream
+        - x-invoke-mode
+        - x-language
+      headers-template:
+        Content-Type: application/json
+        accept: "*/*"
+        stream: "true"
+        x-invoke-mode: DEBUG
+        x-language: zh-cn
+      result-node-name: ${VERSATILE_RESULT_NODE:ABCDEResponseNode}
+      passthrough-headers:
+        - x-invoke-mode
+        - x-language
+      input-metadata-keys:
+        - intent
+        - wap_userName
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  # 显式指定 logback 配置，走 initializeWithSpecificConfig 分支，绕开"自初始化文件名"扫描。
+  # 不指定的话，依赖链上 agent-core-java jar 根目录自带的 logback.xml 会被优先采用（BUG 191 问题1）。
+  config: classpath:logback-versatile.xml
+  # 容器内不落日志文件：日志只写 stdout，由 Docker 日志驱动统一滚动与保留。
+  # 因此不再配置 logging.file.name / logging.logback.rollingpolicy.*。
+  pattern:
+    # 保持与改造前逐字节一致的输出格式（最小改动原则）。
+    # 本串照抄 agent-core-java 自带 logback.xml 的 CONSOLE_PATTERN：改用本仓库的
+    # logback-versatile.xml 后会转用 Spring Boot 默认 pattern，时间戳、级别对齐、logger 宽度、
+    # 分隔符全变，且丢掉 DefaultLogger 写入 MDC 的 trace_id / log_type 两个链路字段，
+    # 下游若有按旧格式写死的采集正则或 grep，会因此失配。这里整体覆盖，保证格式不变。
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{trace_id:-N/A}] [%X{log_type:-common}] %-5level %logger{36} - %msg%n"
+  level:
+    com.openjiuwen.versatile: DEBUG
+    com.openjiuwen.service.adapters.versatile: DEBUG
+    com.openjiuwen.service.app: DEBUG

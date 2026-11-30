@@ -1,0 +1,18 @@
+{
+  "id": "T1-happy-path",
+  "description": "U10001 买 10000 元产品A：归集确认 → 推荐方案 → 转账成功",
+  "input": {
+    "userId": "U10001",
+    "query": "我要买10000元产品A产品",
+    "confirmations": ["yes", "yes", "yes"]
+  },
+  "expected": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": {
+      "productId": "PRODUCT_A",
+      "targetAmount": "10000.00元",
+      "collectionSuccess": true,
+      "finalWealthBalance": "10000.00元"
+    }
+  }
+}

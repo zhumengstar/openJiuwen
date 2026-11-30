@@ -1,0 +1,21 @@
+# Environment files
+.env
+.env.local
+
+# Finance code check reports
+.finance-code-check-report.*
+.fcc-report.*
+
+# Runtime uploads
+dryrun/aas-system/uploads/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/

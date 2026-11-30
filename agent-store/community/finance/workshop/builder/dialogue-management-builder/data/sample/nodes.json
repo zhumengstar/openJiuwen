@@ -1,0 +1,170 @@
+{
+  "items": [
+    {
+      "node_id": "ND-COMPLAINT",
+      "version": 1,
+      "purpose": "投诉处置：任意业务阶段识别到投诉倾向后的受控安抚与记录",
+      "node_type": "special_global",
+      "actions": [
+        "handle_complaint"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-CMP-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-NOT-OWNER",
+      "version": 1,
+      "purpose": "非本人处置：确认接听人非本人后的受控结束",
+      "node_type": "special_global",
+      "actions": [
+        "end_call",
+        "not_owner"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-NOT-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-REMIND",
+      "version": 1,
+      "purpose": "还款提醒主阶段：提醒欠款并处理常见回应",
+      "node_type": "stage_main",
+      "actions": [
+        "remind",
+        "clarify"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-REM-001",
+          "version": 1,
+          "kind": "script"
+        },
+        {
+          "asset_id": "SK-REM-002",
+          "version": 1,
+          "kind": "script"
+        },
+        {
+          "asset_id": "SK-CLAR-001",
+          "version": 1,
+          "kind": "script"
+        },
+        {
+          "asset_id": "SK-REM-003",
+          "version": 1,
+          "kind": "script"
+        },
+        {
+          "asset_id": "SK-REM-004",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-ANNOUNCE",
+      "version": 1,
+      "purpose": "营销通知主阶段：通知活动信息",
+      "node_type": "stage_main",
+      "actions": [
+        "remind"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-REM-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-HANGUP",
+      "version": 1,
+      "purpose": "安全挂断：连续无命中等场景的受控结束",
+      "node_type": "special_global",
+      "actions": [
+        "hang_up"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-END-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-VOICEMAIL",
+      "version": 1,
+      "purpose": "语音信箱处置：留言并受控结束",
+      "node_type": "special_global",
+      "actions": [
+        "leave_message"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-VM-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-WRONG-NUMBER",
+      "version": 1,
+      "purpose": "号码错误处置：致歉并受控结束",
+      "node_type": "special_global",
+      "actions": [
+        "wrong_number"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-WRN-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "node_id": "ND-ID-UNCONFIRMED",
+      "version": 1,
+      "purpose": "身份无法确认处置：受控结束并引导线下办理",
+      "node_type": "special_global",
+      "actions": [
+        "id_unconfirmed"
+      ],
+      "asset_refs": [
+        {
+          "asset_id": "SK-IDU-001",
+          "version": 1,
+          "kind": "script"
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    }
+  ]
+}

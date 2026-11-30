@@ -1,0 +1,10 @@
+scriptconfig:
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "INVALID_START"
+      tool_end: "INVALID_END"
+      description_keywords:
+        - keyword: "BAD_END"
+          tool_end:
+            nested: "not-a-string"
+

@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "disclaimer",
+    "required_docs"
+  ],
+  "properties": {
+    "required_docs": {
+      "type": "array"
+    },
+    "submitted_docs": {
+      "type": "array"
+    },
+    "missing_docs": {
+      "type": "array"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

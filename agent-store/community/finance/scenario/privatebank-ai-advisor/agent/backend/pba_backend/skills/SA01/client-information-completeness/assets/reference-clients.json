@@ -1,0 +1,50 @@
+{
+  "as_of": "2026-10-01T00:00:00+08:00",
+  "note": "reference 模式固定参考客户（REQ-0015：reference = 显式标识的合成数据）",
+  "clients": [
+    {
+      "tenant_id": "demo-tenant",
+      "client_id": "synthetic-client-a",
+      "display_name": "参考客户A（合成）",
+      "data_mode": "reference",
+      "as_of": "2026-10-01T00:00:00+08:00",
+      "profile": {
+        "goals": [
+          {"key": "wealth_preservation", "value": "保值为主，5年后购置房产", "status": "confirmed"},
+          {"key": "target_amount", "value": {"amount": 2000.0, "currency": "CNY", "unit": "wan_yuan"}, "status": "user_stated"}
+        ],
+        "horizon_months": 60,
+        "risk_preferences": {"key": "risk_preference", "value": "中等偏稳健", "status": "user_stated"},
+        "risk_capacity": {"key": "risk_capacity", "value": "中高（可承受-15%年度回撤）", "status": "confirmed"},
+        "liquidity_needs": {"key": "liquidity_needs", "value": "12个月内需可用现金约300万元", "status": "confirmed"},
+        "restrictions": [
+          {"key": "concentration_limit", "value": "单资产类别不超过40%", "status": "confirmed"},
+          {"key": "illiquid_limit", "value": "非流动性资产不超过30%", "status": "confirmed"}
+        ],
+        "suitability_confirmed": true
+      }
+    },
+    {
+      "tenant_id": "demo-tenant",
+      "client_id": "synthetic-client-b",
+      "display_name": "参考客户B（合成·约束冲突演示）",
+      "data_mode": "reference",
+      "as_of": "2026-10-01T00:00:00+08:00",
+      "profile": {
+        "goals": [
+          {"key": "growth", "value": "长期增值", "status": "confirmed"}
+        ],
+        "horizon_months": 120,
+        "risk_preferences": {"key": "risk_preference", "value": "进取", "status": "user_stated"},
+        "risk_capacity": {"key": "risk_capacity", "value": "高", "status": "confirmed"},
+        "liquidity_needs": {"key": "liquidity_needs", "value": "12个月内有刚性支出节奏", "status": "confirmed"},
+        "restrictions": [
+          {"key": "cash_floor", "value": "现金下限20%", "status": "confirmed"},
+          {"key": "illiquid_limit", "value": "非流动性上限20%", "status": "confirmed"},
+          {"key": "existing_illiquid", "value": "现有不可售另类400万元", "status": "confirmed"}
+        ],
+        "suitability_confirmed": true
+      }
+    }
+  ]
+}

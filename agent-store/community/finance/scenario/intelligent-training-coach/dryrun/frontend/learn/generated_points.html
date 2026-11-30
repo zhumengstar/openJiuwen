@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 知识点详情</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px; /* 原来的130% */
+            height: 780px; /* 原来的130% */
+            background-color: #000;
+            border-radius: 52px; /* 原来的130% */
+            padding: 19.5px; /* 原来的130% */
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 32.5px; /* 原来的130% */
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏（时间+信号+Wi-Fi+电池）- 紧贴屏幕上缘，移除原有margin-top */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* 底部Home条（iPhone标志性设计） */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 100px); /* 调整高度计算以适应页眉 */
+            box-sizing: border-box;
+            overflow-y: auto;
+            padding-bottom: 80px; /* 为底部固定按钮留出空间 */
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .header-save-btn {
+            position: absolute;
+            right: 15px;
+            background-color: transparent;
+            color: #7B61FF;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 移除了 .page-title 样式，因为已使用新的 header 结构 */
+
+        /* 文件名显示 */
+        .file-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            border: 1px solid #7B61FF; /* 强调主色 */
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        /* 知识点表格 */
+        .knowledge-points {
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background-color: #F0E6FF; /* 基底渐变色 */
+        }
+
+        tr:hover {
+            background-color: #E6F3FF; /* 基底主色 */
+        }
+
+        /* 无内容提示 */
+        .no-points {
+            text-align: center;
+            color: #B0A8C8; /* 文本辅助色 */
+            font-style: italic;
+            padding: 30px 0;
+        }
+
+        /* 表格容器 */
+        .table-container {
+            overflow: visible;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        /* 可编辑单元格 */
+        td[contenteditable="true"] {
+            background-color: #FFFDE6;
+            cursor: text;
+            position: relative;
+        }
+
+        td[contenteditable="true"]:focus {
+            outline: 2px solid #7B61FF;
+            background-color: #fff;
+        }
+
+        /* 行操作按钮容器 */
+        .row-actions {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            right: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            flex-direction: column;
+            gap: 4px;
+            z-index: 5;
+            display: flex;
+            padding: 2px;
+        }
+
+        /* 伪元素填充间隙，保持hover不断 */
+        .row-actions::before {
+            content: '';
+            position: absolute;
+            right: 100%;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            pointer-events: none;
+        }
+
+        /* 按钮本身可点击 */
+        .row-actions button {
+            pointer-events: auto;
+        }
+
+        tr:hover .row-actions,
+        .row-actions:hover {
+            opacity: 1;
+        }
+
+        .delete-button {
+            background-color: transparent;
+            color: #B0A8C8;
+            padding: 0;
+            border: 1px solid #B0A8C8;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .delete-button:hover {
+            color: #ff4d4f;
+            border-color: #ff4d4f;
+        }
+
+        /* 悬浮插入按钮 */
+        .insert-button {
+            background-color: transparent;
+            color: #B0A8C8;
+            padding: 0;
+            border: 1px solid #B0A8C8;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .insert-button:hover {
+            color: #5a42d4;
+            border-color: #5a42d4;
+        }
+
+
+        /* 微信风格确认弹窗 */
+        .wechat-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wechat-modal {
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .modal-content {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .modal-message {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            border-top: 1px solid #eee;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .modal-btn.cancel {
+            color: #666;
+            border-right: 1px solid #eee;
+        }
+
+        .modal-btn.confirm {
+            color: #7B61FF;
+        }
+
+        /* Toast提示框 */
+        .toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        /* 新增行按钮 */
+        .add-row-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #F0E6FF, #E6F3FF);
+            border: 1px dashed #7B61FF;
+            border-radius: 8px;
+            color: #7B61FF;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .add-row-btn:hover {
+            background: linear-gradient(135deg, #E6F3FF, #F0E6FF);
+        }
+
+        /* 底部按钮 */
+        .start-button {
+            display: block;
+            width: 80%;
+            margin: 0 auto;
+            padding: 13px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #8A75FF, #6C56EE);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .start-button:hover {
+            opacity: 0.9;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">知识点详情</div>
+                <button class="header-save-btn" onclick="savePoints()"><i class="fas fa-save"></i> 保存</button>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <div class="file-name" id="fileName">加载中...</div>
+                
+                <!-- 知识点表格 -->
+                <div class="knowledge-points" id="pointsContainer">
+                    <!-- 知识点表格将通过JavaScript动态插入 -->
+                </div>
+                <div id="noPointsMessage" class="no-points" style="display: none;">暂无生成的知识点</div>
+
+                <!-- 底部按钮 -->
+                <div id="bottomActions" style="display:none; position:absolute; bottom:0; left:0; right:0; padding:10px 15px 20px; background:white; z-index:10;">
+                    <button class="start-button" onclick="startPractice()">开始练习</button>
+                </div>
+            </div>
+
+            <!-- Toast提示框 -->
+            <div class="toast" id="toastMessage"></div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+        
+        // 返回上一页
+        function goBack() {
+            window.location.href = '/learn/history_points.html';
+        }
+
+        // 显示Toast消息
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toastMessage');
+            if (toast) {
+                toast.textContent = message;
+                toast.style.display = 'block';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, duration);
+            }
+        }
+        
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+        
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+
+        // 从URL参数获取文件名
+        function getFileNameFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('file');
+        }
+
+        // 从服务器获取知识文件内容
+        async function getKnowledgeFileContent(fileName) {
+            try {
+                const response = await fetch(`/api/get_knowledge_file_content?fileName=${encodeURIComponent(fileName)}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                if (data.success) {
+                    return data.content;
+                } else {
+                    console.error('获取知识文件内容失败:', data.error);
+                    return null;
+                }
+            } catch (error) {
+                console.error('获取知识文件内容时出错:', error);
+                return null;
+            }
+        }
+
+        // 页面加载时获取知识点数据
+        window.onload = async function() {
+            console.log("Page loaded, attempting to retrieve data from server");
+            
+            // 获取文件名
+            const fileName = getFileNameFromUrl();
+            console.log("File name from URL:", fileName);
+            
+            if (!fileName) {
+                document.getElementById('fileName').textContent = '未指定文件';
+                displayPoints([]);
+                return;
+            }
+            
+            // 从服务器获取知识点数据
+            const pointsData = await getKnowledgeFileContent(fileName);
+            console.log("Raw data from server:", pointsData);
+            
+            if (pointsData) {
+                try {
+                    // 如果是字符串，尝试解析为JSON
+                    let parsedData = pointsData;
+                    if (typeof pointsData === 'string') {
+                        try {
+                            parsedData = JSON.parse(pointsData);
+                        } catch (e) {
+                            console.error('解析JSON数据失败:', e);
+                            // 如果解析失败，尝试作为原始内容处理
+                            displayPoints([pointsData]);
+                            return;
+                        }
+                    }
+                    
+                    // 提取产品名称（去掉时间戳部分）
+                    const productName = extractProductName(fileName);
+                    document.getElementById('fileName').textContent = productName;
+                    
+                    // 现在数据是数组格式，直接显示
+                    console.log("Parsed data:", parsedData);
+                    displayPoints(parsedData);
+                } catch (e) {
+                    console.error('解析知识点数据失败:', e);
+                    document.getElementById('fileName').textContent = '数据解析失败';
+                    displayPoints([]);
+                }
+            } else {
+                // 如果没有数据，显示默认信息
+                console.log("No data found from server");
+                document.getElementById('fileName').textContent = '未找到文件';
+                displayPoints([]);
+            }
+        };
+
+        // 从文件名中提取产品名称（去掉时间戳部分）
+        function extractProductName(fileName) {
+            // 文件名格式：产品名_时间戳.json
+            // 例如：分红四讲_docx_2025-12-29T01-53-20-782Z.json
+            if (!fileName) return '未知文件';
+            
+            // 移除 .json 扩展名
+            const nameWithoutExt = fileName.replace('.json', '');
+            
+            // 查找最后一个下划线的位置
+            const lastUnderscoreIndex = nameWithoutExt.lastIndexOf('_');
+            
+            if (lastUnderscoreIndex > 0) {
+                // 返回下划线前的部分作为产品名称
+                return nameWithoutExt.substring(0, lastUnderscoreIndex);
+            } else {
+                // 如果没有下划线，返回整个文件名（不包含扩展名）
+                return nameWithoutExt;
+            }
+        }
+
+        // 显示知识点（显示表格数据，支持编辑）
+        function displayPoints(pointsData) {
+            console.log("Displaying points with data:", pointsData);
+            
+            try {
+                const pointsContainer = document.getElementById('pointsContainer');
+                const noPointsMessage = document.getElementById('noPointsMessage');
+                const bottomActions = document.getElementById('bottomActions');
+                
+                if (!pointsContainer || !noPointsMessage) {
+                    console.error("Required DOM elements not found");
+                    return;
+                }
+                
+                if (!pointsData || pointsData.length === 0) {
+                    noPointsMessage.style.display = 'block';
+                    noPointsMessage.textContent = '暂无生成的知识点';
+                    bottomActions.style.display = 'none';
+                    console.log("No data to display");
+                    return;
+                }
+                
+                noPointsMessage.style.display = 'none';
+                bottomActions.style.display = 'block';
+                
+                // 清空现有内容
+                pointsContainer.innerHTML = '';
+                
+                // 检查是否是表格数据数组
+                if (Array.isArray(pointsData) && pointsData.length > 0) {
+                    console.log("Displaying as table data");
+                    
+                    // 创建表格容器
+                    const tableContainer = document.createElement('div');
+                    tableContainer.className = 'table-container';
+                    
+                    // 创建表格
+                    const table = document.createElement('table');
+                    
+                    // 创建表头
+                    const thead = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    headerRow.innerHTML = `
+                        <th>阶段</th>
+                        <th>关键知识点</th>
+                        <th>实践示例</th>
+                    `;
+                    thead.appendChild(headerRow);
+                    table.appendChild(thead);
+                    
+                    // 创建表体
+                    const tbody = document.createElement('tbody');
+                    tbody.id = 'pointsTableBody';
+                    pointsData.forEach((item, index) => {
+                        const row = createEditableRow(item, index);
+                        tbody.appendChild(row);
+                    });
+                    
+                    table.appendChild(tbody);
+                    tableContainer.appendChild(table);
+                    pointsContainer.appendChild(tableContainer);
+                } else {
+                    // 如果不是数组格式，显示原始内容
+                    console.log("Displaying as raw content");
+                    const preElement = document.createElement('pre');
+                    preElement.textContent = JSON.stringify(pointsData, null, 2);
+                    preElement.style.whiteSpace = 'pre-wrap';
+                    preElement.style.wordBreak = 'break-word';
+                    preElement.style.padding = '15px';
+                    preElement.style.backgroundColor = '#f5f5f5';
+                    preElement.style.borderRadius = '5px';
+                    pointsContainer.appendChild(preElement);
+                    bottomActions.style.display = 'none';
+                }
+                
+                console.log("Points displayed successfully");
+            } catch (displayError) {
+                console.error("Error in displayPoints function:", displayError);
+                try {
+                    const pointsContainer = document.getElementById('pointsContainer');
+                    if (pointsContainer) {
+                        pointsContainer.innerHTML = '<p>显示内容时发生错误: ' + displayError.message + '</p>';
+                    }
+                } catch (fallbackError) {
+                    console.error("Error in fallback display:", fallbackError);
+                }
+            }
+        }
+
+        // 创建可编辑行
+        function createEditableRow(item, index) {
+            const row = document.createElement('tr');
+            row.dataset.index = index;
+            row.style.position = 'relative';
+            row.innerHTML = `
+                <td contenteditable="true">${escapeHtml(item.阶段 || '')}</td>
+                <td contenteditable="true">${escapeHtml(item.关键知识点 || '')}</td>
+                <td contenteditable="true">${escapeHtml(item.实践示例 || '')}</td>
+                <div class="row-actions">
+                    <button class="insert-button" onclick="insertRowAfter(this)" title="在下方插入行">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button class="delete-button" onclick="deleteRow(this)" title="删除行">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            `;
+            return row;
+        }
+
+        // 新增行
+        function addNewRow() {
+            const tbody = document.getElementById('pointsTableBody');
+            if (!tbody) return;
+            const newRow = createEditableRow({阶段: '', 关键知识点: '', 实践示例: ''}, tbody.children.length);
+            tbody.appendChild(newRow);
+            // 滚动到新行
+            newRow.scrollIntoView({behavior: 'smooth', block: 'center'});
+            // 自动聚焦第一个单元格
+            setTimeout(() => newRow.querySelector('td').focus(), 300);
+        }
+
+        // 在指定行下方插入新行
+        function insertRowAfter(btn) {
+            const row = btn.closest('tr');
+            const newRow = createEditableRow({阶段: '', 关键知识点: '', 实践示例: ''}, row.dataset.index);
+            row.after(newRow);
+            newRow.scrollIntoView({behavior: 'smooth', block: 'center'});
+            setTimeout(() => newRow.querySelector('td').focus(), 300);
+        }
+
+        // 删除行（带确认弹窗）
+        function deleteRow(btn) {
+            const row = btn.closest('tr');
+            const tbody = row.parentElement;
+            if (tbody.children.length <= 1) {
+                showWechatConfirm('提示', '至少保留一行数据，无法删除');
+                return;
+            }
+            showWechatConfirm('删除确认', '确定要删除这一行吗？', function() {
+                row.remove();
+            });
+        }
+
+        // 微信风格确认弹窗
+        function showWechatConfirm(title, message, onConfirm, onCancel) {
+            const overlay = document.createElement('div');
+            overlay.className = 'wechat-modal-overlay';
+
+            const modal = document.createElement('div');
+            modal.className = 'wechat-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-title">${escapeHtml(title)}</div>
+                    <div class="modal-message">${escapeHtml(message)}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel">取消</button>
+                    <button class="modal-btn confirm">确定</button>
+                </div>
+            `;
+
+            const closeModal = () => {
+                document.body.removeChild(overlay);
+            };
+
+            modal.querySelector('.modal-btn.cancel').addEventListener('click', () => {
+                closeModal();
+                if (onCancel) onCancel();
+            });
+
+            modal.querySelector('.modal-btn.confirm').addEventListener('click', () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            });
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                    if (onCancel) onCancel();
+                }
+            });
+
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+        }
+
+        // 从DOM收集知识点数据
+        function collectPointsData() {
+            const tbody = document.getElementById('pointsTableBody');
+            if (!tbody) return [];
+            const points = [];
+            tbody.querySelectorAll('tr').forEach(row => {
+                const cells = row.querySelectorAll('td[contenteditable]');
+                points.push({
+                    阶段: cells[0] ? cells[0].textContent.trim() : '',
+                    关键知识点: cells[1] ? cells[1].textContent.trim() : '',
+                    实践示例: cells[2] ? cells[2].textContent.trim() : ''
+                });
+            });
+            return points;
+        }
+
+        // 保存知识点到后端
+        async function savePoints() {
+            const fileName = getFileNameFromUrl();
+            if (!fileName) {
+                showToast('无法获取文件名');
+                return;
+            }
+            const points = collectPointsData();
+            try {
+                const response = await fetch('/api/update_knowledge_file', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({fileName: fileName, points: points})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('保存成功');
+                } else {
+                    showToast('保存失败: ' + (data.error || '未知错误'));
+                }
+            } catch (e) {
+                console.error('Save error:', e);
+                showToast('保存失败: ' + e.message);
+            }
+        }
+
+        // 开始练习：保存数据并跳转到选择客户画像页面
+        async function startPractice() {
+            const fileName = getFileNameFromUrl();
+            if (!fileName) {
+                showToast('无法获取文件名');
+                return;
+            }
+            // 先保存数据
+            const points = collectPointsData();
+            try {
+                await fetch('/api/update_knowledge_file', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({fileName: fileName, points: points})
+                });
+            } catch (e) {
+                console.error('Auto-save error:', e);
+            }
+            // 用完整文件名（去掉.json）作为考点，和考模块跳转逻辑一致
+            const productName = fileName.replace('.json', '');
+            localStorage.setItem('selectedProductName', productName);
+            localStorage.setItem('selectedExamSubject', productName);
+            // 跳转到选择客户画像页面
+            window.location.href = '/exam/select_customer.html';
+        }
+
+        // 转义HTML特殊字符，防止XSS攻击
+        function escapeHtml(text) {
+            if (!text) return '';
+            
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            
+            return text.toString().replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+        
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+    </script>
+</body>
+</html>

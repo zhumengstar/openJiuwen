@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "product_name",
+    "checklist"
+  ],
+  "properties": {
+    "product_name": {
+      "type": "string"
+    },
+    "checklist": {
+      "type": "array"
+    },
+    "item_count": {
+      "type": "integer"
+    },
+    "pass_rule": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

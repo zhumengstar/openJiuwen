@@ -1,0 +1,18 @@
+{
+  "id": "testcase-04",
+  "alias": "T4",
+  "category": "cancel",
+  "title": "PLAN 暂不归集",
+  "description": "方案确认阶段选 no → COLLECTION_CANCELLED，无 Handoff",
+  "userId": "U10001",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "no"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_CANCELLED",
+    "handoff": false
+  }
+}

@@ -1,0 +1,22 @@
+# ReActChapterWriter / WriteChapterTool / ReviseSectionTool Prompt 配置（公开副本骨架）
+#
+# 用途：章节写作 Agent 的 system prompt 模板与写作规则（外部热更旋钮，挂载到 /app/prompt-config.yaml）。
+#      本文件为公开仓骨架，仅说明可配置项与占位变量，不含提示词正文与内部写作流水线编排细则。
+#      完整提示词由内部交付制品/运行时注入（构建产物内置副本已随镜像发布），公开仓不再给出完整内容。
+#
+# 动态变量占位（运行时替换）：
+#   {{toolName}}          — KB 检索工具名（每 agent 唯一）
+#   {{template}}          — Markdown 模板（从 schema 生成）
+#   {{skillInstructions}} — SKILL.md 写作指令
+#   {{schemaRequirements}}— 质量要求（从 schema 生成）
+#
+# 可配置项（键名，正文由内部交付制品注入；缺失时回落到代码内默认值）：
+#   structure_rules          — 章节结构引导与标题格式约束
+#   workflow_rules           — 逐节写作工作流程与保存/进度约束
+#   retrieval_rules          — 检索规则（常规模式）
+#   retrieval_rules_materials— 检索规则（材料包模式，替代 retrieval_rules）
+#   citation_rules           — 引用格式与来源标注规则
+#   wordcount_rules          — 字数区间约束
+#   output_format            — 逐节输出格式（含 {{template}} 样板）
+#   write_chapter_tool_rules — write_chapter 工具描述补充（章节顺序与收尾规则）
+#   revise_rules             — revise_section 精修规则

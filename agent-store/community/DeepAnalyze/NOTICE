@@ -1,0 +1,56 @@
+DeepAnalyze
+Copyright 2025-2026 唐承文 (leotangcw) <tangchengwen@163.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+See LICENSE file for full license text.
+
+== Third-Party Components ==
+
+This product includes the following third-party components:
+
+1. MinerU (OpenDataLab) — AGPL-3.0 License
+   Source: https://github.com/opendatalab/MinerU
+   Used as an optional Docker container for PDF/document processing.
+   MinerU runs as a separate process communicating via HTTP API.
+   NOTE: MinerU is licensed under AGPL-3.0. Users who deploy DeepAnalyze
+   as a network service with MinerU enabled should review AGPL-3.0 obligations
+   or contact OpenDataLab for commercial licensing options.
+
+2. OpenAGt (YCYi) — MIT License
+   Source: https://github.com/yecyi/openagt
+   Version: v1.20.0
+   Used for TypeScript utility implementations under src/utils and related
+   bootstrap/server type definitions. Original copyright notices are retained
+   in the affected source files.
+
+3. BGE-M3 (BAAI) — MIT License
+   Source: https://github.com/FlagOpen/FlagEmbedding
+
+4. Whisper (OpenAI) — MIT License
+   Source: https://github.com/openai/whisper
+
+== Third-Party API Integrations ==
+
+This product integrates with the following third-party APIs. Users are responsible
+for obtaining their own API keys and complying with each service's terms of use:
+
+- LLM Providers: OpenAI, Anthropic, DeepSeek, Google, MiniMax, Zhipu (GLM),
+  Alibaba (Qwen), Baidu, ByteDance (Doubao), Tencent (Hunyuan), Moonshot (Kimi),
+  Baichuan, Yi (01.AI), Groq, Cohere, SiliconFlow
+- Academic: Semantic Scholar API
+- Reference: Wikipedia API, PubChem (NIH/NLM — U.S. Government Public Domain)
+- Archive: Internet Archive (Archive.org API)
+- Translation: MyMemory Translation API
+- IM Channels: WeChat, Telegram, DingTalk, QQ, Discord, Feishu
+
+NOTE: YouTube transcript extraction uses yt-dlp (Unlicense). YouTube's Terms of
+Service may restrict automated data access. Users are responsible for compliance.
+
+NOTE: Web search backends (DuckDuckGo, Bing, Baidu) use HTML scraping as a
+best-effort integration. These are not official API integrations and may break
+when the search engines change their page structure.

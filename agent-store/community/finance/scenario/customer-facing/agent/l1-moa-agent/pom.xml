@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 公共依赖与版本统一由 framework 管理；基座源码不做任何修改 -->
+    <parent>
+        <groupId>com.openjiuwen.finance</groupId>
+        <artifactId>finance-moa-framework</artifactId>
+        <version>0.1.0</version>
+        <relativePath>../framework/pom.xml</relativePath>
+    </parent>
+
+    <groupId>com.openjiuwen.finance</groupId>
+    <artifactId>l1-moa-agent</artifactId>
+    <version>0.1.0</version>
+    <packaging>jar</packaging>
+    <name>l1-moa-agent</name>
+    <description>L1 MOA Agent 入口：意图识别与分发（理财购买委派给 L2 MOA Agent）</description>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.openjiuwen.finance.l1agent.L1MoaAgentApplication</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

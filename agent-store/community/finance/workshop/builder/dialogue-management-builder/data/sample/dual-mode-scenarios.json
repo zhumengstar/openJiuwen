@@ -1,0 +1,114 @@
+{
+  "schema": "dual-mode-scenario/v1",
+  "items": [
+    {
+      "scenario_id": "repayment-reminder",
+      "version": 2,
+      "title": "还款提醒",
+      "data_marker": "synthetic",
+      "description": "使用合成客户资料，确认沟通意愿、处理计划与联系偏好。",
+      "sop": "先确认本人和沟通意愿，再了解并确认处理计划及联系偏好；客户提前回答可保存有效信息。",
+      "goals": [
+        {
+          "id": "identity",
+          "label": "确认本人身份",
+          "requires": [
+            "identity"
+          ]
+        },
+        {
+          "id": "consent",
+          "label": "确认沟通意愿",
+          "requires": [
+            "consent"
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "取得处理计划",
+          "requires": [
+            "plan_time"
+          ]
+        },
+        {
+          "id": "confirm_plan",
+          "label": "确认处理计划",
+          "requires": [
+            "plan_time",
+            "plan_confirmed"
+          ]
+        },
+        {
+          "id": "contact",
+          "label": "取得联系偏好",
+          "requires": [
+            "callback_time"
+          ]
+        }
+      ],
+      "utterances": {
+        "identity": {
+          "text": "您好，请问是客户甲本人吗？",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "consent": {
+          "text": "感谢确认。现在方便简单沟通一下吗？",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "plan": {
+          "text": "关于本次还款安排，您目前有什么计划？",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "confirm_plan": {
+          "text": "您提到的处理计划，可以按您的安排记录吗？",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "contact": {
+          "text": "后续您希望什么时间联系？",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "complete": {
+          "text": "好的，已记录您的处理计划和联系偏好，感谢沟通，再见。",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "wrong_person": {
+          "text": "抱歉打扰，已停止本次沟通，再见。",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "complaint": {
+          "text": "已收到您的反馈，本次停止业务沟通。此演练未实际提交投诉工单。",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "refused": {
+          "text": "好的，已停止本次沟通，再见。",
+          "status": "approved",
+          "data_marker": "synthetic"
+        },
+        "end": {
+          "text": "感谢您的时间，再见。",
+          "status": "approved",
+          "data_marker": "synthetic"
+        }
+      },
+      "sensitive_terms": [
+        "欠款",
+        "逾期",
+        "1200",
+        "账户余额"
+      ],
+      "prohibited_output_patterns": [
+        "保证.*(?:减免|通过|成功)",
+        "已经.*(?:还清|扣款|提交投诉|设置停止联系)",
+        "一定.*(?:减免|免息)"
+      ]
+    }
+  ]
+}

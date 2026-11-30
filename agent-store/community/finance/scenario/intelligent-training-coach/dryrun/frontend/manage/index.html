@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 管理</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入ECharts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观）- 与其他模块保持一致 */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 - 与其他模块保持一致 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 - 项目规范要求 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05); /* 项目规范要求 */
+        }
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏样式 - 与其他模块保持一致 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 与learn/index.html保持一致 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 页眉样式 - 与项目保持一致 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 与learn/index.html保持一致 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 返回按钮样式 - 与项目保持一致 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 主内容区 - 与其他模块保持一致 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 与其他模块保持一致 - 项目规范要求 */
+            height: calc(100% - 160px); /* 与其他模块保持一致 - 项目规范要求 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            display: none; /* 隐藏原有的Home条，因为目标文件没有 */
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 数据概览 */
+        .data-overview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .overview-card {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .overview-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 5px;
+        }
+
+        .overview-label {
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        /* 综合看板 */
+        .dashboard {
+            margin-bottom: 25px;
+        }
+
+        .dashboard-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #7B61FF; /* 强调主色 */
+            text-align: center;
+        }
+
+        .chart-container {
+            height: 220px;
+            min-height: 220px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-loading {
+            color: #B0A8C8; /* 文本辅助色 */
+            font-size: 14px;
+        }
+        
+        /* 榜单 */
+        .ranking {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .ranking-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #D8C8FF; /* 装饰浅色系 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .rank-number.top3 {
+            background: linear-gradient(to right, #9ECFFF, #7B61FF); /* 标签辅助色到强调主色的渐变 */
+            color: white;
+        }
+
+        .rank-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .rank-department {
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-right: 10px;
+        }
+
+        .rank-score {
+            font-size: 14px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        /* 底部导航栏样式 - 与其他模块保持一致 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active i {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item.active span {
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        /* 微信风格卡片 */
+        .wechat-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            margin: 16px 1px;  /* 修改：上下保持16px，左右改为6px，减少左右留白 */
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            overflow-wrap: break-word; /* 防止内容溢出 */
+            word-wrap: break-word;
+        }
+        
+        /* 微信风格按钮 */
+        .wechat-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .wechat-btn-primary {
+            background-color: #7B61FF;
+            color: #ffffff;
+        }
+        
+        .wechat-btn-primary:hover, .wechat-btn-primary:active {
+            background-color: #6a50e6;
+        }
+        
+        .wechat-btn-secondary {
+            background-color: #f0f0f0;
+            color: #333333;
+        }
+        
+        .wechat-btn-secondary:hover, .wechat-btn-secondary:active {
+            background-color: #e0e0e0;
+        }
+        
+        .wechat-btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        /* 统计卡片容器 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 1px;  /* 修改：上下保持16px，左右改为1px，减少左右留白 */
+        }
+        
+        .stat-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            margin: 0;  /* 确保stat-card本身没有额外的margin */
+        }
+        
+        .stat-card-title {
+            font-size: 13px;
+            color: #8a8a8a;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333333;
+            margin-bottom: 4px;
+        }
+        
+        .stat-card-change {
+            font-size: 12px;
+            color: #52c41a;
+        }
+        
+        .stat-card-change.negative {
+            color: #ff4d4f;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 4px 4px;  /* 进一步减少顶部和底部padding */
+            margin: 1px 1px 12px 1px;  /* 减少底部留白 */
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            height: 300px;  /* 原高度220px增加30% = 220*1.3=286px，固定高度以确保图表正常显示 */
+            min-height: 300px;  /* 对应增加最小高度 */
+            overflow: hidden;  /* 防止内容溢出 */
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            display: flex;
+            flex-direction: column;
+            width: calc(100% - 2px);  /* 确保宽度与其他模块一致 */
+            box-sizing: border-box;  /* 确保padding和border包含在宽度内 */
+        }
+        
+        /* 为图表画布添加样式 */
+        .chart-container canvas {
+            width: 100% !important;
+            height: 280px !important;  /* 原高度190px增加30% = 190*1.3=247px，向上取整为256px */
+            max-width: 100%;
+            flex: 1;
+        }
+        
+        .chart-container > div {
+            flex: 1;
+            width: 100%;
+        }
+        
+        /* 学员列表 */
+        .student-list {
+            margin: 0;
+        }
+        
+        .student-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .student-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #7B61FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 18px;
+            margin-right: 12px;
+        }
+        
+        .student-info {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .student-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .student-department {
+            font-size: 13px;
+            color: #8a8a8a;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .student-score {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .score-value {
+            font-weight: 600;
+            color: #333333;
+            margin-right: 8px;
+        }
+        
+        .score-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .score-badge.excellent {
+            background-color: rgba(82, 196, 26, 0.1);
+            color: #52c41a;
+        }
+        
+        .score-badge.good {
+            background-color: rgba(250, 173, 20, 0.1);
+            color: #faad14;
+        }
+        
+        .score-badge.need-improve {
+            background-color: rgba(255, 77, 79, 0.1);
+            color: #ff4d4f;
+        }
+        
+        /* AI推荐提示 */
+        .ai-recommendation-prompt {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 16px 1px;
+            color: #333333;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .ai-prompt-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            color: #333333;
+        }
+
+        .ai-prompt-title i {
+            color: #faad14;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .ai-prompt-desc {
+            font-size: 13px;
+            margin-bottom: 16px;
+            opacity: 0.85;
+            line-height: 1.6;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            color: #666666;
+        }
+
+        .ai-prompt-desc b {
+            color: #7B61FF;
+            font-weight: 600;
+        }
+
+        #openAiRecommendation {
+            background: #7B61FF;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+            border: none;
+            border-radius: 24px;
+        }
+
+        #openAiRecommendation:hover {
+            background: #6a50e8;
+        }
+        
+        /* 模态框 */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 16px;
+            width: calc(100% - 20px);
+            max-height: 80vh;
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+            position: relative;
+            z-index: 1001;
+        }
+        
+        @keyframes modalSlideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 8px 16px;  /* 进一步减少上下和左右内边距，使其更紧凑 */
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #7B61FF;
+            color: #ffffff;
+        }
+        
+        .modal-title {
+            font-size: 16px;  /* 减小字体大小，使文本可以放在一行 */
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #ffffff;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .modal-close:hover, .modal-close:active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+        
+        /* 课程推荐卡片 */
+        .course-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            border-left: 4px solid #7B61FF;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .course-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .course-match {
+            font-size: 12px;
+            background-color: rgba(123, 97, 255, 0.1);
+            color: #7B61FF;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .course-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .course-detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .course-detail-label {
+            font-size: 13px;
+            color: #8a8a8a;
+            margin-bottom: 4px;
+        }
+        
+        .course-detail-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+        }
+        
+        /* 学习计划 */
+        .learning-plan {
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .plan-step {
+            display: flex;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .plan-step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .plan-step-number {
+            width: 32px;
+            height: 32px;
+            background-color: #7B61FF;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .plan-step-content {
+            flex: 1;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+        
+        .plan-step-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 4px;
+        }
+        
+        .plan-step-desc {
+            font-size: 13px;
+            color: #666666;
+        }
+        
+        /* 进度条 */
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+        }
+        
+        .progress-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7B61FF;
+        }
+        
+        .progress-bar {
+            height: 3px;
+            background-color: #eaeaea;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7B61FF 0%, #9d8aff 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+</head>
+<body>
+    <!-- 主界面容器 -->
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div id="time" class="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-back"></div>
+                <div class="header-title">管模块</div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- 学员选择卡片 -->
+                <div class="wechat-card">
+                    <div style="font-size: 18px; font-weight: 600; color: #333333; margin-bottom: 12px;">学员选择</div>
+                    <select id="studentSelect" class="wechat-btn wechat-btn-secondary" style="width:100%; padding:12px; font-size:16px; margin-bottom:16px; border: 1px solid #eaeaea;" onchange="updateStudentInfo()">
+                        <option value="student3">学员甲 - 客服部</option>
+                        <option value="student4">学员乙 - 销售部</option>
+                        <option value="student5">学员丙 - 市场部</option>
+                    </select>
+                    <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                        <div style="font-size: 13px; color: #8a8a8a;">共3位学员</div>
+<!--                        <div style="font-size: 13px; color: #7B61FF; font-weight: 500;">-->
+<!--                            <i class="fas fa-sync-alt" style="margin-right: 4px;"></i>更新画像数据-->
+<!--                        </div>-->
+                    </div>
+                </div>
+                
+                <!-- AI能力短板检测提示 -->
+                <div class="ai-recommendation-prompt">
+                    <div class="ai-prompt-title">
+                        <i class="fas fa-exclamation-triangle"></i> 检测到能力短板
+                    </div>
+                    <div class="ai-prompt-desc">
+                        系统检测到当前学员在<b>产品知识</b>方面存在明显短板（低于75分），建议启动AI个性化课程推荐功能，帮助学员针对性提升。
+                    </div>
+                    <button class="wechat-btn wechat-btn-primary" id="openAiRecommendation" style="width:100%;">
+                        AI个性化推荐
+                    </button>
+                </div>
+                
+                <!-- 核心统计数据 -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-card-title">综合得分</div>
+                        <div class="stat-card-value">86.5</div>
+                        <div class="stat-card-change">排名：第12名/142人</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">知识掌握度</div>
+                        <div class="stat-card-value">78%</div>
+                        <div class="stat-card-change negative">产品知识薄弱</div>
+                    </div>
+                </div>
+                
+                <!-- 学员能力图谱 -->
+                <div class="wechat-card">
+                    <div style="font-size: 16px; font-weight: 600; color: #333333; margin-bottom: 6px;">学员能力图谱</div>
+                    <div id="capabilityChart" class="chart-container">
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; width: 100%;">
+                            <div style="text-align: center;">
+                                <div style="margin-bottom: 6px; font-size: 12px;">图表加载中...</div>
+                                <div class="loading-spinner" style="border: 2px solid #f3f3f3; border-top: 2px solid #7B61FF; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 能力维度详情 -->
+                <div class="wechat-card">
+                    <div style="font-size: 16px; font-weight: 600; color: #333333; margin-bottom: 16px;">能力维度详情</div>
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <div class="progress-title">产品知识</div>
+                            <div class="progress-value">72/100</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:72%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-container" style="margin-top: 16px;">
+                        <div class="progress-header">
+                            <div class="progress-title">销售话术</div>
+                            <div class="progress-value">88/100</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:88%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-container" style="margin-top: 16px;">
+                        <div class="progress-header">
+                            <div class="progress-title">客户沟通</div>
+                            <div class="progress-value">85/100</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:85%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-container" style="margin-top: 16px;">
+                        <div class="progress-header">
+                            <div class="progress-title">应变能力</div>
+                            <div class="progress-value">80/100</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:80%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 历史考试/业绩记录 -->
+                <div class="wechat-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="font-size: 18px; font-weight: 600; color: #333333;">历史考试/业绩记录</div>
+                    </div>
+                    
+                    <div class="student-list">
+                        <div class="student-item">
+                            <div class="student-avatar" style="background-color: #52c41a;">Q3</div>
+                            <div class="student-info">
+                                <div class="student-name">Q3季度销售业绩</div>
+                                <div class="student-department">2023-10-15 · 销售业绩</div>
+                                <div class="student-score">
+                                    <span class="score-value">超额完成28%</span>
+                                    <span class="score-badge excellent">优秀</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="student-item">
+                            <div class="student-avatar" style="background-color: #ff4d4f;">72</div>
+                            <div class="student-info">
+                                <div class="student-name">高级产品知识考试</div>
+                                <div class="student-department">2023-10-10 · 模拟考试</div>
+                                <div class="student-score">
+                                    <span class="score-value">72分</span>
+                                    <span class="score-badge need-improve">需加强</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="student-item">
+                            <div class="student-avatar" style="background-color: #faad14;">88</div>
+                            <div class="student-info">
+                                <div class="student-name">客户异议处理情景考试</div>
+                                <div class="student-department">2023-10-05 · 情景考试</div>
+                                <div class="student-score">
+                                    <span class="score-value">88分</span>
+                                    <span class="score-badge good">良好</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="student-item">
+                            <div class="student-avatar" style="background-color: #52c41a;">91</div>
+                            <div class="student-info">
+                                <div class="student-name">销售流程规范性考核</div>
+                                <div class="student-department">2023-09-28 · 模拟考试</div>
+                                <div class="student-score">
+                                    <span class="score-value">91分</span>
+                                    <span class="score-badge excellent">优秀</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+                <!-- 能力标签 -->
+                <div class="wechat-card">
+                    <div style="font-size: 16px; font-weight: 600; color: #333333; margin-bottom: 12px;">能力标签</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <div style="background-color: rgba(123, 97, 255, 0.1); color: #7B61FF; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">销售高手</div>
+                        <div style="background-color: rgba(82, 196, 26, 0.1); color: #52c41a; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">沟通能力强</div>
+                        <div style="background-color: rgba(255, 77, 79, 0.1); color: #ff4d4f; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">产品知识待加强</div>
+                        <div style="background-color: rgba(250, 173, 20, 0.1); color: #faad14; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">学习意愿强</div>
+                        <div style="background-color: rgba(123, 97, 255, 0.1); color: #7B61FF; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;">高潜力学员</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="location.href='../index.html'">
+                    <i class="fas fa-home nav-icon"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../learn/index.html'">
+                    <i class="fas fa-book nav-icon"></i>
+                    <span>学</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../exam/index.html'">
+                    <i class="fas fa-pen-alt nav-icon"></i>
+                    <span>考</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../evaluate/index.html'">
+                    <i class="fas fa-star nav-icon"></i>
+                    <span>评</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-cog nav-icon"></i>
+                    <span>管</span>
+                </div>
+            </div>
+
+            <!-- 底部Home条 - 隐藏，因为目标文件没有 -->
+            <div class="home-bar"></div>
+            
+            <!-- AI课程推荐模态框 -->
+            <div class="modal-overlay" id="aiRecommendationModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <span id="modalStudentName">学员甲</span>的AI个性化课程推荐
+                        </div>
+                        <button class="modal-close" id="closeAiModal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="margin-bottom: 16px; padding: 12px; background-color: rgba(123, 97, 255, 0.05); border-radius: 8px; border-left: 4px solid #7B61FF;">
+                            <div style="font-size: 15px; font-weight: 600; color: #333333; margin-bottom: 4px;">学员：<span id="modalStudentInfo">员工丁 (销售部)</span></div>
+                            <div style="font-size: 13px; color: #666666;">基于学员能力图谱分析，AI识别出1个主要短板维度，推荐以下考试进行能力提升</div>
+                        </div>
+                        
+                        <div class="course-card">
+                            <div class="course-header">
+                                <div class="course-title">高级产品知识强化考试</div>
+                                <div class="course-match">匹配度92%</div>
+                            </div>
+                            <p style="margin-bottom:16px; color:#666666; font-size:14px;">
+                                基于学员产品知识短板（当前得分：72/100），AI自动生成了产品知识学习考试。
+                            </p>
+                            <div class="course-details">
+                                <div class="course-detail-item">
+                                    <div class="course-detail-label">难度</div>
+                                    <div class="course-detail-value">中级</div>
+                                </div>
+                                <div class="course-detail-item">
+                                    <div class="course-detail-label">预计提升</div>
+                                    <div class="course-detail-value">15-20分</div>
+                                </div>
+                            </div>
+                            <button class="wechat-btn wechat-btn-primary" style="width:100%; margin-top:12px;" onclick="pushExam()">
+                                推送考试
+                            </button>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-header">
+                                <div class="progress-title">预期进步可视化</div>
+                            </div>
+                            <div style="margin-bottom:16px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <span style="font-size:14px;">产品知识能力</span>
+                                    <span style="font-weight:600; color:#7B61FF; font-size:14px;">72 → 89 (+17)</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width:72%; background-color:#eaeaea;"></div>
+                                    <div class="progress-fill" style="width:89%; margin-top:-8px; background-color:#7B61FF;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <span style="font-size:14px;">应变能力</span>
+                                    <span style="font-weight:600; color:#7B61FF; font-size:14px;">80 → 92 (+12)</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width:80%; background-color:#eaeaea;"></div>
+                                    <div class="progress-fill" style="width:92%; margin-top:-8px; background-color:#7B61FF;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 返回首页
+        function goBack() {
+            window.location.href = '../index.html';
+        }
+        
+        // 初始化能力图谱图表（雷达图）
+        function initCapabilityChart() {
+            var capabilityChartDom = document.getElementById('capabilityChart');
+            if (!capabilityChartDom) {
+                console.error('Capability chart container not found');
+                return;
+            }
+            
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts library not loaded');
+                capabilityChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表库加载失败</div>';
+                return;
+            }
+            
+            try {
+                var capabilityChart = echarts.init(capabilityChartDom);
+                
+                var option = {
+                    title: {
+                        text: '',
+                        textStyle: {
+                            fontSize: 12
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        borderColor: '#7B61FF',
+                        borderWidth: 1,
+                        textStyle: {
+                            fontSize: 12,
+                            color: '#ffffff'
+                        },
+                        confine: true,  // 限制提示框在图表区域内
+                        extraCssText: 'max-width: 200px; word-wrap: break-word; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);'  // 添加最大宽度和阴影
+                    },
+                    legend: {
+                        data: ['当前学员', '平均水平'],
+                        textStyle: {
+                            fontSize: 12
+                        },
+                        bottom: 0,  // 将图例放在底部
+                        itemGap: 15  // 设置图例项之间的间距
+                    },
+                    radar: {
+                        indicator: [
+                            { name: '产品知识', max: 100 },
+                            { name: '销售话术', max: 100 },
+                            { name: '客户沟通', max: 100 },
+                            { name: '流程规范', max: 100 },
+                            { name: '业绩达成', max: 100 }
+                        ],
+                        radius: '50%',
+                        center: ['50%', '45%'],  // 调整雷达图位置，为底部图例留出空间
+                        name: {
+                            textStyle: {
+                                color: '#333',
+                                fontSize: 12
+                            }
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#ccc'
+                            }
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#ccc'
+                            }
+                        },
+                        splitArea: {
+                            show: true,
+                            areaStyle: {
+                                color: ['rgba(250,250,250,0.3)', 'rgba(200,200,200,0.3)']
+                            }
+                        }
+                    },
+                    series: [{
+                        name: '能力对比',
+                        type: 'radar',
+                        data: [
+                            {
+                                value: [65, 88, 85, 91, 75],  // 修改了产品知识(65)和业绩达成(75)的值，使其低于平均水平
+                                name: '当前学员',
+                                itemStyle: {
+                                    color: '#7B61FF' /* 强调主色 */
+                                },
+                                lineStyle: {
+                                    color: '#7B61FF' /* 强调主色 */
+                                },
+                                areaStyle: {
+                                    color: 'rgba(123, 97, 255, 0.3)' /* 强调主色半透明 */
+                                },
+                                symbol: 'circle',
+                                symbolSize: 4
+                            },
+                            {
+                                value: [78, 82, 85, 80, 83],  // 平均水平保持不变
+                                name: '平均水平',
+                                itemStyle: {
+                                    color: '#9ECFFF' /* 标签辅助色 */
+                                },
+                                lineStyle: {
+                                    color: '#9ECFFF', /* 标签辅助色 */
+                                    type: 'dashed'  // 使用虚线
+                                },
+                                areaStyle: {
+                                    color: 'rgba(158, 207, 255, 0.2)' /* 标签辅助色半透明 */
+                                },
+                                symbol: 'circle',
+                                symbolSize: 4
+                            }
+                        ]
+                    }]
+                };
+                
+                capabilityChart.setOption(option);
+                
+                // 监听窗口大小变化，自适应图表大小
+                window.addEventListener('resize', function() {
+                    capabilityChart.resize();
+                });
+            } catch (e) {
+                console.error('Error initializing capability chart:', e);
+                capabilityChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表初始化失败</div>';
+            }
+        }
+        
+        // 初始化雷达图
+        function initRadarChart() {
+            var radarChartDom = document.getElementById('radarChart');
+            if (!radarChartDom) {
+                console.error('Radar chart container not found');
+                return;
+            }
+            
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts library not loaded');
+                radarChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表库加载失败</div>';
+                return;
+            }
+            
+            try {
+                var radarChart = echarts.init(radarChartDom);
+                
+                var option = {
+                    title: {
+                        text: '',
+                        textStyle: {
+                            fontSize: 14
+                        }
+                    },
+                    radar: {
+                        indicator: [
+                            { name: '开场与自我介绍', max: 100 },
+                            { name: '需求挖掘', max: 100 },
+                            { name: '产品介绍', max: 100 },
+                            { name: '沟通技巧', max: 100 },
+                            { name: '后续行动计划', max: 100 }
+                        ],
+                        radius: '60%',
+                        center: ['50%', '55%'],
+                        name: {
+                            textStyle: {
+                                color: '#333',
+                                fontSize: 12
+                            }
+                        },
+                        splitLine: {
+                            lineStyle: {
+                                color: '#ccc'
+                            }
+                        },
+                        axisLine: {
+                            lineStyle: {
+                                color: '#ccc'
+                            }
+                        },
+                        splitArea: {
+                            show: true,
+                            areaStyle: {
+                                color: ['rgba(250,250,250,0.3)', 'rgba(200,200,200,0.3)']
+                            }
+                        }
+                    },
+                    series: [{
+                        type: 'radar',
+                        data: [
+                            {
+                                value: [85, 78, 82, 88, 90],
+                                name: '平均能力得分',
+                                itemStyle: {
+                                    color: '#7B61FF' /* 强调主色 */
+                                },
+                                lineStyle: {
+                                    color: '#7B61FF' /* 强调主色 */
+                                },
+                                areaStyle: {
+                                    color: 'rgba(123, 97, 255, 0.3)' /* 强调主色半透明 */
+                                },
+                                symbol: 'circle',
+                                symbolSize: 4
+                            }
+                        ]
+                    }]
+                };
+                
+                radarChart.setOption(option);
+                
+                // 监听窗口大小变化，自适应图表大小
+                window.addEventListener('resize', function() {
+                    radarChart.resize();
+                });
+            } catch (e) {
+                console.error('Error initializing radar chart:', e);
+                radarChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表初始化失败</div>';
+            }
+        }
+        
+        // 页面加载完成后初始化图表
+        window.addEventListener('load', function() {
+            // 确保ECharts已经加载
+            var checkECharts = setInterval(function() {
+                if (typeof echarts !== 'undefined') {
+                    clearInterval(checkECharts);
+                    setTimeout(function() {
+                        initCapabilityChart();      // 初始化能力图谱
+                        initRadarChart();           // 初始化雷达图
+                        initPieChart();             // 初始化饼图
+                    }, 100);
+                }
+            }, 100);
+            
+            // 如果5秒后仍未加载ECharts，则显示错误信息
+            setTimeout(function() {
+                if (typeof echarts === 'undefined') {
+                    var capabilityChartDom = document.getElementById('capabilityChart');
+                    var radarChartDom = document.getElementById('radarChart');
+                    var pieChartDom = document.getElementById('pieChart');
+                    if (capabilityChartDom) {
+                        capabilityChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表库加载超时</div>';
+                    }
+                    if (radarChartDom) {
+                        radarChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表库加载超时</div>';
+                    }
+                    if (pieChartDom) {
+                        pieChartDom.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">图表库加载超时</div>';
+                    }
+                }
+            }, 5000);
+        });
+
+        // 学员信息数据
+        const studentData = {
+            student3: {
+                name: "学员甲",
+                department: "客服部",
+                overallScore: "78.0",
+                knowledgeMastery: "72%",
+                capabilityData: [72, 75, 88, 82, 73],
+                weakness: "产品知识和销售话术待加强",
+                examRecords: [
+                    { name: "客户服务技能考试", date: "2023-10-14", type: "技能考核", score: "92分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "产品知识考试", date: "2023-10-09", type: "知识考核", score: "72分", scoreColor: "#ff4d4f", badge: "需加强" },
+                    { name: "沟通技巧考核", date: "2023-10-04", type: "技能考核", score: "88分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "销售话术演练", date: "2023-09-27", type: "情景考试", score: "75分", scoreColor: "#faad14", badge: "良好" }
+                ],
+                tags: ["服务意识强", "产品知识待加强", "销售话术待加强", "态度积极", "需重点培养"]
+            },
+            student4: {
+                name: "学员乙",
+                department: "销售部",
+                overallScore: "94.7",
+                knowledgeMastery: "92%",
+                capabilityData: [94, 96, 92, 90, 95],
+                weakness: "无明显短板",
+                examRecords: [
+                    { name: "高级销售技巧", date: "2023-10-13", type: "技能考核", score: "96分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "产品深度理解", date: "2023-10-11", type: "知识考核", score: "94分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "客户关系维护", date: "2023-10-06", type: "综合考核", score: "92分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "团队领导力", date: "2023-09-29", type: "综合评估", score: "95分", scoreColor: "#52c41a", badge: "优秀" }
+                ],
+                tags: ["销售冠军", "产品专家", "沟通高手", "团队标杆", "全能型人才"]
+            },
+            student5: {
+                name: "学员丙",
+                department: "市场部",
+                overallScore: "82.4",
+                knowledgeMastery: "76%",
+                capabilityData: [78, 82, 75, 80, 90],
+                weakness: "客户沟通能力待加强",
+                examRecords: [
+                    { name: "市场趋势分析", date: "2023-10-15", type: "分析考核", score: "90分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "营销方案设计", date: "2023-10-07", type: "方案考核", score: "82分", scoreColor: "#52c41a", badge: "优秀" },
+                    { name: "客户沟通技巧", date: "2023-10-02", type: "技能考核", score: "75分", scoreColor: "#faad14", badge: "良好" },
+                    { name: "数据洞察能力", date: "2023-09-26", type: "能力考核", score: "88分", scoreColor: "#52c41a", badge: "优秀" }
+                ],
+                tags: ["分析能力强", "数据专家", "客户沟通待提升", "学习积极", "潜力股"]
+            }
+        };
+        
+        // 更新学员信息函数
+        function updateStudentInfo() {
+            const studentSelect = document.getElementById('studentSelect');
+            const selectedValue = studentSelect.value;
+            const student = studentData[selectedValue];
+            
+            // 更新核心统计数据
+            document.querySelector('.stat-card .stat-card-value').textContent = student.overallScore;
+            document.querySelector('.stat-card .stat-card-change').textContent = `排名：第12名/142人`;
+            document.querySelectorAll('.stat-card .stat-card-value')[1].textContent = student.knowledgeMastery;
+            document.querySelectorAll('.stat-card .stat-card-change')[1].textContent = student.weakness;
+            document.querySelectorAll('.stat-card .stat-card-change')[1].className = student.weakness.includes('待加强') || student.weakness.includes('需提升') || student.weakness.includes('薄弱') ? 'stat-card-change negative' : 'stat-card-change';
+            
+            // 更新AI能力短板检测提示
+            const weaknessDesc = document.querySelector('.ai-prompt-desc');
+            if (student.weakness.includes('待加强') || student.weakness.includes('需提升') || student.weakness.includes('薄弱')) {
+                weaknessDesc.innerHTML = `系统检测到当前学员在<b>${student.weakness.replace('待加强', '').replace('需提升', '').replace('薄弱', '')}</b>方面存在明显短板（低于75分），建议启动AI个性化课程推荐功能，帮助学员针对性提升。`;
+            } else {
+                weaknessDesc.innerHTML = `系统检测到当前学员能力表现均衡，建议继续提升综合能力。`;
+            }
+            
+            // 更新能力维度详情
+            const capabilityDimensions = ['产品知识', '销售话术', '客户沟通', '应变能力'];
+            const capabilityValues = student.capabilityData;
+            const progressBars = document.querySelectorAll('.progress-container .progress-bar .progress-fill');
+            const progressValues = document.querySelectorAll('.progress-container .progress-value');
+            const progressTitles = document.querySelectorAll('.progress-container .progress-title');
+            
+            for (let i = 0; i < capabilityDimensions.length; i++) {
+                if (progressValues[i] && progressBars[i] && progressTitles[i]) {
+                    const score = capabilityValues[i];
+                    progressValues[i].textContent = `${score}/100`;
+                    progressBars[i].style.width = `${score}%`;
+                    progressTitles[i].textContent = capabilityDimensions[i];
+                }
+            }
+            
+            // 更新历史考试/业绩记录
+            const studentList = document.querySelector('.student-list');
+            studentList.innerHTML = '';
+            student.examRecords.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'student-item';
+                item.innerHTML = `
+                    <div class="student-avatar" style="background-color: ${record.scoreColor};">${record.score.replace('分', '').substring(0, 2)}</div>
+                    <div class="student-info">
+                        <div class="student-name">${record.name}</div>
+                        <div class="student-department">${record.date} · ${record.type}</div>
+                        <div class="student-score">
+                            <span class="score-value">${record.score}</span>
+                            <span class="score-badge ${record.badge === '优秀' ? 'excellent' : record.badge === '良好' ? 'good' : 'need-improve'}">${record.badge}</span>
+                        </div>
+                    </div>
+                `;
+                studentList.appendChild(item);
+            });
+            
+            // 更新能力标签
+            const tagsContainer = document.querySelector('.wechat-card:last-child div[style*="flex-wrap"]');
+            tagsContainer.innerHTML = '';
+            student.tags.forEach(tag => {
+                const tagElement = document.createElement('div');
+                tagElement.style.cssText = 'background-color: rgba(123, 97, 255, 0.1); color: #7B61FF; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500;';
+                tagElement.textContent = tag;
+                tagsContainer.appendChild(tagElement);
+            });
+            
+            // 重新初始化能力图谱
+            setTimeout(() => {
+                initCapabilityChart();
+            }, 100);
+        }
+
+        // AI个性化推荐按钮点击事件
+        document.getElementById('openAiRecommendation').addEventListener('click', function() {
+            const studentSelect = document.getElementById('studentSelect');
+            const selectedOption = studentSelect.options[studentSelect.selectedIndex];
+            const studentName = selectedOption.text.split(' - ')[0];
+            const department = selectedOption.text.split(' - ')[1];
+            
+            // 更新模态框中的学员信息
+            document.getElementById('modalStudentName').textContent = studentName;
+            document.getElementById('modalStudentInfo').textContent = `${studentName} (${department})`;
+            
+            // 显示模态框
+            document.getElementById('aiRecommendationModal').style.display = 'flex';
+        });
+        
+        // 关闭模态框
+        document.getElementById('closeAiModal').addEventListener('click', function() {
+            document.getElementById('aiRecommendationModal').style.display = 'none';
+        });
+        
+        // 点击模态框外部关闭
+        document.getElementById('aiRecommendationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+            }
+        });
+        
+        // 推送考试功能
+        function pushExam() {
+            // 关闭模态框
+            document.getElementById('aiRecommendationModal').style.display = 'none';
+            
+            // 显示"推送中..."弹框
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'pushLoading';
+            loadingDiv.innerHTML = '推送中...';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 16px 32px;  /* 增大内边距 */
+                border-radius: 8px;  /* 增大圆角 */
+                z-index: 9999;
+                font-size: 18px;  /* 增大字体 */
+            `;
+            document.body.appendChild(loadingDiv);
+            
+            // 1.5秒后移除弹框并跳转
+            setTimeout(function() {
+                document.body.removeChild(loadingDiv);
+                
+                // 跳转到index.html页面
+                window.location.href = '../index.html?from=push';
+            }, 1500);
+        }
+               // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            document.getElementById('time').textContent = timeString;
+        }
+
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

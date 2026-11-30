@@ -1,0 +1,14 @@
+# 原版模板「并行研究」(mode=graph) —— 三路检索并行 → 汇总
+blueprint:
+  id: 并行研究
+  type: dag
+  members:
+    - {id: researcher-doc, instruction: 作为研究员-文档，基于知识库文档完成本路研究}
+    - {id: researcher-web, instruction: 作为研究员-网络，基于联网检索完成本路研究}
+    - {id: researcher-data, instruction: 作为研究员-数据，基于数据查询完成本路研究}
+    - {id: summarizer, instruction: 作为汇总分析师，综合三路研究结论给出汇总}
+  steps:
+    - {id: doc, member: researcher-doc}
+    - {id: web, member: researcher-web}
+    - {id: data, member: researcher-data}
+    - {id: summary, member: summarizer, depends_on: [doc, web, data]}

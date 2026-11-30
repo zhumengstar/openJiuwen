@@ -1,0 +1,2 @@
+gitcode-api>=1.2.20
+githubkit

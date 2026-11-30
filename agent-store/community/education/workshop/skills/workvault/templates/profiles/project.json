@@ -1,0 +1,13 @@
+{
+  "name": "project",
+  "primaryKey": "name",
+  "outputDir": "项目",
+  "filenameTemplate": "{{record.name}}",
+  "template": "---\ntype: project\nstatus: {{record.status}}\n---\n# {{record.name}}\n\n## 描述\n{{record.description}}\n\n## 成员\n{{#each record.members}}\n- [[{{this}}]]\n{{/each}}\n\n## 进展\n{{#each record.progress}}\n- {{this}}\n{{/each}}\n",
+  "frontmatter": [
+    "name",
+    "status"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

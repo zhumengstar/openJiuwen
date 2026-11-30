@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "qa_count": 4,
+  "required_keys": [
+    "disclaimer",
+    "topic",
+    "qa_count"
+  ],
+  "skill_id": "roadshow-qa-draft"
+}

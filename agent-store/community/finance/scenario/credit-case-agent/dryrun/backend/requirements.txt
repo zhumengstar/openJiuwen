@@ -1,0 +1,15 @@
+# FEAT-20261018-01 锁定的直接依赖（Python 3.13.16）
+# 安装：python -m pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+fastapi==0.143.2
+uvicorn==0.54.0
+httpx==0.28.1
+httpx-sse==0.4.3
+openjiuwen==0.1.19.post2
+# filelock 4.x 的 AsyncReadWriteLock 按 task 记账，与 openjiuwen 0.1.19.post2
+# 的 _acquire_file/_release_file（各自 create_task）不兼容：release 必然抛
+# "not held by this task"，底层锁不释放，后续同文件写入全部等满 300s 超时。
+# 3.25.0 是 openjiuwen 约束（>=3.25.0）内无此问题的版本，显式锁定。
+filelock==3.25.0
+JiuwenMemory==0.2.0
+ag-ui-protocol==1.0.0
+a2a-sdk[http-server]==1.2.2

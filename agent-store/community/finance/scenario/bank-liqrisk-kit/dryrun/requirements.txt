@@ -1,0 +1,19 @@
+# Web 框架
+fastapi>=0.110
+uvicorn>=0.29
+streamlit>=1.35
+requests>=2.31
+
+# 配置与环境变量
+python-dotenv>=1.0
+pyyaml>=6.0
+
+# 计量引擎依赖（agent/liqrisk_engine）
+numpy>=1.24
+pandas>=2.0
+pydantic>=2.0
+matplotlib>=3.7
+openpyxl>=3.1
+
+# 大模型智能分析（可选；未配置时自动回退内置规则建议）
+openai>=1.0.0

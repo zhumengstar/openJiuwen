@@ -1,0 +1,26 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "LEGACY_GENERAL_START {tool_name}"
+    tool_end: "LEGACY_GENERAL_END {tool_name}"
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "LEGACY_A_START"
+      tool_end: "LEGACY_A_END"
+      description_keywords:
+        - keyword: "KEY_FIRST"
+          tool_start: "LEGACY_KEY_FIRST_START"
+        - keyword: "KEY_SECOND"
+          tool_start: "LEGACY_KEY_SECOND_START"
+          tool_end: "LEGACY_KEY_SECOND_END"
+    intent_b:
+      tool_start: "LEGACY_B_START"
+      tool_end: "LEGACY_B_END"
+      description_keywords:
+        - keyword: "ONLY_B"
+          tool_start: "LEGACY_ONLY_B_START"
+          tool_end: "LEGACY_ONLY_B_END"
+    intent_no_keyword:
+      tool_start: "LEGACY_NO_KEYWORD_START"
+      tool_end: "LEGACY_NO_KEYWORD_END"
+  ui_notice:
+    legacy_dynamic: "LEGACY_DYNAMIC_END"

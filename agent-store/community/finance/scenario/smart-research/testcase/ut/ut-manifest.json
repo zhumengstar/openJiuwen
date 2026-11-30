@@ -1,0 +1,49 @@
+{
+  "note": "smart-research 单元测试清单。测试代码就地存放（Java 在各模块 src/test/java，前端在 dryrun/*/tests），本文件仅登记入口，供脚本/CI 读取。",
+  "java": {
+    "runner": "maven",
+    "rootCommand": "mvn test",
+    "moduleCommandTemplate": "mvn -pl {module} -am test",
+    "reportDirTemplate": "{module}/target/surefire-reports",
+    "modules": [
+      { "module": "agents/lead-agent",        "tests": "agents/lead-agent/src/test/java" },
+      { "module": "agents/model-gateway",     "tests": "agents/model-gateway/src/test/java" },
+      { "module": "tools/search-sdk",         "tests": "tools/search-sdk/src/test/java" },
+      { "module": "tools/fin-mcp-server",     "tests": "tools/fin-mcp-server/src/test/java" }
+    ]
+  },
+  "frontend": {
+    "runner": "npm scripts（node --test + esbuild；部分用例 jsdom）",
+    "note": "无聚合 npm test，逐一执行各包的 test:* 脚本；脚本运行前需 npm install。",
+    "packages": [
+      {
+        "package": "dryrun/admin",
+        "tests": "dryrun/admin/tests",
+        "scripts": ["test:definition", "test:ledger"]
+      },
+      {
+        "package": "dryrun/user",
+        "tests": "dryrun/user/tests",
+        "scripts": [
+          "test:md-fold",
+          "test:md-stack",
+          "test:matcher",
+          "test:citations",
+          "test:graph",
+          "test:citations-ui",
+          "test:risk",
+          "test:qa-flow",
+          "test:qa-ui",
+          "test:risk-ui",
+          "test:progressbubble",
+          "test:retrievalcard",
+          "test:chatkeys",
+          "test:ui-tokens",
+          "test:rating-ui",
+          "test:idle-suggest",
+          "test:next-step"
+        ]
+      }
+    ]
+  }
+}

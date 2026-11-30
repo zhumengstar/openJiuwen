@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "level": "danger",
+  "required_keys": [
+    "disclaimer",
+    "maintenance_ratio",
+    "level"
+  ],
+  "skill_id": "margin-risk-script"
+}

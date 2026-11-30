@@ -1,0 +1,9 @@
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+e2e_work/
+remote_runs/
+tests/data_factory/remote.env

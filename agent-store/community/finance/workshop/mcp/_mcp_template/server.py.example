@@ -1,0 +1,16 @@
+# <mcp-name> MCP server — skeleton
+# 复制本目录为 workshop/mcp/<mcp-name>/ 后实现 tools，并将本文件改名为 server.py
+
+"""Minimal MCP server skeleton. Replace with a real MCP SDK implementation."""
+
+from __future__ import annotations
+
+
+def main() -> None:
+    raise SystemExit(
+        "TODO: implement MCP server (stdio). See README.md tool list."
+    )
+
+
+if __name__ == "__main__":
+    main()

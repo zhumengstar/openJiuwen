@@ -1,0 +1,16 @@
+{
+  "build_goal": "Adapt the provided Scheduling Agent solution for a controlled deployment.",
+  "built_in_solution_ref": {"kind": "filesystem", "uri": "C:/replace-with-controlled/built-in-solution"},
+  "workspace_root": "C:/replace-with-controlled/builder-workspace",
+  "relationship_graph_descriptor": {
+    "base_url": "https://knowledge.example.invalid",
+    "schema_ref": "relationship-graph/v1",
+    "scope_keys": ["organization_id"]
+  },
+  "schedule_system_descriptor": {
+    "base_url": "https://schedule.example.invalid",
+    "operations": ["query_schedules", "get_schedule", "create_schedule", "update_schedule", "delete_schedule"]
+  },
+  "business_rules": {"rules": ["Require explicit confirmation before schedule write operations."]},
+  "verify_service_connectivity": false
+}

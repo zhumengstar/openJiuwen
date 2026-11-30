@@ -1,0 +1,65 @@
+# =============================================================================
+# data-plane —— 形态 B（源码构建部署）基础设施编排：mysql + redis + minio
+#
+# 定位：lead 以裸进程跑在宿主（deploy.sh + scripts/start-lead.sh），基础设施三件
+#   容器化，lead 经 127.0.0.1 直连（端口只绑回环，不暴露到外部网卡）。
+#   形态 A（客户交付，lead 也容器化）用 ../delivery/docker-compose.yml，勿混用。
+#
+# 使用（.env 与 delivery 同口径：TEST_DB_PASSWORD / TEST_MINIO_USER / TEST_MINIO_PASSWORD）：
+#   docker compose -f tools/deploy/data-plane/docker-compose.yml \
+#     --env-file <部署目录>/.env up -d
+#
+# schema.sql 挂 ../delivery/schema.sql（单一真源，不另存拷贝），mysql 首启自动建库
+# 建表；个别 MariaDB 方言段（ADD COLUMN IF NOT EXISTS）报错中断属预期，该段之后
+# 的表由应用启动时 JPA 自动补建，无需处理。
+# 宿主端口可用 DB_PORT / MINIO_PORT / REDIS_PORT 覆盖（须与 .env 中应用连接口径一致）。
+# =============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fin-mysql
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${TEST_DB_PASSWORD:?需在 .env 配置 TEST_DB_PASSWORD}
+      MYSQL_DATABASE: fin_framework
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../delivery/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 90s   # 首次启动含 schema.sql 初始化，慢机可能超 1 分钟
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fin-redis
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    # 无 volume：存会话检查点/章节写手状态，环境重建即重置
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2023-12-20T01-00-02Z   # docker.io 源（走 registry-mirrors 加速；quay.io 国内不可达，勿改回）
+    container_name: fin-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${TEST_MINIO_USER:?需在 .env 配置 TEST_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${TEST_MINIO_PASSWORD:?需在 .env 配置 TEST_MINIO_PASSWORD}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"          # API（lead 连接与 mc 灌种子用）
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"  # 控制台
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  minio-data:

@@ -1,0 +1,26 @@
+# data-comparison 匹配阶段专用配置
+# 匹配阶段只强校验「确认金额」字段,份额/手续费在认领填字段后才做完整比对
+match_keys:
+  primary:
+    instruction_field: product_name
+    ai_field: product_name
+  fuzzy:
+    instruction_field: security_name
+    ai_field: product_name
+    threshold: 0.6
+field_mapping:
+  subscribe:
+    - instruction: confirm_amount
+      ai: subscription_amount
+      display: 确认金额
+      tolerance: 0.01
+  redeem:
+    - instruction: confirm_amount
+      ai: redemption_amount
+      display: 确认金额
+      tolerance: 0.01
+business_type:
+  redeem_keywords: ["redeem", "赎回"]
+  subscribe_keywords: ["subscribe", "申购"]
+ai_confirm:
+  enabled: false

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "id": "task-discovery-agent-builder",
+  "version": "0.2.1",
+  "updated_at": "2026-10-28T00:00:00Z",
+  "description": "Reference multi-source retrieval and knowledge-graph demonstration",
+  "author": {"name": "Finance Builder Maintainers"},
+  "licence": "Apache 2.0",
+  "tags": ["financial", "retrieval", "knowledge-graph", "agent-builder"],
+  "category": "financial"
+}

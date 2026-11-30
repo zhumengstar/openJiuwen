@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRC 部署指导 · Finance Report Creator</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#dee0e3;
+    --blue:#3370ff; --bluebg:#e8f0ff; --green:#00b42a; --greenbg:#e8ffea;
+    --orange:#ff7d00; --orangebg:#fff3e8; --red:#f53f3f; --redbg:#ffece8;
+    --purple:#722ed1; --purplebg:#f5e8ff; --gray:#86909c; --graybg:#f2f3f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);
+    color:var(--ink);line-height:1.75;padding:24px;max-width:1080px;margin:0 auto}
+  h1{font-size:26px;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;color:var(--sub);font-size:13px;margin-bottom:26px}
+  h2{font-size:19px;margin:32px 0 12px;padding:8px 14px;border-radius:6px;
+    background:var(--bluebg);color:var(--blue);border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:20px 0 8px;color:var(--ink)}
+  h4{font-size:14.5px;margin:14px 0 6px;color:var(--sub)}
+  p{margin:8px 0}
+  ul,ol{margin:6px 0 6px 24px}
+  li{margin:5px 0}
+  code{background:var(--graybg);padding:2px 6px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:13px}
+  pre{background:#22242a;color:#e8e8e8;padding:14px 16px;border-radius:8px;overflow-x:auto;
+    font-family:Consolas,Menlo,monospace;font-size:12.5px;line-height:1.65;margin:10px 0}
+  pre code{background:none;color:inherit;padding:0}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;background:#fff;
+    border-radius:8px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--graybg);font-weight:600}
+
+  .lead{background:linear-gradient(135deg,#3370ff,#5b8cff);color:#fff;border-radius:12px;
+    padding:20px 26px;margin:18px 0;text-align:center}
+  .lead .big{font-size:17px;font-weight:700;line-height:1.6}
+  .lead .small{font-size:12.5px;opacity:.9;margin-top:8px}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card.rec{border-color:var(--blue);border-width:1.5px;background:linear-gradient(180deg,#f5f9ff,#fff)}
+  .card h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
+  .card .who{font-size:12px;color:var(--sub);margin-bottom:8px}
+  .card ul{margin-left:18px;font-size:13.5px}
+
+  .steps{counter-reset:s;list-style:none;margin:12px 0}
+  .steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 46px;margin:8px 0;
+    background:#fff;border:1px solid var(--line);border-radius:8px;font-size:14px}
+  .steps>li::before{content:counter(s);position:absolute;left:12px;top:13px;background:var(--blue);
+    color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:12px;font-weight:700}
+  .steps>li>b{display:block;margin-bottom:4px}
+
+  .note{background:var(--orangebg);border-left:4px solid var(--orange);padding:10px 14px;
+    margin:12px 0;border-radius:0 6px 6px 0;font-size:13.5px}
+  .note.warn{background:var(--redbg);border-color:var(--red)}
+  .note.ok{background:var(--greenbg);border-color:var(--green)}
+  .note b{color:var(--ink)}
+
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin:2px 4px 2px 0}
+  .t-blue{background:var(--bluebg);color:var(--blue)}
+  .t-green{background:var(--greenbg);color:var(--green)}
+  .t-orange{background:var(--orangebg);color:var(--orange)}
+  .t-red{background:var(--redbg);color:var(--red)}
+  .t-purple{background:var(--purplebg);color:var(--purple)}
+  .t-gray{background:var(--graybg);color:var(--gray)}
+
+  .check{list-style:none;margin:10px 0}
+  .check li{padding:7px 10px 7px 34px;position:relative;background:#fff;border:1px solid var(--line);
+    border-radius:6px;margin:6px 0;font-size:13.5px}
+  .check li::before{content:"✓";position:absolute;left:11px;color:var(--green);font-weight:700}
+
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:600;font-size:14px}
+  details[open] summary{margin-bottom:8px;color:var(--blue)}
+  details p,details ul{font-size:13.5px}
+
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--sub);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>FRC 部署指导</h1>
+<div class="sub">Finance Report Creator · 金融专业报告生成与核验工具 · 部署与验收</div>
+
+<div class="lead">
+  <div class="big">两种部署形态，按环境选择：容器化部署 30 分钟拉起，源码构建完全可控</div>
+  <div class="small">本文覆盖环境要求、部署步骤、配置说明、验收清单、运维与常见问题。所有环境地址、密钥以占位符表示，实际值由交付方单独提供。</div>
+</div>
+
+<h2>一、部署形态选择</h2>
+
+<div class="cards">
+  <div class="card rec">
+    <h4>形态 A · 容器化部署（推荐）</h4>
+    <div class="who">适用：客户 / 交付环境</div>
+    <ul>
+      <li>客户侧只需 <b>Docker ≥20.10 + compose v2</b>（Linux，或 Windows + Docker Desktop）</li>
+      <li>交付包内已含构建产物，本机 <code>docker compose build</code> 即成镜像——<b>无需 JDK / Maven / Node</b>（仓内 <code>tools/deploy/delivery/</code> 为模板，<code>app.jar</code> / <code>static/</code> 等产物由 <code>tools/deploy/build-delivery-package.sh</code> 在构建机组装注入，二进制不入 git）</li>
+      <li><b>不依赖私有镜像仓</b>：无拉取凭证、无仓库信任配置</li>
+      <li>入口脚本：<code>tools/deploy/deploy-compose.sh</code>（Linux）/ <code>tools/deploy/deploy-compose.ps1</code>（Windows）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>形态 B · 源码构建部署</h4>
+    <div class="who">适用：研发 / 内网自建</div>
+    <ul>
+      <li>需 <b>JDK ≥ 17 + Maven + Docker</b></li>
+      <li>从源码构建</li>
+      <li>裸进程部署，便于调试与定制</li>
+      <li>入口脚本：<code>tools/deploy/deploy.sh</code></li>
+    </ul>
+  </div>
+</div>
+
+<h2>二、环境要求</h2>
+
+<h3>2.1 机器与软件</h3>
+<table>
+  <tr><th>项</th><th>基线</th><th>说明</th></tr>
+  <tr><td>机器</td><td>x86_64 Linux，≥2 核 4G（建议 4 核 8G）</td><td>磁盘 ≥20G（镜像约 1.5G + 数据卷）</td></tr>
+  <tr><td>Windows 宿主（可选）</td><td>Windows 10 1803+ / 11 + Docker Desktop（WSL2 后端）</td><td>Docker Desktop 资源建议 ≥4G 内存；部署见 <b>3.1</b> Windows 小节</td></tr>
+  <tr><td>容器</td><td>Docker ≥20.10 + compose v2 插件</td><td>命令为 <code>docker compose</code>（带空格）</td></tr>
+  <tr><td>运行基线</td><td>JDK ≥ 17</td><td>容器化部署已打入镜像，宿主无需安装</td></tr>
+  <tr><td>构建期依赖</td><td>JDK 17 + Maven + Node 18</td><td><b>仅源码构建形态需要</b>（容器化部署用交付包预置产物）；不计入生产运行服务</td></tr>
+  <tr><td>数据存储</td><td>MySQL 8.0、Redis 7.x、S3 兼容对象存储</td><td>容器化部署由编排自带；<b>形态 B 需自行准备</b>（可用 tools/deploy/data-plane 编排，见 3.2）</td></tr>
+  <tr><td>向量检索</td><td>按场景选择</td><td>非当前运行时强制依赖</td></tr>
+</table>
+
+<h3>2.2 网络与凭证</h3>
+<ul>
+  <li><b>公网基础镜像源</b>：<code>mysql:8.0</code>、<code>redis:7-alpine</code>、<code>minio/minio</code>、<code>eclipse-temurin:17-jre</code> 四个基础镜像需在线拉取（最后一个供构建业务镜像使用）；纯离线环境见第七节。</li>
+  <li><b>模型服务</b>：OpenAI 兼容协议的 LLM API 为<b>必需项</b>，需 API Key 与 base URL。</li>
+  <li><b>联网检索</b>：可选。不配则联网检索降级，<b>写作不断链</b>。</li>
+</ul>
+
+<h2>三、部署步骤</h2>
+
+<h3>3.1 形态 A · 容器化部署</h3>
+<p>用 <code>tools/deploy/deploy-compose.sh</code> 一键完成。脚本会做前置检查、准备目录、校验配置、构建镜像、启动、等健康、灌种子、跑验收探针。</p>
+
+<ol class="steps">
+  <li><b>准备配置文件</b>
+    <pre><code>mkdir -p /opt/frc-delivery &amp;&amp; cd /opt/frc-delivery
+cp &lt;交付包&gt;/.env.example .env
+vi .env    # 填必填项</code></pre>
+    <div class="note"><b>必填 9 项，缺任一项脚本直接拒绝启动</b>：<code>TEST_DB_PASSWORD</code>、<code>TEST_MINIO_USER</code>、<code>TEST_MINIO_PASSWORD</code>、<code>API_KEY</code>、<code>API_BASE</code>、<code>MODEL_NAME</code>、<code>CRYPTO_AES_KEY</code>、<code>JWT_SECRET</code>（≥32 字节）、<code>REGISTRY_SERVICE_TOKEN</code>——空值或 <code>&lt;填…&gt;</code> / <code>__YOUR_*</code> 模板占位一律视为未填（防「部署报成功、模型不可用」的假绿）。逐项说明见 <b>4.1</b>。</div>
+  </li>
+
+  <li><b>执行部署脚本</b>
+    <pre><code>./deploy-compose.sh --dry-run      # 先干跑：只做前置检查与配置校验
+./deploy-compose.sh                # 构建镜像 + 正式部署</code></pre>
+    脚本在本机执行 <code>docker compose build</code> 产出业务镜像——交付包内已含构建产物（由 <code>tools/deploy/build-delivery-package.sh</code> 在构建机组装，见形态 A 卡片说明），<b>无需 JDK / Maven / Node</b>，也无需登录任何镜像仓。
+    mysql 首次启动会自动执行 <code>schema.sql</code> 建库建表，约需 1~2 分钟，期间健康检查可能短暂 <code>unhealthy</code>，转 <code>healthy</code> 即可。
+  </li>
+
+  <li><b>灌入种子数据</b>
+    脚本自动完成：技能包元数据入库、种子账号写入、技能包 zip 灌入对象存储。
+    <div class="note"><b>SQL 必带 <code>--default-character-set=utf8mb4</code></b>——否则中文将存为乱码，不可逆，只能清表重灌。脚本已内置该参数。</div>
+  </li>
+
+  <li><b>浏览器访问</b>
+    管理面 <code>http://&lt;机器IP&gt;:&lt;LEAD_PORT&gt;/</code>，用户面 <code>http://&lt;机器IP&gt;:&lt;LEAD_PORT&gt;/user/</code>（端口由 <code>.env</code> 的 <code>LEAD_PORT</code> 决定，默认 8080）。
+    种子账号初始密码为 <code>seed/user-rows.sql</code> 预置值（见 <code>tools/deploy/delivery/INIT.md</code> §5），<b>首次登录后立即改密</b>。
+  </li>
+</ol>
+
+<h4>Windows（Docker Desktop）部署</h4>
+<p>与 Linux 流程七步对齐，入口换为 <code>tools/deploy/deploy-compose.ps1</code>（PowerShell 5.1+，Win10/11 自带）。在 PowerShell 中执行：</p>
+<pre><code># 前置：安装并启动 Docker Desktop（WSL2 后端）
+# Settings → Resources → Memory 建议分配 ≥4G（mysql / redis / minio / lead 同时跑）
+.\deploy-compose.ps1 -DryRun      # 先干跑：只做前置检查与配置校验
+.\deploy-compose.ps1              # 构建镜像 + 正式部署（默认工作目录 C:\frc-delivery）</code></pre>
+<div class="note"><b>Windows 专属注意</b>：
+<ul style="margin-top:6px">
+  <li><b>首次访问 lead 端口（默认 8080）会弹防火墙授权</b>——点「允许」，否则管理面 / 用户面不可达</li>
+  <li><b>路径不要含空格</b>（如用默认 <code>C:\frc-delivery</code>）——灌种子 SQL 借 cmd 的 <code>&lt;</code> 重定向保原始字节，路径含空格会解析失败，脚本会直接拦截</li>
+  <li><b><code>TEST_DB_PASSWORD</code> 建议纯字母数字</b>——含 <code>&amp; | &lt; &gt; ^ % "</code> 等 cmd 元字符会被脚本拒绝</li>
+  <li><b>乱码防护已内置</b>：灌 SQL 走 cmd 原始字节重定向 + <code>--default-character-set=utf8mb4</code>，不经 PowerShell 管道转码</li>
+</ul>
+</div>
+
+<h3>3.2 形态 B · 源码构建部署</h3>
+<p>形态 B 的完整链路由四层组成：<b>基础设施（mysql / redis / minio）→ MCP 检索容器 → 应用层（lead 裸进程）→ 种子灌库</b>。<code>deploy.sh</code> 的定位是<b>应用层热部署工具</b>——构建 lead jar 与前端、同步静态与种子文件、补外置配置、重启 lead 并健康检查回滚；基础设施与 MCP 由编排单独拉起，种子在首次部署时经 <code>--with-seed</code> 灌入。已具备基础设施与 MCP 的环境，日常热部署只跑部署脚本一步即可。</p>
+
+<ol class="steps">
+  <li><b>准备上游制品</b>——见 3.3；若仓库里没有 SDK 源码，还要先按 <b>3.4</b> 取回 SDK 加固 jar。这两步都是源码构建的硬前置。</li>
+
+  <li><b>拉起基础设施（mysql / redis / minio）</b>
+    用 <code>tools/deploy/data-plane/docker-compose.yml</code> 容器化，端口只绑 127.0.0.1 供 lead 直连：
+    <pre><code>docker compose -f tools/deploy/data-plane/docker-compose.yml \
+  --env-file /opt/fin-framework/.env up -d</code></pre>
+    mysql 首启自动执行 <code>schema.sql</code> 建库建表（约 1~2 分钟；个别 MariaDB 方言段报错属预期，后续表由应用启动时 JPA 补建）。<b>已有可用基础设施的环境跳过本步。</b>
+  </li>
+
+  <li><b>准备环境变量</b>
+    <pre><code>cp tools/deploy/delivery/.env.example /opt/fin-framework/.env
+vi /opt/fin-framework/.env</code></pre>
+    必填项同 4.1。形态 B 连接口径：<code>DB_HOST=127.0.0.1</code>、<code>MINIO_ENDPOINT=http://127.0.0.1:9000</code>、<code>REDIS_URL=redis://127.0.0.1:6379</code>、<code>MCP_SEARCH_BASE_URL=http://127.0.0.1:8085</code>。<code>LEAD_PORT</code> 决定 lead 监听端口（默认 8080）——健康检查与访问 URL 均以它为准，改端口只需改这一处。
+  </li>
+
+  <li><b>准备启动脚本</b>
+    部署目录需有 <code>scripts/start-lead.sh</code>（服务器本地版，含真实凭证，<b>不入仓</b>）。脚本静默加载 <code>.env</code>，<b>不会提示补凭证</b>——凭证缺失表现为启动失败或健康检查回滚，排查看 <code>logs/lead-agent.log</code>。
+  </li>
+
+  <li><b>构建并启动 fin-mcp-server 检索容器</b>
+    <pre><code>./tools/deploy/start-fin-mcp.sh     # 镜像缺失时自动从源码构建；编排见 tools/fin-mcp-server/docker-compose.mcp.yml</code></pre>
+    不配检索凭证则联网检索降级，<b>写作不断链</b>。也可并到下一步用 <code>--with-mcp</code> 由部署脚本代执行。
+  </li>
+
+  <li><b>执行部署脚本</b>
+    <pre><code>./tools/deploy/deploy.sh --build-only     # 只构建，不动线上（首次建议先跑这步）
+./tools/deploy/deploy.sh --with-seed      # 首次部署：构建 + 部署 + 灌种子
+./tools/deploy/deploy.sh                  # 日常热部署：构建 + 部署 + 重启 + 健康检查</code></pre>
+    <code>--with-seed</code> 在 lead 启动建表后自动完成三件事：skill 元数据灌库（表非空则跳过）、3 个种子账号写入（<b>重灌会重置回预置密码</b>——首登后立即改密）、技能包 zip 灌入 MinIO skills 桶；SQL 已内置 <code>--default-character-set=utf8mb4</code> 防乱码。
+  </li>
+
+  <li><b>验收</b>
+    按 <code>LEAD_PORT</code> 逐条过第五节清单：
+    <pre><code>curl -I http://&lt;机器IP&gt;:&lt;LEAD_PORT&gt;/        # 管理面 200；用户面在 /user/</code></pre>
+  </li>
+</ol>
+
+<div class="note warn"><b>部署脚本的失败安全设计</b>（不要绕过）：
+<ul style="margin-top:6px">
+  <li>构建产物 <b>fat jar 体积闸</b>：&lt;50MB 视为 repackage 未生效，拒绝部署</li>
+  <li>覆盖前<b>自动备份</b>旧 jar，启动后健康检查超时则<b>自动回滚</b></li>
+  <li>回滚成功后仍报错退出——因为新代码并未上线，需人工确认</li>
+  <li>无备份可回滚时（首次部署）显式报「服务当前 DOWN，需人工介入」，不谎称已回滚</li>
+</ul>
+</div>
+
+<h3>3.3 构建前置：上游制品（源码构建形态）</h3>
+<p>上游 openJiuwen 两个项目的<b>源码在 GitCode、制品已发布到 Maven Central</b>。构建机可直连公网时 Maven 自动解析，<b>无需本地 <code>mvn install</code></b>；仅当构建机不通公网，或需要与上游分支完全一致的构建时，才按下方方式本地安装。版本强制对齐，不一致会传递依赖冲突。</p>
+<table>
+  <tr><th>制品</th><th>版本</th><th>来源</th></tr>
+  <tr><td>agent-core-java</td><td>0.1.14</td><td>Maven Central（源码：GitCode <code>openJiuwen/agent-core-java</code>，分支 730）</td></tr>
+  <tr><td>agent-service-spec / adapters-common / adapters-agentcore / app</td><td>0.1.1</td><td>Maven Central（源码：GitCode <code>openJiuwen/agent-runtime-java</code>）</td></tr>
+  <tr><td>a2a-java-sdk-*</td><td>1.0.0.Final</td><td>Maven Central</td></tr>
+  <tr><td>Spring Boot</td><td>4.0.6</td><td>Maven Central</td></tr>
+</table>
+<p><b>离线构建时</b>：在通公网的机器上取源码并本地安装，再把 <code>~/.m2</code> 同步到构建机（只同步 <code>com/openjiuwen</code> 与 <code>org/a2aproject</code> 两个 group，其余依赖 Maven 自动拉取）：</p>
+<pre><code>git clone https://gitcode.com/openJiuwen/agent-core-java.git
+cd agent-core-java &amp;&amp; git checkout 730 &amp;&amp; mvn clean install -DskipTests
+
+git clone https://gitcode.com/openJiuwen/agent-runtime-java.git
+cd agent-runtime-java &amp;&amp; mvn clean install -DskipTests
+
+rsync -av --include='com/openjiuwen/' --include='org/a2aproject/' \
+    --include='*/' --exclude='*' \
+    ~/.m2/repository/ &lt;构建机&gt;:~/.m2/repository/</code></pre>
+
+<h3>3.4 SDK 加固 jar：取件、装配与版本配套</h3>
+<p><code>com.openjiuwen:frc-sdk</code>（加固后的二进制，内含 framework 六域 + <code>standalone-mvp</code>）<b>源码不在树里，只有坐标在场</b>，所以<b>直接 <code>mvn package</code> 会失败</b>——必须先把 jar 装进本地仓。这与 3.3 的上游件是两件事：上游件通常能由 Maven 自动解析，SDK jar 只能从附件取。</p>
+
+<h4>取什么、从哪取</h4>
+<table>
+  <tr><th>取什么</th><th>从哪取</th><th>形态</th></tr>
+  <tr><td>源码</td><td><code>git clone</code> 开源仓</td><td>git 树</td></tr>
+  <tr><td><b>SDK 加固 jar</b>（<code>com.openjiuwen:frc-sdk</code>，1 个）</td><td><b>Releases 页附件</b>，匿名可下</td><td>二进制</td></tr>
+  <tr><td>上游闭包（<code>agent-core-java</code> / <code>agent-runtime-java</code> / <code>a2a-java-sdk-*</code>）</td><td>上游 openJiuwen 仓或 Maven Central（见 3.3）</td><td>源码 → install，或直接解析</td></tr>
+  <tr><td>场景技能包（尽调 / EDD / 投价）</td><td><b>按需线下取</b></td><td>明文——唯一例外，不在开源仓</td></tr>
+</table>
+
+<p><b>版本真值</b>取树根 <code>pom.xml</code> 的 <code>&lt;sdk.version&gt;</code>（当前 <b>0.4.0</b>），附件名按该版本<b>精确匹配</b>：只要 <code>frc-sdk-0.4.0.jar</code> 与同名 <code>.sha256</code>。手工下载时<b>不要改名</b>，否则脚本判为「不匹配」并退出。<b>2026-10-26 起 7 个坐标已收成 1 个</b>（framework 六域 + standalone-mvp 不再是独立制品），不要再按 7 个坐标去装。</p>
+
+<p><b>取件地址写在</b> <code>tools/deploy/sdk-release.conf</code>：<code>SDK_RELEASE_REPO</code> = 制品仓 <code>owner/repo</code>（<b>交付物已内置正确值，开箱即用、无需手填</b>）、<code>SDK_RELEASE_TAG</code> = 本次 SDK tag、<code>SDK_RELEASE_BASE</code> = 站点地址。脚本同时兼容同名环境变量（覆盖 conf）与历史占位符 <code>__YOUR_SDK_RELEASE_REPO__</code>（后者视为未配置，直接 <code>exit 1</code>，<b>不会</b>静默取错源）。脚本<b>不会</b>按 <code>git remote get-url origin</code> 推导——交付仓的 origin 里没有 SDK 附件，推导出来的地址会 403，取件源只能显式给出。</p>
+<p><code>SDK_RELEASE_TAG</code> <b>不能从版本号推导</b>（tag ≠ 制品版本号）：形如 <code>sdk-v&lt;版本&gt;-&lt;提交前12位&gt;</code>，例 <code>sdk-v0.4.0-d9b110c44890</code> 对应制品 <code>frc-sdk-0.4.0.jar</code>。排障用 <code>sh tools/deploy/install-sdk-jars.sh --print-config</code> 只读打印解析结果。</p>
+
+<div class="note">手工下载后先校验：<code>sha256sum -c frc-sdk-0.4.0.jar.sha256</code>。<b>校验强度边界（明说）</b>：脚本只用 <code>sh</code> + <code>mvn</code> + <code>sha256sum</code>，刻意不引 python / jq，因而用不了服务端 <code>digest</code> 二次校验——侧车本身不独立可信，它挡的是「下载损坏 / 下错文件」，挡不住「有人同时换掉 jar 与侧车」。真正的信任边界是 <b>HTTPS + 仓的写权限</b>。</div>
+
+<h4>一条命令装配（顺序不能反）</h4>
+<pre><code>sh tools/deploy/install-sdk-jars.sh          # D1 上游指引 + D2 自取件并装 SDK jar + D3 mvn package</code></pre>
+<table>
+  <tr><th>步</th><th>做什么</th></tr>
+  <tr><td><b>D1</b></td><td><b>仅打印指引，不代做</b>——上游闭包需自行 clone 上游仓并 <code>mvn install</code>：先 <code>agent-core-java</code>（0.1.14，分支 730）→ 再 <code>agent-runtime-java</code>（0.1.1），一次性</td></tr>
+  <tr><td><b>D2</b></td><td>取件（默认）＋ <code>mvn install:install-file</code> 把 1 个 SDK jar 装进本地仓；<b>缺了就退出</b>，不静默跳过</td></tr>
+  <tr><td><b>D3</b></td><td><code>mvn package</code></td></tr>
+</table>
+<p>也可以拆开跑（<code>--d1</code> / <code>--d2</code> / <code>--d3</code>，不带就全跑）。<b>离线 / 已手工下载</b>：把 jar 与 <code>.sha256</code> 放进同一目录，用 <code>--assets /path/to/releases</code> 指定——<b>走同一道校验闸，没有豁免</b>。</p>
+<div class="note warn"><b>D2 是 fail-closed 的</b>：附件少任何一件就立刻 <code>[FAIL]</code> 点名缺哪个并 <code>exit 1</code>。早先写法用 <code>[ -f … ] &amp;&amp; install</code>，文件名对不上时静默跳过，一路走到 D3 才炸且看不出原因。</div>
+
+<h4>自测 / CI 铁律：验编译必须从空 target/ 起跑</h4>
+<pre><code>find . -type d -name target -prune -exec rm -rf {} +
+sh tools/deploy/install-sdk-jars.sh --d1 --d2 --d3</code></pre>
+<p>Maven 是增量的：<code>target/</code> 还在时它打的是 <code>Nothing to compile - all classes are up to date</code>，<b>根本不走类路径</b>，「编译通过」是<b>假绿</b>。2026-10-24 实测栽过：旧 <code>target/</code> 在时报 BUILD SUCCESS，清掉后立刻 BUILD FAILURE（<code>无法访问 com.openjiuwen.framework.citation.CitationProvider</code>）。根因是 keep 清单只覆盖直接引用、父接口被 ProGuard 改名，已在 <code>hardening/proguard-base.pro</code> §9 用 <code>-keep public interface com.openjiuwen.{framework,mvp}.**</code> 修复。</p>
+
+<h4>版本配套：SDK 与 model-gateway 必须同批升级</h4>
+<p>SDK jar 里<b>没有</b> <code>com.openjiuwen.gateway.*</code>，<code>TokenRecorder</code> 这类契约由宿主侧的 <code>com.openjiuwen:model-gateway</code> 提供。0.3.2 起记账签名收敛为 <code>record(TokenUsage)</code> / <code>recordFailure(TokenFailure)</code>，0.2.1 保留的 9 参 / 8 参 <code>@Deprecated</code> 转发已在 <b>0.2.2</b> 删除。</p>
+<table>
+  <tr><th>SDK</th><th>model-gateway</th><th>结果</th></tr>
+  <tr><td><code>frc-sdk ≥ 0.3.2</code>（当前 0.4.0）</td><td><code>0.2.2</code>（本树配套）</td><td>正常</td></tr>
+  <tr><td><code>frc-sdk ≥ 0.3.2</code>（当前 0.4.0）</td><td><code>0.2.1</code></td><td>正常（旧转发还在，属过渡形态）</td></tr>
+  <tr><td><code>frc-sdk ≤ 0.3.1</code></td><td><code>0.2.1</code></td><td>正常（旧版本线保留）</td></tr>
+  <tr><td><code>frc-sdk ≤ 0.3.1</code></td><td><code>0.2.2</code></td><td><b>运行期 NoSuchMethodError</b>，被 SDK <code>catch (Throwable ignored)</code> 吞掉 ⇒ token 记账静默丢数，编译与单测都不报错</td></tr>
+</table>
+<div class="note warn">要么整条线升到 <b>SDK ≥ 0.3.2（当前 0.4.0）+ 网关 0.2.2</b>，要么整条线留在 <b>SDK ≤ 0.3.1 + 网关 0.2.1</b>，<b>别只换一件</b>。交付形态下 <code>model-gateway</code> 已打进 <code>lead-agent.jar</code>，仅替换 SDK jar 不会升级网关，须确认配套 <code>lead-agent.jar</code> 已包含 0.2.2。</div>
+<p>本树自带 <code>agents/model-gateway</code>（已对齐 0.2.2），<code>mvn install</code> 即得；只取 jar 不取源码的集成方需自行提供 ≥ 0.2.2。</p>
+
+<h4>能改什么（不用动 jar）</h4>
+<table>
+  <tr><th>想改什么</th><th>怎么改</th><th>动 jar？</th></tr>
+  <tr><td>规则参数（阈值 / 开关）</td><td>改 <code>skill.schema.yaml</code> 里的参数</td><td>否</td></tr>
+  <tr><td>算子</td><td>用白名单里的算子组合</td><td>否</td></tr>
+  <tr><td>插件</td><td>实现 <code>RuleHandler</code>，走 <code>RulePluginLoader</code></td><td>否</td></tr>
+  <tr><td>外围（UI / 检索源 / MCP 能力）</td><td>直接改源码</td><td>否</td></tr>
+  <tr><td>写作内核 / framework</td><td><b>改不了</b>（只有混淆 jar）</td><td>—</td></tr>
+</table>
+
+<h4>升级与信任边界</h4>
+<ul>
+  <li><b>升级</b>＝发布方在 Releases 挂新附件（可另建 tag），客户重跑上一条命令即可，<b>规则 / 插件不用重编</b>；若换了 tag，同步 <code>tools/deploy/sdk-release.conf</code> 的 <code>SDK_RELEASE_TAG</code>（或临时设环境变量）——tag 不能从版本号推导。</li>
+  <li><b>加固不是密码学意义的保密</b>：解密的要素随包分发（自解密方案绕不开），它挡的是 <code>unzip</code> / <code>grep</code> / <code>javap</code> 一眼看到，挡不住有决心的逆向；真正的保密边界只有「不给源码 + 不给明文资源」。</li>
+  <li>插件会在你的进程内<b>执行任意代码</b>——只加载可信插件。当前<b>无授权 / 许可证校验机制</b>（已知）。</li>
+  <li>混淆 mapping 由发布方归档、与版本绑定；客户侧不需要 mapping。</li>
+</ul>
+<p><b>许可两段切割，别混用</b>：</p>
+<table>
+  <tr><th>范围</th><th>许可</th><th>依据</th></tr>
+  <tr><td>源码——树里能看到的（<code>agents/lead-agent</code>、<code>tools/**</code>、场景技能包、文档）</td><td><b>Apache License 2.0</b></td><td>仓根 <code>LICENSE</code></td></tr>
+  <tr><td>SDK 加固 jar——<code>com.openjiuwen:frc-sdk</code></td><td><b>专有许可（Proprietary）</b></td><td>jar 内 <code>META-INF/LICENSE.txt</code> + <code>NOTICE</code></td></tr>
+</table>
+<div class="note">仓根的 <code>LICENSE</code>（Apache-2.0）<b>不覆盖 jar</b>：jar 是独立分发的二进制制品，许可写在包内 <code>META-INF/</code>。只取 jar、不取源码的客户适用<b>专有许可</b>。</div>
+
+<h2>四、配置说明</h2>
+
+<h3>4.1 必填环境变量</h3>
+<p>缺任一项部署脚本直接拒绝启动——<b>不允许静默回落代码内默认密钥</b>。</p>
+<table>
+  <tr><th>变量</th><th>用途</th><th>要求</th></tr>
+  <tr><td><code>TEST_DB_PASSWORD</code></td><td>MySQL root 密码</td><td>建议纯字母数字</td></tr>
+  <tr><td><code>TEST_MINIO_USER</code> / <code>_PASSWORD</code></td><td>对象存储账号</td><td>—</td></tr>
+  <tr><td><code>API_KEY</code></td><td>LLM API Key</td><td>OpenAI 兼容协议</td></tr>
+  <tr><td><code>API_BASE</code> / <code>MODEL_NAME</code></td><td>模型服务 base URL 与模型名</td><td>部署脚本必填闸（空值 / 模板占位即拒）——缺配则模型不可用且无告警</td></tr>
+  <tr><td><code>CRYPTO_AES_KEY</code></td><td>apiKey 入库加密</td><td>各环境独立，勿复用</td></tr>
+  <tr><td><code>JWT_SECRET</code></td><td>登录会话签名</td><td><b>≥32 字节</b>（HMAC-SHA256）</td></tr>
+  <tr><td><code>REGISTRY_SERVICE_TOKEN</code></td><td>内部注册通道 token</td><td>勿用任何示例值</td></tr>
+</table>
+
+<h3>4.2 可选配置</h3>
+<table>
+  <tr><th>变量</th><th>不配置的后果</th></tr>
+  <tr><td>联网检索源凭证</td><td>联网检索降级，写作不断链（缺料小节会如实标注）</td></tr>
+  <tr><td>外部工作流平台凭证</td><td>仅依赖工作流的报告类型不可用，其余功能不受影响</td></tr>
+  <tr><td>知识库连接</td><td>仅勾选了知识库的智能体受影响</td></tr>
+</table>
+
+<h3>4.3 模型配置</h3>
+<p>两种方式二选一：</p>
+<ul>
+  <li><b>env 自动种子化（推荐）</b>：<code>.env</code> 填好 <code>API_KEY</code> / <code>API_BASE</code> / <code>MODEL_NAME</code> 后重启 lead，启动时自动写入默认模型配置。</li>
+  <li><b>管理面手配</b>：管理面「模型配置」新增（OpenAI 兼容 base URL + Key + 模型名，设为默认）。</li>
+</ul>
+<p>验证：管理面模型配置列表可见且状态为启用。</p>
+
+<h3>4.4 联网检索源绑定</h3>
+<p>检索服务容器随编排启动，检索源随 lead 启动自动注册进 MCP 服务表（幂等预置，不覆盖已有配置）。</p>
+<p><b>剩一步手工</b>：创建智能体时在 MCP 一栏<b>勾选</b>所需检索源——勾选后才会下发给写手。</p>
+
+<h2>五、验收清单</h2>
+<p><b>能启动 ≠ 能用。</b>请逐条验证：</p>
+<ul class="check">
+  <li><b>服务可达</b>：<code>curl -I http://&lt;机器IP&gt;:&lt;LEAD_PORT&gt;/</code> 返回 200；管理面在根路径，用户面在 <code>/user/</code></li>
+  <li><b>登录可用</b>：种子账号可登录，用户面可见资源列表；<b>首登后立即改密</b></li>
+  <li><b>跑一次真报告</b>：选一个已发布智能体，完成一次完整生成——验证数据库落库、检查点写入、技能包下载、章节流式输出、报告完成；检索素材应带<b>真实来源链接</b></li>
+  <li><b>报告导出</b>：三种格式（docx / pdf / md）均可导出</li>
+  <li><b>质检与评分</b>：报告生成后触发评分，可见分维度得分与依据；修改后复评可对比</li>
+  <li><b>溯源回查</b>：正文角标可回到来源片段，来源与判定记录可按时间顺序回放</li>
+  <li><b>知识库（如启用）</b>：勾选知识库的智能体可完成检索增强</li>
+  <li><b>故障恢复</b>：手动重启 lead 后，进行中的任务可断点续写</li>
+</ul>
+
+<h2>六、运维</h2>
+
+<h3>6.1 常用命令</h3>
+<pre><code># 容器化部署
+docker compose --env-file .env ps                    # 服务状态
+docker compose --env-file .env logs -f lead-agent    # 跟踪 lead 日志
+docker compose --env-file .env restart lead-agent    # 重启 lead
+docker compose --env-file .env down                  # 停止（保留数据卷）
+
+# 源码构建部署（lead 裸进程）
+tail -f /opt/fin-framework/deploy.log                # 部署日志
+bash /opt/fin-framework/scripts/start-lead.sh        # 手动重启 lead
+
+# 形态 B 的基础设施 / MCP 容器
+docker compose -f tools/deploy/data-plane/docker-compose.yml \
+  --env-file /opt/fin-framework/.env up -d           # 拉起 / 重启基础设施（ps / logs / down 同理）
+docker logs -f fin-mcp-server                        # MCP 检索容器日志（重启：docker restart fin-mcp-server）</code></pre>
+
+<h3>6.2 数据与备份</h3>
+<table>
+  <tr><th>数据</th><th>位置</th><th>备份建议</th></tr>
+  <tr><td>业务库</td><td>MySQL 数据卷</td><td>定期 <code>mysqldump fin_framework</code></td></tr>
+  <tr><td>技能包与上传件</td><td>对象存储数据卷</td><td>随卷备份</td></tr>
+  <tr><td>会话检查点</td><td>Redis</td><td>环境重建即重置，无需备份</td></tr>
+  <tr><td>外置配置</td><td><code>config/</code> 目录</td><td>纳入版本管理</td></tr>
+</table>
+
+<h3>6.3 版本与回滚</h3>
+<ul>
+  <li><b>版本标识</b>：镜像 tag 用 <code>FIN_IMAGE_TAG</code> 锁定，不要用滚动 tag 做生产发布。</li>
+  <li><b>回滚</b>：改回上一个 <code>FIN_IMAGE_TAG</code> 后 <code>docker compose up -d</code> 即可；数据卷不动。</li>
+  <li><b>发布前</b>：保留版本与回滚入口，配置化模型、渠道与端点。</li>
+</ul>
+
+<h2>七、离线 / 内网环境</h2>
+<p>目标机器无法访问公网时（既拉不到基础镜像，也跑不了 <code>docker build</code>），在一台<b>能访问公网</b>的机器上构建并导出离线包：</p>
+<pre><code># ① 业务镜像（在交付包目录，用包内构建产物构建）
+docker compose --env-file .env build
+
+# ② 基础镜像 + 种子上传工具
+docker pull mysql:8.0 redis:7-alpine minio/minio:latest minio/mc:latest
+
+# ③ 打包
+docker save fin-lead-agent:$FIN_IMAGE_TAG fin-mcp-server:$FIN_IMAGE_TAG \
+  mysql:8.0 redis:7-alpine minio/minio:latest minio/mc:latest \
+  -o frc-offline-$FIN_IMAGE_TAG.tar</code></pre>
+<p>拷到目标机器后 <code>docker load -i frc-offline-*.tar</code>，再按 3.1 走 compose 流程。</p>
+<p>Windows（Docker Desktop）下上述 <code>docker save / load</code> 同样适用，在 PowerShell 中直接执行即可。</p>
+
+<h2>八、常见问题</h2>
+
+<details>
+  <summary>基础镜像拉取超时</summary>
+  <p>编排已使用可加速的镜像源。若仍拉不动，按第七节走离线包导入，勿擅自改回受限的镜像源地址。</p>
+</details>
+
+<details>
+  <summary>SQL 灌入后中文乱码</summary>
+  <p>漏了 <code>--default-character-set=utf8mb4</code>。乱码不可逆，只能清表重灌。非 root 执行时，把整条命令放进 <code>sudo sh -c "..."</code>——否则 <code>&lt; 文件</code> 重定向会被 sudo 当作密码输入吃掉。</p>
+</details>
+
+<details>
+  <summary>表不存在，种子 SQL 灌不进去</summary>
+  <p>相关表由应用启动时自动建表，<b>必须等 lead 启动完成后再灌</b>。部署脚本已按此顺序执行。</p>
+</details>
+
+<details>
+  <summary>溯源 / 质检 / 评分面板空白且无报错</summary>
+  <p>事件落库连接未配齐（缺省应复用主库连接）。连接失败是静默的，不会中断写作，但面板会全空。核对环境变量中的事件库连接项。</p>
+</details>
+
+<details>
+  <summary>技能包未就绪</summary>
+  <p>查一次性种子容器的日志：<code>docker compose logs skill-seed</code>，应见「技能包已就绪」。离线环境需先把种子上传工具镜像 <code>docker load</code> 进本机。</p>
+</details>
+
+<details>
+  <summary>发布向导提示名称重复</summary>
+  <p>若曾发布失败或中途退出，向导预热的草稿会占住名称（页面上不可见），重发同名会被拦。换名发布，或清理草稿记录后重试。</p>
+</details>
+
+<details>
+  <summary>报告生成很慢 / 被限流</summary>
+  <p>多写手并行会对同一个模型网关 Key 发起并发请求。向模型服务方确认并发配额，或降低章节并行度。</p>
+</details>
+
+<details>
+  <summary>Windows 部署：浏览器访问 lead 端口打不开</summary>
+  <p>首次启动会触发 Windows 防火墙授权弹窗，未点「允许」则端口被拦。到「Windows 安全中心 → 防火墙 → 允许应用通过防火墙」勾选 Docker Desktop；或用 <code>Test-NetConnection localhost -Port &lt;LEAD_PORT&gt;</code> 排查端口（默认 8080）。</p>
+</details>
+
+<details>
+  <summary>Windows 部署：mysql 反复重启 / lead 启动即退</summary>
+  <p>多为 Docker Desktop 分配内存不足（默认 2G 偏紧，编排内 lead 一项就 <code>-Xmx900m</code>）。Settings → Resources → Memory 调到 ≥4G 后 Restart，再重跑 <code>.\deploy-compose.ps1</code>。</p>
+</details>
+
+<h2>九、安全基线</h2>
+<ul class="check">
+  <li><b>默认密钥必改</b>：JWT 签名密钥、内部通道 token、AES 密钥、种子账号初始密码——部署脚本对前三项设了必填闸</li>
+  <li><b>密钥不入仓</b>：真值只存在于 <code>.env</code>（已被版本控制忽略），源码中只有占位</li>
+  <li><b>密钥收口</b>：子智能体不持有模型 API Key，统一经中枢代理调用，便于审计与配额管理</li>
+  <li><b>内部通道保护</b>：注册通道需 token + IP 白名单</li>
+</ul>
+
+<h2>十、三方依赖清单</h2>
+<p>本清单供<b>客户验收核对</b>使用，按第三方件在交付物中的存在形态分三类：运行时外部组件（容器镜像）、打入应用镜像的 Java 三方库、打入静态产物的前端三方库。<b>第一方代码</b>（lead-agent 中枢、model-gateway、fin-mcp-server 等自研模块）不在本清单内。</p>
+
+<h3>10.1 运行时外部组件（容器镜像）</h3>
+<table>
+  <tr><th>组件</th><th>版本 / Tag</th><th>用途</th></tr>
+  <tr><td>MySQL Server</td><td><code>8.0</code></td><td>业务库 <code>fin_framework</code>（含溯源 / 质检 / 评分事件表）</td></tr>
+  <tr><td>Redis</td><td><code>7-alpine</code></td><td>会话检查点、章节写手状态</td></tr>
+  <tr><td>MinIO Server</td><td><code>RELEASE.2023-12-20T01-00-02Z</code></td><td>对象存储（技能包、上传件）</td></tr>
+  <tr><td>MinIO Client（mc）</td><td><code>latest</code></td><td>技能包种子灌入（一次性任务容器）</td></tr>
+  <tr><td>Eclipse Temurin JRE</td><td><code>17-jre</code></td><td>应用镜像基础镜像（lead-agent / fin-mcp-server）</td></tr>
+</table>
+<div class="note warn">编排中 <code>redis:7-alpine</code> 为浮动 tag，生产发布建议锁定到明确的补丁 tag，避免基础镜像静默升级。</div>
+
+<h3>10.2 应用内置 Java 三方库</h3>
+<p>以下构件打入 <code>fin-lead-agent</code> 与 <code>fin-mcp-server</code> 镜像，随镜像一并分发。标注「BOM」者版本由 Spring Boot 4.0.6 统一管理，未在业务 POM 中显式声明。</p>
+<p><b>⚠️ 纯 jar 交付线（<code>tools/deploy/delivery-lite/</code>）：</b>该线交付形态为纯 jar（非镜像）、认证由客户提供，下表 <code>MinIO / flexmark / jsoup</code> 的<b>加粗值</b>为该线按目标环境调整后的版本、<code>data-jpa</code> 已摘除（下表「本分支」字样即指该线），口径见其目录内 README。</p>
+<table>
+  <tr><th>组件</th><th>版本</th><th>用途</th></tr>
+  <tr><td>Spring Boot</td><td>4.0.6</td><td>应用框架（web / <b>jdbc</b>；本分支已摘除 data-jpa）</td></tr>
+  <tr><td>Spring Security Crypto</td><td>7.0.5（BOM）</td><td>apiKey 入库加密</td></tr>
+  <tr><td>Jackson</td><td>3.1.2（BOM）</td><td>JSON 序列化</td></tr>
+  <tr><td>SnakeYAML</td><td>2.5（BOM）</td><td>外置配置解析</td></tr>
+  <tr><td>SLF4J</td><td>2.0.17（BOM）</td><td>日志门面</td></tr>
+  <tr><td>MySQL Connector/J</td><td>9.7.0（BOM）／ 8.3.0（standalone-mvp 显式）</td><td>JDBC 驱动</td></tr>
+  <tr><td>H2 Database</td><td>2.4.240（BOM）</td><td>内存库（开发态开箱即跑，生产不使用）</td></tr>
+  <tr><td>MinIO Java SDK</td><td><b>8.4.3</b></td><td>对象存储客户端</td></tr>
+  <tr><td>flexmark-java</td><td><b>0.62.2</b></td><td>Markdown 渲染（报告导出）</td></tr>
+  <tr><td>openhtmltopdf</td><td>1.0.10</td><td>HTML → PDF 导出（含 PDFBox）</td></tr>
+  <tr><td>jsoup</td><td><b>1.15.4</b></td><td>HTML 解析（网页取材）</td></tr>
+  <tr><td>JJWT</td><td>0.12.6</td><td>JWT 签发与校验（<b>本分支待退役</b>——认证改由客户提供）</td></tr>
+  <tr><td>Spring AI MCP</td><td>2.0.1</td><td>MCP 服务端（fin-mcp-server）</td></tr>
+  <tr><td>MCP Java SDK</td><td>2.0.0</td><td>MCP 协议实现</td></tr>
+  <tr><td>a2a-java-sdk</td><td>1.0.0.Final</td><td>A2A 协议（子智能体通信）</td></tr>
+  <tr><td>agent-core-java（openJiuwen）</td><td>0.1.14</td><td>Agent 基座（ReAct / Pregel / Checkpointer）</td></tr>
+  <tr><td>agent-runtime-java（openJiuwen）</td><td>0.1.1</td><td>Agent 运行时 SPI</td></tr>
+</table>
+<div class="note">上表中 <code>agent-core-java</code> 与 <code>agent-runtime-java</code> 来自上游 openJiuwen 项目，源码构建前置见 <b>3.3</b>。</div>
+
+<h3>10.3 前端三方库</h3>
+<p>以下构件经 Vite 构建后打入静态产物，随应用镜像分发。版本为 <code>package.json</code> 中的声明范围，实际锁定版本见各前端工程的 lockfile。</p>
+<table>
+  <tr><th>包</th><th>声明版本</th><th>范围</th></tr>
+  <tr><td>react / react-dom</td><td>^18.3.1</td><td>两端</td></tr>
+  <tr><td>antd</td><td>^5.22.5</td><td>两端</td></tr>
+  <tr><td>@ant-design/icons</td><td>^5.5.2</td><td>两端</td></tr>
+  <tr><td>@ant-design/pro-components</td><td>^2.8.10</td><td>admin</td></tr>
+  <tr><td>axios</td><td>^1.7.9</td><td>两端</td></tr>
+  <tr><td>dayjs</td><td>^1.11.13</td><td>两端</td></tr>
+  <tr><td>echarts</td><td>^5.5.1</td><td>两端</td></tr>
+  <tr><td>echarts-for-react</td><td>^3.0.2</td><td>两端</td></tr>
+  <tr><td>react-router-dom</td><td>^6.28.1</td><td>两端</td></tr>
+  <tr><td>zustand</td><td>^5.0.2</td><td>两端</td></tr>
+  <tr><td>xlsx</td><td>^0.18.5</td><td>admin</td></tr>
+  <tr><td>pdfjs-dist</td><td>^6.2.108</td><td>user</td></tr>
+  <tr><td>react-markdown</td><td>^10.1.0</td><td>user</td></tr>
+  <tr><td>remark-gfm</td><td>^4.0.1</td><td>user</td></tr>
+  <tr><td>vite / typescript / @vitejs/plugin-react</td><td>^5.4.11 / ^5.7.2 / ^4.3.4</td><td>构建期</td></tr>
+</table>
+
+<h3>10.4 清单重新生成</h3>
+<p>版本升级或交付新版本时，用以下命令重新生成本清单，不要手工维护：</p>
+<pre><code># Java 依赖树（含坐标与版本）
+mvn -q dependency:tree -DoutputFile=deps.txt
+
+# 编排实际引用的镜像 tag
+docker compose --env-file .env config | grep -E '^\s+image:'</code></pre>
+
+<footer>
+  FRC · Finance Report Creator —— 部署指导<br>
+  本文中的环境地址与密钥均以占位符表示；实际值由交付方单独提供，不入代码仓。
+</footer>
+
+</body>
+</html>

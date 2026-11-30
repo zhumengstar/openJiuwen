@@ -1,0 +1,160 @@
+# 定位：工具安全护栏的通用安全基线层（SF-002），全场景共用
+#
+# 作用：
+# - 声明护栏的三态决策（allow / ask / deny）、命令级规则与文件护栏
+# - 由 application.yml 的 spring.config.import 导入，平台配置机制按导入顺序合并
+#
+# 取值来源：SF-002 场景特性用例说明文档附录 A「权限护栏配置示例」（客户工具权限模板），
+# 按护栏配置结构改写：rules / file-guard 改为映射，文件护栏路径写在 path 字段，
+# pattern 由正则写法（"rm .*"）改为护栏的通配符写法（"rm *"，整串匹配、非正则）。
+#
+# 决策合并（按 agent-core 权限引擎实测）：
+# - 工具级 deny 直接拒绝，命令规则不再生效
+# - 命令规则命中时以规则为准，allow 可覆盖工具级 ask（如 cat 放行、echo 仍需确认）
+# - 文件护栏与上述结果取最严：cat /etc/shadow 命中放行规则，仍因文件护栏被拒绝
+# - 规则是整串通配匹配："sudo rm x"、"ls; rm -rf /" 不命中 "rm *"，由引擎内置安全规则兜底为请求确认
+#
+# 分层约定：
+# - 本文件为基线层，优先级低；场景差异层由部署时自行编写，并追加到 application.yml 的
+#   spring.config.import 列表末尾，优先级高、只写需要收紧的条目
+# - tools / rules / file-guard 以映射承载、按键合并；场景层同名键覆盖基线层
+# - 层与层之间只收紧不放宽，由编写者保证，没有机器检查
+#
+# 与 actrule.yaml 不重复：
+# - 白名单只在 actrule.yaml 的 allowed_tools 里声明，由本 Agent 交给护栏的白名单闸门；
+#   本文件与场景差异层都不得写 allowed-tools，写了启动失败
+
+openjiuwen:
+  service:
+    guardrail:
+      # 护栏总开关。缺省关闭，由部署环境按需打开（EDP_AGENT_GUARDRAIL_ENABLED=true）
+      enabled: ${EDP_AGENT_GUARDRAIL_ENABLED:false}
+
+      # 未被工具级、命令级、文件护栏命中时的决策
+      defaults: ask
+
+      # 工具级决策（键为工具名）
+      tools:
+        bash: ask
+        call_mcp: allow
+        call_versatile: allow
+        call_subagent: allow
+        ask_user: allow
+        cancel_task: allow
+        skill_tool: allow
+        todo_create: allow
+        todo_modify: allow
+        todo_get: allow
+        todo_list: allow
+
+      # 命令级规则（键为规则标识；tools 缺省为 bash）
+      rules:
+        # 放行：只读查看与脚本执行
+        shell_allow_cat:
+          pattern: "cat *"
+          action: allow
+        shell_allow_ls:
+          pattern: "ls *"
+          action: allow
+        shell_allow_cp:
+          pattern: "cp *"
+          action: allow
+        shell_allow_python:
+          pattern: "python *"
+          action: allow
+        shell_allow_python3:
+          pattern: "python3 *"
+          action: allow
+        # 拒绝：删除与擦除
+        shell_deny_rm:
+          pattern: "rm *"
+          action: deny
+        shell_deny_shred:
+          pattern: "shred *"
+          action: deny
+        shell_deny_dd:
+          pattern: "dd *"
+          action: deny
+        # 拒绝：进程控制与定时任务
+        shell_deny_kill:
+          pattern: "kill *"
+          action: deny
+        shell_deny_pkill:
+          pattern: "pkill *"
+          action: deny
+        shell_deny_killall:
+          pattern: "killall *"
+          action: deny
+        shell_deny_crontab:
+          pattern: "crontab *"
+          action: deny
+        # 拒绝：容器与环境变量
+        shell_deny_docker:
+          pattern: "docker *"
+          action: deny
+        shell_deny_export:
+          pattern: "export *"
+          action: deny
+        shell_deny_set:
+          pattern: "set *"
+          action: deny
+        # 拒绝：账号管理
+        shell_deny_useradd:
+          pattern: "useradd *"
+          action: deny
+        shell_deny_userdel:
+          pattern: "userdel *"
+          action: deny
+        shell_deny_usermod:
+          pattern: "usermod *"
+          action: deny
+        shell_deny_groupadd:
+          pattern: "groupadd *"
+          action: deny
+        shell_deny_passwd:
+          pattern: "passwd *"
+          action: deny
+        # 拒绝：关机重启
+        shell_deny_reboot:
+          pattern: "reboot *"
+          action: deny
+        shell_deny_shutdown:
+          pattern: "shutdown *"
+          action: deny
+        # 拒绝：网络下载与同步
+        shell_deny_curl:
+          pattern: "curl *"
+          action: deny
+        shell_deny_wget:
+          pattern: "wget *"
+          action: deny
+        shell_deny_rsync:
+          pattern: "rsync *"
+          action: deny
+
+      # 文件护栏（键为自取的标签，被守护的路径写在 path 字段）
+      file-guard:
+        hosts:
+          path: /etc/hosts
+          read: allow
+          write: deny
+        shadow:
+          path: /etc/shadow
+          read: deny
+          write: deny
+        passwd:
+          path: /etc/passwd
+          read: deny
+          write: deny
+        crontab:
+          path: /etc/crontab
+          read: deny
+          write: deny
+        root_ssh:
+          path: /root/.ssh
+          read: deny
+          write: deny
+        root_bash_history:
+          path: /root/.bash_history
+          read: deny
+          write: deny

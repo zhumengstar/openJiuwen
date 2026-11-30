@@ -1,0 +1,250 @@
+skill_id: "due-diligence-credit-risk"
+chapter_name: "第五章 综合信用风险分析"
+scene: due-diligence
+generation_mode: llm_write
+min_total_words: 1000
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters:
+  - due-diligence-industry-profile
+  - due-diligence-shareholder-profile
+  - due-diligence-sentiment-profile
+  - due-diligence-region-profile
+fallback_section: "1"
+sections:
+  "5.1":
+      title: "业务机会"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "行业增长红利"
+        - "区域政策红利"
+        - "客户竞争优势"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "5"
+          this_field: "5"
+          section: "5.1"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "5"
+          this_field: "5"
+          section: "5.1"
+          key_points:
+            - "行业增长红利"
+            - "区域政策红利"
+            - "客户竞争优势"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "5"
+          this_field: "5"
+          section: "5.1"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+        - type: min_total_words
+          field: "5"
+          this_field: "5"
+          min: 1000
+          fail_msg: "全章字数不足 1000"
+        - type: citation_density
+          field: "5"
+          this_field: "5"
+          min_density: 1.0
+          fail_msg: "引用密度不达标"
+          severity: hint
+        - type: forbidden
+          field: "5"
+          this_field: "5"
+          forbidden:
+            - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+            - "信用等级"
+            - "信用评级"
+            - "授信建议"
+            - "风险评级"
+            - "缓释措施"
+            - "风险缓释"
+            - "风控体系建议"
+          fail_msg: "正文出现禁语"
+          severity: hint
+  "5.2":
+      title: "关键风险点"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "经营风险"
+        - "行业风险"
+        - "舆情风险"
+        - "股权结构风险"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "5"
+          this_field: "5"
+          section: "5.2"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "5"
+          this_field: "5"
+          section: "5.2"
+          key_points:
+            - "经营风险"
+            - "行业风险"
+            - "舆情风险"
+            - "股权结构风险"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "5"
+          this_field: "5"
+          section: "5.2"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "5.3":
+      title: "主要信用支撑点"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "股东实力"
+        - "行业地位"
+        - "区域环境"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "5"
+          this_field: "5"
+          section: "5.3"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "5"
+          this_field: "5"
+          section: "5.3"
+          key_points:
+            - "股东实力"
+            - "行业地位"
+            - "区域环境"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "5"
+          this_field: "5"
+          section: "5.3"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "5.4":
+      title: "客户分类"
+      exact_title_match: true
+      word_range:
+        - "150"
+        - "300"
+      required_table: false
+      required_key_points:
+        - "分类结果（优质类/潜在目标类/预警类/其他类）"
+        - "分类依据"
+        - "仅针对客户本身"
+      data_rule: "must_annotate_source"
+      judgment:
+        enabled: true
+        raw_source: prior_chapters_content
+        allowed_options: ["优质类", "潜在目标类", "预警类", "其他类"]
+        rule_constraints: "仅对客户本身分类，不对关联企业、控股企业分类；综合 5.1~5.3 分析给出唯一分类结果：优质类=行业龙头、技术壁垒高、现金流稳定等；潜在目标类=处于增长行业、有技术突破或政策支持的企业；预警类=涉及行业下行、高负债、盈利下滑或面临政策风险的企业；其他类=上述三类以外。正文须写明分类依据（按行业维度/股东实力/客户层面/外部支持组织）与关键假设。"
+      rules:
+        - type: word_count
+          field: "5"
+          this_field: "5"
+          section: "5.4"
+          min: "150"
+          max: "300"
+          fail_msg: "段字数不在 [150,300] 区间"
+          severity: hint
+        - type: key_points
+          field: "5"
+          this_field: "5"
+          section: "5.4"
+          key_points:
+            - "分类结果（优质类/潜在目标类/预警类/其他类）"
+            - "分类依据"
+            - "仅针对客户本身"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "5"
+          this_field: "5"
+          section: "5.4"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+global_forbidden:
+  - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+  - "信用等级"
+  - "信用评级"
+  - "授信建议"
+  - "风险评级"
+  - "缓释措施"
+  - "风险缓释"
+  - "风控体系建议"
+cross_chapter_check:
+  number_lexicon:
+    净利润:
+      - 净利润
+      - 净利
+      - 归母净利润
+      - 归属于母公司股东的净利润
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    总资产:
+      - 总资产
+      - 资产总额
+    净资产:
+      - 净资产
+      - 所有者权益
+    资产负债率:
+      - 资产负债率
+      - 负债率
+    有息负债:
+      - 有息负债
+      - 带息负债
+    经营现金流:
+      - 经营现金流
+      - 经营活动现金流
+      - 经营性现金流
+  topic_groups:
+    涉诉:
+      - 诉讼
+      - 涉诉
+      - 被诉
+    行政处罚:
+      - 行政处罚
+      - 行政罚款
+    对外担保:
+      - 对外担保
+      - 担保责任
+      - 连带保证
+    失信被执行:
+      - 失信被执行人
+      - 失信被执行
+      - 限制高消费
+      - 限高
+    欠税:
+      - 欠税
+      - 欠缴税款

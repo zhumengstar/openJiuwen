@@ -1,0 +1,14 @@
+.venv-agent/
+.bond-agent.pid
+logs/
+skill/bond-quote-parse/
+mcp/bond-quote-parse/
+.resolved.lock
+**/.resolved.lock
+.env
+__pycache__/
+*.egg-info/
+.pytest_cache/
+testcase/e2e/**/_compare_*.json
+testcase/e2e/_out/
+testcase/e2e/logs/

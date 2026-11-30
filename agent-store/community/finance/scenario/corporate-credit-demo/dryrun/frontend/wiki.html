@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>业务逻辑说明 - AI 原生对公信贷系统</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #1a73e8; --bg-light: #f8f9fa; --border: #dee2e6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.85; color: #333; }
+    .wiki-sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .wiki-sidebar .nav-link { padding: 6px 12px; font-size: 14px; color: #555; border-left: 2px solid transparent; border-radius: 0; }
+    .wiki-sidebar .nav-link:hover { color: var(--primary); background: #e8f0fe; }
+    .wiki-sidebar .nav-link.active { color: var(--primary); font-weight: 600; border-left-color: var(--primary); background: #e8f0fe; }
+    .wiki-content h2 { font-size: 24px; font-weight: 700; margin-top: 40px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+    .wiki-content h3 { font-size: 19px; font-weight: 600; margin-top: 28px; color: #444; }
+    .wiki-content h4 { font-size: 16px; font-weight: 600; margin-top: 20px; }
+    .wiki-content p { margin-bottom: 14px; text-align: justify; }
+    .wiki-content ul, .wiki-content ol { margin-bottom: 14px; }
+    .wiki-content li { margin-bottom: 6px; }
+    .wiki-content table { font-size: 14px; margin-bottom: 16px; }
+    .wiki-content .formula { background: #f0f4f8; padding: 14px 20px; border-radius: 6px; margin: 14px 0; font-family: "Courier New", monospace; font-size: 15px; overflow-x: auto; }
+    .wiki-content .highlight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .warn-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .flow-step { display: flex; gap: 14px; margin: 10px 0; align-items: flex-start; }
+    .wiki-content .flow-num { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .wiki-content code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre { background: #263238; color: #aed581; padding: 16px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🏦 AI 原生对公信贷系统</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/">← 返回演示</a>
+      <a class="nav-link active" href="/wiki">📖 业务逻辑说明</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-md-3">
+      <nav class="wiki-sidebar nav flex-column" id="wiki-nav">
+        <a class="nav-link active" href="#overview">一、项目概述</a>
+        <a class="nav-link" href="#background">二、业务背景</a>
+        <a class="nav-link" href="#design">三、核心设计理念</a>
+        <a class="nav-link" href="#three-layer">四、三层决策体系</a>
+        <a class="nav-link" href="#finance-workbench">· 财务工作台（转移定价/流动性）</a>
+        <a class="nav-link" href="#scoring">五、五维评分与一票否决</a>
+        <a class="nav-link" href="#swarm">六、Swarm 多智能体协同</a>
+        <a class="nav-link" href="#harness">七、安全可控与 Harness 封装</a>
+        <a class="nav-link" href="#state">八、状态中心与事件溯源</a>
+        <a class="nav-link" href="#companies">九、模拟企业示例</a>
+        <a class="nav-link" href="#frontend">十、前端工作台与流程</a>
+        <a class="nav-link" href="#extend">十一、扩展方向</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-md-9 wiki-content">
+
+<h2 id="overview">一、项目概述</h2>
+
+<p>本工程是面向<strong>对公信贷授信全链路</strong>的 AI 原生多智能体演示系统。它以「<strong>元调度智能体 + 多类专业智能体</strong>」协同作业的方式，替代传统 BPM 的固定审批流程图，完成从进件核验、贷前尽调、风控评审、财务审核、财务工作台（转移定价与流动性评估）、押品管理（准入/估值/抵押率）到放款核准的完整信贷流程，并全程留痕可审计。</p>
+
+<div class="info-box">
+<strong>核心目标：</strong>为信贷领域初学者提供一套「智能体驱动、而非流程驱动」的可运行样板，理解如何把原本固化的审批流程，拆解为互相协作、可按需调度的专业智能体，并让每一步决策可归因、可追溯。
+</div>
+
+<h3>1.1 适用场景</h3>
+<ul>
+  <li><strong>对公授信审批：</strong>客户经理发起企业贷款申请，系统自动完成尽调、评分、风控与放款核准</li>
+  <li><strong>贷前尽职调查：</strong>工商采集、财报解析、舆情司法穿透的自动串联</li>
+  <li><strong>信用风险分层：</strong>基于五维评分与一票否决，将企业划分为低/中/高风险</li>
+  <li><strong>人机协同复核：</strong>中高风险申请自动转入人工，由审批人员结合报告与评分作出最终决策</li>
+  <li><strong>合规审计监督：</strong>独立于业务链路的旁路审计智能体，事后核查流程完整性与决策合规性</li>
+</ul>
+
+<h3>1.2 工程特点</h3>
+<ul>
+  <li><strong>智能体驱动：</strong>不存在固化 BPM 流程图，业务流转由元调度智能体动态拆解与调度</li>
+  <li><strong>三层决策体系：</strong>大模型语义层 + 领域确定性计算层 + 规则引擎层，各司其职</li>
+  <li><strong>确定性优先：</strong>信用评分、财务指标、合规红线均由确定性逻辑完成，可复现、可审计</li>
+  <li><strong>全程可溯源：</strong>每个智能体的操作、工具调用、决策结论都以事件写入状态中心</li>
+  <li><strong>纯模拟数据：</strong>3 家脱敏模拟企业（低/中/高风险），开箱即用，无合规风险</li>
+  <li><strong>大模型可回退：</strong>未配置大模型或调用失败时，自动回退到规则模板，链路仍可跑通</li>
+</ul>
+
+<hr>
+
+<h2 id="background">二、业务背景：为什么需要 AI 原生对公信贷</h2>
+
+<h3>2.1 传统对公信贷流程的痛点</h3>
+<p>传统对公信贷审批依赖<strong>固化的业务流程管理（BPM）</strong>，以「流程图 + 人工节点」的方式串联进件、尽调、评审、放款等环节。这种方式存在几个典型问题：</p>
+<ul>
+  <li><strong>流程僵化：</strong>一旦流程图定稿，难以针对不同客户、不同风险等级动态调整路径</li>
+  <li><strong>人工依赖重：</strong>尽调、财报分析、合规核查高度依赖客户经理手工操作，效率低、口径不一</li>
+  <li><strong>决策黑箱：</strong>审批结论难以追溯到「依据什么数据、得出什么结论、为何核定该额度」</li>
+  <li><strong>规则与模型割裂：</strong>评分模型、规则引擎、人工判断各自为政，缺少统一的决策汇聚</li>
+</ul>
+
+<h3>2.2 AI 原生思路</h3>
+<p>本工程以<strong>智能体驱动</strong>替代流程驱动：不再预先绘制审批流程图，而是由一个<strong>元调度智能体</strong>根据任务目标、材料完备度、风险等级，实时拆解任务并调度下属专业智能体协作。每个专业智能体像一个「数字同事」，负责一个明确的业务环节，通过受控的消息通信互相协同。</p>
+
+<div class="highlight-box">
+<strong>关键转变：</strong>从「按流程图走完每一步」变成「由智能体判断下一步该做什么」。中高风险申请自动转入人工复核，低风险申请可直接自动放款——流转路径是动态决策的结果，而非预先写死的顺序。
+</div>
+
+<h3>2.3 目标：可解释、可审计的智能信贷</h3>
+<p>对于金融信贷场景，仅追求「自动完成任务」是不够的，还需要：</p>
+<ul>
+  <li><strong>可解释：</strong>信用评分为何是这个分？建议额度如何得出？每一分、每一块钱都要有归因</li>
+  <li><strong>可审计：</strong>谁在什么时间做了什么事，调用了什么数据，得出了什么结论，全部留痕</li>
+  <li><strong>可兜底：</strong>大模型输出不稳定时，能回退到确定性规则，保证监管红线不被模型幻觉突破</li>
+</ul>
+
+<hr>
+
+<h2 id="design">三、核心设计理念</h2>
+
+<p>整个工程围绕三个设计理念展开：<strong>智能体驱动</strong>、<strong>三层决策</strong>、<strong>全程溯源</strong>。这一节先讲清整体分层，后续各节展开每一层的细节。</p>
+
+<h3>3.1 整体分层架构</h3>
+<pre>┌─────────────────────────────────────────────────────────────┐
+│              交互展示层（dryrun 前端工作台）                    │
+│  客户经理工作台 / 风控审批工作台 / 财务工作台 / 智能体监控台      │
+├─────────────────────────────────────────────────────────────┤
+│               智能体集群层（agent/swarm.py + agents.py）        │
+│ 元调度主持人 + 进件核验 + 尽调编队 + 风控编队 + 财务核验           │
+│        + 财务工作台 + 放款核准 + 旁路合规审计                    │
+├─────────────────────────────────────────────────────────────┤
+│           领域能力层（确定性计算 + 规则引擎）                    │
+│  工具集 tools.py / 评分卡 risk_model.py / 转移定价 pricing.py    │
+│              / 评分权重 config.py / 报告 report.py              │
+├─────────────────────────────────────────────────────────────┤
+│              统一信贷状态中心（state.py）                       │
+│     单笔授信状态对象 + 事件溯源 + 断点续跑                      │
+├─────────────────────────────────────────────────────────────┤
+│            基础引擎层（复用 openJiuwen 范式）                    │
+│   Swarm Flow 协同 / 大模型能力 llm_env.py / 工具调用框架         │
+└─────────────────────────────────────────────────────────────┘</pre>
+
+<p>工程遵循 openJiuwen 场景规范组织目录：<code>agent/</code>（智能体与编排）、<code>dryrun/</code>（可运行演示）、<code>dataset/</code>（模拟数据）、<code>doc/</code>（文档）、<code>testcase/</code>（测试）、<code>skills/</code>、<code>mcp/</code>、<code>tools/</code>、<code>model/</code>（预留）。此外，<code>swarm_extension/</code> 以 Expert Harness Package 形式封装了 Profile 的 <code>manifest/profiles/harness/package</code> 以及 <code>prompt/</code>、<code>skills/</code>，详见第七节。</p>
+
+<h3>3.2 关键模块职责</h3>
+<table class="table table-bordered">
+  <tr><th>模块</th><th>职责</th></tr>
+  <tr><td><code>agent/state.py</code></td><td>单笔授信的全生命周期状态对象 + 事件溯源链</td></tr>
+  <tr><td><code>agent/config.py</code></td><td>评分权重、风险阈值、授信额度等集中配置</td></tr>
+  <tr><td><code>agent/tools.py</code></td><td>确定性计算层：财务指标、信用评分、一票否决、合规校验</td></tr>
+  <tr><td><code>agent/pricing.py</code></td><td>财务工作台：基于风险的转移定价（FTP）+ 放款流动性风险评估</td></tr>
+  <tr><td><code>agent/agents.py</code></td><td>各专业智能体的业务实现（进件/尽调/风控/财务/财务工作台/放款/审计）</td></tr>
+  <tr><td><code>agent/swarm.py</code></td><td>Swarm 多智能体协同运行时（讨论室 + 消息流）</td></tr>
+  <tr><td><code>agent/engine.py</code></td><td>编排主入口，串联全流程并处理人工复核回流</td></tr>
+  <tr><td><code>agent/llm_env.py</code></td><td>大模型调用封装（OpenAI 兼容接口，含超时与回退）</td></tr>
+  <tr><td><code>swarm_extension/harness.py</code></td><td>声明受控 Room Command、Profile 工具白名单、安全护栏 Rails</td></tr>
+  <tr><td><code>swarm_extension/package.py</code></td><td>load_harness_config() 装配入口，暴露 profiles/prompts/skills</td></tr>
+  <tr><td><code>swarm_extension/prompt/</code></td><td>三类 Profile 的 system prompt（direct/participant/host）</td></tr>
+  <tr><td><code>swarm_extension/skills/</code></td><td>6 个信贷专业能力封装（frontmatter + system prompt）</td></tr>
+  <tr><td><code>dryrun/</code></td><td>Flask 后端 + 前端工作台的 Web 演示</td></tr>
+</table>
+
+<hr>
+
+<h2 id="three-layer">四、三层决策体系</h2>
+
+<p>工程将信贷决策拆分为三层，分别对应「语义理解」「确定性量化」「刚性规则」，确保智能、稳定与合规三者的平衡。这是本工程最核心的设计思想。</p>
+
+<h3>4.1 大模型语义层</h3>
+<p>由 <code>agent/llm_env.py</code> 封装，负责需要「理解与表达」的环节：尽调报告生成、风控评审意见、合规审计意见书。大模型擅长语义归纳，但不擅长大规模数值计算，因此<strong>只用于文本生成，不用于评分计算</strong>。</p>
+<div class="warn-box">
+<strong>兜底设计：</strong>当大模型未配置或调用失败时，<code>llm_or_fallback</code> 会返回预置的规则模板，并在溯源事件中记录 <code>llm_fallback</code> 事件。这样即使没有大模型，全链路依然能跑通且可审计。
+</div>
+
+<h3>4.2 领域确定性计算层</h3>
+<p>由 <code>agent/tools.py</code> 与 <code>agent/pricing.py</code> 实现，负责信用评分、财务指标计算、反欺诈特征识别、转移定价与流动性风险评估等量化结论。这些计算<strong>不经过大模型</strong>，由纯函数完成，因此<strong>可复现、可审计</strong>——同一份输入永远得到同一份评分与定价。</p>
+
+<h3>4.3 规则引擎层</h3>
+<p>同样在 <code>agent/tools.py</code> 中，通过 <code>veto_check</code> / <code>compliance_check</code> 实现监管红线、失信惩戒、资产负债率红线等<strong>刚性校验</strong>。这些规则<strong>不依赖任何模型输出</strong>，保证合规红线绝不会被大模型幻觉突破。</p>
+
+<div class="info-box">
+<strong>为什么这么分层？</strong>金融场景对「稳定性、可解释性、合规性」的要求高于对「文本流畅度」的要求。把确定性计算和规则引擎独立出来，能让评分与合规结论做到 100% 可复现，大模型只负责它最擅长的语义归纳。
+</div>
+
+<h3 id="finance-workbench">4.4 财务工作台：基于风险的转移定价与放款流动性风险</h3>
+
+<p><code>agent/pricing.py</code> 实现财务工作台（资金与流动性管理）的两类确定性量化，承接评分卡输出的违约概率与风险等级，形成「<strong>评分卡 → 转移定价 → 流动性评估</strong>」的完整风险定价链。</p>
+
+<h4>4.4.1 基于风险的转移定价（FTP）</h4>
+<p><code>transfer_pricing(score_obj, loan_amount, loan_term_months)</code> 将一笔贷款的内部资金成本按风险拆解，得到<strong>保本转移定价</strong>与<strong>建议客户利率</strong>：</p>
+<div class="formula">
+<b>转移定价</b> = 资金成本 + 运营成本 + 资本成本<br>
+　　　　　 + 期望损失（EL = PD × LGD）<br>
+　　　　　 + 非预期损失溢价（按 L1~L5 风险等级）<br>
+　　　　　 + 期限流动性溢价<br>
+<b>建议客户利率</b> = 转移定价 + 目标净利差
+</div>
+
+<p>其中违约概率 <code>PD</code> 与风险等级来自数据驱动 Logistic 评分卡；期限流动性溢价随贷款期限（月）线性上升并设上限（每满一年 +0.1%，封顶 0.8%）。最终输出各成本分项（年化）、保本转移定价、目标净利差、建议客户利率与按贷款金额计算的年利息成本。</p>
+
+<table class="table table-bordered">
+  <tr><th>成本分项</th><th>配置键</th><th>示例取值（年化）</th><th>说明</th></tr>
+  <tr><td>资金成本</td><td><code>FUNDING_COST_RATE</code></td><td>2.0%</td><td>负债端资金成本</td></tr>
+  <tr><td>运营成本</td><td><code>OPERATING_COST_RATE</code></td><td>0.5%</td><td>信贷运营与作业成本</td></tr>
+  <tr><td>资本成本</td><td><code>CAPITAL_COST_RATE</code></td><td>1.5%</td><td>股权资本回报溢价</td></tr>
+  <tr><td>期望损失</td><td><code>LGD</code> × PD</td><td>PD × 45%</td><td>违约损失率取 0.45</td></tr>
+  <tr><td>非预期损失溢价</td><td><code>RISK_SPREAD</code></td><td>L1~L5 → 0.2%~5.0%</td><td>按评分卡风险等级</td></tr>
+  <tr><td>期限流动性溢价</td><td><code>LIQUIDITY_PREMIUM_*</code></td><td>0%~0.8%</td><td>期限错配补偿</td></tr>
+</table>
+
+<h4>4.4.2 放款流动性风险评估</h4>
+<p><code>liquidity_risk_assessment(company, metrics, loan_amount, loan_term_months)</code> 从三个维度对满分 100 做<strong>扣分制</strong>评估该笔放款对银行流动性的冲击：</p>
+<ul>
+  <li><strong>单笔集中度：</strong>贷款金额 / 银行流动性缓冲（演示口径 50000 万元），超 15% 预警（-20），超 25% 警示（-40）。</li>
+  <li><strong>期限错配：</strong>期限 &gt; 12 个月提示错配（-15），≥ 36 个月加剧中长期资金占用（-25）。</li>
+  <li><strong>借款企业自身流动性：</strong>流动比率 &lt; 1（-15），经营现金流为负（-15）。</li>
+</ul>
+<p>最终按评分映射为四档流动性等级，并给出放款结论（作为放款前的参考性流动性控制，不硬性拦截低风险演示企业）：</p>
+<table class="table table-bordered">
+  <tr><th>评分</th><th>流动性等级</th><th>放款结论</th></tr>
+  <tr><td>≥ 85</td><td>充足</td><td>放款对银行流动性冲击有限，可按计划投放资金。</td></tr>
+  <tr><td>70 ~ 84</td><td>关注</td><td>存在一定流动性占用，建议分批投放并预留流动性缓冲。</td></tr>
+  <tr><td>55 ~ 69</td><td>一般</td><td>流动性压力上升，建议缩短期限、控制投放节奏并加强头寸监测。</td></tr>
+  <tr><td>&lt; 55</td><td>紧张</td><td>流动性风险显著，需评估资金来源与期限匹配后方可放款。</td></tr>
+</table>
+
+<div class="info-box">
+<strong>与放款的关系：</strong>流动性评估结果写入放款核准智能体的核保条件，若为「紧张」则在放款凭证中附加 <code>liquidity_warning</code> 警示，提示资金投放前需落实流动性安排。
+</div>
+
+<hr>
+
+<h2 id="scoring">五、五维评分与一票否决</h2>
+
+<p>信用评分是整个风控的核心。工程采用「<strong>多维加权评分 + 一票否决</strong>」机制：五维得分累加得到总分，同时任一维命中一票否决项即直接判定高风险。</p>
+
+<h3>5.1 五维评分权重</h3>
+<table class="table table-bordered">
+  <tr><th>维度</th><th>配置键</th><th>满分</th><th>核心考察点</th></tr>
+  <tr><td>主体资质</td><td><code>qualification</code></td><td>20</td><td>成立年限、资本实力、股权清晰度、经营状态、行业地位</td></tr>
+  <tr><td>财务健康</td><td><code>financial</code></td><td>30</td><td>偿债能力、盈利能力、营运能力、现金流质量</td></tr>
+  <tr><td>信用司法</td><td><code>credit_judicial</code></td><td>25</td><td>征信逾期、对外担保、涉诉失信、行政处罚、负面舆情</td></tr>
+  <tr><td>反欺诈</td><td><code>anti_fraud</code></td><td>15</td><td>财务真实性、关联交易、主体真实性、多头借贷</td></tr>
+  <tr><td>合规投向</td><td><code>compliance</code></td><td>10</td><td>行业准入、政策合规、产品匹配</td></tr>
+</table>
+
+<div class="formula">
+<b>总分</b> = qualification + financial + credit_judicial + anti_fraud + compliance<br>
+<b>满分</b> = 20 + 30 + 25 + 15 + 10 = <b>100 分</b>
+</div>
+
+<h3>5.2 评分与违约概率、建议额度</h3>
+<div class="formula">
+<b>违约概率 PD</b> = Logistic 评分卡输出（数据驱动，见 5.5）<br>
+<b>建议额度</b> = 净资产 × 30% × (0.5 + score/100 × 0.5)　　　# 截断到 [100, 10000] 万元
+</div>
+
+<p>评分越高，建议额度越接近净资产 30% 的上限；评分越低，建议额度越保守。违约概率不再使用经验公式，改由数据驱动的 Logistic 评分卡给出，形成「五维规则分 → 建议额度」与「数据驱动模型 → 违约概率/风险等级」两条互补的归因链。</p>
+
+<h3>5.3 风险分级阈值</h3>
+<table class="table table-bordered">
+  <tr><th>常量</th><th>值</th><th>含义</th></tr>
+  <tr><td><code>AUTO_APPROVE_SCORE</code></td><td>80</td><td>评分 ≥ 80 且无一票否决 → 低风险（自动审批）</td></tr>
+  <tr><td><code>MANUAL_REVIEW_SCORE</code></td><td>50</td><td>50 ≤ 评分 &lt; 80 且无一票否决 → 中风险（人工复核）</td></tr>
+  <tr><td>—</td><td>&lt; 50 或命中否决</td><td>评分 &lt; 50 或命中任一票否决 → 高风险（拒绝/强制终审）</td></tr>
+  <tr><td><code>DEBT_RATIO_REDLINE</code></td><td>0.90</td><td>资产负债率红线（超 90% 触发资不抵债否决）</td></tr>
+  <tr><td><code>MAX_LOAN_RATIO</code></td><td>0.30</td><td>授信额度不超过最新一期净资产的 30%</td></tr>
+</table>
+
+<h3>5.4 一票否决规则（6 类）</h3>
+<p>由 <code>tools.veto_check</code> 实现。命中<strong>任意一条</strong>即直接判定高风险、拒绝授信，规则引擎不依赖模型输出。</p>
+<table class="table table-bordered">
+  <tr><th>规则类别</th><th>触发条件</th></tr>
+  <tr><td>合规红线</td><td>所属行业属监管禁入 / 限制类投向（<code>industry_restricted</code>）</td></tr>
+  <tr><td>失信惩戒</td><td>企业或实控人被列入失信被执行人名单（<code>dishonest</code>）</td></tr>
+  <tr><td>财务造假</td><td>经营现金流与净利润严重背离，或负面舆情涉及「造假/虚增」</td></tr>
+  <tr><td>重大风险</td><td>单笔涉诉金额超过净资产的 30%</td></tr>
+  <tr><td>欺诈嫌疑</td><td>大额关联交易叠加多头借贷；或在册员工极少疑似空壳</td></tr>
+  <tr><td>资不抵债</td><td>资产负债率超过红线 90%</td></tr>
+</table>
+
+<div class="warn-box">
+<strong>注意：</strong>「财务造假」这一类别有两条触发路径（现金流背离 + 舆情涉造假），因此一家企业可能命中多条一票否决。规则引擎会完整列出全部命中项，而不止是「是否命中」。
+</div>
+
+<h3>5.5 数据驱动违约模型（Logistic 评分卡）</h3>
+
+<p>为弥补经验 PD 映射的不足，工程参考 <code>debt-risk-logistic-model</code> 的方法论，以<strong>纯 numpy 自研</strong>实现了贷款信用风险评估的完整建模流水线（<code>agent/risk_model.py</code>），并接入风控评审，替代原来的经验违约概率公式。模型采用固定随机种子，拟合一次后全局复用，任何企业输入均得到可复现、可审计的违约概率与风险等级。</p>
+
+<h4>建模流水线（六步）</h4>
+<ol>
+  <li><strong>模拟样本生成</strong>：构造带违约标签的对公授信样本，违约规律由隐含风险因子经 <code>logit</code> 采样得到（目标违约率约 15%）。</li>
+  <li><strong>特征工程</strong>：连续特征分箱 → WOE（证据权重）编码 → IV（信息值）筛选，剔除 IV &lt; 0.02 的无预测力特征。</li>
+  <li><strong>Logistic 回归</strong>：全批量梯度下降 + L2 正则，输出各特征系数与截距。</li>
+  <li><strong>概率校准</strong>：Platt Scaling，修正模型输出概率的偏差。</li>
+  <li><strong>模型评估</strong>：在独立测试集计算 AUC / KS / Gini / 准确率 / 精确率 / 召回率 / F1。</li>
+  <li><strong>评分卡转换</strong>：违约概率 → 300~900 风险评分 → 五级风险等级 L1~L5。</li>
+</ol>
+
+<h4>关键公式</h4>
+<div class="formula">
+<b>WOE（证据权重）</b> = ln[ (Good<sub>i</sub>/Good<sub>total</sub>) ÷ (Bad<sub>i</sub>/Bad<sub>total</sub>) ]<br>
+<b>IV（信息值）</b> = Σ<sub>i</sub> [ (Good<sub>i</sub>/Good<sub>total</sub> − Bad<sub>i</sub>/Bad<sub>total</sub>) × WOE<sub>i</sub> ]　（IV &lt; 0.02 视为无预测力）<br>
+<b>违约概率</b> = σ(z) = 1 / (1 + e<sup>−z</sup>)，z = β<sub>0</sub> + Σ β<sub>j</sub>·WOE<sub>j</sub><br>
+<b>风险评分</b> = 600 + (50 / ln2) × ln( odds / 50 )，odds = (1−PD) / PD
+</div>
+
+<h4>五级风险等级（评分卡刻度）</h4>
+<table class="table table-bordered">
+  <tr><th>风险评分</th><th>风险等级</th><th>业务处理建议</th></tr>
+  <tr><td>≥ 750</td><td>L1 极低风险</td><td>可自动审批，无需人工干预</td></tr>
+  <tr><td>650 ~ 749</td><td>L2 低风险</td><td>常规审批，较低关注</td></tr>
+  <tr><td>550 ~ 649</td><td>L3 中风险</td><td>加强审查，定期监控</td></tr>
+  <tr><td>450 ~ 549</td><td>L4 高风险</td><td>严格审查，要求增信措施（担保/抵押）</td></tr>
+  <tr><td>&lt; 450</td><td>L5 极高风险</td><td>原则上拒绝，或要求极强增信措施</td></tr>
+</table>
+
+<div class="info-box">
+<strong>与五维规则分的关系：</strong>五维规则评分（0~100）与一票否决机制保持不变，由元调度智能体据此决策「自动审批 / 人工复核 / 拒绝」；数据驱动评分卡（300~900、L1~L5）作为领域小模型层的量化输入，提供独立的违约概率与风险等级，二者共同构成报告中的风险画像。
+</div>
+
+<hr>
+
+<h2 id="swarm">六、Swarm 多智能体协同</h2>
+
+<p>工程内置一个本地可运行的 <strong>JiuwenSwarm 协同层</strong>（<code>agent/swarm.py</code>），以「<strong>讨论室 + 主持人 + 参与者</strong>」的模型组织多智能体协作，替代原先固定的顺序函数调用。</p>
+
+<h3>6.1 角色模型</h3>
+<table class="table table-bordered">
+  <tr><th>角色</th><th>智能体</th><th>职责</th></tr>
+  <tr><td rowspan="2">主持人<br><small>room_host</small></td><td>元调度智能体</td><td>建立讨论室、拆解任务、调度参与者、汇聚决策</td></tr>
+  <tr><td colspan="2">通过 4 个受控动作驱动协同：<code>ask</code>（提问）、<code>reply</code>（回复）、<code>record</code>（记录结论）、<code>submit_summary</code>（提交汇总）</td></tr>
+  <tr><td rowspan="7">参与者<br><small>room_participant</small></td><td>进件核验智能体</td><td>材料完整性/一致性校验，缺件清单</td></tr>
+  <tr><td>尽调编队</td><td>工商采集、财报解析、舆情司法穿透、尽调报告</td></tr>
+  <tr><td>风控编队</td><td>信用评分、反欺诈核验、合规刚性校验</td></tr>
+  <tr><td>财务核验智能体</td><td>财报真实性核验、现金流与还款能力测算</td></tr>
+  <tr><td>财务工作台智能体</td><td>基于风险的转移定价、放款流动性风险评估</td></tr>
+  <tr><td>放款核准智能体</td><td>核保条件、合同要素校验、生成放款指令</td></tr>
+  <tr><td>合规审计智能体</td><td>旁路监督，对全流程决策做合规审计（不干预结论）</td></tr>
+</table>
+
+<h3>6.2 协同机制（A2A 消息流）</h3>
+<p>讨论室 <code>SwarmRoom</code> 维护共享 Object（各环节结论）与消息流（全链路可审计）。每轮协同遵循「主持人 ask → 参与者执行并 reply → 主持人 record」的固定节奏：</p>
+
+<div class="flow-step"><span class="flow-num">1</span><div>主持人向某专业智能体发送 <code>ask</code> 消息，请求其完成一个业务环节。</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>该智能体执行处理（确定性计算或大模型生成），将结果以 <code>reply</code> 消息回传。</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>主持人将参与者结论写入共享 Object（<code>record</code>），供后续智能体与最终汇总使用。</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div>全部环节完成后，主持人执行 <code>submit_summary</code>，根据评分与红线作出最终流转决策。</div></div>
+
+<div class="info-box">
+<strong>为什么用消息流而非函数调用？</strong>A2A 消息流天然具备可审计性——每一条消息记录了发送者、接收者、意图、载荷与时间戳，与业务事件链对齐。前端监控台可据此按「智能体 → 环节」回溯全过程。真实的 JiuwenSwarm 运行时由部署方基于 openJiuwen 提供，本模块遵循同一协作契约，可平滑迁移。
+</div>
+
+<h3>6.3 编排流程（run_review）</h3>
+<pre>元调度主持人建立讨论室
+  ├─ 1. 进件核验智能体    → 材料完整性
+  ├─ 2. 尽调编队          → 工商/财报/司法穿透
+  ├─ 3. 押品管理智能体    → 准入/估值/抵押率/覆盖率
+  ├─ 4. 风控编队          → 评分/反欺诈/合规红线/押品缓释
+  ├─ 5. 财务核验智能体    → 还款能力测算
+  ├─ 6. 财务工作台智能体  → 转移定价 / 流动性风险
+  ├─ 7. 主持人决策汇聚    → decide_flow（输出机器建议，不替代人工终审）
+  │     ├─ 低风险  → 8. 放款核准 → 9. 旁路审计 → done
+  │     └─ 中/高风险 → 暂停 → 风控审批岗决策
+  │           ├─ 通过/附条件 → 财务放款岗核验 → 放款核准 → 旁路审计
+  │           └─ 拒绝 → 跳过放款核验 → 旁路审计 → done
+  └─（人工决策后 finalize_application / finalize_finance 继续或终止）</pre>
+
+<hr>
+
+<h2 id="harness">七、安全可控与 Harness 封装</h2>
+
+<p>为了让多智能体集群「安全可控、结果符合预期」，工程在 <code>swarm_extension/</code> 中提供 <strong>Expert Harness Package</strong> 契约封装：以声明式配置描述每个 Profile 的<strong>最小权限</strong>与<strong>安全护栏</strong>，同时把 Profile 系统提示词与专业能力封装为可装配的 <code>prompt/</code> 与 <code>skills/</code>。</p>
+
+<div class="info-box">
+<strong>目录结构：</strong><code>swarm_extension/</code> 下含 <code>manifest.json</code>（包元数据）、<code>extension.yaml</code>（Provider 声明）、<code>profiles.py</code>（Profile 装配）、<code>harness.py</code>（安全边界）、<code>package.py</code>（装配入口）、<code>prompt/</code>（3 个角色提示词）、<code>skills/</code>（6 个专业能力）。
+</div>
+
+<h3>7.1 三类 Profile 的最小权限</h3>
+<p>同一个领域模型，按角色装配到三套不同的工具白名单与写权限，从根上限制越权：</p>
+<table class="table table-bordered">
+  <tr><th>Profile</th><th>角色</th><th>允许工具</th><th>写权限</th></tr>
+  <tr><td><code>direct</code></td><td>直聊</td><td>query_company / run_intake / run_due_diligence / run_risk_review / run_finance_review / run_disbursement</td><td>可写</td></tr>
+  <tr><td><code>room_participant</code></td><td>参与者</td><td>query_company / report_section</td><td>只读</td></tr>
+  <tr><td><code>room_host</code></td><td>主持人</td><td>4 个受控 Room Command</td><td>只读（仅通过受控命令更新 Object）</td></tr>
+</table>
+
+<h3>7.2 受控 Room Command</h3>
+<p>主持人只能通过以下 4 个语义化命令读写协作成果，且运行时会对<strong>角色 / Schema / 版本 / 幂等键</strong>做校验：</p>
+<div class="formula">
+read_room_object · ask_room_participant · record_participant_response · submit_room_summary
+</div>
+
+<h3>7.3 安全护栏（Rails）</h3>
+<ul>
+  <li><strong>输入 Schema 校验：</strong>company_name / loan_purpose 非空，loan_amount 须在 100~10000 万元之间</li>
+  <li><strong>审批前必检项：</strong>veto_check（一票否决）→ compliance_check（合规）→ fraud_check（反欺诈）</li>
+  <li><strong>人工介入策略：</strong>评分 ≥ 80 自动审批，50~80 人工复核，&lt; 50 或命中否决强制终审</li>
+  <li><strong>大模型约束：</strong>超时 30 秒、最大 4000 tokens、异常时回退规则模板（保证链路不阻塞）</li>
+</ul>
+
+<h3>7.4 Prompt 封装</h3>
+<p><code>prompt/</code> 下三个 Markdown 文件承载三类 Profile 的 system prompt，由 <code>profiles.py</code> 的 <code>resolve_profile()</code> 按需加载为 <code>base_prompt</code>，文件缺失时回退内置短文案：</p>
+<table class="table table-bordered">
+  <tr><th>文件</th><th>角色</th></tr>
+  <tr><td><code>prompt/direct.md</code></td><td>直聊智能体：解析意图、执行进件/尽调/风控/财务/放款</td></tr>
+  <tr><td><code>prompt/room_participant.md</code></td><td>参与者：代表本职岗位汇报结论，含六类岗位表</td></tr>
+  <tr><td><code>prompt/room_host.md</code></td><td>主持人：拆解任务、调度编队、汇聚决策与受控命令约束</td></tr>
+</table>
+
+<h3>7.5 Skills 封装</h3>
+<p><code>skills/</code> 下 6 个 Markdown 文件，每个含 <code>name/description/tools</code> frontmatter 与 system prompt，由 <code>package.py</code> 的 <code>load_skills()</code> 解析为技能注册表：</p>
+<table class="table table-bordered">
+  <tr><th>Skill</th><th>职责</th><th>绑定工具</th></tr>
+  <tr><td>intake</td><td>进件核验</td><td>query_company / run_intake</td></tr>
+  <tr><td>due_diligence</td><td>贷前尽调</td><td>query_company / run_due_diligence</td></tr>
+  <tr><td>risk_review</td><td>风控评审</td><td>query_company / run_risk_review</td></tr>
+  <tr><td>finance_review</td><td>财务核验</td><td>query_company / run_finance_review</td></tr>
+  <tr><td>disbursement</td><td>放款核准</td><td>query_company / run_disbursement</td></tr>
+  <tr><td>audit</td><td>合规审计</td><td>query_company（旁路只读）</td></tr>
+</table>
+
+<p>装配入口 <code>package.load_harness_config()</code> 汇总输出 <code>profiles</code> / <code>prompts</code> / <code>skills</code> / <code>room_commands</code> / <code>rails</code>，供真实 JiuwenSwarm Runtime 热加载并注入最小权限。</p>
+
+<hr>
+
+<h2 id="state">八、状态中心与事件溯源</h2>
+
+<h3>8.1 统一信贷状态中心</h3>
+<p><code>agent/state.py</code> 的 <code>CreditState</code> 是单笔授信申请<strong>唯一的</strong>状态对象，承载全生命周期状态：</p>
+<pre>init → intake → due_diligence → risk → finance → pending_review | done</pre>
+
+<table class="table table-bordered">
+  <tr><th>字段</th><th>含义</th></tr>
+  <tr><td><code>status</code> / <code>stage</code> / <code>percent</code></td><td>当前流转状态与进度</td></tr>
+  <tr><td><code>risk_level</code></td><td>风险等级（low / medium / high）</td></tr>
+  <tr><td><code>needs_human_review</code></td><td>是否触发人工复核</td></tr>
+  <tr><td><code>events</code></td><td>事件溯源链（智能体、动作、说明、数据、时间戳）</td></tr>
+  <tr><td><code>result</code></td><td>结构化结果，供前端/报告消费</td></tr>
+</table>
+
+<h3>8.2 事件溯源机制</h3>
+<p>所有智能体的操作、工具调用结果、决策结论，都通过 <code>emit(actor, action, detail, data)</code> 写入 <code>events</code> 列表，形成一条完整、带序号的溯源链：</p>
+
+<div class="flow-step"><span class="flow-num">1</span><div>每个智能体在每个关键动作后调用 <code>state.emit(...)</code> 记录一条事件。</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>事件包含 <code>seq</code>（序号）、<code>actor</code>（执行者）、<code>action</code>（动作）、<code>detail</code>（说明）、<code>data</code>（数据载荷）、<code>ts</code>（时间戳）。</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>审批报告中的「全链路溯源」表逐条展示这些事件，实现「决策可解释」。</div></div>
+
+<div class="highlight-box">
+<strong>设计收益：</strong>统一状态中心 + 事件溯源，让任意节点支持断点续跑（状态可以序列化/反序列化），也让审批结论可以完整回溯到「谁在何时、依据什么、做了什么」。
+</div>
+
+<hr>
+
+<h2 id="companies">九、模拟企业示例</h2>
+
+<p>数据集 <code>dataset/companies.json</code> 内置 3 家脱敏模拟企业，分别对应低/中/高三种风险档位，覆盖主要业务分支：</p>
+
+<table class="table table-bordered">
+  <tr><th>企业</th><th>行业</th><th>风险档</th><th>信用评分</th><th>命中一票否决</th></tr>
+  <tr><td>示例精密制造有限公司</td><td>高端装备制造</td><td class="text-success">低风险</td><td>96.0</td><td>无</td></tr>
+  <tr><td>示例纺织科技有限公司</td><td>纺织制造</td><td class="text-warning">中风险</td><td>63.0</td><td>无</td></tr>
+  <tr><td>示例贸易集团有限公司</td><td>大宗商品贸易</td><td class="text-danger">高风险</td><td>16.0</td><td>6 条</td></tr>
+</table>
+
+<h3>9.1 三家企业的画像</h3>
+<ul>
+  <li><strong>低风险（精密制造）：</strong>成立年限长、净资产较高、经营现金流持续为正、无涉诉失信，评分 96 分，自动审批放款。</li>
+  <li><strong>中风险（纺织科技）：</strong>受行业景气度下行影响，营收与毛利下滑、有买卖合同与劳动争议涉诉，评分 63 分，触发人工复核。</li>
+  <li><strong>高风险（贸易集团）：</strong>失信被执行人、大额执行涉诉、负面舆情涉财务造假、经营现金流为负、资产负债率超 90%，评分 16 分，命中 6 条一票否决，强制拒绝。</li>
+</ul>
+
+<h3>9.2 数据字段结构</h3>
+<p>每家企业包含以下结构化的尽调基础数据：</p>
+<ul>
+  <li><code>shareholding</code>：股权结构（实控人及其持股比例）</li>
+  <li><code>financials</code>：近三年资产负债表 / 利润表 / 现金流量表</li>
+  <li><code>credit</code>：存量授信、逾期、多头借贷、对外担保</li>
+  <li><code>litigation</code> / <code>dishonest</code> / <code>negative_news</code>：涉诉、失信、负面舆情</li>
+  <li><code>materials</code>：申请材料完备性（营业执照、财报、征信授权书、用途证明）</li>
+  <li><code>collateral</code>：抵质押物明细（类型、申报价值、权属核验、登记状态、权利负担）及担保合同签署状态</li>
+</ul>
+
+<div class="info-box">
+<strong>数据说明：</strong>全部数据为脱敏模拟数据，自然人姓名、18 位社会信用代码均已替换为占位（如「客户甲」「DEMO-CREDIT-001」），不包含任何真实客户资产或敏感信息。
+</div>
+
+<hr>
+
+<h2 id="frontend">十、前端工作台与流程</h2>
+
+<h3>10.1 四个角色工作台</h3>
+<p><code>dryrun/frontend/</code> 提供四个角色视角的工作台，对应不同的业务参与者：</p>
+<table class="table table-bordered">
+  <tr><th>工作台</th><th>对应角色</th><th>核心功能</th></tr>
+  <tr><td>客户经理工作台</td><td>对公客户经理</td><td>发起授信申请、观察执行进度、查看审批报告</td></tr>
+  <tr><td>风控审批工作台</td><td>风险审批人员</td><td>查看待复核任务、结合评分作出审批决策</td></tr>
+  <tr><td>财务工作台</td><td>资金与流动性管理人员</td><td>查看转移定价、建议客户利率与放款流动性评估台账</td></tr>
+  <tr><td>智能体监控台</td><td>运维/审计人员</td><td>查看全链路执行拓扑与事件溯源</td></tr>
+</table>
+
+<h3>10.2 完整审批流程</h3>
+<div class="flow-step"><span class="flow-num">1</span><div><strong>发起申请：</strong>客户经理在表单选择模拟企业、填写贷款金额（万元）、用途与贷款期限（月）。</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>智能体协同：</strong>元调度主持人驱动进件核验 → 贷前尽调 → 押品管理（准入/估值/抵押率）→ 风控评审（评分/反欺诈/合规/押品缓释）→ 财务审核 → 财务工作台（转移定价与流动性评估）。</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>决策分流：</strong>依据评分与红线，低风险自动放款，中/高风险流转至风控审批岗人工决策。</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div><strong>岗位分离审批：</strong>风控审批岗查看风险等级与评分，选择「审批通过 / 附条件通过 / 审批拒绝」；通过后流转财务放款岗核验放款，拒绝则流程终止（不进入放款核验）。</div></div>
+<div class="flow-step"><span class="flow-num">5</span><div><strong>放款与审计：</strong>放款核准生成凭证（含流动性评估），旁路合规审计生成意见书，输出完整报告。</div></div>
+
+<h3>10.3 REST API</h3>
+<table class="table table-bordered">
+  <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+  <tr><td>GET</td><td><code>/api/health</code></td><td>健康检查</td></tr>
+  <tr><td>GET</td><td><code>/api/companies</code></td><td>模拟企业列表</td></tr>
+  <tr><td>POST</td><td><code>/api/apply</code></td><td>发起授信申请（含贷款期限），返回 job_id</td></tr>
+  <tr><td>GET</td><td><code>/api/progress/&lt;job_id&gt;</code></td><td>查询执行进度（含风险等级/评分）</td></tr>
+  <tr><td>GET</td><td><code>/api/result/&lt;job_id&gt;</code></td><td>查询最终报告（HTML + 意见书 + 溯源）</td></tr>
+  <tr><td>POST</td><td><code>/api/review/&lt;job_id&gt;</code></td><td>提交人工复核决策</td></tr>
+  <tr><td>GET</td><td><code>/api/jobs</code></td><td>全部任务概览（监控台）</td></tr>
+  <tr><td>GET</td><td><code>/api/review-tasks</code></td><td>待复核任务（审批工作台）</td></tr>
+  <tr><td>GET</td><td><code>/api/finance-tasks</code></td><td>待财务放款核验任务（已跑完转移定价与流动性评估）</td></tr>
+  <tr><td>GET</td><td><code>/api/state/&lt;job_id&gt;</code></td><td>完整状态（事件溯源 + 结构化结果）</td></tr>
+</table>
+
+<hr>
+
+<h2 id="extend">十一、扩展方向</h2>
+
+<p>本工程是一个教学与演示样板，若向生产化方向演进，可在以下维度继续扩展：</p>
+
+<h3>11.1 数据层</h3>
+<ul>
+  <li><strong>持久化存储：</strong>当前 job 存于内存，重启即清空，可替换为数据库（如 PostgreSQL）</li>
+  <li><strong>对接真实数据源：</strong>接入工商、司法、征信等外部数据接口，替换模拟企业数据</li>
+  <li><strong>更丰富的数据集：</strong>扩展更多行业、更多风险形态的模拟企业语料</li>
+</ul>
+
+<h3>11.2 模型与规则层</h3>
+<ul>
+  <li><strong>评分模型升级：</strong>从确定性评分卡升级为数据驱动的信用评分模型（可参考 <code>debt-risk-logistic-model</code> 工程）</li>
+  <li><strong>规则引擎配置化：</strong>将一票否决规则外置为可配置的规则配置文件或规则脚本</li>
+  <li><strong>反欺诈增强：</strong>引入图计算，识别更复杂的关联关系与资金空转模式</li>
+</ul>
+
+<h3>11.3 协同与工程层</h3>
+<ul>
+  <li><strong>接入真实 Swarm 运行时：</strong>当前 <code>swarm_extension/</code> 已提供 manifest/profiles/harness/package 及 prompt/skills 封装，可作为 Expert Harness Package 拉取安装到真实 JiuwenSwarm Runtime 热加载</li>
+  <li><strong>MCP/Tool 封装：</strong>六个专业能力已封装为 <code>skills/</code>，可继续沉淀为 workshop MCP/Tool 供社区复用</li>
+  <li><strong>断点续跑与并发：</strong>利用状态中心的可序列化特性，支持任务的暂停、恢复与并发处理</li>
+  <li><strong>观测与告警：</strong>增强监控台的指标采集、日志聚合与异常告警能力</li>
+</ul>
+
+<div class="highlight-box">
+<strong>学习建议：</strong>建议初学者按「读配置 → 读状态中心 → 读工具集 → 读单智能体 → 读 Swarm 协同 → 读编排入口」的顺序阅读代码，再运行 <code>dryrun</code> 观察一笔申请从发起到放款的完整过程，最后对照审批报告中的溯源链理解每一步决策的依据。
+</div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var nav = document.getElementById("wiki-nav");
+    var links = Array.prototype.slice.call(nav.querySelectorAll(".nav-link"));
+    var sections = links.map(function (a) {
+      return document.querySelector(a.getAttribute("href"));
+    });
+
+    function onScroll() {
+      var pos = window.scrollY + 100;
+      var idx = 0;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i] && sections[i].offsetTop <= pos) {
+          idx = i;
+        }
+      }
+      links.forEach(function (a, i) {
+        a.classList.toggle("active", i === idx);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll);
+    onScroll();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+volumes:
+- owner: consumer
+  workload: runtime
+  backend: pvc
+  mountPath: /app/.onto-runtime
+  valuesKey: consumer.persistence.existingClaim
+  backupProcedure: docs/upgrade-and-recovery.md#backup
+  restoreProcedure: docs/upgrade-and-recovery.md#restore
+  dataVersion: v1
+  requirements:
+    volumeMode: Filesystem
+    accessModes:
+    - ReadWriteOnce
+    minimumCapacity: 1Gi
+    compatibleStorageTypes:
+    - block-filesystem
+    backupRequirements:
+    - stop-all-writers
+    - consistent-off-volume-backup
+    - verify-restore
+    filesystemRequirements:
+    - POSIX file locking
+    - SQLite WAL shared memory
+    - atomic rename
+- owner: consumer
+  workload: auth
+  backend: pvc
+  mountPath: /data
+  valuesKey: sharedAuth.persistence.existingClaim
+  backupProcedure: docs/upgrade-and-recovery.md#backup
+  restoreProcedure: docs/upgrade-and-recovery.md#restore
+  dataVersion: v1
+  requirements:
+    volumeMode: Filesystem
+    accessModes:
+    - ReadWriteOnce
+    minimumCapacity: 1Gi
+    compatibleStorageTypes:
+    - block-filesystem
+    backupRequirements:
+    - stop-all-writers
+    - consistent-off-volume-backup
+    - verify-restore
+    filesystemRequirements:
+    - POSIX file locking
+    - SQLite WAL shared memory
+    - atomic rename
+- owner: consumer
+  workload: ortools-solver
+  enabledWhen: solver.enabled
+  backend: pvc
+  mountPath: /var/lib/ortools-solver
+  valuesKey: solver.persistence.existingClaim
+  backupProcedure: docs/upgrade-and-recovery.md#backup
+  restoreProcedure: docs/upgrade-and-recovery.md#restore
+  dataVersion: v1
+  requirements:
+    volumeMode: Filesystem
+    accessModes: [ReadWriteOnce]
+    compatibleStorageTypes: [block-filesystem]
+    backupRequirements: [stop-all-writers, consistent-off-volume-backup, verify-restore]
+    filesystemRequirements: [POSIX file locking, SQLite WAL shared memory, atomic rename]

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "id": "workplace-survival-team-369576",
+  "name": "这次肯定队 · 三层优先级职场生存 Agent",
+  "version": "1.0.0",
+  "updated_at": "2026-11-13T00:00:00Z",
+  "description": "CCF BDCI 2026 二等奖作品。基于 JiuwenSwarm 的三层优先级 Agent Skills（底线/维持/探索），通过硬阈值熔断与字典序决策，在 48 个月不完全信息职场模拟中实现长期生存、绩效提升与职级晋升。",
+  "author": {
+    "name": "章鱼学哲家（这次肯定队）",
+    "email": "2562103114@qq.com",
+    "github": "https://gitcode.com/ZYXZJ_"
+  },
+  "license": "Apache License 2.0",
+  "tags": [
+    "agent-skills",
+    "jiuwenswarm",
+    "long-horizon-planning",
+    "workplace-simulation",
+    "risk-control",
+    "ccf-bdci"
+  ],
+  "category": "automation"
+}

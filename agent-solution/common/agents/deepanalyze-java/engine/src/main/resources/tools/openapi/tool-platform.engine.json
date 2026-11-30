@@ -1,0 +1,3291 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "工具服务平台（Java 引擎用）",
+    "version": "0.1.0",
+    "description": "工具组服务提供、Java 引擎转调的工具子集。四个上下文请求头保持 $ref 写法，由引擎在请求时带上，不作为模型参数。不含 /v1/cron/due 与 /v1/cron/{id}/result 两个平台端点。由 packages/catalog/bin/generate.ts 生成，勿手改。"
+  },
+  "paths": {
+    "/v1/tools/archive_org_lookup": {
+      "post": {
+        "operationId": "archive_org_lookup",
+        "summary": "Internet Archive 查询（Wayback 快照 lookup / fetch，Items 搜索 / 列文件 / 取文件）",
+        "description": "从 Internet Archive 查询和获取历史内容。\n\n• action=lookup：查询 Wayback Machine 网页存档\n• action=fetch：获取存档网页内容\n• action=search_items：搜索 Archive.org Items（数字化文档）\n• action=fetch_item：获取 Item 文件内容（OCR 文本）\n\n适合：获取已删除/变更/付费墙网页的历史版本、数字化历史文档\n不适合：实时网页内容（用 web_fetch）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "search_items",
+                      "list_item_files",
+                      "fetch_item",
+                      "lookup",
+                      "fetch"
+                    ],
+                    "description": "操作类型：search_items=搜 Archive.org items（历史文档首选起点），list_item_files=列出 item 文件清单，fetch_item=获取 item 文件，lookup=查 Wayback 网页快照（仅网页），fetch=获取 Wayback 内容（仅网页）"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "要查询的原始 URL（action=lookup/fetch 时用，如 https://govinfo.gov/...）"
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "description": "时间戳（YYYYMMDD 或 YYYYMMDDHHMMSS，如 19590702）—可选，用于查询特定时间附近的存档"
+                  },
+                  "archiveUrl": {
+                    "type": "string",
+                    "description": "已知的存档 URL（从 lookup 返回的 closest.url）—仅在 action=fetch 时可直接使用；只接受 web.archive.org 的快照地址"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询（action=search_items 时用）—Archive.org 高级搜索语法，如 title:\"Federal Register\" 或 identifier:federal-register-1959-07-02"
+                  },
+                  "year": {
+                    "type": "string",
+                    "description": "年份过滤（action=search_items 时可选，如 1959）—追加 AND year:YYYY 到查询"
+                  },
+                  "rows": {
+                    "type": "number",
+                    "description": "返回结果上限（action=search_items 时可选，默认 20，最大 100）"
+                  },
+                  "identifier": {
+                    "type": "string",
+                    "description": "Archive.org item 标识符（action=fetch_item/list_item_files 时用，如 federal-register-1959-07-02）"
+                  },
+                  "filename": {
+                    "type": "string",
+                    "description": "item 内的文件名（action=fetch_item 时用，如 FR-1959-07-02_djvu.txt）—先用 list_item_files 列出可用文件"
+                  },
+                  "search": {
+                    "type": "string",
+                    "description": "在 fetch_item 的文件内搜关键词（如 'dehydrated'、'carrots'）—返回匹配的段落（前后 800 字符上下文），避免截断长 OCR 文本。文件很长（如 200K+ OCR）时必用此参数，不要返回全文"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "fetch_item 的起始位置（字符偏移）—不传 search 时从 offset 开始读取 50000 字符；传 search 时忽略 offset。action=fetch 时从 offset 开始读取 20000 字符（截断尾注会给出下一个 offset）"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "查询结果文本；参数缺失、非 web.archive.org 的 archiveUrl、上游失败、存档页（含改用的 HTTP 200 存档）去掉工具条后没有正文都是 200 + `{error:true, message}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "description": "快照信息、存档正文、Items 列表或文件内容（含 Source 行）。lookup 带 Captured（可读的存档时间）；fetch 在 Wayback 给了抓取时间时带 Archived 行。存档的 HTTP 状态不是 200、或存的是人机验证页时改用 HTTP 200 的存档，Note 行写明原因"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/cron_create": {
+      "post": {
+        "operationId": "cron_create",
+        "summary": "创建定时任务（5 段 cron，可续传会话、可投递结果）",
+        "description": "创建一个定时任务。到时后系统自动执行指定的消息。\n\n使用场景：定期监控、周期性报告、定时检查、长时间等待后唤醒。\n\nschedule 为标准 5 段 cron 表达式：分 时 日 月 周（如 '0 9 * * *' = 每天9点，'*/30 * * * *' = 每30分钟）。\n\n**Session 续传**：提供 sessionId 参数可在已有 session 上继续执行（保留完整对话上下文）。适用于长时间等待后继续之前的工作场景（如训练完成后分析结果）。不提供 sessionId 则创建新 session。\n\n**结果投递**：提供 channel 和 chatId 可将执行结果自动发送到消息通道（飞书/钉钉/Telegram 等）。deliverResponse=true 时启用。\n\n**时区**：schedule 按工具服务进程所在的时区匹配，该时区随部署而定（不一定是北京时间，也不一定是 UTC）。用户消息里附有当前时间与时区时先按它写，但以返回体为准：timezone 是实际匹配用的时区，nextRun 是 UTC 时间（末尾带 Z），nextRunLocal 是同一时刻在 timezone 下的本地时间。创建后应核对：timezone 与用户的时区不同、或 nextRunLocal 不是用户要的时间时，用 cron_delete 删除，按 timezone 换算后重建。\n\n**取值**：分 0-59、时 0-23、日 1-31、月 1-12、周 0-6（0 为周日）；超出范围或一年内不会触发的表达式会被拒绝。\n\n**一次性任务**：只需执行一次（如「5 分钟后提醒」「10 月 21 日 2:50 检查一次」）时传 runOnce=true，schedule 写能匹配那一刻的表达式（如 '50 2 21 10 *'）。系统按 schedule 算出第一次触发时刻，把表达式钉成那一刻（返回的 schedule 五段都是具体值，runOnce=true），执行一次后自动停用（enabled=false、nextRun=null，任务仍留在 cron_list 里可查结果）；执行失败也停用、不自动重试，要重试请重新创建。不传 runOnce 时表达式是周期性的，'50 2 21 10 *' 会每年重复。",
+        "tags": [
+          "schedule"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "任务名称（简短描述用途）"
+                  },
+                  "schedule": {
+                    "type": "string",
+                    "description": "Cron 表达式（分 时 日 月 周），如 '0 9 * * *'。按工具服务进程所在时区匹配（随部署而定），以返回的 timezone / nextRunLocal 为准"
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "到时后 Agent 执行的消息内容（具体的任务指令）"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "是否立即启用（默认 true）"
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "description": "可选：在已有 session 上继续执行（保留对话上下文）。适用于长时间等待后唤醒。不填则创建新 session。这里的 session 指调用方对话系统里的会话（对话）ID：填了，到点后在那个对话里接着执行，结果出现在那个对话中；不填，每次到点新开一个会话执行，结果不会出现在当前对话里。不知道会话 ID 时不要编造。"
+                  },
+                  "deliverResponse": {
+                    "type": "boolean",
+                    "description": "是否将执行结果发送到消息通道（默认 false）"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "feishu",
+                      "dingtalk",
+                      "wechat",
+                      "qq",
+                      "telegram",
+                      "discord"
+                    ],
+                    "description": "结果投递通道（仅在 deliverResponse=true 时有效）"
+                  },
+                  "chatId": {
+                    "type": "string",
+                    "description": "通道内的目标会话/群聊 ID"
+                  },
+                  "runOnce": {
+                    "type": "boolean",
+                    "description": "是否只执行一次（默认 false）。true 时在 schedule 的第一次触发时刻执行一次，执行后（成功或失败）自动停用，不重试"
+                  }
+                },
+                "required": [
+                  "name",
+                  "schedule",
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建结果。表达式非法等业务失败也是 200，正文 `success:false` + `error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "job": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "schedule": {
+                          "type": "string"
+                        },
+                        "nextRun": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "ISO 时间（UTC）。cron 表达式按服务进程本地时区匹配"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "sessionId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "deliverResponse": {
+                          "type": "boolean"
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "匹配 schedule 用的时区（服务进程的本地时区，如 Asia/Shanghai、UTC）"
+                        },
+                        "nextRunLocal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "nextRun 换算到 timezone 的本地时间，YYYY-MM-DD HH:mm"
+                        },
+                        "runOnce": {
+                          "type": "boolean",
+                          "description": "是否一次性任务（schedule 五段都是具体值）：执行一次后自动停用"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "schedule",
+                        "nextRun",
+                        "enabled",
+                        "sessionId",
+                        "deliverResponse"
+                      ]
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "如「无效的 cron 表达式」（越界时带上是哪一段、什么值）「执行消息或系统动作必须提供一项」"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/cron_delete": {
+      "post": {
+        "operationId": "cron_delete",
+        "summary": "按 ID 删除本租户的定时任务",
+        "description": "删除一个定时任务。通过任务 ID 指定要删除的任务（先用 cron_list 查看所有任务获取 ID）。",
+        "tags": [
+          "schedule"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "要删除的定时任务 ID"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "删除结果。未找到（含跨租户）时 `success:false`，仍是 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/cron_list": {
+      "post": {
+        "operationId": "cron_list",
+        "summary": "列出本租户的定时任务及状态",
+        "description": "列出所有定时任务及其状态。显示任务名称、计划、上次/下次运行时间、运行次数等。",
+        "tags": [
+          "schedule"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabledOnly": {
+                    "type": "boolean",
+                    "description": "是否只显示启用的任务（默认 false，显示全部）"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "按创建时间倒序的任务列表（只含 X-Tenant-Id 那个租户的任务）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "schedule 按哪个时区匹配（服务进程的本地时区，如 Asia/Shanghai、UTC），nextRunLocal / lastRunLocal 都换算到它"
+                    },
+                    "jobs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "schedule": {
+                            "type": "string"
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "lastRun": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "nextRun": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lastStatus": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "DA 只出现过 success / failed / waiting"
+                          },
+                          "runCount": {
+                            "type": "number"
+                          },
+                          "errorCount": {
+                            "type": "number"
+                          },
+                          "nextRunLocal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "nextRun（UTC）换算到 timezone 的本地时间，YYYY-MM-DD HH:mm"
+                          },
+                          "lastRunLocal": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "lastRun（UTC）换算到 timezone 的本地时间，YYYY-MM-DD HH:mm"
+                          },
+                          "runOnce": {
+                            "type": "boolean",
+                            "description": "是否一次性任务：执行一次后自动停用（enabled=false、nextRun=null）"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "schedule",
+                          "enabled",
+                          "lastRun",
+                          "nextRun",
+                          "lastStatus",
+                          "runCount",
+                          "errorCount",
+                          "nextRunLocal",
+                          "lastRunLocal",
+                          "runOnce"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "timezone",
+                    "jobs"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/db_connect": {
+      "post": {
+        "operationId": "db_connect",
+        "summary": "建立外部数据库连接",
+        "description": "连接外部数据库。支持 PostgreSQL、MySQL、SQLite 三种数据库类型。\n连接成功后返回 connectionId，供 db_query 工具使用。\nPostgreSQL：提供 host、port、database、user、password\nMySQL：提供 host、port、database、user、password\nSQLite：提供 filePath（数据库文件路径）\n注意：密码以明文传输，请确保连接安全。每个连接在会话结束时自动关闭。",
+        "tags": [
+          "datasource"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "postgresql",
+                      "mysql",
+                      "sqlite"
+                    ],
+                    "description": "数据库类型"
+                  },
+                  "host": {
+                    "type": "string",
+                    "description": "数据库主机地址（PostgreSQL/MySQL，默认：localhost）"
+                  },
+                  "port": {
+                    "type": "number",
+                    "description": "数据库端口（PostgreSQL 默认 5432，MySQL 默认 3306）"
+                  },
+                  "database": {
+                    "type": "string",
+                    "description": "数据库名称（PostgreSQL/MySQL）或文件路径（SQLite 的替代参数）"
+                  },
+                  "user": {
+                    "type": "string",
+                    "description": "数据库用户名（PostgreSQL/MySQL）"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "数据库密码（PostgreSQL/MySQL）"
+                  },
+                  "filePath": {
+                    "type": "string",
+                    "description": "SQLite 数据库文件路径。相对路径按会话工作区（bash / write_file 的工作目录）解析，不能用 .. 跳出会话工作区；绝对路径原样使用"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "连接别名（可选，用于标识）"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "数据库连接已建立",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/db_query": {
+      "post": {
+        "operationId": "db_query",
+        "summary": "在外部数据库执行 SQL",
+        "description": "在外部数据库上执行 SQL 查询。需先通过 db_connect 建立连接获取 connectionId。\n支持所有标准 SQL 操作：SELECT、INSERT、UPDATE、DELETE、DDL。\n写操作（mode=\"write\"）自动使用事务保护。\n建议写操作使用 RETURNING 子句返回变更数据（PostgreSQL 支持）。\n查看连接列表：设置 connectionId=\"list\" 列出当前活跃连接。\nread 模式（默认）只执行单条只读查询（SELECT / WITH，以及 SHOW、DESCRIBE、EXPLAIN、PRAGMA），并在只读事务中执行，写语句会被拒绝、不会执行；写操作必须设置 mode=\"write\"，返回的 rowCount 是实际影响的行数。\n日期和不带时区的时间（DATE、TIMESTAMP、DATETIME）按库里的原值返回（如 2026-04-22 10:23:19、2027-02-18），带时区的时间（timestamptz）返回 ISO 格式的 UTC 时间。\nSQL 出错时返回数据库的报错原因（如表或列不存在、语法错误位置），据此修改 SQL 后重试。",
+        "tags": [
+          "datasource"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "connectionId": {
+                    "type": "string",
+                    "description": "数据库连接 ID（由 db_connect 返回）"
+                  },
+                  "sql": {
+                    "type": "string",
+                    "description": "SQL 语句"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "write"
+                    ],
+                    "description": "read=只读查询（默认），write=写入操作（INSERT/UPDATE/DELETE/DDL）"
+                  },
+                  "maxRows": {
+                    "type": "number",
+                    "description": "最大返回行数（默认：100，最大：500）"
+                  }
+                },
+                "required": [
+                  "connectionId",
+                  "sql"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SQL 执行完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": true
+      }
+    },
+    "/v1/tools/doc_grep": {
+      "post": {
+        "operationId": "doc_grep",
+        "summary": "正则搜索知识库 wiki 页面正文（FTS 预筛 + 正则逐行）",
+        "description": "正则搜索知识库中 wiki 页面的实际内容文本。返回匹配的页面列表及上下文。\n\n• 支持精确匹配人名、日期、编号、金额、特定短语等\n• 与 kb_search（语义搜索）互补：kb_search 找近似结果，doc_grep 找精确匹配\n• 搜索数据库中的 wiki 页面；grep 工具搜索磁盘原始文件，两者互为补充\n\n适合：精确匹配人名/日期/编号/金额、kb_search 找不到时用精确搜索补充\n不适合：语义搜索（用 kb_search）、浏览文档结构（用 wiki_browse）",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "description": "正则表达式模式。如：'\\d{4}-\\d{2}-\\d{2}'、'error|warning|fail'、'[A-Z]{2,4}-\\d{3,6}'。字间空白按可有可无匹配（扫描件 OCR、PDF 折行在词中间多出的空格照样命中，模式里的空格也可有可无）；表示「或」时 | 两侧不必加空格"
+                  },
+                  "kbIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "搜索的知识库 ID 列表。省略则搜索所有知识库。"
+                  },
+                  "pageTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "页面类型过滤（abstract, overview, fulltext, structure_md 等）。默认搜索所有非 report 类型。"
+                  },
+                  "maxResults": {
+                    "type": "number",
+                    "description": "最大返回结果数（默认 30）"
+                  },
+                  "maxLinesPerPage": {
+                    "type": "number",
+                    "description": "每个页面最多返回的匹配行数（默认 5，最大 50）。结果里 matchCount 是该页匹配行总数，truncated=true 表示该页还有匹配行没返回，需要全部命中时调大它"
+                  }
+                },
+                "required": [
+                  "pattern"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "检索完成。kbIds 全部越界时返回 `{matches:[],total:0,message}`；正则非法时返回 `{error}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pattern": {
+                      "type": "string"
+                    },
+                    "totalMatches": {
+                      "type": "number",
+                      "description": "命中次数：每份文档只按列出的那一页计、一行出现几次算几次，同一文档其他页面里的同一内容不重复计。hasMore=true 时只是下限"
+                    },
+                    "totalDocuments": {
+                      "type": "number",
+                      "description": "命中的文档数（没有 docId 的实体 / 概念页各算一份）。hasMore=true 时只是下限"
+                    },
+                    "totalPages": {
+                      "type": "number",
+                      "description": "命中的页面数（同一文档的 Markdown、DocTags、全文、摘要页各算一个）。hasMore=true 时只是下限"
+                    },
+                    "hasMore": {
+                      "type": "boolean",
+                      "description": "true 表示还有命中的文档没有返回（已多找一份确认），调大 maxResults 或缩小范围"
+                    },
+                    "searchMode": {
+                      "type": "string",
+                      "enum": [
+                        "fts",
+                        "regex"
+                      ],
+                      "description": "fts：全文索引预筛的候选页已够数；regex：做过逐页全扫（预筛不够时补齐）"
+                    },
+                    "maxLinesPerPage": {
+                      "type": "number",
+                      "description": "本次每页匹配行数的生效上限"
+                    },
+                    "matches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "pageId": {
+                            "type": "string"
+                          },
+                          "docId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "kbId": {
+                            "type": "string"
+                          },
+                          "pageType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "matchedLines": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "每页最多 maxLinesPerPage 条（默认 5），形如 `L{行号}: {前一行}\\n{本行}\\n{后一行}`"
+                          },
+                          "matchCount": {
+                            "type": "number",
+                            "description": "该页匹配行总数（不受 maxLinesPerPage 截断）"
+                          },
+                          "occurrences": {
+                            "type": "number",
+                            "description": "该页命中次数：一行里出现几次算几次（totalMatches 由各文档这一项相加）"
+                          },
+                          "truncated": {
+                            "type": "boolean",
+                            "description": "true 表示该页还有匹配行没返回（matchCount 大于 matchedLines 条数）"
+                          },
+                          "filename": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "所在文档的文件名（取不到时为 null）"
+                          },
+                          "ignoredWhitespace": {
+                            "type": "boolean",
+                            "description": "true 表示该页逐字匹配不中、忽略字间空白后才命中（原文词中间多了空格，多见于扫描件 OCR 或 PDF 折行；或模式里的空格原文没有）；逐字能命中的页不带此字段"
+                          },
+                          "otherPages": {
+                            "type": "array",
+                            "description": "同一文档里其余命中的页面（同一内容的另一种格式或摘要），只给页面 ID、类型与匹配行数，匹配行不重复列出；没有时不带此字段",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "pageId": {
+                                  "type": "string"
+                                },
+                                "pageType": {
+                                  "type": "string"
+                                },
+                                "matchCount": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "pageId",
+                                "pageType",
+                                "matchCount"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "pageId",
+                          "kbId",
+                          "pageType",
+                          "title",
+                          "matchedLines",
+                          "matchCount",
+                          "occurrences",
+                          "truncated"
+                        ]
+                      },
+                      "description": "每份文档一条（匹配行取自该文档最好读的那一页：Markdown 正文优先），最多 maxResults 条"
+                    },
+                    "countNote": {
+                      "type": "string",
+                      "description": "totalMatches / totalDocuments / totalPages 三个计数的口径说明；没有命中时不带"
+                    },
+                    "hint": {
+                      "type": "string",
+                      "description": "有截断（命中文档或匹配行）、有文档是忽略字间空白后才命中、或模式带空格却没有命中时的说明"
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "仅 kbIds 全部越界时出现，恒为 0"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "仅 kbIds 全部越界时出现"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "pattern 缺失或正则非法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": true
+      }
+    },
+    "/v1/tools/expand": {
+      "post": {
+        "operationId": "expand",
+        "summary": "逐层展开文档 L0/L1/L2 内容（单页、单文档、批量、按标题、按预算）",
+        "description": "逐层展开文档内容。获取文档已编译的结构化内容。\n\n三层结构：\n• L0（摘要层，~125 tokens）：文档主题、核心要点、标签。适合快速分类和路由\n• L1（主要内容层）：绝大部分可分析的数据都在这一层。日常分析默认用 L1\n• L2（原始数据层）：各类型的原始格式化数据\n\n**各文件类型的数据分布**：\n• PDF/DOCX：L1 为 Markdown 格式的章节分块；L2 为解析器原始 JSON（MinerU middle JSON：按页的版面块，含坐标与页码；Docling 时期入库、未重新处理的文档是 Docling JSON）。两者内容相同但格式不同\n• 图片（JPG/PNG）：L1 含 VLM 视觉描述和 OCR 文本（入库时预编译）。如 VLM 未配置则 L1 为空，需看 L2\n• 音频（MP3）：L1 含按说话者分组的转写文本\n• 视频（MP4）：L1 含按场景分割的描述和对话转写\n• Excel：小表格（≤1000行）L1 有完整内容；**大表格（>1000行）L1 为空**，用 run_sql 聚合分析，或 expand 读 L2（原始数据，长内容用 offset 分段读）\n\n**与 read_file 的关系**：服务化部署中文档的解析产物（parsed.md、原始文件）存放在知识服务里，会话工作区里没有，read_file 读不到；读知识库文档一律用 expand。L2 单次最多返回 30000 字，超出时返回体给出 nextOffset，用 offset 续读\n\n批量模式：docIds 数组 + kbId 一次获取多个文档。单文档模式：docId + targetLevel。\n\n适合：阅读文档详情、获取结构化内容\n不适合：快速概览（用 wiki_browse）、搜索文档（用 kb_search）",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageId": {
+                    "type": "string",
+                    "description": "要展开的页面 ID。返回当前层级的内容。"
+                  },
+                  "docId": {
+                    "type": "string",
+                    "description": "要展开到特定层级的文档 ID。"
+                  },
+                  "docIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 20,
+                    "description": "批量展开多个文档 ID（最多20个）。返回每个文档的 L1 结构概述。提供 kbId 时使用高效批量查询（推荐）。超过20个文档时分批调用。"
+                  },
+                  "kbId": {
+                    "type": "string",
+                    "description": "知识库 ID。批量展开(docIds)时提供此参数可使用高效批量查询，显著减少 DB 访问次数。从 wiki_browse 的返回中获取。"
+                  },
+                  "targetLevel": {
+                    "type": "string",
+                    "enum": [
+                      "L0",
+                      "L1",
+                      "L2"
+                    ],
+                    "description": "按文档 ID 展开时的目标层级。L0 / L1 返回该层级完整内容（不截断）；L2 单次最多返回 30000 字，超出时返回体给 truncated 与 nextOffset，用 offset 续读。L0=摘要，L1=结构化分析内容（推荐，最常用），L2=原始全文。需要完整阅读文档时优先用此参数而非 tokenBudget。"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "md",
+                      "dt"
+                    ],
+                    "description": "L1 格式选择：'md' 为 Markdown（人类可读），'dt' 为 DocTags（LLM 友好）。默认：'md'。MinerU 解析的 PDF/Office 文档没有 DocTags，指定 'dt' 时自动返回 'md'。"
+                  },
+                  "heading": {
+                    "type": "string",
+                    "description": "要提取的页面内特定章节标题。"
+                  },
+                  "tokenBudget": {
+                    "type": "number",
+                    "description": "按文档 ID 展开时返回的最大 token 数。⚠️ 此参数会覆盖 targetLevel——系统自动在预算内选择最深层级，可能返回比你要求的更低的层级。如果需要特定层级的完整内容，请只用 targetLevel 不要设置 tokenBudget。"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "按字符偏移续读（docId + targetLevel 或 pageId 模式）。L2 超过 30000 字时截断，返回体的 nextOffset 就是下一段的 offset；L0 / L1 传了 offset 也按每段 30000 字返回。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "展开完成。批量模式返回 `{mode:\"batch\",totalDocs,results}`；出错时返回 `{error}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": true
+      }
+    },
+    "/v1/tools/graph_build": {
+      "post": {
+        "operationId": "graph_build",
+        "summary": "构建知识库关系图谱",
+        "description": "从 Wiki 页面和链接中构建实体关系图。提取实体及其关系。\n\n适合：需要关系维度的分析、知识图谱构建\n不适合：一般内容搜索（用 kb_search）",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kbId": {
+                    "type": "string",
+                    "description": "要构建图谱的知识库 ID（可选；不传时使用会话的知识库范围（X-Kb-Scope），传了必须在该范围内）"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "可选的搜索查询，用于限定图谱范围到相关页面。按相关度筛选：向量、全文两路各检索前 100 页（与 maxNodes 无关），全文检索命中查询词的、或语义相关度不低于最高分 80% 的文档 / 页面才进图，其余视为无关；节点按相关度排序（口径与数字见返回的 queryFilter）"
+                  },
+                  "startPageId": {
+                    "type": "string",
+                    "description": "可选的起始页面 ID，从此处开始 BFS 遍历（构建子图）"
+                  },
+                  "depth": {
+                    "type": "number",
+                    "description": "使用 startPageId 时的 BFS 遍历深度（默认：2，最大：3）"
+                  },
+                  "maxNodes": {
+                    "type": "number",
+                    "description": "包含的最大节点数（默认：100）。只是上限，不决定放哪些文档；query 模式按相关度从前往后截取，同一 query 下小 maxNodes 的结果是大 maxNodes 结果的前缀"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "图谱构建完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nodes": {
+                      "type": "array",
+                      "description": "节点。同一文档的几种页面合成一个 type=document 的节点（label 是文件名、带 docId）；实体 / 概念 / 报告页一页一个。query 模式按相关度排序（检索命中的在前，其余按连接数）",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "docId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "type"
+                        ]
+                      }
+                    },
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "target",
+                          "type"
+                        ]
+                      }
+                    },
+                    "stats": {
+                      "type": "object",
+                      "description": "nodeCount / edgeCount 是返回的节点、边数；截断时另有 totalNodes / totalEdges",
+                      "properties": {
+                        "nodeCount": {
+                          "type": "number"
+                        },
+                        "edgeCount": {
+                          "type": "number"
+                        },
+                        "totalNodes": {
+                          "type": "number"
+                        },
+                        "totalEdges": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "truncated": {
+                      "type": "boolean",
+                      "description": "按 maxNodes 截掉了节点时为 true"
+                    },
+                    "queryFilter": {
+                      "type": "object",
+                      "description": "仅 query 模式：检索结果按相关度筛选的口径与数字",
+                      "properties": {
+                        "candidates": {
+                          "type": "number",
+                          "description": "检索命中的文档 / 页面数（两路各取前 100 页，与 maxNodes 无关；同一文档的几页算一个）"
+                        },
+                        "kept": {
+                          "type": "number",
+                          "description": "放进图谱的个数"
+                        },
+                        "dropped": {
+                          "type": "number",
+                          "description": "因与查询相关度低没放进图谱的个数"
+                        },
+                        "topRelevance": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "语义检索最高的相关度（0–1）；语义检索没有结果时为 null"
+                        },
+                        "minRelevance": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "description": "语义相关度下限（最高分的 80%）"
+                        },
+                        "rule": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "截断、筛掉低相关结果、或图里没有边时的说明"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/image_analysis": {
+      "post": {
+        "operationId": "image_analysis",
+        "summary": "使用视觉语言模型分析图片",
+        "description": "使用视觉语言模型（VLM）分析图片。⚠️ 知识库中的图片在入库时已经过 VLM 分析，其描述已记录在 L1 层级内容中。日常分析应使用 expand 获取图片的 L1 内容（含预编译 VLM 描述和 OCR），而非调用本工具重新分析。本工具仅用于以下场景：(1) expand 返回的 VLM 描述为空或明显不完整，需要二次确认；(2) 对特定图片有新的、更细致的分析需求（如提取特定区域的文字、对比差异等）；(3) 分析知识库之外的图片（外部URL或文件路径）。支持五种图片引用方式：1) session-media://{sessionId}/{mediaId} 聊天会话中的媒体文件；2) kb://{kbId}/{docId} 引用知识库中的图片文档（扫描件等 PDF 文档分析入库时保存的页面图，用 kb://{kbId}/{docId}#page=N 指定页码，不指定时分析第 1 页）；3) http(s)://... 外部图片URL；4) data:image/... base64 data URI；5) 服务器本地文件路径。",
+        "tags": [
+          "model"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageRef": {
+                    "type": "string",
+                    "description": "图片引用。支持格式：session-media://{sessionId}/{mediaId}（会话媒体）、kb://{kbId}/{docId}（知识库图片；PDF 文档取入库时保存的页面图，kb://{kbId}/{docId}#page=N 指定页码）、http(s)://（URL）、data:image/（base64）、本地文件路径。"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "分析指令，如：描述图片内容、提取文字、比较差异等。"
+                  }
+                },
+                "required": [
+                  "imageRef",
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "图像分析完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "analysis": {
+                      "type": "string",
+                      "description": "视觉模型的回答，平台不改写。平台在分析指令前加了约束：只写图上实际可见的内容、数字日期照录，看不清的标「看不清」，不补算、不引外部资料；需要推断的部分单列在「推断（非图上原文）」一节，引用时不要当成图上原文"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "pageImage": {
+                      "type": "object",
+                      "description": "仅 kb:// 指向 PDF 等非图片文档、分析的是入库时保存的页面图时出现：page 本次分析的页码、totalPages 文档总页数（Docling 时期入库的旧文档是有页面图的页数）、width / height / dpi 页面图尺寸、source 页面图来源；多页且没指定页码时、或知识库只保存了前几页的页面图时，note 说明怎么看别的页",
+                      "properties": {
+                        "page": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "dpi": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/kb_search": {
+      "post": {
+        "operationId": "kb_search",
+        "summary": "向量 + BM25 混合召回知识库页面，按相关性排序",
+        "description": "语义搜索知识库文档。返回按相关性排序的匹配页面列表（默认最多8-10条）。\n\n• 底层使用向量相似度 + BM25 全文搜索\n• 默认排除报告类页面\n• 支持按页面类型过滤（abstract, overview, fulltext, structure_md 等）\n\n适合：快速定位特定主题的文档、补充性语义查询\n不适合：获取完整文档列表（用 wiki_browse listDocuments=true）、精确文本匹配（用 doc_grep）、阅读完整内容（用 expand）\n\n使用建议：用多个不同关键词查询以提高召回率",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询文本"
+                  },
+                  "kbIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "要搜索的知识库 ID 列表。省略则搜索所有知识库。"
+                  },
+                  "topK": {
+                    "type": "number",
+                    "description": "返回结果的最大数量（默认：20）。知识库文档多时建议调大（如30-50），避免遗漏"
+                  },
+                  "linkedFrom": {
+                    "type": "string",
+                    "description": "链接遍历的起始页面 ID（添加关联结果）。"
+                  },
+                  "pageTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "按页面类型过滤结果（abstract, overview, fulltext, structure_md, structure_dt, entity, concept, report）。"
+                  },
+                  "minScore": {
+                    "type": "number",
+                    "description": "最低相关性分数阈值（0-1 范围）。与结果里的 relevance 比较（向量召回为余弦相似度，关键词命中不低于 0.5），不与 score 比较——score 是排序分，多路融合时只有 0.01～0.03。一般取 0.3～0.5；不需要过滤时不传。"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "检索完成。**返回体有两种形状**：正常是裸数组；`kbIds` 全部越界时是 `{results:[],total:0,message}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "pageId": {
+                            "type": "string",
+                            "description": "命中的 wiki 页面 ID"
+                          },
+                          "kbId": {
+                            "type": "string",
+                            "description": "该页面所属知识库 ID"
+                          },
+                          "docId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "该页面所属文档 ID；概览类页面可能为 null"
+                          },
+                          "pageType": {
+                            "type": "string",
+                            "description": "页面类型（abstract / overview / fulltext / …）"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "页面标题"
+                          },
+                          "score": {
+                            "type": "number",
+                            "description": "排序分。⚠️ **量纲随召回路数变化**：只有一路召回到结果时是该路的原始分（向量路余弦 0–1、全文路 sigmoid 后的 rank 0–1、链接路 1/跳数）；两路及以上换成 RRF 值，第一名也只有 1/61 ≈ 0.016。判断相关程度看 `relevance`"
+                          },
+                          "relevance": {
+                            "type": "number",
+                            "description": "0–1 的相关度：各路召回的原始分（向量余弦、全文 sigmoid 后的 rank、链接 1/跳数），多路召回到同一页取最大。`minScore` 与它比较"
+                          },
+                          "filename": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "该页所属文档的文件名（docId 为空或查不到时为 null）。title 常是「Document: <docId>」，认文档看这个字段"
+                          },
+                          "snippet": {
+                            "type": "string",
+                            "description": "带关键词高亮的摘要；链接遍历召回的那路恒为空串"
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "召回来源：`vector` / `fts` / `like` / `linked` / `rrf`"
+                          },
+                          "anchorId": {
+                            "type": "string",
+                            "description": "最佳匹配锚点 ID，格式 `{docId}:{elementType}:{index}`（如 `1e9b6bb2-…:paragraph:3`）。该页没有锚点时缺席——它是证据链接的锚，`expand` 的 raw 展开收的就是它"
+                          }
+                        },
+                        "required": [
+                          "pageId",
+                          "kbId",
+                          "pageType",
+                          "title",
+                          "score",
+                          "snippet",
+                          "source"
+                        ]
+                      },
+                      "description": "检索结果，已按 topK 截断并补好 anchorId。**主路径返回的就是这个裸数组**"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "pageId": {
+                                "type": "string",
+                                "description": "命中的 wiki 页面 ID"
+                              },
+                              "kbId": {
+                                "type": "string",
+                                "description": "该页面所属知识库 ID"
+                              },
+                              "docId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "该页面所属文档 ID；概览类页面可能为 null"
+                              },
+                              "pageType": {
+                                "type": "string",
+                                "description": "页面类型（abstract / overview / fulltext / …）"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "页面标题"
+                              },
+                              "score": {
+                                "type": "number",
+                                "description": "排序分。⚠️ **量纲随召回路数变化**：只有一路召回到结果时是该路的原始分（向量路余弦 0–1、全文路 sigmoid 后的 rank 0–1、链接路 1/跳数）；两路及以上换成 RRF 值，第一名也只有 1/61 ≈ 0.016。判断相关程度看 `relevance`"
+                              },
+                              "relevance": {
+                                "type": "number",
+                                "description": "0–1 的相关度：各路召回的原始分（向量余弦、全文 sigmoid 后的 rank、链接 1/跳数），多路召回到同一页取最大。`minScore` 与它比较"
+                              },
+                              "filename": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "该页所属文档的文件名（docId 为空或查不到时为 null）。title 常是「Document: <docId>」，认文档看这个字段"
+                              },
+                              "snippet": {
+                                "type": "string",
+                                "description": "带关键词高亮的摘要；链接遍历召回的那路恒为空串"
+                              },
+                              "source": {
+                                "type": "string",
+                                "description": "召回来源：`vector` / `fts` / `like` / `linked` / `rrf`"
+                              },
+                              "anchorId": {
+                                "type": "string",
+                                "description": "最佳匹配锚点 ID，格式 `{docId}:{elementType}:{index}`（如 `1e9b6bb2-…:paragraph:3`）。该页没有锚点时缺席——它是证据链接的锚，`expand` 的 raw 展开收的就是它"
+                              }
+                            },
+                            "required": [
+                              "pageId",
+                              "kbId",
+                              "pageType",
+                              "title",
+                              "score",
+                              "snippet",
+                              "source"
+                            ]
+                          },
+                          "description": "恒为空数组"
+                        },
+                        "total": {
+                          "type": "number",
+                          "description": "恒为 0"
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "越界的 KB 清单与允许的清单"
+                        }
+                      },
+                      "required": [
+                        "results",
+                        "total",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "description": "`kbIds` 指定的知识库**全部**在会话作用域之外时的早返回（`tool-setup.ts:335`）"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": true
+      }
+    },
+    "/v1/tools/pdf_read": {
+      "post": {
+        "operationId": "pdf_read",
+        "summary": "下载 PDF 并提取正文（MinerU → pdf-parse；下载上限 20MB，正文 50000 字截断）",
+        "description": "从 URL 读取 PDF 文件并提取文本内容。使用 MinerU（支持 OCR、表格提取、版面分析）。\n\n• 支持直接 URL 和 arXiv 链接（自动规范化）\n• pdf-parse 作为降级后备\n\n适合：读取网络上的 PDF 文件\n不适合：知识库中已有的 PDF（用 expand）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "PDF 文件的 URL 地址"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "提取结果；下载失败（含超过 20MB）、提取不出文本都是 200 + `{error:true, message, suggestion}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "content": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "mineru",
+                            "pdf-parse"
+                          ]
+                        },
+                        "mineruBackend": {
+                          "type": "string",
+                          "description": "仅 method=mineru 时出现：实际用的 MinerU 后端（pipeline / hybrid-auto-engine / hybrid-http-client；hybrid 失败退回 pipeline 时是 pipeline）"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "success",
+                        "url",
+                        "content",
+                        "bytes",
+                        "method",
+                        "truncated"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/pubchem_query": {
+      "post": {
+        "operationId": "pubchem_query",
+        "summary": "PubChem 化合物查询（搜索 / 属性 / 同义词 / 分类；每秒不超过 5 次）",
+        "description": "查询 PubChem 化合物数据库。\n\n• action=search：按名称/分子式/SMILES 搜索\n• action=get_properties：获取属性（分子量、重原子数等）\n• action=get_synonyms：获取同义词\n• action=get_classification：获取分类层级\n\n适合：化合物属性查询、按条件筛选化合物\n不适合：非化学类问题",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "search",
+                      "get_properties",
+                      "get_synonyms",
+                      "get_classification"
+                    ],
+                    "description": "操作类型：search=按 name/formula/smiles 搜化化合物，get_properties=获取属性（需 cid），get_synonyms=获取同义词（需 cid）"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询（action=search 时使用）—化合物名称、分子式或 SMILES"
+                  },
+                  "queryType": {
+                    "type": "string",
+                    "enum": [
+                      "name",
+                      "formula",
+                      "smiles"
+                    ],
+                    "description": "搜索类型（action=search 时使用）—name=按名称，formula=按分子式（如 C2H6O），smiles=按 SMILES"
+                  },
+                  "cid": {
+                    "type": "number",
+                    "description": "PubChem CID（action=get_properties/get_synonyms/get_classification 时使用）"
+                  },
+                  "maxResults": {
+                    "type": "number",
+                    "description": "返回结果的最大数量（默认：10）"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "查询结果；参数缺失与上游失败是 200 + `{error:true, message, suggestion}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "description": "search / get_properties / get_synonyms 的文本结果"
+                    },
+                    {
+                      "type": "object",
+                      "description": "get_classification：{source, cid, nodeCount（分类体系个数）, hierarchies: [{source, name, totalNodes, shownNodes, tree}], truncated, note?, hint}"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/run_sql": {
+      "post": {
+        "operationId": "run_sql",
+        "summary": "只读查询平台知识库数据",
+        "description": "在平台数据库只读事务中执行单条 SELECT / WITH 查询，默认返回 100 行、最多 500 行；结果多于 maxRows 时返回体带 truncated: true 与实际行数 totalRows。\n会话关联了知识库时，documents、wiki_pages、knowledge_bases、embeddings、anchors、wiki_links、document_tags 只能读到这些知识库的数据，聚合、JOIN、子查询同样只统计范围内的行，不需要也不能靠 WHERE 条件读到别的知识库。用到这些表时返回体带 scope：kbIds 是本会话可见的知识库 ID，note 说明结果只限这些知识库——平台上可能还有本会话没选的知识库，不能据此推断全平台的知识库数或文档总数。知识库表不要带 schema 前缀；information_schema、search_cache 和把字符串当 SQL 执行的函数（如 query_to_xml）会被拒绝。会话没有关联知识库时不允许查询知识库表。\nSQL 出错时返回数据库的报错原因（如表或列不存在、语法错误位置），据此修改后重试。\n核心表：\ndocuments: id, kb_id, filename, file_path, file_type, file_size, status, folder_path, metadata, created_at, updated_at\nwiki_pages: id, kb_id, doc_id, page_type（abstract / overview / fulltext / structure_md / structure_dt / entity / concept / report）, title, content, token_count, file_path, metadata, created_at\n示例：SELECT file_type, count(*) FROM documents GROUP BY file_type",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sql": {
+                    "type": "string",
+                    "description": "SQL 语句"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "read"
+                    ],
+                    "description": "read=只读查询（服务化版本不支持写入）"
+                  },
+                  "maxRows": {
+                    "type": "number",
+                    "description": "最大返回行数（默认：100，最大：500）"
+                  }
+                },
+                "required": [
+                  "sql"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SQL 查询完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/scholar_search": {
+      "post": {
+        "operationId": "scholar_search",
+        "summary": "学术论文搜索（Semantic Scholar：关键词 / 作者 / 论文详情）",
+        "description": "搜索学术论文（Semantic Scholar API）。查找论文、作者、引用关系。\n\n• action=search：按关键词搜索论文\n• action=search_author：按作者名搜索\n• action=get_details：获取论文详情（含引用和参考文献）\n\n适合：查找学术论文、获取引用数据、论文综述\n不适合：一般网络搜索（用 web_search）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "search",
+                      "search_author",
+                      "get_details"
+                    ],
+                    "description": "操作类型：search=按关键词/标题搜索论文，search_author=按作者名查找其论文列表，get_details=获取特定论文详情（需要 paperId）"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询（论文标题关键词或作者姓名）"
+                  },
+                  "paperId": {
+                    "type": "string",
+                    "description": "论文 ID（Semantic Scholar paperId 或 DOI，仅在 action=get_details 时使用）"
+                  },
+                  "maxResults": {
+                    "type": "number",
+                    "description": "返回结果的最大数量（默认：10）"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "论文列表 / 详情文本；失败（含 429 限流）是 200 + `{error:true, message, suggestion}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "description": "论文列表或详情文本（含 Source 行）"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/timeline_build": {
+      "post": {
+        "operationId": "timeline_build",
+        "summary": "从知识库文档中提取日期事件，按时间排序返回",
+        "description": "从文档内容中提取时间线事件。按时间顺序整理关键事件和日期。\n\n适合：需要时间维度的分析、事件序列梳理\n不适合：一般内容搜索（用 kb_search）",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询，用于查找与时间线提取相关的页面。其中的主题词（公司、产品、法规编号、人名等）还用来筛选事件：只留句子、所在小节标题或文档标题里出现主题词的；写的是公司、机构这类主体（如“宁德时代”）时，主体是别家的事件不收；「立案」「扣押」「发布」「上市」这类事件类型词与「产业化」「投资」「合作」「技术」「资本市场」这类泛称只影响排序、不筛选；写了主体又写了主题词时，提到这些泛称的事件也收（如“宁德时代 资本市场 海外工厂”收资本市场一节的上市事件）；卷宗里案名中的词（如“诈骗”）只影响排序；「时间线」「案件」「完整」「重要」等不参与；写了年份时只收这些年份范围内的事件，写了年月（如“2026 年 9 月”）或日期时只收这个月或这一天的事件，范围里没有事件时返回空列表。要一个知识库（例如一个案件的卷宗库）的完整时间线时，写事件类型词或泛称（如“认识 转账 立案 扣押”），不要只写在少数文档里出现的全称"
+                  },
+                  "kbId": {
+                    "type": "string",
+                    "description": "要搜索的知识库 ID（可选；不传时使用会话的知识库范围（X-Kb-Scope），传了必须在该范围内）"
+                  },
+                  "maxEvents": {
+                    "type": "number",
+                    "description": "返回时间线事件的最大数量（默认：50）。检索相关度最高的 120 个页面，与它无关"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "时间线构建完成，返回按日期排序的事件列表；失败时返回 `{error}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "失败时的说明（越界、缺少知识库、检索失败），此时不带 events"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "description": "ISO 日期（YYYY-MM-DD 或 YYYY-MM 或 YYYY）。原文没写年份的「4月15日」按同一页或检索到的页面里的年份补上，补不出就不收"
+                          },
+                          "time": {
+                            "type": "string",
+                            "description": "原文写到的时刻（HH:MM 或 HH:MM:SS）；没写时不出现。同一天里按它排序"
+                          },
+                          "precision": {
+                            "type": "string",
+                            "enum": [
+                              "day",
+                              "month",
+                              "year"
+                            ],
+                            "description": "日期精度：原文只写到年、到月还是到日"
+                          },
+                          "subject": {
+                            "type": "string",
+                            "description": "事件的主体（公司、机构、人、账户等），取自表格的企业 / 主体 / 户名 / 账号列、所在行的标签、句首、所在小节标题或文档标题；判断不出时不出现。案件材料里：银行流水是本方账户持有人，几份材料合成的同一笔转账与转账凭证写成「付款方→收款方」，笔录「答：」是陈述人，文书自己的日期（受案、立案、笔录、扣押、检查时间）是当事人，聊天截图是会话标题；文档修订记录是文档名。主体与你要的不是同一家时，不要把这条算进去"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "事件标题（已去掉 DocTags / Markdown 标记）"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "事件上下文描述；与 title 相同时不出现"
+                          },
+                          "docId": {
+                            "type": "string",
+                            "description": "来源文档 ID（调 expand 看原文时传它作 docId；sourcePageId 是页面 ID，不是文档 ID）"
+                          },
+                          "filename": {
+                            "type": "string",
+                            "description": "来源文档的文件名；查不到时不出现"
+                          },
+                          "sourcePageId": {
+                            "type": "string",
+                            "description": "来源页面 ID（调 expand 时作 pageId）"
+                          },
+                          "sourceTitle": {
+                            "type": "string",
+                            "description": "来源页面标题；与 filename 相同时不出现"
+                          },
+                          "otherDates": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "同一句（事件表里是同一行，键值表每个日期各成一条）里出现的其它日期；没有时不出现"
+                          },
+                          "alsoIn": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "docId": {
+                                  "type": "string",
+                                  "description": "文档 ID"
+                                },
+                                "filename": {
+                                  "type": "string",
+                                  "description": "文件名"
+                                },
+                                "sourcePageId": {
+                                  "type": "string",
+                                  "description": "页面 ID"
+                                }
+                              },
+                              "required": [
+                                "sourcePageId"
+                              ]
+                            },
+                            "description": "同一事件（同日期、主体不冲突、文字相近；转账是同金额、时刻相差两分钟以内或同流水号）在其它文档里的出处；没有时不出现"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "precision",
+                          "title",
+                          "sourcePageId"
+                        ]
+                      },
+                      "description": "按与查询的相关度（含是否像一件事、日期精度）挑出前 maxEvents 条，再按日期升序排列；同一句只出一条，同一句话在不同页面类型里只出一次，不同文档里的同一事件合成一条（出处见 alsoIn），同一笔转账在付款方流水、收款方流水、资金链表、转账凭证里只出一条；出生年、参考文献、编制 / 查询 / 核查日期、标题行、目标、纠错与注释句、统计数等不是事件的日期不收，摘要 / 概览 / 报告这类模型生成的页面不收；查询里写了年份、年月或日期时只收这个范围内的事件；价格涨跌这类行情句不算查询点名主体的事件；文档修订记录（「V2.0（日期）…」）只在查询没写主题、或文档标题提到查询的主题时收；查询词是卷宗的案名（如「某某被诈骗案」）时不筛选。表格：日期独占一格的事件表 / 日志 / 索引整行一条（标题是除日期、序号外的各格）；键值表（「受案时间 | 2026年5月10日」）标题写成「字段名：值」，报告 / 编制 / 打印 / 统计日期与光秃秃的「日期」字段不收；统计表、来源列、表头里的年份不收。表格行的描述只比标题多日期格时不再给描述。返回体有大小上限（约 16000 token），超出时先保证每个日期至少一条、再按相关度补，并带 note"
+                    },
+                    "totalCount": {
+                      "type": "number",
+                      "description": "与查询相关、去重后的事件总数（截断前）"
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "返回体超过大小上限、只给出部分事件时的说明；没截断时不出现"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/web_fetch": {
+      "post": {
+        "operationId": "web_fetch",
+        "summary": "抓取 URL 并转成 Markdown（SSRF 逐跳校验、5MB 上限、分段读、Wayback 回退）",
+        "description": "获取指定 URL 的网页内容。轻量级 HTTP 请求，返回页面文本。\n\n• 适合获取 web_search 返回的有用链接的完整内容\n• 支持 HTML 页面、JSON API、纯文本等\n\n适合：获取网页详情、读取 API 响应\n不适合：搜索信息（用 web_search）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "要获取内容的网页 URL（必须以 http:// 或 https:// 开头）"
+                  },
+                  "selector": {
+                    "type": "string",
+                    "description": "可选。CSS 选择器，只提取页面中匹配该选择器的元素内容。例如 '#content' 只提取 id=content 的元素，'.article-body' 只提取文章正文。不提供时返回整个页面的内容。"
+                  },
+                  "max_length": {
+                    "type": "number",
+                    "description": "可选。返回内容的最大字符数。默认 30000。对于很长的页面，可以设置较小的值以只获取前面部分内容。"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "可选。返回内容的起始字符偏移量（从 0 开始）。默认 0。配合 max_length 实现分段阅读长页面。"
+                  },
+                  "search": {
+                    "type": "string",
+                    "description": "可选。在页面内容中搜索关键词，返回所有匹配位置及其上下文（每处前后各 300 字符）。适用于在长页面中快速定位特定信息。"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "抓取结果。URL 非法、被 SSRF 守卫拦截、抽取后正文为空、站点要求人机验证且回退也失败、Wayback 存档页去掉工具条后也没有正文、全部回退失败都是 200，正文为 `{error:true,message,…}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "带 EXTERNAL_UNTRUSTED_CONTENT 边界标记的正文"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "statusCode": {
+                          "type": "number"
+                        },
+                        "contentType": {
+                          "type": "string"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "fetchMethod": {
+                          "type": "string",
+                          "enum": [
+                            "direct",
+                            "wayback_machine"
+                          ]
+                        },
+                        "note": {
+                          "type": "string",
+                          "description": "走回退时的说明（Wayback 给了抓取时间时写明存档时间；最近一次存档没有正文、改用此前最近一次 HTTP 200 的存档时也写明）；selector 未匹配到元素、正文几乎为空、状态码不是 200（如 202）时的说明"
+                        },
+                        "_security": {
+                          "type": "object",
+                          "description": "检出可疑注入模式时出现"
+                        }
+                      },
+                      "required": [
+                        "success",
+                        "url",
+                        "content",
+                        "fetchMethod"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        },
+                        "originalError": {
+                          "type": "string"
+                        },
+                        "statusCode": {
+                          "type": "number",
+                          "description": "直连拿到响应但正文为空、站点要求人机验证、或直连失败且 Wayback 存档页去掉工具条后也没有正文时，直连的 HTTP 状态码（如 202、403）"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/web_search": {
+      "post": {
+        "operationId": "web_search",
+        "summary": "多后端网络搜索（SearXNG / Serper / MiniMax / DuckDuckGo，回退 DuckDuckGo → Bing）",
+        "description": "搜索网络获取信息。返回包含标题、URL 和摘要的搜索结果。\n\n• 每次搜索前先构思最优查询词\n• 连续 2-3 次搜索无有用结果时切换到其他方法\n• 搜索到有用链接后，应立即用 web_fetch 获取详细内容\n• 对于 PDF 链接，使用 pdf_read 获取内容\n\n适合：查找知识库中没有的最新信息、补充外部背景\n不适合：搜索本地知识库（用 kb_search）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询"
+                  },
+                  "maxResults": {
+                    "type": "number",
+                    "description": "返回结果的最大数量（默认：10）"
+                  },
+                  "timeRange": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month",
+                      "year"
+                    ],
+                    "description": "可选，时间范围过滤：day=过去一天，week=过去一周，month=过去一个月，year=过去一年。搜索最新信息或时效性内容时使用。"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "搜索结果。业务失败（全部后端不可用、超时）也是 200，正文为 `{error:true,message,suggestion}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "description": "搜索结果文本（含 EXTERNAL_UNTRUSTED_CONTENT 边界标记），或「No results found …」"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    },
+    "/v1/tools/wiki_browse": {
+      "post": {
+        "operationId": "wiki_browse",
+        "summary": "浏览知识库文档和 Wiki 页面",
+        "description": "浏览知识库中的文档和 Wiki 页面。\n\n模式：\n• listDocuments=true + kbId：返回该知识库所有文档的分类列表，含 docId、fileName、filePath、L0 摘要。如果存在预处理数据，返回中会包含 preprocessingData 字段（含还原的表格、概览、审计报告等文件列表）\n• pageId：返回特定页面的完整内容（id, docId, pageType, title, tokenCount, content）\n• kbId（可选 pageType）：列出该知识库所有页面\n\n返回的 filePath（original/…）与 wikiPath（wiki/…/parsed.md）是知识服务存储里的内部路径，只用于标识和引用；会话工作区里没有这些文件，read_file 读不到。读文档内容用 expand（docId + targetLevel，L2 为原始数据），精确查找用 doc_grep\n\n适合：了解知识库全貌、获取文档元数据（docId、文件名、处理状态）、查看页面结构\n不适合：语义搜索（用 kb_search）、精确文本匹配（用 doc_grep）",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageId": {
+                    "type": "string",
+                    "description": "要查看的特定页面 ID。返回页面内容和元数据。"
+                  },
+                  "kbId": {
+                    "type": "string",
+                    "description": "知识库 ID。返回该知识库中所有页面的列表。"
+                  },
+                  "pageType": {
+                    "type": "string",
+                    "description": "列出知识库页面时按类型过滤（abstract, overview, fulltext, structure_md, structure_dt, entity, concept, report）。"
+                  },
+                  "listDocuments": {
+                    "type": "boolean",
+                    "description": "设为 true 时，列出知识库中所有文档（去重），每个文档附带其 L0 摘要页的摘要内容和页面ID。⚠️ 必须同时提供 kbId。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "知识库浏览完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": true
+      }
+    },
+    "/v1/tools/wikipedia": {
+      "post": {
+        "operationId": "wikipedia",
+        "summary": "Wikipedia 查询（页面 / 搜索 / 元信息 / 修订 / 链接 / 目录；仅中英文）",
+        "description": "搜索和获取 Wikipedia 百科条目内容。支持中英文。\n\n适合：补充背景知识、验证事实、获取通用百科信息\n不适合：搜索知识库（用 kb_search）",
+        "tags": [
+          "web"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "get_page",
+                      "search",
+                      "get_info",
+                      "get_revisions",
+                      "get_links",
+                      "get_toc"
+                    ],
+                    "description": "操作类型：get_page=获取页面内容, search=搜索页面, get_info=页面元信息, get_revisions=编辑历史, get_links=内部链接, get_toc=目录结构"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "维基百科页面标题（如 'Mercedes Sosa'）。用于 get_page/get_info/get_revisions/get_links/get_toc。"
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "搜索查询文本。用于 search 操作。"
+                  },
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "zh"
+                    ],
+                    "description": "维基百科语言代码（默认 'en' 英文）。仅支持 'en' 英文与 'zh' 中文。"
+                  },
+                  "section": {
+                    "type": "number",
+                    "description": "获取特定章节编号的内容（用于 get_page）。不提供则返回整页。"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "返回结果数量限制。search 默认10, get_revisions 默认50（最大500）。get_links 不提供时返回全部（最多500）。"
+                  },
+                  "start": {
+                    "type": "string",
+                    "description": "修订起始时间戳（ISO 8601 格式，如 '2023-01-01T00:00:00Z'）。仅用于 get_revisions。"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "修订结束时间戳（ISO 8601 格式）。仅用于 get_revisions。"
+                  },
+                  "dir": {
+                    "type": "string",
+                    "enum": [
+                      "newer",
+                      "older"
+                    ],
+                    "description": "修订排序方向：newer=从旧到新，older=从新到旧（默认）。仅用于 get_revisions。"
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "查询结果；参数缺失、语言不支持、上游失败都是 200 + `{error:true, message}`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "success"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": true,
+        "x-requires-kb-scope": false
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "bad_request",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "payload_too_large",
+                  "unprocessable",
+                  "rate_limited",
+                  "internal",
+                  "not_implemented",
+                  "upstream_error",
+                  "unavailable",
+                  "timeout",
+                  "cancelled"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "面向调用方的可读说明；不含凭据、内网地址、堆栈。"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "backend": {
+                "type": "string",
+                "description": "责任后端标识，区分平台限流还是外部限流。"
+              },
+              "retryAfterSec": {
+                "type": "integer",
+                "description": "建议退避秒数，与 Retry-After 头同值。"
+              },
+              "orphaned": {
+                "type": "boolean",
+                "description": "仅 504：后端任务可能仍在执行，结果不可回收，重试会产生重复副作用。"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "details": {
+                "description": "结构化补充信息；形状由各工具自定。"
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "XSessionId": {
+        "name": "X-Session-Id",
+        "in": "header",
+        "required": true,
+        "description": "会话标识。文件服务的会话目录、已读记录、执行服务的工作目录都以它为锚。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XTenantId": {
+        "name": "X-Tenant-Id",
+        "in": "header",
+        "required": true,
+        "description": "租户标识。平台透传给数据访问层；租户隔离沿用 DA 现状，平台不自建 RLS（决策 13）。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XKbScope": {
+        "name": "X-Kb-Scope",
+        "in": "header",
+        "required": true,
+        "description": "知识库作用域，逗号分隔的 kbId 列表。必须存在，允许为空串（表示无知识库上下文）。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XRequestId": {
+        "name": "X-Request-Id",
+        "in": "header",
+        "required": true,
+        "description": "请求标识。贯穿结构化日志、链路追踪、审计日志；错误体里原样回显。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "幂等键。写类接口重放同一键须返回首次结果，不得重复产生副作用。",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "入参不合法，或缺少必需请求头。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权访问。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "状态冲突。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "请求体过大。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "语义上无法处理。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "限流或暂时不可用。必带 Retry-After，禁止塞进 200 正文。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "建议退避秒数，与 retryAfterSec 同值。",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Internal": {
+        "description": "内部错误。message 为固定文案，凭 requestId 查审计日志。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "NotImplemented": {
+        "description": "工具已登记但未实现（x-status: stub）。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "UpstreamError": {
+        "description": "上游后端出错。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "暂不可用。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Timeout": {
+        "description": "执行超时。带 orphaned，后端任务可能仍在跑、结果不可回收。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Cancelled": {
+        "description": "调用方取消。已落审计，不计为服务端故障。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "datasource",
+      "description": "外部数据源查询"
+    },
+    {
+      "name": "kb",
+      "description": "知识库检索与展开"
+    },
+    {
+      "name": "model",
+      "description": "模型能力直调"
+    },
+    {
+      "name": "schedule",
+      "description": "定时任务的登记、查询与删除。到点后系统作业由平台执行，Agent 作业经领取端点交调用方运行时"
+    },
+    {
+      "name": "web",
+      "description": "联网检索与抓取"
+    }
+  ]
+}

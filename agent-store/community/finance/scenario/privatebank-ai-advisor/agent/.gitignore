@@ -1,0 +1,37 @@
+# 运行时产物与密钥：一律不入库
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+
+node_modules/
+dist/
+
+# 密钥/凭据
+.env
+.env.*
+!.env.example
+.secrets/
+
+# 数据库与日志
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.db.bak-*
+*.log
+logs/
+uvicorn_*.log
+vite_*.log
+
+# 压缩包与编辑器临时文件
+*.tar
+*.tar.gz
+*.zip
+.idea/
+.vscode/
+*.bak
+*.swp
+*~

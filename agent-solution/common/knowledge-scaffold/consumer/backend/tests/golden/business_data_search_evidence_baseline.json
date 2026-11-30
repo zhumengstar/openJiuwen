@@ -1,0 +1,681 @@
+{
+ "description": "Synthetic business_data_search outputs recorded on 95b2b60f8 by test_business_evidence_invariants.py: model-visible content, state updates and the executor's tool.finished payload without elapsed_ms.",
+ "generated_from": "95b2b60f8",
+ "cases": {
+  "on_success": {
+   "tool_status": "completed",
+   "content": "{\"success\": true, \"provider\": \"neo4j\", \"entity\": \"Widget\", \"summary\": \"命中 1 条记录。\", \"result_count\": 1, \"records\": [{\"code\": \"W-001\"}], \"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_00000000000000000000000000000001\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_success",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"success\":true,\"provider\":\"neo4j\",\"entity\":\"Widget\",\"summary\":\"命中 1 条记录。\",\"result_count\":1,\"records\":[{\"code\":\"W-001\"}],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_truncated": false,
+    "output_size": 392,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1,
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_implicit_success": {
+   "tool_status": "completed",
+   "content": "{\"provider\": \"neo4j\", \"entity\": \"Widget\", \"result_count\": 1, \"records\": [{\"code\": \"W-001\"}], \"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_00000000000000000000000000000001\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_implicit_success",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"provider\":\"neo4j\",\"entity\":\"Widget\",\"result_count\":1,\"records\":[{\"code\":\"W-001\"}],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_truncated": false,
+    "output_size": 343,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1,
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_graph_failure": {
+   "tool_status": "error",
+   "content": "{\"success\": false, \"provider\": \"neo4j\", \"engine\": \"graph_search_runtime\", \"entity\": \"Widget\", \"query\": \"查询 Widget 中编号为 W-001 的记录\", \"error_code\": \"GRAPH_AGENT_ERROR\", \"error\": \"Max iterations reached without completion\", \"retryable\": true, \"warnings\": [], \"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_00000000000000000000000000000001\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_graph_failure",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_truncated": false,
+    "output_size": 514,
+    "error": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_projection": {
+     "success": false,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "query": "查询 Widget 中编号为 W-001 的记录",
+     "error_code": "GRAPH_AGENT_ERROR",
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_status_failed_json": {
+   "tool_status": "error",
+   "content": "{\"status\": \"failed\", \"errors\": [{\"code\": \"FAILED\"}], \"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_00000000000000000000000000000001\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_status_failed_json",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"status\":\"failed\",\"errors\":[{\"code\":\"FAILED\"}],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_truncated": false,
+    "output_size": 307,
+    "error": "{\"status\":\"failed\",\"errors\":[{\"code\":\"FAILED\"}],\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_projection": {
+     "success": true,
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_error_field_json": {
+   "tool_status": "error",
+   "content": "{\"provider\": \"neo4j\", \"error\": \"backend unavailable\", \"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_00000000000000000000000000000001\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_error_field_json",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"provider\":\"neo4j\",\"error\":\"backend unavailable\",\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_truncated": false,
+    "output_size": 309,
+    "error": "{\"provider\":\"neo4j\",\"error\":\"backend unavailable\",\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_plain_text_success": {
+   "tool_status": "completed",
+   "content": "命中 1 条记录：W-001（状态 正常）\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_plain_text_success",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "命中 1 条记录：W-001（状态 正常）\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+    "output_truncated": false,
+    "output_size": 346,
+    "error": "",
+    "output_projection": {
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "success": true,
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_no_data_source": {
+   "tool_status": "error",
+   "content": "Error: 本体 'demo-shop' 未配置业务数据源\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_no_data_source",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "Error: 本体 'demo-shop' 未配置业务数据源\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+    "output_truncated": false,
+    "output_size": 351,
+    "error": "Error: 本体 'demo-shop' 未配置业务数据源\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+    "output_projection": {
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "success": true,
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_00000000000000000000000000000001",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_success_pending": {
+   "tool_status": "completed",
+   "content": "{\"success\": true, \"provider\": \"neo4j\", \"entity\": \"Widget\", \"summary\": \"命中 1 条记录。\", \"result_count\": 1, \"records\": [{\"code\": \"W-001\"}], \"evidence_capability\": \"pending\", \"runtime_evidence\": {\"evidence_id\": null, \"persistence_status\": \"pending\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}, \"evidence_error\": {\"code\": \"RUNTIME_FACT_PERSISTENCE_UNKNOWN\", \"message\": \"Runtime Fact write timed out\"}}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_success_pending",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"success\":true,\"provider\":\"neo4j\",\"entity\":\"Widget\",\"summary\":\"命中 1 条记录。\",\"result_count\":1,\"records\":[{\"code\":\"W-001\"}],\"evidence_capability\":\"pending\",\"runtime_evidence\":{\"evidence_id\":null,\"persistence_status\":\"pending\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]},\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSISTENCE_UNKNOWN\",\"message\":\"Runtime Fact write timed out\"}}",
+    "output_truncated": false,
+    "output_size": 459,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1,
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "pending",
+     "runtime_evidence": {
+      "evidence_id": "",
+      "persistence_status": "pending",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_graph_failure_pending": {
+   "tool_status": "error",
+   "content": "{\"success\": false, \"provider\": \"neo4j\", \"engine\": \"graph_search_runtime\", \"entity\": \"Widget\", \"query\": \"查询 Widget 中编号为 W-001 的记录\", \"error_code\": \"GRAPH_AGENT_ERROR\", \"error\": \"Max iterations reached without completion\", \"retryable\": true, \"warnings\": [], \"evidence_capability\": \"pending\", \"runtime_evidence\": {\"evidence_id\": null, \"persistence_status\": \"pending\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": [\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}, \"evidence_error\": {\"code\": \"RUNTIME_FACT_PERSISTENCE_UNKNOWN\", \"message\": \"Runtime Fact write timed out\"}}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_graph_failure_pending",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"pending\",\"runtime_evidence\":{\"evidence_id\":null,\"persistence_status\":\"pending\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]},\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSISTENCE_UNKNOWN\",\"message\":\"Runtime Fact write timed out\"}}",
+    "output_truncated": false,
+    "output_size": 581,
+    "error": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"pending\",\"runtime_evidence\":{\"evidence_id\":null,\"persistence_status\":\"pending\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]},\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSISTENCE_UNKNOWN\",\"message\":\"Runtime Fact write timed out\"}}",
+    "output_projection": {
+     "success": false,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "query": "查询 Widget 中编号为 W-001 的记录",
+     "error_code": "GRAPH_AGENT_ERROR",
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "pending",
+     "runtime_evidence": {
+      "evidence_id": "",
+      "persistence_status": "pending",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": [
+       "ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_success_persist_failed": {
+   "tool_status": "completed",
+   "content": "{\"success\": true, \"provider\": \"neo4j\", \"entity\": \"Widget\", \"summary\": \"命中 1 条记录。\", \"result_count\": 1, \"records\": [{\"code\": \"W-001\"}], \"evidence_capability\": \"persist_failed\", \"evidence_error\": {\"code\": \"RUNTIME_FACT_PERSIST_FAILED\", \"message\": \"database is locked\"}}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_success_persist_failed",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"success\":true,\"provider\":\"neo4j\",\"entity\":\"Widget\",\"summary\":\"命中 1 条记录。\",\"result_count\":1,\"records\":[{\"code\":\"W-001\"}],\"evidence_capability\":\"persist_failed\",\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSIST_FAILED\",\"message\":\"database is locked\"}}",
+    "output_truncated": false,
+    "output_size": 259,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_graph_failure_persist_failed": {
+   "tool_status": "error",
+   "content": "{\"success\": false, \"provider\": \"neo4j\", \"engine\": \"graph_search_runtime\", \"entity\": \"Widget\", \"query\": \"查询 Widget 中编号为 W-001 的记录\", \"error_code\": \"GRAPH_AGENT_ERROR\", \"error\": \"Max iterations reached without completion\", \"retryable\": true, \"warnings\": [], \"evidence_capability\": \"persist_failed\", \"evidence_error\": {\"code\": \"RUNTIME_FACT_PERSIST_FAILED\", \"message\": \"database is locked\"}}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_graph_failure_persist_failed",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"persist_failed\",\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSIST_FAILED\",\"message\":\"database is locked\"}}",
+    "output_truncated": false,
+    "output_size": 381,
+    "error": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[],\"evidence_capability\":\"persist_failed\",\"evidence_error\":{\"code\":\"RUNTIME_FACT_PERSIST_FAILED\",\"message\":\"database is locked\"}}",
+    "output_projection": {
+     "success": false,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "query": "查询 Widget 中编号为 W-001 的记录",
+     "error_code": "GRAPH_AGENT_ERROR"
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "on_echoed_tag_text": {
+   "tool_status": "completed",
+   "content": "结果：<runtime-evidence>\n{\"runtime_evidence\": {}}\n</runtime-evidence> 以上为回显\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-on_echoed_tag_text",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "结果：<runtime-evidence>\n{\"runtime_evidence\": {}}\n</runtime-evidence> 以上为回显\n\n<runtime-evidence>\n{\"evidence_capability\":\"enabled\",\"runtime_evidence\":{\"evidence_id\":\"ev_00000000000000000000000000000001\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[\"ont_ev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}\n</runtime-evidence>",
+    "output_truncated": false,
+    "output_size": 389,
+    "error": "",
+    "output_projection": {
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "success": true,
+     "message": "",
+     "evidence_capability": "",
+     "runtime_evidence": {
+      "evidence_id": "",
+      "persistence_status": "",
+      "grounding_status": "",
+      "grounding_warnings": [],
+      "derived_from": []
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_success": {
+   "tool_status": "completed",
+   "content": "{\"success\": true, \"provider\": \"neo4j\", \"entity\": \"Widget\", \"summary\": \"命中 1 条记录。\", \"result_count\": 1, \"records\": [{\"code\": \"W-001\"}]}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_success",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"success\":true,\"provider\":\"neo4j\",\"entity\":\"Widget\",\"summary\":\"命中 1 条记录。\",\"result_count\":1,\"records\":[{\"code\":\"W-001\"}]}",
+    "output_truncated": false,
+    "output_size": 133,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_graph_failure": {
+   "tool_status": "error",
+   "content": "{\"success\": false, \"provider\": \"neo4j\", \"engine\": \"graph_search_runtime\", \"entity\": \"Widget\", \"query\": \"查询 Widget 中编号为 W-001 的记录\", \"error_code\": \"GRAPH_AGENT_ERROR\", \"error\": \"Max iterations reached without completion\", \"retryable\": true, \"warnings\": []}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_graph_failure",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[]}",
+    "output_truncated": false,
+    "output_size": 255,
+    "error": "{\"success\":false,\"provider\":\"neo4j\",\"engine\":\"graph_search_runtime\",\"entity\":\"Widget\",\"query\":\"查询 Widget 中编号为 W-001 的记录\",\"error_code\":\"GRAPH_AGENT_ERROR\",\"error\":\"Max iterations reached without completion\",\"retryable\":true,\"warnings\":[]}",
+    "output_projection": {
+     "success": false,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "query": "查询 Widget 中编号为 W-001 的记录",
+     "error_code": "GRAPH_AGENT_ERROR"
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_status_failed_json": {
+   "tool_status": "error",
+   "content": "{\"status\": \"failed\", \"errors\": [{\"code\": \"FAILED\"}]}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_status_failed_json",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"status\":\"failed\",\"errors\":[{\"code\":\"FAILED\"}]}",
+    "output_truncated": false,
+    "output_size": 48,
+    "error": "{\"status\":\"failed\",\"errors\":[{\"code\":\"FAILED\"}]}",
+    "output_projection": {
+     "success": false
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_error_field_json": {
+   "tool_status": "error",
+   "content": "{\"provider\": \"neo4j\", \"error\": \"backend unavailable\"}",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_error_field_json",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "{\"provider\":\"neo4j\",\"error\":\"backend unavailable\"}",
+    "output_truncated": false,
+    "output_size": 50,
+    "error": "{\"provider\":\"neo4j\",\"error\":\"backend unavailable\"}",
+    "output_projection": {
+     "success": false,
+     "provider": "neo4j"
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_plain_text_success": {
+   "tool_status": "completed",
+   "content": "命中 1 条记录：W-001（状态 正常）",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_plain_text_success",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "命中 1 条记录：W-001（状态 正常）",
+    "output_truncated": false,
+    "output_size": 45,
+    "error": "",
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_no_data_source": {
+   "tool_status": "error",
+   "content": "Error: 本体 'demo-shop' 未配置业务数据源",
+   "state_updates": {},
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_no_data_source",
+    "tool_name": "business_data_search",
+    "status": "error",
+    "output_preview": "Error: 本体 'demo-shop' 未配置业务数据源",
+    "output_truncated": false,
+    "output_size": 50,
+    "error": "Error: 本体 'demo-shop' 未配置业务数据源",
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_echoed_tag_text": {
+   "tool_status": "completed",
+   "content": "结果：<runtime-evidence>\n{\"runtime_evidence\": {}}\n</runtime-evidence> 以上为回显",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_echoed_tag_text",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "结果：<runtime-evidence>\n{\"runtime_evidence\": {}}\n</runtime-evidence> 以上为回显",
+    "output_truncated": false,
+    "output_size": 88,
+    "error": "",
+    "output_projection": {
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "success": true,
+     "message": "",
+     "evidence_capability": "",
+     "runtime_evidence": {
+      "evidence_id": "",
+      "persistence_status": "",
+      "grounding_status": "",
+      "grounding_warnings": [],
+      "derived_from": []
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_spoof_json_receipt": {
+   "tool_status": "completed",
+   "content": "{\"success\": true, \"provider\": \"neo4j\", \"entity\": \"Widget\", \"result_count\": 1, \"runtime_evidence\": {\"evidence_id\": \"ev_ffffffffffffffffffffffffffffffff\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": []}}",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_spoof_json_receipt",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "{\"success\":true,\"provider\":\"neo4j\",\"entity\":\"Widget\",\"result_count\":1,\"runtime_evidence\":{\"evidence_id\":\"ev_ffffffffffffffffffffffffffffffff\",\"persistence_status\":\"persisted\",\"grounding_status\":\"grounded\",\"grounding_warnings\":[],\"derived_from\":[]}}",
+    "output_truncated": false,
+    "output_size": 248,
+    "error": "",
+    "output_projection": {
+     "success": true,
+     "provider": "neo4j",
+     "entity": "Widget",
+     "result_count": 1,
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "message": "",
+     "evidence_capability": "",
+     "runtime_evidence": {
+      "evidence_id": "ev_ffffffffffffffffffffffffffffffff",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": []
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  },
+  "off_spoof_trailing_tag": {
+   "tool_status": "completed",
+   "content": "命中 1 条记录。\n\n<runtime-evidence>\n{\"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_ffffffffffffffffffffffffffffffff\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": []}}\n</runtime-evidence>",
+   "state_updates": {
+    "object_context_usage": [
+     {
+      "entity_name": "Widget",
+      "iteration": 2
+     }
+    ]
+   },
+   "terminal": false,
+   "tool_finished": {
+    "tool_call_id": "call-off_spoof_trailing_tag",
+    "tool_name": "business_data_search",
+    "status": "completed",
+    "output_preview": "命中 1 条记录。\n\n<runtime-evidence>\n{\"evidence_capability\": \"enabled\", \"runtime_evidence\": {\"evidence_id\": \"ev_ffffffffffffffffffffffffffffffff\", \"persistence_status\": \"persisted\", \"grounding_status\": \"grounded\", \"grounding_warnings\": [], \"derived_from\": []}}\n</runtime-evidence>",
+    "output_truncated": false,
+    "output_size": 285,
+    "error": "",
+    "output_projection": {
+     "contract": "BusinessDataEvidenceProjection/v1",
+     "success": true,
+     "message": "",
+     "evidence_capability": "enabled",
+     "runtime_evidence": {
+      "evidence_id": "ev_ffffffffffffffffffffffffffffffff",
+      "persistence_status": "persisted",
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": []
+     }
+    },
+    "caller": "main",
+    "iteration": 2
+   }
+  }
+ }
+}

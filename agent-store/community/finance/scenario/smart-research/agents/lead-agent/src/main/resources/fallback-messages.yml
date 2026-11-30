@@ -1,0 +1,17 @@
+# 兜底话术配置（框架方案 §5.4）
+# 按场景配置，支持变量替换：{estimated_wait} {capability} {agent_name} {role}
+# 变量来源：estimated_wait=RegistryService 估算恢复时间；capability=IntentResult；agent_name=AgentEntry.displayName
+# 未配置某场景时 FallbackHandler 用代码内置默认话术（不崩）
+
+fallback:
+  # 无意图匹配：意图路由已收口 LLM（!548），no-intent 实际只在路由模型调用失败/无输出时触发——
+  # 话术必须诚实（2026-10-08 用户拍板：不给出有迷惑性的引导语，如实说模型暂不可用）
+  no-intent: "模型暂时无法访问，请稍后重试。"
+  # 无可用 Agent：所有匹配 Agent 离线或繁忙
+  no-agent: "当前暂无可用的智能体处理您的请求，已为您留言转人工，预计 {estimated_wait} 内回复。"
+  # 能力不支持：Agent 匹配到但某项能力不满足
+  capability-not-supported: "该智能体暂不支持「{capability}」能力，建议尝试其他描述或联系人工处理。"
+  # Agent 执行超时：任务执行超过配置超时时间
+  agent-timeout: "{agent_name}处理超时，已生成简化版结果，完整报告将在人工复核后推送。"
+  # Agent 执行异常：任务执行过程中抛出异常
+  agent-exception: "{agent_name}处理异常，已自动转人工处理，请稍候。"

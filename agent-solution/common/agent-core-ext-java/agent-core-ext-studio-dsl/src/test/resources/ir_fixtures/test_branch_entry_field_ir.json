@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "0.6.0",
+  "workflowId": "wf-branch-entry-field",
+  "workflowName": "branch-entry-field",
+  "workflowVersion": "0.6.0",
+  "description": "SIT corpus: entry custom field drives jiuwen.branch (ISSUE branch-entry-field)",
+  "metadata": {},
+  "configs": {},
+  "components": [
+    {
+      "id": "node_start",
+      "name": "开始",
+      "type": "jiuwen.start",
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "id": "loginFlag",
+              "type": "string",
+              "sourceType": "input"
+            }
+          ],
+          "outputs": []
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "loginFlag": ""
+        }
+      },
+      "outputs": {
+        "userFields": {
+          "loginFlag": ""
+        },
+        "systemFields": {
+          "query": ""
+        }
+      }
+    },
+    {
+      "id": "node_branch",
+      "name": "判断",
+      "type": "jiuwen.branch",
+      "configs": {
+        "branches": [
+          {
+            "branchId": "node_branch-if",
+            "boolExpression": "(${node_start.userFields.loginFlag} != '1')"
+          },
+          {
+            "branchId": "node_branch-default",
+            "isDefault": true
+          }
+        ]
+      },
+      "inputs": {
+        "userFields": {}
+      },
+      "outputs": {
+        "userFields": {}
+      }
+    },
+    {
+      "id": "node_qa",
+      "name": "登录问答",
+      "type": "jiuwen.message",
+      "configs": {
+        "message": {
+          "conf": {
+            "template": "login-qa"
+          }
+        },
+        "template": "login-qa",
+        "content": "login-qa"
+      },
+      "inputs": {},
+      "outputs": {
+        "responseContent": ""
+      }
+    },
+    {
+      "id": "node_pass",
+      "name": "已登录通行",
+      "type": "jiuwen.message",
+      "configs": {
+        "message": {
+          "conf": {
+            "template": "branch-default-canary"
+          }
+        },
+        "template": "branch-default-canary",
+        "content": "branch-default-canary"
+      },
+      "inputs": {},
+      "outputs": {
+        "responseContent": ""
+      }
+    },
+    {
+      "id": "node_end",
+      "name": "结束",
+      "type": "jiuwen.end",
+      "configs": {
+        "responseMode": "directResponse",
+        "responseTemplate": "{{result}}",
+        "isStreamOut": false,
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "id": "result",
+              "type": "string",
+              "value": "${node_pass.result}"
+            }
+          ],
+          "outputs": []
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "result": "${node_pass.result}"
+        }
+      },
+      "outputs": {
+        "responseContent": ""
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_branch"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_branch",
+        "branchId": "node_branch-if"
+      },
+      "target": {
+        "componentId": "node_qa"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_branch",
+        "branchId": "node_branch-default"
+      },
+      "target": {
+        "componentId": "node_pass"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_qa"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_pass"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ]
+}

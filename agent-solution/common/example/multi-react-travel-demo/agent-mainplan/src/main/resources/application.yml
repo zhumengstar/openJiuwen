@@ -1,0 +1,78 @@
+spring:
+  profiles:
+    default: static
+  application:
+    name: travel-mainplan
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+  flyway:
+    enabled: false
+
+server:
+  port: ${TRAVEL_MAINPLAN_PORT:18091}
+
+# Persist all logs (incl. [A2A-GetTask] request/response) to a file for debugging.
+logging:
+  file:
+    name: logs/travel-mainplan.log
+
+openjiuwen:
+  demo:
+    remote-response:
+      # Optional policies for remote travel assistants; no additional Spring profile is required.
+      projection-enabled: false
+      show-artifacts: true
+      show-status: true
+      show-delegation: true
+      text-prefix: ""
+      result-enabled: false
+      result-source: artifacts
+      result-artifact-id: ""
+      callback-enabled: false
+  travel:
+    mainplan:
+      default-city: ${LLM_DEFAULT_CITY:深圳}
+      traveler-name: ${LLM_TRAVELER_NAME:张三}
+      llm:
+        provider: ${LLM_PROVIDER:OpenAI}
+        api-key: ${LLM_API_KEY:}
+        api-base: ${LLM_API_BASE:}
+        model-name: ${LLM_MODEL:}
+        ssl-verify: ${LLM_SSL_VERIFY:true}
+        max-iterations: ${LLM_MAX_ITERATIONS:10}
+  service:
+    service-id: ${RUNTIME_SERVICE_ID:travel-mainplan}
+    a2a:
+      public-url: ${TRAVEL_MAINPLAN_PUBLIC_URL:http://127.0.0.1:${server.port}}
+      remote-catalog:
+        refresh-ttl-ms: ${REMOTE_CATALOG_TTL_MS:5000}
+      registry:
+        base-url: ${RDC_BASE_URL:http://127.0.0.1:8092}
+        token: ${RDC_TOKEN:}
+        tenant-id: ${RDC_TENANT_ID:travel-demo-static}
+        discovery:
+          enabled: false
+          call-address-policy: resolve
+        registration:
+          enabled: false
+          address: ${TRAVEL_MAINPLAN_REGISTER_ADDRESS:127.0.0.1}
+          port: ${TRAVEL_MAINPLAN_REGISTER_PORT:${server.port}}
+      # --- Agent Card ---
+      agent-name: "travel-mainplan"
+      agent-description: "差旅主规划智能体（直接调用行程和酒店并汇总）"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      remote-agents: []
+      # --- Skills ---
+      skills:
+        - id: "mainplan_skill"
+          name: "Travel Main Planning"
+          description: "差旅助手主规划智能体，通过 A2A 协议对外提供服务。理解出差需求，信息不足时向用户追问，信息充分时分别委托行程和酒店智能体并汇总完整方案。"
+          tags: ["travel", "mainplan"]
+          examples: ["帮我安排下周去北京出差"]
+          input-modes: ["text"]
+          output-modes: ["text"]

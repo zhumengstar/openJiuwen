@@ -1,0 +1,145 @@
+# =============================================================================
+# 交付环境容器化编排（bridge 网络）—— 新环境拉起，配套 .env.example + INIT.md + config/
+#
+# 与测试环境 docker-compose.test.yml 的差异（均为交付安全性/行为正确性要求）:
+#   1. 镜像本机构建（不依赖私有镜像仓）：交付包内含构建产物，docker compose build
+#      产出 fin-*:${FIN_IMAGE_TAG:-0.2.0}；客户侧无需 JDK / Maven / Node
+#   2. 外置配置四件挂载（mvp-config / prompt-config / deepagent-prompt / edd-bank-mapping）
+#      —— 漏挂会静默回落 jar 内置骨架（行为差异难察觉，勿删）
+#   3. 密钥变量 :? 必填闸 —— 缺配置拒绝启动，禁止静默回落代码内默认值
+#      （代码内默认密钥仅开发态兜底，交付环境必须显式配置）
+#   4. EDD_BANK_MAPPING_PATH env 指路（BankMappingLoader 外置优先 + mtime 侦测改映射免重启）
+#
+# 部署步骤见同目录 INIT.md；种子数据（2 技能包/用户）灌入也在 INIT.md
+# =============================================================================
+
+services:
+  # ── 基础设施 ──
+  redis:
+    image: redis:7-alpine
+    environment:
+      TZ: Asia/Shanghai
+    restart: unless-stopped
+    # 无 volume：存会话检查点/章节写手状态，环境重建即重置
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${TEST_DB_PASSWORD:?需在 .env 配置 TEST_DB_PASSWORD}
+      MYSQL_DATABASE: fin_framework
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 90s   # 首次启动含 schema.sql 初始化，慢机可能超 1 分钟
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2023-12-20T01-00-02Z   # docker.io 源（走 registry-mirrors 加速；quay.io 国内不可达，勿改回）
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${TEST_MINIO_USER:?需在 .env 配置 TEST_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${TEST_MINIO_PASSWORD:?需在 .env 配置 TEST_MINIO_PASSWORD}
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+  # 一次性种子任务：2 个技能 zip 灌 MinIO skills 桶（幂等 mirror，compose up 时自动执行）
+  # 离线环境：提前 docker load minio/mc 镜像，.env 配 SEED_MC_IMAGE 指向
+  skill-seed:
+    image: ${SEED_MC_IMAGE:-minio/mc:latest}
+    depends_on:
+      - minio
+    environment:
+      TZ: Asia/Shanghai
+      MC_HOST_local: http://${TEST_MINIO_USER}:${TEST_MINIO_PASSWORD}@${MINIO_HOST:-__YOUR_MINIO_HOST__}:${MINIO_PORT:-__YOUR_PORT__}
+    volumes:
+      - ./seed/skills/zips:/zips:ro
+    entrypoint: sh
+    command: -c 'until mc mb --ignore-existing local/skills 2>/dev/null; do echo "[skill-seed] waiting for minio..."; sleep 3; done; mc mirror --overwrite /zips/ local/skills/ && echo "[skill-seed] 技能包 2 个已就绪"'
+    restart: "no"
+
+  # ── 应用 ──
+  lead-agent:
+    build:
+      context: ./images/lead-agent
+    image: fin-lead-agent:${FIN_IMAGE_TAG:-0.2.0}
+    ports:
+      - "${LEAD_PORT:-8080}:8080"   # 唯一对外入口: admin(/) + user(/user/)；宿主端口由 LEAD_PORT 决定
+    environment:
+      TZ: Asia/Shanghai
+      DB_URL: 'jdbc:mysql://${DB_HOST:-__YOUR_DB_HOST__}:${DB_PORT:-__YOUR_PORT__}/${DB_NAME:-__YOUR_DB_NAME__}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+      DB_USERNAME: ${DB_USERNAME:-__YOUR_DB_USER__}
+      DB_PASSWORD: ${TEST_DB_PASSWORD}
+      # 溯源/QA/可解释性事件落库（EDD_DB_* 缺省复用主库。漏配 EDD 三 DB 连接 = 溯源/质检/评分面板静默空白）
+      EDD_DB_URL: 'jdbc:mysql://${DB_HOST:-__YOUR_DB_HOST__}:${DB_PORT:-__YOUR_PORT__}/${DB_NAME:-__YOUR_DB_NAME__}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+      EDD_DB_USER: ${DB_USERNAME:-__YOUR_DB_USER__}
+      EDD_DB_PASSWORD: ${TEST_DB_PASSWORD}
+      # 运行时写门禁：默认 1=允许 Recorder 落库（溯源 runtime_citation 自建表 + event_log 写入）。
+      # 置 0=改回 dry-run，溯源/质检/可解释性面板将全部无数据。event_log 建表由 schema.sql 负责。
+      ALLOW_PROD_WRITE: ${ALLOW_PROD_WRITE:-1}
+      STATIC_DIR: /app/static
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-__YOUR_MINIO_ENDPOINT__}
+      MINIO_ACCESS_KEY: ${TEST_MINIO_USER}
+      MINIO_SECRET_KEY: ${TEST_MINIO_PASSWORD}
+      MINIO_BUCKET: skills
+      # ── 密钥必填闸（交付环境禁止代码内默认值）──
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:?需在 .env 配置 REGISTRY_SERVICE_TOKEN}
+      CRYPTO_AES_KEY: ${CRYPTO_AES_KEY:?需在 .env 配置 CRYPTO_AES_KEY}
+      JWT_SECRET: ${JWT_SECRET:?需在 .env 配置 JWT_SECRET（≥32 字节）}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-8}
+      JWT_DEFAULT_PASSWORD: ${JWT_DEFAULT_PASSWORD:?需在 .env 配置 JWT_DEFAULT_PASSWORD（首登后改密）}
+      # ── LLM（OpenAI 兼容协议；MODEL_PROVIDER 为接口格式枚举，API_BASE/MODEL_NAME 按实际模型填）──
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-__YOUR_LLM_PROVIDER__}
+      API_KEY: ${API_KEY:?需在 .env 配置 API_KEY}
+      API_BASE: ${API_BASE:-}
+      MODEL_NAME: ${MODEL_NAME:-}
+      LEAD_AGENT_BASE_URL: ${LEAD_AGENT_BASE_URL:-__YOUR_LEAD_AGENT_BASE_URL__}   # 下发给子智能体的下载/KB代理基址
+      # lead 消费的 fin-mcp-server 自身 MCP 端点基址（首启种子化 web-search 服务用）；
+      # 同一 compose 网络用服务名(非 localhost)，需在 .env 显式提供
+      MCP_SEARCH_BASE_URL: ${MCP_SEARCH_BASE_URL:-__YOUR_MCP_SEARCH_BASE_URL__}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_BASE: ${LLM_API_BASE:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      REDIS_URL: ${REDIS_URL:-__YOUR_REDIS_URL__}   # 会话检查点/写手状态（缺它报告写作必挂）
+      JAVA_TOOL_OPTIONS: "-Xmx900m -Dfile.encoding=UTF-8"
+      # EDD 银行取数映射外置指路（配合下方挂载；改映射免重启）
+      EDD_BANK_MAPPING_PATH: /app/edd-bank-mapping.yaml
+    volumes:
+      # ── 外置配置四件（漏挂会静默回落 jar 内置骨架）──
+      - ./config/mvp-config.yaml:/app/mvp-config.yaml:ro        # 写作引擎开关/写手工具白名单
+      - ./config/prompt-config.yaml:/app/prompt-config.yaml:ro  # 写作规则/精修铁律（写手热更旋钮）
+      - ./config/deepagent-prompt.md:/app/deepagent-prompt.md:ro # DeepAgent 基础 prompt（新会话生效）
+      - ./config/edd-bank-mapping.yaml:/app/edd-bank-mapping.yaml:ro # EDD 银行取数映射
+    depends_on:
+      mysql: {condition: service_healthy}
+      minio: {condition: service_started}
+      redis: {condition: service_started}
+    restart: unless-stopped
+
+  # fin-mcp-server：检索能力容器（多路检索源经 lead 注册下发）
+  # 不配 API key 自动降级，写作不断链
+  fin-mcp-server:
+    build:
+      context: ./images/fin-mcp-server
+    image: fin-mcp-server:${FIN_IMAGE_TAG:-0.2.0}
+    environment:
+      TZ: Asia/Shanghai
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-petal}
+      PETAL_SEARCH_BASE_URL: ${PETAL_SEARCH_BASE_URL:-}
+      PETAL_SEARCH_API_KEY: ${PETAL_SEARCH_API_KEY:-}
+      BOCHA_API_KEY: ${BOCHA_API_KEY:-}
+      SMARTNET_BASE_URL: ${SMARTNET_BASE_URL:-}
+      SMARTNET_APP_ID: ${SMARTNET_APP_ID:-}
+      SMARTNET_SEARCH_ID: ${SMARTNET_SEARCH_ID:-}
+      JAVA_TOOL_OPTIONS: "-Xmx512m -Dfile.encoding=UTF-8"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  minio-data:

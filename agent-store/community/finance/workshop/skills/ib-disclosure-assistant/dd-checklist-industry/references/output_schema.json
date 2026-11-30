@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "industry",
+    "deal_type"
+  ],
+  "properties": {
+    "industry": {
+      "type": "string"
+    },
+    "deal_type": {
+      "type": "string"
+    },
+    "item_count": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array"
+    },
+    "usage": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

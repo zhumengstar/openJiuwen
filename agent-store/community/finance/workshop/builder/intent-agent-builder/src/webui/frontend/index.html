@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntentAgent Builder</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 三栏布局骨架（L1 §3.2）。左栏会话导航（FEAT-002）、中栏对话与输入（含上传，
+       FEAT-003 上传写入磁盘；提交/SSE 属 FEAT-004）、右栏工作区视图（FEAT-003）
+       与评估修正视图（FEAT-004）。 -->
+  <div class="shell">
+    <aside class="left-pane" data-region="session-nav">
+      <div class="brand" aria-label="Intent Agent Builder">
+        <span class="brand-mark" aria-hidden="true">意</span>
+        <span>
+          <strong>Intent Agent</strong>
+          <small>Builder Workspace</small>
+        </span>
+      </div>
+      <header class="pane-header session-nav-header">
+        <span class="section-label">会话导航</span>
+        <button type="button" id="new-session-btn"><span aria-hidden="true">＋</span> 新建会话</button>
+      </header>
+      <ul class="session-list" id="session-list" data-region="session-list"></ul>
+      <footer class="sidebar-foot">本地工作区 · 会话隔离</footer>
+    </aside>
+    <main class="center-pane">
+      <section class="chat-area" data-region="chat">
+        <header class="workspace-heading">
+          <div>
+            <p class="eyebrow">ORCHESTRATION WORKSPACE</p>
+            <h1>构建与优化 Intent Agent</h1>
+            <p class="heading-note">所有请求统一交给 Orchestrator，由专业 Agent 协作完成。</p>
+          </div>
+          <span class="privacy-badge">工作区内交付</span>
+        </header>
+        <div class="pane-header content-heading">
+          <span>对话与输入</span>
+          <small>自然语言统一入口</small>
+        </div>
+        <div class="pane-body chat-history" id="chat-history" data-region="chat-history"></div>
+        <div class="chat-input-area" data-region="chat-input">
+          <button type="button" id="upload-btn" disabled title="新建会话后可上传">上传文件</button>
+          <input type="file" id="upload-input" hidden multiple />
+          <textarea id="chat-input" rows="2" placeholder="输入自然语言（新建会话后可提交）" disabled></textarea>
+          <button type="button" id="send-btn" disabled title="新建会话后可提交">发送</button>
+        </div>
+      </section>
+      <footer class="control-bar" data-region="control-bar">
+        <span data-region="current-agent" aria-live="polite">当前运行 Agent：—</span>
+        <span data-region="sse-state" aria-live="polite">SSE 状态：未连接</span>
+        <button type="button" id="cancel-btn" disabled title="任务运行时可取消">取消</button>
+      </footer>
+    </main>
+    <aside class="right-pane">
+      <section class="workspace-area" data-region="workspace">
+        <header class="pane-header workspace-header">
+          <span><small>SESSION FILES</small>工作区视图</span>
+          <button type="button" id="workspace-refresh">刷新</button>
+        </header>
+        <div class="pane-body workspace-tree" id="workspace-tree" data-region="workspace-tree"></div>
+      </section>
+      <section class="eval-area" data-region="eval-fix">
+        <header class="pane-header stacked-heading"><small>EVALUATION LOOP</small>评估修正视图</header>
+        <div class="pane-body pane-placeholder" data-region="eval-fix-body">评测结果文本与结论（待启用）</div>
+      </section>
+    </aside>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

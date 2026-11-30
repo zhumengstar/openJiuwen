@@ -1,0 +1,10 @@
+asset-version: "1.0.0"
+injection-target: "system-prompt"
+enable-flag: "deepanalyze.prompt-assembly.system-prompt.enabled"
+base-core-template-version: "not-applicable"
+base-core-template-not-applicable-reason: "system prompt has no core template base; clause migrated from DA anti-hallucination.ts"
+strength: "hard"
+dual-ecology-reviewed: "passed 2026-09-16: migrated from DA anti-hallucination.ts verbatim (date interpolation generalized); standard skill-file terminology only."
+presence-markers:
+  - "信息准确性规则（严格级）"
+  - "禁止心算"

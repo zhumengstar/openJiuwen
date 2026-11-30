@@ -1,0 +1,148 @@
+{
+  "ai_ensemble_score": 6.7,
+  "ai_verdict": {
+    "confidence_score": 0.2059,
+    "ensemble_score": 0.0667,
+    "is_ai_generated": false,
+    "max_detector_prob": 0.2059,
+    "reason": "AI 生成检测器未发现明显异常。",
+    "risk_level": "low",
+    "supporting_models": [],
+    "verdict": "human_likely"
+  },
+  "elapsed_ms": 75081,
+  "field_evidence": [],
+  "filename": "image",
+  "final_business_verdict": {
+    "ai_verdict": "human_likely",
+    "drivers": [
+      "tampering"
+    ],
+    "review_required": true,
+    "risk_level": "medium",
+    "summary": "存在可疑信号但证据不足，建议人工复核。",
+    "tamper_verdict": "review_recommended",
+    "verdict": "review_recommended"
+  },
+  "id": "c2cfb6ba",
+  "image_url": "/uploads/c2cfb6ba",
+  "judgement": {
+    "explanation": "综合各项检测结果，该电子火车票图片在AI生成和传统篡改维度均未呈现高风险信号：AI生成嫌疑度仅为6.7%，且多个AI生成检测器（如CNNDetection、UniversalFakeDetect）均判定为‘real’，仅AIDE模型给出20.6%的AI生成概率，但其权重较低（0.3），不足以动摇整体判定。传统篡改检测方面，MVSS-Net检测到36.1%的噪声异常，但指出这是全图压缩或格式转换所致，符合真实图像处理特征，未发现局部拼接或篡改痕迹；其他篡改检测器（如DocTamper、OCR+Laplacian）出现运行异常（如索引越界、写入错误），但未提供有效负面证据。\n\n后端结构化篡改判定明确给出：‘verdict: review_recommended’，‘risk_level: medium’，‘is_tampered: false’，但‘reason’指出‘存在篡改信号但区域证据不足，建议人工复核’，说明系统在宏观层面未发现篡改，但微观处有可疑信号。然而，OCR提取的文本版面结构数据为空（[]），导致无法进行版面逻辑与微观像素推理——即无法分析字号畸变、颜色不一致、Z-Score异常、空间重叠等关键伪造物理证据。在缺乏版面结构数据的情况下，无法验证是否出现如金额数字异常放大、颜色偏移或拼接噪声等‘P图没P干净’的典型伪造痕迹。\n\n因此，当前证据链不完整。虽然主要检测器未发现明确伪造，但后端系统以‘中度风险’提示人工复核，且篡改信号未被完全排除。考虑到火车票作为金融凭证的高敏感性，建议进入人工复核流程。当前判定为‘中度风险’，不支持‘真实’或‘伪造’的绝对结论，仅为‘待复核’状态。某些检测器（如HF: demo_model_001、HF: demo_model_002）被屏蔽（权重归零），是合理的防假阳性机制，在此类高风险票据场景下避免误判。综合判定：图片极可能为真实拍摄或真实文档，但存在轻微可疑结构信号，且缺乏足够的版面证据可供驳斥，故需人工介入。",
+    "risk_level": "medium"
+  },
+  "results": [
+    {
+      "detail": "ResNet-50 二分类置信度: 0.00%",
+      "detector": "CNNDetection",
+      "dimension": "ai_generated",
+      "elapsed_ms": 1766,
+      "heatmap_url": null,
+      "prob_fake": 0.0,
+      "region_evidence": {},
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "real",
+      "weight": 0.3
+    },
+    {
+      "detail": "CLIP ViT-L/14 特征 + 线性分类器置信度: 1.24%",
+      "detector": "UniversalFakeDetect",
+      "dimension": "ai_generated",
+      "elapsed_ms": 6781,
+      "heatmap_url": null,
+      "prob_fake": 0.0124,
+      "region_evidence": {},
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "real",
+      "weight": 0.4
+    },
+    {
+      "detail": "置信度: 20.59%",
+      "detector": "AIDE",
+      "dimension": "ai_generated",
+      "elapsed_ms": 25606,
+      "heatmap_url": null,
+      "prob_fake": 0.2059,
+      "region_evidence": {},
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "real",
+      "weight": 0.3
+    },
+    {
+      "detector": "HF: demo_model_001",
+      "error": "因场景路由策略权重为 0 被旁路",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "HF: demo_model_002 (SigLIP)",
+      "error": "因场景路由策略权重为 0 被旁路",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detail": "DocTamper 检测异常: OpenCV(4.10.0) /io/opencv/modules/imgcodecs/src/loadsave.cpp:708: error: (-2:Unspecified error) could not find a writer for the specified extension in function 'imwrite_'\n",
+      "detector": "DocTamper",
+      "dimension": "tampered",
+      "elapsed_ms": 16904,
+      "heatmap_url": null,
+      "prob_fake": 0.0,
+      "region_evidence": {},
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "uncertain",
+      "weight": 1.5
+    },
+    {
+      "detail": "检测异常: list index out of range",
+      "detector": "OCR+Laplacian (Semantic Text)",
+      "dimension": "tampered",
+      "elapsed_ms": 11,
+      "heatmap_url": null,
+      "prob_fake": 0.0,
+      "region_evidence": {},
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "uncertain",
+      "weight": 2.0
+    },
+    {
+      "detail": "大面积噪声异常 (占比 36.1%)，超过当前设定的全局假阳性阈值(15.0%)，符合全图压缩/格式转换特征，排除局部篡改嫌疑",
+      "detector": "MVSS-Net (Tampering)",
+      "dimension": "tampered",
+      "elapsed_ms": 1498,
+      "heatmap_url": null,
+      "prob_fake": 0.1,
+      "region_evidence": {
+        "bbox_count": 0,
+        "evidence_type": "mvss_local_heatmap",
+        "global_noise_filtered": true,
+        "local_peak_score": 0.9937,
+        "max_prob": 0.9869,
+        "tampered_area_ratio": 0.360651,
+        "top_bboxes": []
+      },
+      "status": "ok",
+      "tampered_bboxes": null,
+      "verdict": "real",
+      "weight": 1.0
+    }
+  ],
+  "scenario": "电子发票-火车票",
+  "tamper_ensemble_score": 2.2,
+  "tamper_verdict": {
+    "confidence_score": 0.9937,
+    "ensemble_score": 0.0222,
+    "evidence_detectors": [],
+    "is_tampered": false,
+    "max_local_peak_score": 0.9937,
+    "reason": "存在篡改信号但区域证据不足，建议人工复核。",
+    "risk_level": "medium",
+    "top_bboxes": [],
+    "verdict": "review_recommended"
+  },
+  "timestamp": 1778341933465.5625,
+  "verification": null
+}

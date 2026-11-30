@@ -1,0 +1,4 @@
+design_line_id,change_id,action,old_material_id,old_material_name,old_qty,new_material_id,new_material_name,new_qty,instruction
+D01,EC01,replace,IO-MOD-A,旧款接口模块,2,IO-MOD-B,升级接口模块,2,按逐台在制状态拆除或退回旧模块；旧式接口先调整接点，再安装升级模块
+D02,EC01,cancel,HAR-ADP-A,旧转接线束,1,,,0,已装线束随拆卸报废；现场未装退库；尚未领用的需求取消
+D03,EC01,add,,,0,CLP-01,线束固定夹,1,与升级模块一并装配，检查固定位置后完成功能复验

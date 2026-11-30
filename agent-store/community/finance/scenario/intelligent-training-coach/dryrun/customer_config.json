@@ -1,0 +1,26 @@
+{
+  "客户乙": {
+    "name": "客户乙",
+    "age": "40岁",
+    "occupation": "IT/金融白领",
+    "personality": "犹豫不决、依赖建议型",
+    "stage": "新客户",
+    "priceSensitivity": "2"
+  },
+  "客户甲": {
+    "name": "客户甲",
+    "age": "35岁",
+    "occupation": "IT/金融白领",
+    "personality": "理性分析、自主决策",
+    "stage": "新客户",
+    "priceSensitivity": "2"
+  },
+  "甲总": {
+    "name": "甲总",
+    "age": "60岁",
+    "occupation": "企业主",
+    "personality": "性格果断、自主决策",
+    "stage": "新客户",
+    "priceSensitivity": "1"
+  }
+}

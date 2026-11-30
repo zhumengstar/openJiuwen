@@ -1,0 +1,7 @@
+injection-target: "compression.output-rules"
+enable-flag: "test.flag.enabled"
+base-core-template-version: "0.1.15"
+strength: "hard"
+dual-ecology-reviewed: "passed 2026-09-16: test fixture"
+presence-markers:
+  - "Test clause English"

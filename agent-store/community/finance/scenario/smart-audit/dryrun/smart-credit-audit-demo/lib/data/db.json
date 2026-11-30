@@ -1,0 +1,621 @@
+{
+  "roles": [
+    {
+      "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "role_name": "客户经理",
+      "description": "负责材料上传和补件",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "role_name": "录审专员",
+      "description": "负责材料录入审核",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "role_name": "审批专家",
+      "description": "负责信贷业务审批",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+      "role_name": "业务专家",
+      "description": "负责规则配置管理",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "role_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "name": "MJU",
+      "username": "MJU",
+      "email": "user01@example.com",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "role_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "name": "RFV",
+      "username": "RFV",
+      "email": "RFV@example.com",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "role_id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "name": "YHN",
+      "username": "YHN",
+      "email": "YHN@example.com",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+      "role_id": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+      "name": "员工甲",
+      "username": "员工甲",
+      "email": "demo_user@example.com",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "stages": [
+    {
+      "id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "stage_name": "材料录入审核",
+      "sort_order": 1,
+      "description": "客户经理上传材料，录审专员审核",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "e2e2e2e2-e2e2-e2e2-e2e2-e2e2e2e2e2e2",
+      "stage_name": "业务审批",
+      "sort_order": 2,
+      "description": "审批专家进行业务审批",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "stage_name": "审批完成",
+      "sort_order": 3,
+      "description": "审批流程已完成",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "statuses": [
+    {
+      "id": "f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1",
+      "stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "status_name": "待审核",
+      "status_type": "待处理",
+      "sort_order": 1,
+      "description": "等待录审专员审核",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f2f2f2f2-f2f2-f2f2-f2f2-f2f2f2f2f2f2",
+      "stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "status_name": "审核中",
+      "status_type": "进行中",
+      "sort_order": 2,
+      "description": "录审专员正在审核",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f3f3f3f3-f3f3-f3f3-f3f3-f3f3f3f3f3f3",
+      "stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "status_name": "待补件",
+      "status_type": "失败",
+      "sort_order": 3,
+      "description": "材料不合格，需要补充",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f4f4f4f4-f4f4-f4f4-f4f4-f4f4f4f4f4f4",
+      "stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "status_name": "材料审核通过",
+      "status_type": "成功",
+      "sort_order": 4,
+      "description": "材料审核通过，进入下一阶段",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f5f5f5f5-f5f5-f5f5-f5f5-f5f5f5f5f5f5",
+      "stage_id": "e2e2e2e2-e2e2-e2e2-e2e2-e2e2e2e2e2e2",
+      "status_name": "待审批",
+      "status_type": "待处理",
+      "sort_order": 1,
+      "description": "等待审批专家审批",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f6f6f6f6-f6f6-f6f6-f6f6-f6f6f6f6f6f6",
+      "stage_id": "e2e2e2e2-e2e2-e2e2-e2e2-e2e2e2e2e2e2",
+      "status_name": "审批中",
+      "status_type": "进行中",
+      "sort_order": 2,
+      "description": "审批专家正在审批",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f7f7f7f7-f7f7-f7f7-f7f7-f7f7f7f7f7f7",
+      "stage_id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "status_name": "已通过",
+      "status_type": "成功",
+      "sort_order": 1,
+      "description": "信贷申请已通过",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "f8f8f8f8-f8f8-f8f8-f8f8-f8f8f8f8f8f8",
+      "stage_id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "status_name": "已拒绝",
+      "status_type": "失败",
+      "sort_order": 2,
+      "description": "信贷申请已拒绝",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "material_types": [
+    {
+      "id": "a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1",
+      "type_name": "身份证",
+      "applicable_type": "个人信贷",
+      "is_required": true,
+      "sort_order": 1,
+      "description": "申请人身份证正反面",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a2a2a2a2-a2a2-a2a2-a2a2-a2a2a2a2a2a2",
+      "type_name": "银行流水",
+      "applicable_type": "个人信贷",
+      "is_required": true,
+      "sort_order": 2,
+      "description": "申请人近 6 个月银行流水",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a3a3a3a3-a3a3-a3a3-a3a3-a3a3a3a3a3a3",
+      "type_name": "收入证明",
+      "applicable_type": "个人信贷",
+      "is_required": true,
+      "sort_order": 3,
+      "description": "申请人收入证明文件",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a4a4a4a4-a4a4-a4a4-a4a4-a4a4a4a4a4a4",
+      "type_name": "房产证明",
+      "applicable_type": "个人信贷",
+      "is_required": false,
+      "sort_order": 4,
+      "description": "房产证或购房合同",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a5a5a5a5-a5a5-a5a5-a5a5-a5a5a5a5a5a5",
+      "type_name": "征信报告",
+      "applicable_type": "个人信贷",
+      "is_required": true,
+      "sort_order": 5,
+      "description": "个人征信报告",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a6a6a6a6-a6a6-a6a6-a6a6-a6a6a6a6a6a6",
+      "type_name": "营业执照",
+      "applicable_type": "企业信贷",
+      "is_required": true,
+      "sort_order": 1,
+      "description": "企业营业执照",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a7a7a7a7-a7a7-a7a7-a7a7-a7a7a7a7a7a7",
+      "type_name": "财务报表",
+      "applicable_type": "企业信贷",
+      "is_required": true,
+      "sort_order": 2,
+      "description": "企业近 3 年财务报表",
+      "created_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "a8a8a8a8-a8a8-a8a8-a8a8-a8a8a8a8a8a8",
+      "type_name": "法人身份证",
+      "applicable_type": "企业信贷",
+      "is_required": true,
+      "sort_order": 3,
+      "description": "企业法人身份证",
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "b0000001-0000-0000-0000-000000000001",
+      "application_number": "CR0000000002",
+      "applicant_name": "客户甲",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 600000.00,
+      "application_type": "个人信用贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-20T09:00:00+08:00",
+      "updated_at": "2026-01-20T09:00:00+08:00"
+    },
+    {
+      "id": "b0000002-0000-0000-0000-000000000002",
+      "application_number": "CR0000000003",
+      "applicant_name": "客户戊",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 100000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "current_status_id": "f7f7f7f7-f7f7-f7f7-f7f7-f7f7f7f7f7f7",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-19T10:30:00+08:00",
+      "updated_at": "2026-01-19T10:30:00+08:00"
+    },
+    {
+      "id": "b0000003-0000-0000-0000-000000000003",
+      "application_number": "CR0000000004",
+      "applicant_name": "客户辛",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 80000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "current_status_id": "f7f7f7f7-f7f7-f7f7-f7f7-f7f7f7f7f7f7",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-18T14:15:00+08:00",
+      "updated_at": "2026-01-18T14:15:00+08:00"
+    },
+    {
+      "id": "b0000004-0000-0000-0000-000000000004",
+      "application_number": "CR0000000005",
+      "applicant_name": "客户巳",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 120000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e2e2e2e2-e2e2-e2e2-e2e2-e2e2e2e2e2e2",
+      "current_status_id": "f5f5f5f5-f5f5-f5f5-f5f5-f5f5f5f5f5f5",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-17T11:20:00+08:00",
+      "updated_at": "2026-01-17T11:20:00+08:00"
+    },
+    {
+      "id": "b0000005-0000-0000-0000-000000000005",
+      "application_number": "CR0000000006",
+      "applicant_name": "NHB",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 60000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f3f3f3f3-f3f3-f3f3-f3f3-f3f3f3f3f3f3",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-16T09:45:00+08:00",
+      "updated_at": "2026-01-16T09:45:00+08:00"
+    },
+    {
+      "id": "b0000006-0000-0000-0000-000000000006",
+      "application_number": "CR0000000007",
+      "applicant_name": "UJM",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 90000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f2f2f2f2-f2f2-f2f2-f2f2-f2f2f2f2f2f2",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-15T13:30:00+08:00",
+      "updated_at": "2026-01-15T13:30:00+08:00"
+    },
+    {
+      "id": "b0000007-0000-0000-0000-000000000007",
+      "application_number": "CR0000000008",
+      "applicant_name": "TGB",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 70000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e3e3e3e3-e3e3-e3e3-e3e3-e3e3e3e3e3e3",
+      "current_status_id": "f8f8f8f8-f8f8-f8f8-f8f8-f8f8f8f8f8f8",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-14T16:00:00+08:00",
+      "updated_at": "2026-01-14T16:00:00+08:00"
+    },
+    {
+      "id": "b0000008-0000-0000-0000-000000000008",
+      "application_number": "CR0000000009",
+      "applicant_name": "WXY",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 55000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f4f4f4f4-f4f4-f4f4-f4f4-f4f4f4f4f4f4",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-13T10:00:00+08:00",
+      "updated_at": "2026-01-13T10:00:00+08:00"
+    },
+    {
+      "id": "b0000009-0000-0000-0000-000000000009",
+      "application_number": "CR0000000010",
+      "applicant_name": "客户酉",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 65000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f4f4f4f4-f4f4-f4f4-f4f4-f4f4f4f4f4f4",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-12T09:00:00+08:00",
+      "updated_at": "2026-01-12T09:00:00+08:00"
+    },
+    {
+      "id": "b0000010-0000-0000-0000-000000000010",
+      "application_number": "CR0000000011",
+      "applicant_name": "客户戌",
+      "id_number": "000000********0000",
+      "bank_account": "00000000****0000000",
+      "application_amount": 85000.00,
+      "application_type": "个人信贷",
+      "current_stage_id": "e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1",
+      "current_status_id": "f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1",
+      "created_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "created_at": "2026-01-11T14:45:00+08:00",
+      "updated_at": "2026-01-11T14:45:00+08:00"
+    }
+  ],
+  "materials": [
+    {
+      "id": "c0000001-0000-0000-0000-000000000001",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "material_type_id": "a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1",
+      "upload_status": "已上传",
+      "validation_status": "通过",
+      "uploaded_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "uploaded_at": "2026-01-20T09:15:00+08:00",
+      "created_at": "2026-01-20T09:15:00+08:00",
+      "updated_at": "2026-01-20T09:15:00+08:00"
+    },
+    {
+      "id": "c0000002-0000-0000-0000-000000000002",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "material_type_id": "a2a2a2a2-a2a2-a2a2-a2a2-a2a2a2a2a2a2",
+      "upload_status": "已上传",
+      "validation_status": "待校验",
+      "uploaded_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "uploaded_at": "2026-01-20T09:20:00+08:00",
+      "created_at": "2026-01-20T09:20:00+08:00",
+      "updated_at": "2026-01-20T09:20:00+08:00"
+    },
+    {
+      "id": "c0000003-0000-0000-0000-000000000003",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "material_type_id": "a3a3a3a3-a3a3-a3a3-a3a3-a3a3a3a3a3a3",
+      "upload_status": "已上传",
+      "validation_status": "通过",
+      "uploaded_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "uploaded_at": "2026-01-20T09:25:00+08:00",
+      "created_at": "2026-01-20T09:25:00+08:00",
+      "updated_at": "2026-01-20T09:25:00+08:00"
+    },
+    {
+      "id": "c0000004-0000-0000-0000-000000000004",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "material_type_id": "a4a4a4a4-a4a4-a4a4-a4a4-a4a4a4a4a4a4",
+      "upload_status": "已上传",
+      "validation_status": "通过",
+      "uploaded_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "uploaded_at": "2026-01-20T09:30:00+08:00",
+      "created_at": "2026-01-20T09:30:00+08:00",
+      "updated_at": "2026-01-20T09:30:00+08:00"
+    },
+    {
+      "id": "c0000005-0000-0000-0000-000000000005",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "material_type_id": "a5a5a5a5-a5a5-a5a5-a5a5-a5a5a5a5a5a5",
+      "upload_status": "已上传",
+      "validation_status": "通过",
+      "uploaded_by": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "uploaded_at": "2026-01-20T09:35:00+08:00",
+      "created_at": "2026-01-20T09:35:00+08:00",
+      "updated_at": "2026-01-20T09:35:00+08:00"
+    }
+  ],
+  "material_files": [
+    {
+      "id": "d0000001-0000-0000-0000-000000000001",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "file_name": "银行流水-第1页.jpg",
+      "file_path": "/demo-files/bank-statement-page1.jpg",
+      "file_size": 1024000,
+      "file_type": "image/jpeg",
+      "page_number": 1,
+      "uploaded_at": "2026-01-20T09:20:00+08:00"
+    },
+    {
+      "id": "d0000002-0000-0000-0000-000000000002",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "file_name": "银行流水-第2页.jpg",
+      "file_path": "/demo-files/bank-statement-page2.jpg",
+      "file_size": 1024000,
+      "file_type": "image/jpeg",
+      "page_number": 2,
+      "uploaded_at": "2026-01-20T09:20:00+08:00"
+    },
+    {
+      "id": "d0000003-0000-0000-0000-000000000003",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "file_name": "银行流水-第3页.jpg",
+      "file_path": "/demo-files/bank-statement-page3.jpg",
+      "file_size": 1024000,
+      "file_type": "image/jpeg",
+      "page_number": 3,
+      "uploaded_at": "2026-01-20T09:20:00+08:00"
+    }
+  ],
+  "ocr_results": [
+    {
+      "id": "d1000001-0000-0000-0000-000000000001",
+      "file_id": "d0000001-0000-0000-0000-000000000001",
+      "parsed_data": {
+        "account_number": "00000000****0000000",
+        "account_name": "客户甲",
+        "bank_name": "示例银行A",
+        "transactions": [
+          {
+            "date": "2025-10-15",
+            "description": "工资收入",
+            "amount": 15000.00,
+            "balance": 35000.00
+          },
+          {
+            "date": "2025-10-20",
+            "description": "消费支出",
+            "amount": -2500.00,
+            "balance": 32500.00
+          }
+        ]
+      },
+      "confidence_score": 95.5,
+      "ocr_engine": "Tesseract 5.0",
+      "parsed_at": "2026-01-20T09:21:00+08:00"
+    },
+    {
+      "id": "d1000002-0000-0000-0000-000000000002",
+      "file_id": "d0000002-0000-0000-0000-000000000002",
+      "parsed_data": {
+        "account_number": "00000000****0000000",
+        "account_name": "客户甲",
+        "bank_name": "示例银行A",
+        "transactions": [
+          {
+            "date": "2025-11-05",
+            "description": "工资收入",
+            "amount": 15000.00,
+            "balance": 47500.00
+          }
+        ]
+      },
+      "confidence_score": 92.3,
+      "ocr_engine": "Tesseract 5.0",
+      "parsed_at": "2026-01-20T09:21:30+08:00"
+    },
+    {
+      "id": "d1000003-0000-0000-0000-000000000003",
+      "file_id": "d0000003-0000-0000-0000-000000000003",
+      "parsed_data": {
+        "account_number": "00000000****0000000",
+        "account_name": "客户甲",
+        "bank_name": "示例银行A",
+        "transactions": [
+          {
+            "date": "2025-12-10",
+            "description": "工资收入",
+            "amount": 15000.00,
+            "balance": 62500.00
+          }
+        ]
+      },
+      "confidence_score": 88.7,
+      "ocr_engine": "Tesseract 5.0",
+      "parsed_at": "2026-01-20T09:22:00+08:00"
+    }
+  ],
+  "validation_results": [
+    {
+      "id": "d2000001-0000-0000-0000-000000000001",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "rule_name": "账号一致性校验",
+      "rule_category": "内容校验",
+      "rule_result": "通过",
+      "error_message": null,
+      "error_details": null,
+      "validated_at": "2026-01-20T09:22:30+08:00"
+    },
+    {
+      "id": "d2000002-0000-0000-0000-000000000002",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "rule_name": "姓名一致性校验",
+      "rule_category": "内容校验",
+      "rule_result": "通过",
+      "error_message": null,
+      "error_details": null,
+      "validated_at": "2026-01-20T09:22:31+08:00"
+    },
+    {
+      "id": "d2000003-0000-0000-0000-000000000003",
+      "material_id": "c0000002-0000-0000-0000-000000000002",
+      "rule_name": "图片质量检测",
+      "rule_category": "格式校验",
+      "rule_result": "警告",
+      "error_message": "第3页存在反光问题，可能影响OCR识别准确率",
+      "error_details": {
+        "page": 3,
+        "issue_type": "反光",
+        "coordinates": [
+          {"x": 120, "y": 340, "width": 280, "height": 60}
+        ]
+      },
+      "validated_at": "2026-01-20T09:22:32+08:00"
+    }
+  ],
+  "operation_logs": [
+    {
+      "id": "d3000001-0000-0000-0000-000000000001",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "operator_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "operation_type": "创建申请",
+      "operation_content": "客户经理MJU创建信贷申请 CR0000000002",
+      "metadata": {
+        "application_number": "CR0000000002",
+        "applicant_name": "客户甲",
+        "amount": 50000.00
+      },
+      "created_at": "2026-01-20T09:00:00+08:00"
+    },
+    {
+      "id": "d3000002-0000-0000-0000-000000000002",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "operator_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "operation_type": "上传材料",
+      "operation_content": "上传材料：身份证",
+      "metadata": {
+        "material_type": "身份证"
+      },
+      "created_at": "2026-01-20T09:15:00+08:00"
+    },
+    {
+      "id": "d3000003-0000-0000-0000-000000000003",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "operator_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "operation_type": "上传材料",
+      "operation_content": "上传材料：银行流水（3页）",
+      "metadata": {
+        "material_type": "银行流水",
+        "pages": 3
+      },
+      "created_at": "2026-01-20T09:20:00+08:00"
+    }
+  ],
+  "rejection_reasons": [],
+  "notifications": [
+    {
+      "id": "d4000001-0000-0000-0000-000000000001",
+      "recipient_id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "application_id": "b0000001-0000-0000-0000-000000000001",
+      "notification_type": "待审核",
+      "title": "新申请待审核",
+      "content": "申请 CR0000000002（申请人：客户甲）已提交，等待您审核",
+      "is_read": false,
+      "created_at": "2026-01-20T09:40:00+08:00"
+    }
+  ]
+}

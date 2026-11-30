@@ -1,0 +1,1158 @@
+/* 导入主题样式 */
+@import './styles/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 定义HarmonyOS Sans字体（英文字符） */
+@font-face {
+  font-family: 'HarmonyOS Sans';
+  src: url('/fonts/HarmonyOS_Sans_Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-007F; /* 基本拉丁字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans';
+  src: url('/fonts/HarmonyOS_Sans_Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-007F; /* 基本拉丁字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans';
+  src: url('/fonts/HarmonyOS_Sans_Bold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-007F; /* 基本拉丁字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans';
+  src: url('/fonts/HarmonyOS_Sans_Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-007F; /* 基本拉丁字符范围 */
+}
+
+/* 定义HarmonyOS Sans SC字体（中文字符） */
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/HarmonyOS_Sans_SC_Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF; /* 中文字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/HarmonyOS_Sans_SC_Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF; /* 中文字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/HarmonyOS_Sans_SC_Bold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF; /* 中文字符范围 */
+}
+
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('/fonts/HarmonyOS_Sans_SC_Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF; /* 中文字符范围 */
+}
+
+@layer base {
+  html {
+    font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif;
+  }
+
+  /* 字体加载完成后的优化 */
+  html.fonts-loaded {
+    font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900;
+    font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif;
+  }
+
+  /* 确保所有文本都使用正确的字体 */
+  * {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-6;
+  }
+
+  /* 确保 Material-UI Card 组件的背景色不被覆盖 */
+  .MuiCard-root {
+    background: inherit !important;
+  }
+
+  /* Input field styling */
+  .input-field {
+    @apply w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 bg-white dark:bg-gray-800 shadow-sm;
+  }
+
+  /* Sidebar specific styles */
+  .sidebar-nav-item {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .sidebar-nav-item-icon {
+    @apply flex items-center justify-center transition-all duration-300 ease-in-out;
+  }
+
+  .sidebar-collapse-btn {
+    @apply transition-all duration-300 ease-in-out hover:scale-105;
+  }
+
+  .sidebar-collapse-btn:hover {
+    @apply shadow-sm;
+  }
+
+  /* Sidebar state transitions */
+  .sidebar-transition {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  /* Consistent spacing for sidebar sections */
+  .sidebar-section {
+    @apply border-b border-gray-200;
+  }
+
+  .sidebar-section-collapsed {
+    @apply px-2 py-3;
+  }
+
+  .sidebar-section-expanded {
+    @apply px-4 py-4;
+  }
+
+  .sidebar-section-header {
+    @apply px-6 py-4;
+  }
+
+  /* Smooth text transitions */
+  .sidebar-text-transition {
+    @apply overflow-hidden transition-all duration-300 ease-in-out;
+  }
+
+  .sidebar-text-collapsed {
+    @apply w-0 opacity-0;
+  }
+
+  .sidebar-text-expanded {
+    @apply w-auto opacity-100;
+  }
+
+  /* Prevent text wrapping during transitions */
+  .sidebar-text-nowrap {
+    @apply whitespace-nowrap;
+  }
+
+  /* Smooth width transitions */
+  .sidebar-width-transition {
+    @apply transition-all duration-300 ease-in-out;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* 按钮闪烁动画 */
+  .button-flash {
+    animation: flash 1s ease-in-out;
+  }
+
+  @keyframes flash {
+    0%,
+    50%,
+    100% {
+      opacity: 1;
+      box-shadow: none;
+    }
+    25%,
+    75% {
+      opacity: 0.7;
+      box-shadow: 0 0 15px 2px #10b981;
+    }
+  }
+
+  /* Agent sorting dropdown specific styling */
+  .agent-sort-select {
+    min-width: 14rem !important;
+    max-width: 20rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Ensure sorting options display properly */
+  .agent-sort-select option {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Responsive adjustments for sorting controls */
+  @media (max-width: 640px) {
+    .agent-sort-select {
+      min-width: 12rem !important;
+      max-width: 16rem !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .agent-sort-select {
+      min-width: 10rem !important;
+      max-width: 14rem !important;
+      font-size: 0.875rem !important;
+    }
+  }
+}
+
+#root {
+  min-width: 1440px;
+  height: 100%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* 主对话区域隐藏滚动条样式 */
+.custom-scrollbar {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  /* Firefox 隐藏滚动条 */
+  scrollbar-width: none !important;
+  /* IE/Edge 隐藏滚动条 */
+  -ms-overflow-style: none !important;
+  /* 平滑滚动 */
+  scroll-behavior: smooth !important;
+}
+
+/* Webkit (Chrome, Safari, Edge) 隐藏滚动条 */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+/* 备用方案：使用透明滚动条 */
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent !important;
+}
+
+/* 通用隐藏滚动条样式 */
+.scrollbar-hide {
+  /* Firefox 隐藏滚动条 */
+  scrollbar-width: none;
+  /* IE/Edge 隐藏滚动条 */
+  -ms-overflow-style: none;
+  /* 平滑滚动 */
+  scroll-behavior: smooth;
+}
+
+/* Webkit (Chrome, Safari, Edge) 隐藏滚动条 */
+.scrollbar-hide::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* 备用方案：使用透明滚动条 */
+.scrollbar-hide::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-hide::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* 滚动提示动画 */
+@keyframes scrollHint {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.scroll-hint {
+  animation: scrollHint 2s ease-in-out infinite;
+}
+
+/* 多运行实例区域滚动条 */
+.multi-run-scrollbar {
+  overflow-y: auto !important;
+  scrollbar-width: auto !important;
+  scrollbar-color: #cbd5e1 #f1f5f9 !important;
+}
+
+.multi-run-scrollbar::-webkit-scrollbar {
+  width: 8px !important;
+  display: block !important;
+}
+
+.multi-run-scrollbar::-webkit-scrollbar-track {
+  background: #f8fafc !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.multi-run-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 4px !important;
+  border: 2px solid #f8fafc !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.multi-run-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+.multi-run-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #64748b !important;
+}
+
+/* 基准组和对照组滚动条 */
+.comparison-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.comparison-scrollbar::-webkit-scrollbar-track {
+  background: #f9fafb;
+  border-radius: 3px;
+  margin: 1px;
+}
+
+.comparison-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #e5e7eb 0%, #d1d5db 100%);
+  border-radius: 3px;
+  border: 1px solid #f9fafb;
+  transition: background 0.2s ease;
+}
+
+.comparison-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d1d5db 0%, #9ca3af 100%);
+}
+
+.comparison-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #9ca3af;
+}
+
+.comparison-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db #f9fafb;
+}
+
+/* 横向滚动条 */
+.horizontal-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 4px;
+  margin: 2px;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-radius: 4px;
+  border: 1px solid #f8fafc;
+  transition: background 0.2s ease;
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #cbd5e1 0%, #94a3b8 100%);
+}
+
+.horizontal-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #94a3b8;
+}
+
+.horizontal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+/* Modal animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.3s ease-out;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* Markdown Preview Styles */
+.markdown-preview {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Base styles for markdown preview component */
+.markdown-preview .w-md-editor-text-pre {
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Light theme styles */
+.markdown-preview-light .w-md-editor-text-pre h1,
+.markdown-preview-light .w-md-editor-text-pre h2,
+.markdown-preview-light .w-md-editor-text-pre h3,
+.markdown-preview-light .w-md-editor-text-pre h4,
+.markdown-preview-light .w-md-editor-text-pre h5,
+.markdown-preview-light .w-md-editor-text-pre h6 {
+  color: #1f2937 !important;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.markdown-preview-light .w-md-editor-text-pre h1 {
+  font-size: 1.5rem !important;
+}
+
+.markdown-preview-light .w-md-editor-text-pre h2 {
+  font-size: 1.25rem !important;
+}
+
+.markdown-preview-light .w-md-editor-text-pre h3 {
+  font-size: 1.125rem !important;
+}
+
+.markdown-preview-light .w-md-editor-text-pre p {
+  color: #374151 !important;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-preview-light .w-md-editor-text-pre strong {
+  color: #1f2937 !important;
+  font-weight: 600;
+}
+
+.markdown-preview-light .w-md-editor-text-pre code {
+  background-color: #f3f4f6 !important;
+  color: #1f2937 !important;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-family: 'Courier New', monospace;
+}
+
+.markdown-preview-light .w-md-editor-text-pre pre {
+  background-color: #f3f4f6 !important;
+  color: #1f2937 !important;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-preview-light .w-md-editor-text-pre a {
+  color: #3b82f6 !important;
+  text-decoration: underline;
+}
+
+.markdown-preview-light .w-md-editor-text-pre a:hover {
+  color: #1d4ed8 !important;
+}
+
+.markdown-preview-light .w-md-editor-text-pre ul,
+.markdown-preview-light .w-md-editor-text-pre ol {
+  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.markdown-preview-light .w-md-editor-text-pre li {
+  margin-bottom: 0.25rem;
+  color: #374151 !important;
+}
+
+.markdown-preview-light .w-md-editor-text-pre blockquote {
+  border-left: 4px solid #e5e7eb;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  color: #6b7280 !important;
+  font-style: italic;
+}
+
+/* Dark theme styles */
+.markdown-preview-dark .w-md-editor-text-pre h1,
+.markdown-preview-dark .w-md-editor-text-pre h2,
+.markdown-preview-dark .w-md-editor-text-pre h3,
+.markdown-preview-dark .w-md-editor-text-pre h4,
+.markdown-preview-dark .w-md-editor-text-pre h5,
+.markdown-preview-dark .w-md-editor-text-pre h6 {
+  color: white !important;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre h1 {
+  font-size: 1.5rem !important;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre h2 {
+  font-size: 1.25rem !important;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre h3 {
+  font-size: 1.125rem !important;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre p {
+  color: white !important;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre strong {
+  color: white !important;
+  font-weight: 600;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre code {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-family: 'Courier New', monospace;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre pre {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre a {
+  color: #60a5fa !important;
+  text-decoration: underline;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre a:hover {
+  color: #93c5fd !important;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre ul,
+.markdown-preview-dark .w-md-editor-text-pre ol {
+  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre li {
+  margin-bottom: 0.25rem;
+  color: white !important;
+}
+
+.markdown-preview-dark .w-md-editor-text-pre blockquote {
+  border-left: 4px solid rgba(255, 255, 255, 0.3);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-style: italic;
+}
+
+/* =========================================================
+   PROFESSIONAL DARK MODE THEME
+   ========================================================= */
+
+/* Root tokens for dark mode */
+.dark {
+  /* Backgrounds */
+  --bg-app: #0f1115;
+  --bg-surface-1: #151922;
+  --bg-surface-2: #1b2130;
+  --bg-surface-3: #232a3a;
+
+  /* Borders */
+  --border-subtle: #232a3a;
+  --border-default: #2a3245;
+
+  /* Text */
+  --text-primary: #e6eaf2;
+  --text-secondary: #9aa4b2;
+  --text-tertiary: #6f7a8c;
+
+  /* Brand */
+  --accent-primary: #5b8cff;
+  --accent-hover: #4a7cff;
+  --accent-active: #3c6ef5;
+  --accent-soft: rgba(91, 140, 255, 0.12);
+  --accent-focus: rgba(91, 140, 255, 0.35);
+
+  /* States */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #38bdf8;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Transition */
+  --transition-fast: 0.15s ease;
+  --transition: 0.2s ease;
+}
+
+/* Global styles for dark mode */
+.dark body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.dark * {
+  border-color: var(--border-subtle);
+}
+
+.dark hr {
+  border-color: var(--border-subtle);
+}
+
+/* Sidebar in dark mode */
+.dark .fixed.inset-0.left-0.z-50,
+.dark .fixed.inset-0.left-0.z-50.bg-white {
+  background-color: #121620 !important;
+  border-right-color: var(--border-subtle);
+}
+
+.dark .sidebar-nav-item,
+.dark .menu-item {
+  color: var(--text-secondary);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.dark .sidebar-nav-item:hover,
+.dark .menu-item-hover:hover:not(.menu-item-active) {
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+}
+
+.dark .menu-item-active {
+  background: var(--accent-soft);
+  color: #ffffff;
+  position: relative;
+}
+
+.dark .menu-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent-primary);
+}
+
+.dark .menu-item i,
+.dark .menu-item svg,
+.dark .sidebar-nav-item i,
+.dark .sidebar-nav-item svg {
+  color: var(--text-tertiary);
+  transition: var(--transition);
+}
+
+.dark .menu-item:hover i,
+.dark .menu-item-active i,
+.dark .sidebar-nav-item:hover i,
+.dark .sidebar-nav-item-active i {
+  color: var(--accent-primary);
+}
+
+/* Top bar in dark mode */
+.dark .topbar,
+.dark header {
+  background: rgba(21, 25, 34, 0.75);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Cards in dark mode */
+.dark .card,
+.dark .MuiCard-root,
+.dark .shadow-card-hover {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.dark .card:hover,
+.dark .MuiCard-root:hover,
+.dark .shadow-card-hover:hover {
+  background-color: var(--bg-surface-3);
+  border-color: var(--border-default);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dark .card-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.dark .card-description {
+  color: var(--text-secondary);
+}
+
+.dark .card-meta {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+/* Search input in dark mode */
+.dark input[type='text'],
+.dark .search-input,
+.dark input[type='email'],
+.dark input[type='password'] {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.dark input::placeholder,
+.dark input[type='text']::placeholder,
+.dark input[type='email']::placeholder,
+.dark input[type='password']::placeholder {
+  color: var(--text-tertiary);
+}
+
+.dark input:focus,
+.dark input[type='text']:focus,
+.dark input[type='email']:focus,
+.dark input[type='password']:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-focus);
+}
+
+/* Buttons in dark mode */
+.dark .btn-primary,
+.dark button[type='submit'],
+.dark .MuiButton-containedPrimary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.dark .btn-primary:hover,
+.dark button[type='submit']:hover,
+.dark .MuiButton-containedPrimary:hover {
+  background-color: var(--accent-hover);
+}
+
+.dark .btn-primary:active,
+.dark button[type='submit']:active {
+  background-color: var(--accent-active);
+}
+
+.dark .btn-secondary,
+.dark .MuiButton-outlinedPrimary {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.dark .btn-secondary:hover,
+.dark .MuiButton-outlinedPrimary:hover {
+  background-color: var(--bg-surface-3);
+}
+
+/* Pagination in dark mode */
+.dark .pagination button {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+
+.dark .pagination button:hover {
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+}
+
+.dark .pagination .active {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+/* Dropdowns in dark mode */
+.dark .dropdown-menu,
+.dark .MuiPaper-root,
+.dark .MuiMenu-paper,
+.dark .MuiSelect-paper {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.dark .dropdown-item,
+.dark .MuiMenuItem-root {
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.dark .dropdown-item:hover,
+.dark .MuiMenuItem-root:hover {
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+}
+
+/* Scrollbar in dark mode */
+.dark ::-webkit-scrollbar {
+  width: 10px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: var(--bg-surface-1);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #2a3245;
+  border-radius: 8px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #35405a;
+}
+
+/* Modal dialogs in dark mode */
+.dark .MuiDialog-paper {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+}
+
+.dark .MuiDialogTitle-root,
+.dark .MuiDialogContent-root {
+  color: var(--text-primary);
+}
+
+/* Tables in dark mode */
+.dark table,
+.dark .MuiTable-root {
+  background-color: var(--bg-surface-2);
+}
+
+.dark th,
+.dark .MuiTableCell-head {
+  background-color: var(--bg-surface-1);
+  color: var(--text-secondary);
+  border-bottom-color: var(--border-default);
+}
+
+.dark td,
+.dark .MuiTableCell-body,
+.dark .MuiTableCell-root {
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.dark tr:hover td {
+  background-color: var(--bg-surface-3);
+}
+
+/* Form elements in dark mode */
+.dark .MuiFormLabel-root,
+.dark .MuiFormLabel-root.Mui-focused {
+  color: var(--text-secondary);
+}
+
+.dark .MuiInputBase-root {
+  background-color: var(--bg-surface-1);
+  color: var(--text-primary);
+}
+
+.dark .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border-default);
+}
+
+.dark .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--accent-primary);
+}
+
+/* Checkbox and radio in dark mode */
+.dark .MuiCheckbox-root,
+.dark .MuiRadio-root {
+  color: var(--text-secondary);
+}
+
+.dark .MuiCheckbox-root.Mui-checked,
+.dark .MuiRadio-root.Mui-checked {
+  color: var(--accent-primary);
+}
+
+/* Switch in dark mode */
+.dark .MuiSwitch-switchBase.Mui-checked {
+  color: var(--accent-primary);
+}
+
+.dark .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+  background-color: var(--accent-primary);
+}
+
+/* Tooltip in dark mode */
+.dark .MuiTooltip-tooltip {
+  background-color: var(--bg-surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+
+/* Alert in dark mode */
+.dark .MuiAlert-standardInfo {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: var(--info);
+}
+
+.dark .MuiAlert-standardSuccess {
+  background-color: rgba(34, 197, 94, 0.1);
+  color: var(--success);
+}
+
+.dark .MuiAlert-standardWarning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+}
+
+.dark .MuiAlert-standardError {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: var(--error);
+}
+
+/* Chip in dark mode */
+.dark .MuiChip-root {
+  background-color: var(--bg-surface-1);
+  color: var(--text-secondary);
+}
+
+.dark .MuiChip-outlined {
+  border-color: var(--border-default);
+}
+
+/* Tabs in dark mode */
+.dark .MuiTabs-indicator {
+  background-color: var(--accent-primary);
+}
+
+.dark .MuiTab-root {
+  color: var(--text-secondary);
+}
+
+.dark .MuiTab-root.Mui-selected {
+  color: var(--accent-primary);
+}
+
+/* Divider in dark mode */
+.dark .MuiDivider-root {
+  border-color: var(--border-subtle);
+}
+
+/* List in dark mode */
+.dark .MuiList-root {
+  background-color: var(--bg-surface-2);
+}
+
+.dark .MuiListItem-root {
+  color: var(--text-secondary);
+}
+
+.dark .MuiListItem-root:hover {
+  background-color: var(--bg-surface-3);
+}
+
+/* Drawer in dark mode */
+.dark .MuiDrawer-paper {
+  background-color: #121620;
+  border-right: 1px solid var(--border-subtle);
+}
+
+/* AppBar in dark mode */
+.dark .MuiAppBar-root {
+  background: rgba(21, 25, 34, 0.75);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Badge in dark mode */
+.dark .MuiBadge-badge {
+  background-color: var(--accent-primary);
+  color: white;
+}
+
+/* Linear progress in dark mode */
+.dark .MuiLinearProgress-root {
+  background-color: var(--bg-surface-1);
+}
+
+.dark .MuiLinearProgress-bar {
+  background-color: var(--accent-primary);
+}
+
+/* Snackbar in dark mode */
+.dark .MuiSnackbarContent-root {
+  background-color: var(--bg-surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+
+/* Accordion in dark mode */
+.dark .MuiAccordion-root {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.dark .MuiAccordionSummary-root {
+  background-color: var(--bg-surface-2);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dark .MuiAccordionSummary-root:hover {
+  background-color: var(--bg-surface-3);
+}
+
+.dark .MuiAccordionDetails-root {
+  background-color: var(--bg-surface-2);
+  color: var(--text-secondary);
+}
+
+/* Popover in dark mode */
+.dark .MuiPopover-paper {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+}
+
+/* Autocomplete in dark mode */
+.dark .MuiAutocomplete-popupIndicator,
+.dark .MuiAutocomplete-clearIndicator {
+  color: var(--text-secondary);
+}
+
+.dark .MuiAutocomplete-option {
+  color: var(--text-secondary);
+}
+
+.dark .MuiAutocomplete-option:hover {
+  background-color: var(--bg-surface-3);
+}
+
+.dark .MuiAutocomplete-option[aria-selected='true'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+/* Loading button in dark mode */
+.dark .MuiLoadingButton-root {
+  background-color: var(--accent-primary);
+}
+
+/* Select in dark mode */
+.dark .MuiSelect-select {
+  color: var(--text-primary);
+}
+
+/* FormControlLabel in dark mode */
+.dark .MuiFormControlLabel-label {
+  color: var(--text-secondary);
+}
+
+/* Login page in dark mode */
+.dark .global-bg {
+  background-color: #0f1115;
+}

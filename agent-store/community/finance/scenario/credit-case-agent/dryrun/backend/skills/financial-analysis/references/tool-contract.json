@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "skill": "financial-analysis",
+  "tool": "financial_analysis",
+  "script": "scripts/financial_analysis.py",
+  "runtime_owner": "financial-analyst 子代理",
+  "entrypoint": {
+    "python": "compute(payload)",
+    "cli": "python scripts/financial_analysis.py --input payload.json"
+  },
+  "payload": {
+    "raw": {
+      "type": "any",
+      "required": false,
+      "description": "调用方提供的数据切片；由平台适配器从案件状态读取"
+    },
+    "args": {
+      "type": "object",
+      "required": true,
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "required": true,
+          "description": "案件编号，如 CS-2026-001"
+        },
+        "focus": {
+          "type": "string",
+          "required": false,
+          "description": "growth_quality / tax_cross_check / debt_structure"
+        }
+      }
+    }
+  },
+  "required_args": [
+    "caseId"
+  ],
+  "returns": {
+    "ok": {
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "data": {
+      "type": "object",
+      "description": "结构化结果",
+      "fields": [
+        "revenue_2023",
+        "revenue_2024",
+        "revenue_2025",
+        "revenue_yoy_2025",
+        "revenue_growth_total_3y",
+        "revenue_cagr_3y",
+        "ocf_2025",
+        "ocf_trend",
+        "ar_turnover_days",
+        "ar_turnover_prev",
+        "inventory_turnover_days",
+        "inventory_turnover_prev",
+        "debt_ratio",
+        "gross_margin",
+        "gross_margin_prev"
+      ],
+      "fieldsByFocus": {
+        "tax_cross_check": [
+          "vat_declared_2025",
+          "vat_declared_prev",
+          "declared_revenue_2025",
+          "declared_revenue_prev",
+          "book_revenue_2025",
+          "gap_ratio",
+          "fieldGlossary",
+          "metrics",
+          "computability"
+        ]
+      },
+      "notes": "tax_cross_check 在保留原始键的基础上追加 fieldGlossary（字段定义/单位/期间/用途）、metrics（declaredVsBookGap 本期差额与差异率可算；declaredRevenueGrowth 需上期同口径申报收入，缺失时 value=null/computable=false 并给 reason；vatNamedFieldChange 为增值税命名口径字段变动率，notRevenueGrowth=true）与 computability。申报收入自身增速不得用 vat_declared_* 字段变动率替代。"
+    },
+    "error": {
+      "type": "object",
+      "description": "ok=false 时返回 code/message",
+      "codes": [
+        "INVALID_INPUT",
+        "NO_DATA",
+        "MISSING_FIELD",
+        "INVALID_ENUM",
+        "UNSUPPORTED"
+      ]
+    }
+  },
+  "exit_codes": {
+    "0": "success",
+    "2": "invalid input",
+    "3": "validation failed",
+    "4": "no data"
+  },
+  "data_dependency": "adapter",
+  "migration": {
+    "reusable": [
+      "SKILL.md",
+      "scripts/financial_analysis.py",
+      "references/tool-contract.json"
+    ],
+    "must_implement": [
+      "数据切片注入（按 payload.raw 契约）",
+      "业务落库（证据/状态/审计）",
+      "同名工具注册（可选，亦可用脚本 CLI）"
+    ],
+    "forbidden": [
+      "脚本内 import 目标项目业务模块",
+      "脚本内访问数据库或网络"
+    ]
+  }
+}

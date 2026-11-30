@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/broker-suitability-desk/suitability-match-gate
+kind: workshop-skill
+name: suitability-match-gate
+source:
+  path: community/finance/workshop/skills/broker-suitability-desk/suitability-match-gate

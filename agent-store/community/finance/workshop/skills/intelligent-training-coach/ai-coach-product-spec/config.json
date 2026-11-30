@@ -1,0 +1,43 @@
+{
+  "skill_name": "ai-coach-product-spec",
+  "version": "1.0.0",
+  "risk_level": "low",
+  "scope": "仅产品入库（Ingest）",
+  "parameters": {
+    "work_mode": ["产品入库"],
+    "supported_input_formats": ["PDF", "Word", "PPT", "文本"],
+    "unsupported_input_formats": ["图片", "截图"],
+    "red_line_checks": 7,
+    "data_source": "local_only",
+    "web_search_enabled": false,
+    "output_files": [
+      "products/<slug>/raw/<原文件>",
+      "products/<slug>/extracted.md",
+      "products/<slug>/wiki.md",
+      "products/<slug>/scripts.md"
+    ],
+    "wiki_modules": [
+      "产品概览",
+      "保障责任",
+      "投保规则",
+      "核心卖点",
+      "条款要点",
+      "理赔流程",
+      "关联产品"
+    ],
+    "script_modules": [
+      "开场白",
+      "需求挖掘",
+      "产品切入",
+      "核心卖点",
+      "异议处理",
+      "促成",
+      "售后跟进"
+    ],
+    "naming_convention": {
+      "product_folder": "小写英文或拼音 + 年份，如 demo-product-a-2026",
+      "wiki_file": "wiki.md",
+      "script_file": "scripts.md"
+    }
+  }
+}

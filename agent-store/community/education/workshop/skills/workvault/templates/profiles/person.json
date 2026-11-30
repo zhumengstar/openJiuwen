@@ -1,0 +1,13 @@
+{
+  "name": "person",
+  "primaryKey": "id",
+  "outputDir": "人物",
+  "filenameTemplate": "{{record.name}}",
+  "template": "---\ntype: person\n{{#if record.tags}}tags: [{{join record.tags \", \"}}]\n{{/if}}---\n# {{record.name}}\n\n## 简介\n{{record.summary}}\n\n## 关联\n{{#each record.links}}\n- [[{{this}}]]\n{{/each}}\n",
+  "frontmatter": [
+    "name",
+    "tags"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

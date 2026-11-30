@@ -1,0 +1,21 @@
+# lead-agent 容器内置写作引擎配置（standalone-mvp MvpConfig 读，镜像构建时 COPY 进 /app）
+# 只放「非密钥默认值」——与灰度 /path/to/framework/mvp-config.yaml 的骨架一致；
+# 联网检索凭证 api_key 不入镜像，运行时经 -v ./mvp-config.yaml:/app/mvp-config.yaml:ro 覆盖注入。
+chapter:
+  collector-enabled: true          # 取材分离（MaterialPlanner→CollectorAgent→MaterialsPack）
+  # 注：旧 chapter.orchestrator-enabled 开关已随 !762 A++ 转正消亡（编排器链是唯一链，无解析方），勿再配置
+
+# 工具白名单：写手 ReAct 与取材 CollectorAgent 可调用的工具面（联网检索走 MCP web_search_{provider}；
+# 内部示例搜索源A provider 2026-09-21 已退役(890aacb9)，其 webSearchProvider 配置段勿再配置/挂载，
+# 但 MCP 层 web_search 工具仍在白名单内，当前 9 项=灰度生产实态，勿随意删减）
+tools:
+  enabled:
+    - search_kb
+    - fetch_section
+    - get_chapter_content
+    - check_quality
+    - notify_coordinator
+    - web_search
+    - save_section
+    - query_progress
+    - query_detail

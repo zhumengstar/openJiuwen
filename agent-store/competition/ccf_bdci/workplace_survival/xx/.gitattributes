@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep the frozen CRLF submission byte-identical across platforms.
+solution/** -text whitespace=cr-at-eol

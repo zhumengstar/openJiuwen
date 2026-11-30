@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "narrative",
+    "risk_tags"
+  ],
+  "properties": {
+    "narrative": {
+      "type": "string"
+    },
+    "risk_tags": {
+      "type": "array"
+    },
+    "entities": {
+      "type": "object"
+    },
+    "timeline_hint": {
+      "type": "string"
+    },
+    "structuring_complete": {
+      "type": "boolean"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

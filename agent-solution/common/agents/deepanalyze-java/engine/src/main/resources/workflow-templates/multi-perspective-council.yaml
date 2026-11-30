@@ -1,0 +1,12 @@
+# 原版模板「多视角分析」(mode=council, crossReview=true) —— 编译为 cross_validation+互审
+blueprint:
+  id: 多视角分析
+  type: cross_validation
+  review: true
+  perspectives:
+    - {id: risk, instruction: 作为风险分析师独立分析问题，聚焦风险与不确定性}
+    - {id: efficiency, instruction: 作为效率分析师独立分析问题，聚焦成本与效率}
+    - {id: feasibility, instruction: 作为可行性分析师独立分析问题，聚焦落地可行性}
+  auditor:
+    id: chief-analyst
+    instruction: 复查全体视角结论与互审意见，指出矛盾，给出可信度最高的综合答案

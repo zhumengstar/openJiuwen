@@ -1,0 +1,7 @@
+example-host:
+  versatile:
+    url-template: http://127.0.0.1:8091/versatile/{conversation_id}
+    timeout-s: 30
+    forward-header-whitelist:
+      - x-request-id
+    verify-tls: false

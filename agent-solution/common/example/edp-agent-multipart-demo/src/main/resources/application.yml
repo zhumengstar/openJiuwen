@@ -1,0 +1,81 @@
+# ============================================================
+# 客户应用配置 — FEAT-036 R-EDPAgent-1 multipart 样例
+# 覆盖 edp-agent-engine 内置默认值
+# ============================================================
+
+server:
+  port: ${SERVER_PORT:8290}
+
+spring:
+  application:
+    name: customer-multipart-app
+  servlet:
+    multipart:
+      # FEAT-036 §6.2 容器层 multipart 上限（Spring Boot 默认 1MB/10MB，不配置则 10MB 文件上传不可达）
+      # max-file-size 略高于协议层单文件 10MB 上限，为表单边界留余量；max-request-size 对齐单请求 100MB
+      max-file-size: 12MB
+      max-request-size: 100MB
+
+deep-agent:
+  # 模型配置（backend 定义服务端连接，model 定义模型参数）
+  backend:
+    client_provider: ${EDP_AGENT_MODEL_PROVIDER:openai}
+    api_key: ${EDP_AGENT_MODEL_API_KEY:}
+    api_base: ${EDP_AGENT_MODEL_BASE_URL:}
+    timeout: 120.0
+    max_retries: 5
+    verify_ssl: false
+
+  model:
+    model: ${EDP_AGENT_MODEL_NAME:deepseek-v4-pro}
+    thinking:
+      type: disabled
+
+  # 场景目录（贷后资料审查样例场景，可用 EDP_AGENT_SCENARIO_HOME 指向已有场景）
+  scenario-home: ${EDP_AGENT_SCENARIO_HOME:./scenarios/loan-review}
+
+  # Redis 配置（用于 Todo 持久化和会话中断恢复）
+  redis:
+    mode: ${EDPA_REDIS_MODE:single}
+    host: ${EDPA_REDIS_HOST:localhost}
+    port: ${EDPA_REDIS_PORT:6379}
+    password: ${EDPA_REDIS_PASSWORD:}
+    database: ${EDPA_REDIS_DB:0}
+    connect-timeout-ms: ${EDPA_REDIS_CONNECT_TIMEOUT:5000}
+    socket-timeout-ms: ${EDPA_REDIS_SOCKET_TIMEOUT:10000}
+    checkpointer-ttl-minutes: ${EDPA_REDIS_CHECKPOINTER_TTL:60}
+
+# A2A Agent Card
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    a2a:
+      agent-name: "LoanFileReviewer"
+      agent-description: "贷后资料审查 Agent — multipart 文件上传样例（FEAT-036 R-EDPAgent-1）"
+      provider-organization: "Customer"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      # issue #245 验证：远端 versatile-agent 指向本地捕获服务（demo 覆盖引擎默认列表，强制非流式
+      # SendMessage，简化捕获端协议）。启动时 A2AAgentCardDiscovery 自动拉取 card 并注册。
+      remote-agents:
+        - name: versatile-agent
+          url: ${EDP_AGENT_VERSATILE_A2A_URL:http://127.0.0.1:8292}
+          streaming: false
+    # Custom REST 入口：配置 query-path 后激活（含 {conversation_id} 路径变量，
+    # 引擎样例适配器 EdpaCustomRestAdapter 以其作为会话 ID）
+    custom-rest:
+      query-path: /v1/projects/{project_id}/conversations/{conversation_id}
+
+# issue #245 验证：react 模式用 ReActAgent 最小装配替换 DeepAgent
+# （core 0.1.15 DeepAgent 路径不透传 run_context，ReActAgent.invoke 有 copyInvokeExtra）
+demo:
+  agent-mode: ${DEMO_AGENT_MODE:deep}
+
+# 日志级别
+logging:
+  file:
+    name: logs/run/run.log
+  level:
+    com.openjiuwen.edp: DEBUG
+    com.customer.multipart: DEBUG

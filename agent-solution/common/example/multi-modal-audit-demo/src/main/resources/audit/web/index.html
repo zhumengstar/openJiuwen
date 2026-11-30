@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提额解控智能审核助手</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h3 { font-size: 14px; margin: 16px 0 8px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  section h2 { font-size: 16px; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+  }
+  textarea { resize: vertical; font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+
+  /* 流水行：4 个输入框 + 删除按钮 */
+  .txn-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.4fr 40px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .txn-del {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--danger);
+    border-radius: 8px;
+    height: 36px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .txn-del:hover { background: #fef2f2; border-color: var(--danger); }
+  .txn-actions { margin-top: 8px; display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.secondary { background: #64748b; }
+  .btn.small { padding: 6px 12px; font-size: 12px; }
+  .btn.danger-ghost { background: transparent; color: var(--danger); border: 1px solid var(--border); }
+  .statusbar { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .hidden { display: none !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  progress { flex: 1; height: 10px; }
+  .step-status { font-size: 12px; color: var(--muted); }
+
+  /* 图片预览列表 */
+  .upload-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .file-list {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fafbfe;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .file-list:empty { display: none; }
+  .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .file-item:last-child { border-bottom: none; }
+  .file-name { font-weight: 500; color: var(--text); word-break: break-all; }
+  .file-meta { color: var(--muted); font-size: 12px; margin-left: 12px; white-space: nowrap; }
+  .file-item button {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #fafbfe;
+    overflow: hidden;
+  }
+  details summary {
+    cursor: pointer;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 15px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { border-bottom: 1px solid var(--border); background: #eef2ff; }
+  .step-body { padding: 16px; }
+  .badge {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: var(--muted);
+  }
+  .badge.done { background: #dcfce7; color: var(--ok); }
+
+  table.kv { border-collapse: collapse; width: 100%; }
+  table.kv td { border: 1px solid var(--border); padding: 6px 10px; font-size: 13px; vertical-align: top; }
+  table.kv td.key { background: #f1f5f9; font-weight: 600; width: 160px; white-space: nowrap; }
+  ul.list { margin: 0; padding-left: 20px; }
+  .scalar { word-break: break-all; }
+  .null { color: var(--muted); font-style: italic; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fafbfe;
+  }
+  .card-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .card-value { font-size: 15px; font-weight: 600; }
+  .error-msg { color: var(--bad); font-size: 13px; margin-top: 8px; }
+  .export-row { display: flex; gap: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>提额解控智能审核助手</h1>
+  <div class="subtitle">图片分类 → 合规性审核 → 数据合并 → 完整性审核 → 相关性审核</div>
+
+  <!-- 输入区 -->
+  <section>
+    <h2>输入信息</h2>
+
+    <!-- 1. 申请人信息（最前） -->
+    <h3>申请人信息</h3>
+    <div class="grid">
+      <div><label>姓名</label><input id="app-name" placeholder="张三"></div>
+      <div><label>身份证号</label><input id="app-id" placeholder="18位身份证号"></div>
+      <div><label>银行卡号</label><input id="app-card" placeholder="16或19位银行卡号"></div>
+    </div>
+
+    <!-- 2. 风险分类 + 管控时间 -->
+    <h3>风险信息</h3>
+    <div class="grid-2">
+      <div>
+        <label>风险分类</label>
+        <select id="risk_level">
+          <option value="普通">普通</option>
+          <option value="加强" selected>加强</option>
+        </select>
+      </div>
+      <div>
+        <label>管控时间（月）</label>
+        <input id="months" type="number" value="3" min="0">
+      </div>
+    </div>
+
+    <!-- 3. 可疑交易流水（可增/删，每行可编辑） -->
+    <h3>可疑交易流水</h3>
+    <div id="txn-list"></div>
+    <div class="txn-actions">
+      <button class="btn secondary small" id="add-txn" type="button">+ 添加一笔流水</button>
+      <button class="btn small danger-ghost" id="clear-txn" type="button">清空全部</button>
+    </div>
+
+    <!-- 4. 图片（路径 + 上传 + 文件列表） -->
+    <h3>图片</h3>
+    <div class="grid">
+      <div>
+        <label>本地图片路径（每行一个，绝对路径）</label>
+        <textarea id="images" rows="3" placeholder="D:\audit\a.jpg&#10;D:\audit\b.png"></textarea>
+      </div>
+      <div>
+        <label>或上传图片（可多选）</label>
+        <div class="upload-box">
+          <input id="file-input" type="file" multiple accept="image/*" style="flex:1;">
+        </div>
+      </div>
+    </div>
+    <div id="file-list" class="file-list"></div>
+
+    <div style="margin-top:16px;">
+      <button class="btn" id="start" type="button">开始审核</button>
+      <div class="statusbar">
+        <div id="spinner" class="spinner hidden"></div>
+        <progress id="progress" max="5" value="0"></progress>
+        <span class="step-status" id="step-status">0 / 5</span>
+      </div>
+      <div id="error" class="error-msg"></div>
+    </div>
+  </section>
+
+  <!-- 分析过程展示区 -->
+  <section>
+    <h2>分析过程</h2>
+    <div id="steps">
+      <details id="step-1"><summary><span>① 图片分类</span><span class="badge" id="badge-1">待处理</span></summary><div class="step-body"></div></details>
+      <details id="step-2"><summary><span>② 合规性审核</span><span class="badge" id="badge-2">待处理</span></summary><div class="step-body"></div></details>
+      <details id="step-3"><summary><span>③ 数据合并</span><span class="badge" id="badge-3">待处理</span></summary><div class="step-body"></div></details>
+      <details id="step-4"><summary><span>④ 完整性审核</span><span class="badge" id="badge-4">待处理</span></summary><div class="step-body"></div></details>
+      <details id="step-5"><summary><span>⑤ 相关性审核</span><span class="badge" id="badge-5">待处理</span></summary><div class="step-body"></div></details>
+    </div>
+  </section>
+
+  <!-- 最终结论展示区 -->
+  <section>
+    <h2>最终结论</h2>
+    <div class="cards" id="conclusion"><span class="null">等待审核结果…</span></div>
+    <details id="full-report" style="margin-top:16px;">
+      <summary>完整审核报告</summary>
+      <div class="step-body" id="report-body"></div>
+    </details>
+    <div class="export-row">
+      <button class="btn" id="export-md" disabled>导出 Markdown</button>
+      <button class="btn" id="export-html" disabled>导出 HTML</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const STEPS = ['图片分类', '合规性审核', '数据合并', '完整性审核', '相关性审核'];
+let fullReport = null;
+
+// ===== 输入区 =====
+function addTxnRow(vals) {
+  const v = vals || {};
+  const row = document.createElement('div');
+  row.className = 'txn-row';
+  row.innerHTML =
+    '<input class="txn-time" placeholder="时间 2026-07-01 14:30:00" value="' + escAttr(v.time || '') + '">' +
+    '<input class="txn-amount" placeholder="金额" value="' + escAttr(v.amount || '') + '">' +
+    '<input class="txn-cp-name" placeholder="对手方姓名" value="' + escAttr(v.counterparty_name || '') + '">' +
+    '<input class="txn-cp-account" placeholder="对手方账号" value="' + escAttr(v.counterparty_account || '') + '">' +
+    '<button class="txn-del" type="button" title="删除此笔">×</button>';
+  row.querySelector('.txn-del').addEventListener('click', () => row.remove());
+  document.getElementById('txn-list').appendChild(row);
+}
+
+function escAttr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+document.getElementById('add-txn').addEventListener('click', () => addTxnRow());
+document.getElementById('clear-txn').addEventListener('click', () => {
+  if (confirm('确定清空所有流水？')) document.getElementById('txn-list').innerHTML = '';
+});
+addTxnRow(); // 默认一笔
+
+// ===== 上传文件列表 =====
+let selectedFiles = []; // {name, size, dataUrl}
+const fileInput = document.getElementById('file-input');
+fileInput.addEventListener('change', async () => {
+  const files = Array.from(fileInput.files);
+  selectedFiles = [];
+  for (const f of files) {
+    const dataUrl = await readAsDataURL(f);
+    selectedFiles.push({ name: f.name, size: f.size, dataUrl });
+  }
+  renderFileList();
+});
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+function renderFileList() {
+  const box = document.getElementById('file-list');
+  box.innerHTML = '';
+  // 先列手填路径
+  const manual = document.getElementById('images').value
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  manual.forEach(p => {
+    const name = p.split(/[\\/]/).pop() || p;
+    box.appendChild(makeFileItem(name, p, '手动路径', false));
+  });
+  // 再列上传文件
+  selectedFiles.forEach((f, idx) => {
+    box.appendChild(makeFileItem(f.name, '（上传文件，提交后保存至服务端临时目录）', formatSize(f.size), true, idx));
+  });
+}
+
+function makeFileItem(name, path, meta, isUpload, idx) {
+  const div = document.createElement('div');
+  div.className = 'file-item';
+  div.innerHTML =
+    '<div><span class="file-name">' + esc(name) + '</span>' +
+    '<span class="file-meta">' + esc(path) + ' · ' + esc(meta) + '</span></div>' +
+    (isUpload ? '<button type="button" data-idx="' + idx + '" title="移除">×</button>' : '');
+  if (isUpload) {
+    div.querySelector('button').addEventListener('click', () => {
+      selectedFiles.splice(idx, 1);
+      // 重置 file input（无法直接删单个，重建 DataTransfer）
+      const dt = new DataTransfer();
+      const origin = Array.from(fileInput.files);
+      origin.forEach((f, i) => { if (i !== idx) dt.items.add(f); });
+      fileInput.files = dt.files;
+      renderFileList();
+    });
+  }
+  return div;
+}
+
+document.getElementById('images').addEventListener('input', renderFileList);
+
+function collectInput() {
+  const txns = [];
+  document.querySelectorAll('.txn-row').forEach(row => {
+    const g = s => row.querySelector(s).value.trim();
+    txns.push({
+      time: g('.txn-time'),
+      amount: g('.txn-amount'),
+      counterparty_name: g('.txn-cp-name'),
+      counterparty_account: g('.txn-cp-account')
+    });
+  });
+  const images = document.getElementById('images').value
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  return {
+    risk_level: document.getElementById('risk_level').value,
+    control_duration_months: Number(document.getElementById('months').value) || 3,
+    applicant: {
+      name: document.getElementById('app-name').value.trim(),
+      id_number: document.getElementById('app-id').value.trim(),
+      bank_card: document.getElementById('app-card').value.trim()
+    },
+    transactions: txns,
+    images: images,
+    uploaded_images: selectedFiles.map(f => ({ name: f.name, data_url: f.dataUrl }))
+  };
+}
+
+// ===== 渲染工具 =====
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function renderObject(obj) {
+  if (obj === null || obj === undefined) return '<span class="null">null</span>';
+  if (Array.isArray(obj)) {
+    if (obj.length === 0) return '<span class="null">[]</span>';
+    return '<ul class="list">' + obj.map(x => '<li>' + renderObject(x) + '</li>').join('') + '</ul>';
+  }
+  if (typeof obj === 'object') {
+    const rows = Object.entries(obj).map(([k, v]) =>
+      '<tr><td class="key">' + esc(k) + '</td><td>' + renderObject(v) + '</td></tr>').join('');
+    return '<table class="kv">' + rows + '</table>';
+  }
+  return '<span class="scalar">' + esc(obj) + '</span>';
+}
+
+// ===== 流程控制 =====
+function resetUI() {
+  for (let i = 1; i <= 5; i++) {
+    const d = document.getElementById('step-' + i);
+    d.open = false;
+    d.querySelector('.step-body').innerHTML = '';
+    const b = document.getElementById('badge-' + i);
+    b.textContent = '待处理';
+    b.className = 'badge';
+  }
+  document.getElementById('progress').value = 0;
+  document.getElementById('step-status').textContent = '0 / 5';
+  document.getElementById('error').textContent = '';
+  document.getElementById('conclusion').innerHTML = '<span class="null">等待审核结果…</span>';
+  document.getElementById('report-body').innerHTML = '';
+  document.getElementById('full-report').open = false;
+  document.getElementById('export-md').disabled = true;
+  document.getElementById('export-html').disabled = true;
+  fullReport = null;
+}
+
+function showSpinner(on) {
+  document.getElementById('spinner').classList.toggle('hidden', !on);
+  document.getElementById('start').disabled = on;
+}
+
+async function startAudit() {
+  const payload = collectInput();
+  resetUI();
+  showSpinner(true);
+
+  let resp;
+  try {
+    resp = await fetch('/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    showSpinner(false);
+    document.getElementById('error').textContent = '请求失败: ' + e.message;
+    return;
+  }
+  const data = await resp.json();
+  if (!data.jobId) {
+    showSpinner(false);
+    document.getElementById('error').textContent = '提交失败: ' + JSON.stringify(data);
+    return;
+  }
+  openStream(data.jobId);
+}
+
+function openStream(jobId) {
+  const es = new EventSource('/audit/' + jobId + '/stream');
+  es.onmessage = e => {
+    let ev;
+    try { ev = JSON.parse(e.data); } catch (err) { return; }
+    if (ev.type === 'step_result') {
+      updateStep(ev.stepIndex, ev.result);
+    } else if (ev.type === 'report') {
+      fullReport = ev.report;
+      renderConclusion(fullReport);
+      document.getElementById('report-body').innerHTML = renderObject(fullReport);
+    } else if (ev.type === 'error') {
+      document.getElementById('error').textContent = '审核出错: ' + ev.message;
+    } else if (ev.type === 'done') {
+      showSpinner(false);
+      es.close();
+      document.getElementById('export-md').disabled = !fullReport;
+      document.getElementById('export-html').disabled = !fullReport;
+    }
+  };
+  es.onerror = () => { /* 连接异常时保持 spinner，等待服务器关闭或 done 事件 */ };
+}
+
+function updateStep(idx, result) {
+  const d = document.getElementById('step-' + idx);
+  if (!d) return;
+  d.open = true;
+  d.querySelector('.step-body').innerHTML = renderObject(result);
+  const b = document.getElementById('badge-' + idx);
+  b.textContent = '完成';
+  b.className = 'badge done';
+  document.getElementById('progress').value = idx;
+  document.getElementById('step-status').textContent = idx + ' / 5';
+}
+
+function renderConclusion(report) {
+  const c = report && report['最终结论'] ? report['最终结论'] : {};
+  const box = document.getElementById('conclusion');
+  box.innerHTML = '';
+  const cards = [
+    ['完整性', c['完整性']],
+    ['相关性', c['相关性']],
+    ['建议', c['建议']]
+  ];
+  cards.forEach(([label, val]) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<div class="card-label">' + esc(label) + '</div><div class="card-value">' +
+      renderObject(val === undefined || val === null ? '—' : val) + '</div>';
+    box.appendChild(card);
+  });
+}
+
+// ===== 导出 =====
+function mdObject(obj, depth) {
+  const lines = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      lines.push('#'.repeat(Math.min(depth + 2, 6)) + ' ' + k);
+      lines.push(mdObject(v, depth + 1));
+    } else if (Array.isArray(v)) {
+      lines.push('#'.repeat(Math.min(depth + 2, 6)) + ' ' + k);
+      v.forEach(item => {
+        lines.push(typeof item === 'object' && item !== null ? '- ' + JSON.stringify(item) : '- ' + item);
+      });
+    } else {
+      lines.push('- **' + k + '**: ' + (v === null || v === undefined ? '' : String(v)));
+    }
+  }
+  return lines.join('\n');
+}
+
+function toMarkdown(report) {
+  return '# 提额解控审核报告\n\n' + mdObject(report, 1);
+}
+
+function toHtml(report) {
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
+    '<title>提额解控审核报告</title>' +
+    '<style>body{font-family:sans-serif;max-width:900px;margin:20px auto;padding:0 16px;color:#1e293b}' +
+    'table{border-collapse:collapse;width:100%;margin:8px 0}td{border:1px solid #e2e8f0;padding:6px 10px;font-size:13px;vertical-align:top}' +
+    'td.key{background:#f1f5f9;font-weight:600;width:180px}ul{padding-left:20px}</style></head><body>' +
+    '<h1>提额解控审核报告</h1>' + renderObject(report) + '</body></html>';
+}
+
+function download(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('start').addEventListener('click', startAudit);
+document.getElementById('export-md').addEventListener('click', () => {
+  if (fullReport) download('审核报告.md', toMarkdown(fullReport), 'text/markdown;charset=utf-8');
+});
+document.getElementById('export-html').addEventListener('click', () => {
+  if (fullReport) download('审核报告.html', toHtml(fullReport), 'text/html;charset=utf-8');
+});
+
+// 初始渲染
+renderFileList();
+</script>
+</body>
+</html>

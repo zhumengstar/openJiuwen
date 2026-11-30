@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/intelligent-training-coach/ai-coach-script-recommend
+kind: workshop-skill
+name: ai-coach-script-recommend
+source:
+  path: community/finance/workshop/skills/intelligent-training-coach/ai-coach-script-recommend

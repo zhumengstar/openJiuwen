@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>示例邮箱 — {{ email }}</title>
+  <link rel="stylesheet" href="/static/mail.css?v=20260721b" />
+</head>
+<body class="cm-body">
+  <!-- 顶栏 -->
+  <header class="cm-topbar">
+    <div class="cm-top-left">
+      <div class="cm-logo-mark sm">C</div>
+      <span class="cm-product">示例邮箱</span>
+      <nav class="cm-tabs">
+        <a class="active" href="/">邮件</a>
+        <a href="javascript:;" class="disabled" title="演示未启用">通讯录</a>
+        <a href="javascript:;" class="disabled" title="演示未启用">网盘</a>
+      </nav>
+    </div>
+    <div class="cm-top-search">
+      <input id="search" type="search" placeholder="搜索邮件（主题 / 发件人 / 附件）" />
+    </div>
+    <div class="cm-top-right">
+      <span class="cm-user" title="{{ email }}">{{ username }} &lt;{{ email }}&gt;</span>
+      <a class="cm-link" href="/logout">退出</a>
+    </div>
+  </header>
+
+  <div class="cm-shell">
+    <!-- 左侧导航（示例邮箱 一体化侧栏） -->
+    <aside class="cm-sider">
+      <button type="button" class="cm-compose" id="btn-compose">写 信</button>
+      <div class="cm-folder-group">
+        <div class="cm-group-title">邮箱</div>
+        <button type="button" class="cm-folder active" data-folder="inbox">
+          <span class="ico">📥</span><span class="lab">收件箱</span>
+          <span class="num" id="badge-inbox">0</span>
+        </button>
+        <button type="button" class="cm-folder" data-folder="unread">
+          <span class="ico">🔵</span><span class="lab">未读邮件</span>
+          <span class="num" id="badge-unread">0</span>
+        </button>
+        <button type="button" class="cm-folder" data-folder="draft">
+          <span class="ico">📝</span><span class="lab">草稿箱</span>
+          <span class="num muted" id="badge-draft">0</span>
+        </button>
+        <button type="button" class="cm-folder" data-folder="sent">
+          <span class="ico">📤</span><span class="lab">已发送</span>
+          <span class="num muted" id="badge-sent">0</span>
+        </button>
+        <button type="button" class="cm-folder" data-folder="trash">
+          <span class="ico">🗑️</span><span class="lab">已删除</span>
+          <span class="num muted" id="badge-trash">0</span>
+        </button>
+        <button type="button" class="cm-folder" data-folder="junk">
+          <span class="ico">🚫</span><span class="lab">垃圾邮件</span>
+          <span class="num muted" id="badge-junk">0</span>
+        </button>
+      </div>
+      <div class="cm-sider-foot">容量：演示环境 · 示例风格</div>
+    </aside>
+
+    <!-- 主区 -->
+    <main class="cm-main">
+      <div class="cm-toolbar">
+        <button type="button" class="cm-tb-btn" id="btn-refresh">刷新</button>
+        <button type="button" class="cm-tb-btn" id="btn-mark-read">标为已读</button>
+        <button type="button" class="cm-tb-btn" id="btn-mark-unread">标为未读</button>
+        <span class="cm-tb-sep"></span>
+        <span class="cm-tb-meta" id="toolbar-meta">收件箱</span>
+      </div>
+
+      <div class="cm-split">
+        <section class="cm-list-pane">
+          <div class="cm-list-head">
+            <span class="col-check"><input type="checkbox" id="chk-all" title="全选当前页" /></span>
+            <span class="col-from">发件人</span>
+            <span class="col-subj">主题</span>
+            <span class="col-date">日期</span>
+            <span class="col-att">附件</span>
+          </div>
+          <div id="mail-list" class="cm-list-body"></div>
+        </section>
+        <section class="cm-read-pane" id="preview">
+          <div class="cm-read-empty">
+            <div class="cm-empty-ico">✉️</div>
+            <div>请选择一封邮件进行阅读</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 写信（演示弹层） -->
+  <div class="cm-modal" id="compose-modal" hidden>
+    <div class="cm-modal-card">
+      <div class="cm-modal-hd">
+        <span>写信</span>
+        <button type="button" class="cm-modal-x" id="compose-close">×</button>
+      </div>
+      <div class="cm-modal-bd">
+        <p>演示环境暂不支持真实发信。发件箱中的「核对反馈」邮件已由系统 MOCK 生成。</p>
+      </div>
+      <div class="cm-modal-ft">
+        <button type="button" class="cm-btn-primary" id="compose-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { folder: 'inbox', q: '', selected: null, checked: new Set() };
+    const $ = (s) => document.querySelector(s);
+    const folderNames = {
+      inbox: '收件箱', unread: '未读邮件', draft: '草稿箱',
+      sent: '已发送', trash: '已删除', junk: '垃圾邮件'
+    };
+
+    async function loadList() {
+      const params = new URLSearchParams({ folder: state.folder, q: state.q });
+      const res = await fetch('/api/v1/mailbox?' + params.toString());
+      if (res.status === 401) { location.href = '/login'; return; }
+      const data = await res.json();
+      const c = data.counts || {};
+      $('#badge-inbox').textContent = c.inbox_unread || 0;
+      $('#badge-unread').textContent = c.unread || 0;
+      $('#badge-sent').textContent = c.sent || 0;
+      $('#badge-draft').textContent = c.draft || 0;
+      $('#badge-trash').textContent = c.trash || 0;
+      $('#badge-junk').textContent = c.junk || 0;
+      // 未读角标：0 时弱化显示
+      ['inbox','unread','sent','draft','trash','junk'].forEach(k => {
+        const el = $('#badge-' + (k === 'inbox' ? 'inbox' : k));
+        if (!el) return;
+        const n = Number(el.textContent) || 0;
+        el.style.visibility = (k === 'inbox' || k === 'unread') ? (n ? 'visible' : 'hidden') : 'visible';
+      });
+      $('#toolbar-meta').textContent =
+        (folderNames[state.folder] || state.folder) + '（' + data.messages.length + '）' +
+        (c.inbox_unread ? ' · 未读 ' + c.inbox_unread : '');
+      renderList(data.messages);
+    }
+
+    function renderList(messages) {
+      const box = $('#mail-list');
+      state.checked.clear();
+      $('#chk-all').checked = false;
+      if (!messages.length) {
+        box.innerHTML = '<div class="cm-list-empty">此文件夹没有邮件</div>';
+        return;
+      }
+      box.innerHTML = messages.map(m => {
+        const unread = m.unread ? 'unread' : 'read';
+        const active = state.selected === m.id ? 'active' : '';
+        const who = state.folder === 'sent' ? (m.to_addr || '') : (m.from_addr || '');
+        const att = m.attachment_name ? '📎' : '';
+        const when = (m.sent_at || '').replace('T', ' ').slice(0, 16);
+        return `<div class="cm-row ${unread} ${active}" data-id="${m.id}">
+          <span class="col-check"><input type="checkbox" class="row-chk" data-id="${m.id}" /></span>
+          <span class="col-from" title="${escapeHtml(who)}">${escapeHtml(who)}</span>
+          <span class="col-subj" title="${escapeHtml(m.subject || '')}">
+            ${m.unread ? '<i class="flag"></i>' : ''}
+            ${escapeHtml(m.subject || '(无主题)')}
+          </span>
+          <span class="col-date">${escapeHtml(when)}</span>
+          <span class="col-att">${att}</span>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('.cm-row').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.classList.contains('row-chk')) return;
+          openMail(el.dataset.id);
+        });
+      });
+      box.querySelectorAll('.row-chk').forEach(chk => {
+        chk.addEventListener('click', (e) => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.checked.add(chk.dataset.id);
+          else state.checked.delete(chk.dataset.id);
+        });
+      });
+    }
+
+    async function openMail(id) {
+      state.selected = id;
+      const res = await fetch('/api/v1/mail/' + id + '?mark_read=true');
+      if (!res.ok) return;
+      const m = await res.json();
+      const att = m.attachment_name
+        ? `<div class="cm-att">
+             <div class="cm-att-title">附件</div>
+             <a class="cm-att-link" href="/attachment/${m.id}">${escapeHtml(m.attachment_name)}</a>
+             ${m.cash_balance != null ? `<div class="cm-cash">资金金额（A4）= ${Number(m.cash_balance).toFixed(2)}</div>` : ''}
+           </div>`
+        : '';
+      $('#preview').innerHTML = `
+        <div class="cm-read-hd">
+          <h2>${escapeHtml(m.subject || '(无主题)')}</h2>
+          <div class="cm-read-meta">
+            <div><label>发件人</label>${escapeHtml(m.from_addr || '')}</div>
+            <div><label>收件人</label>${escapeHtml(m.to_addr || '')}</div>
+            <div><label>时　间</label>${escapeHtml(m.sent_at || '')}</div>
+          </div>
+        </div>
+        <div class="cm-read-bd"><pre>${escapeHtml(m.body || '')}</pre></div>
+        ${att}`;
+      await loadList();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function markSelected(unread) {
+      const ids = state.checked.size ? [...state.checked] : (state.selected ? [state.selected] : []);
+      for (const id of ids) {
+        await fetch('/api/v1/mail/' + id + '/read?unread=' + (unread ? 'true' : 'false'), { method: 'POST' });
+      }
+      await loadList();
+      if (state.selected) await openMail(state.selected);
+    }
+
+    document.querySelectorAll('.cm-folder').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cm-folder').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.folder = btn.dataset.folder;
+        state.selected = null;
+        $('#preview').innerHTML = `<div class="cm-read-empty"><div class="cm-empty-ico">✉️</div><div>请选择一封邮件进行阅读</div></div>`;
+        loadList();
+      });
+    });
+
+    let t = null;
+    $('#search').addEventListener('input', (e) => {
+      clearTimeout(t);
+      t = setTimeout(() => { state.q = e.target.value.trim(); loadList(); }, 200);
+    });
+    $('#btn-refresh').addEventListener('click', () => loadList());
+    $('#btn-mark-read').addEventListener('click', () => markSelected(false));
+    $('#btn-mark-unread').addEventListener('click', () => markSelected(true));
+    $('#chk-all').addEventListener('change', (e) => {
+      document.querySelectorAll('.row-chk').forEach(chk => {
+        chk.checked = e.target.checked;
+        if (e.target.checked) state.checked.add(chk.dataset.id);
+        else state.checked.delete(chk.dataset.id);
+      });
+    });
+
+    const modal = $('#compose-modal');
+    $('#btn-compose').addEventListener('click', () => { modal.hidden = false; });
+    $('#compose-close').addEventListener('click', () => { modal.hidden = true; });
+    $('#compose-ok').addEventListener('click', () => { modal.hidden = true; });
+
+    loadList();
+  </script>
+</body>
+</html>

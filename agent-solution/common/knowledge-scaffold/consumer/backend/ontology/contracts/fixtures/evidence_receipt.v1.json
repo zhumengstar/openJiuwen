@@ -1,0 +1,121 @@
+{
+  "contract": "EvidenceReceiptFixtures/v1",
+  "receipts": {
+    "success": {
+      "contract": "EvidenceReceipt/v1",
+      "evidence_class": "runtime",
+      "kind": "provider_query",
+      "kind_label": "业务查询",
+      "tool_name": "business_data_search",
+      "status": "success",
+      "outcome_code": null,
+      "persistence_status": "persisted",
+      "evidence_id": "ev_0123456789abcdef0123456789abcdef",
+      "subject": {"ontology_id": "demo-shop", "resource": "object", "key": "Widget"},
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": ["ont_ev_aaaaaaaaaaaa_bbbbbbbbbbbb_cccccccc_dddddddddddddddd"]
+    },
+    "failed": {
+      "contract": "EvidenceReceipt/v1",
+      "evidence_class": "runtime",
+      "kind": "provider_query",
+      "kind_label": "业务查询",
+      "tool_name": "business_data_search",
+      "status": "failed",
+      "outcome_code": "GRAPH_AGENT_ERROR",
+      "persistence_status": "persisted",
+      "evidence_id": "ev_fedcba9876543210fedcba9876543210",
+      "subject": {"ontology_id": "demo-shop", "resource": "object", "key": "Widget"},
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": ["ont_ev_aaaaaaaaaaaa_bbbbbbbbbbbb_cccccccc_dddddddddddddddd"]
+    },
+    "pending": {
+      "contract": "EvidenceReceipt/v1",
+      "evidence_class": "runtime",
+      "kind": "provider_query",
+      "kind_label": "业务查询",
+      "tool_name": "business_data_search",
+      "status": "success",
+      "outcome_code": "RUNTIME_FACT_PERSISTENCE_UNKNOWN",
+      "persistence_status": "pending",
+      "evidence_id": null,
+      "subject": {"ontology_id": "demo-shop", "resource": "object", "key": "Widget"},
+      "grounding_status": "grounded",
+      "grounding_warnings": [],
+      "derived_from": []
+    },
+    "persist_failed": {
+      "contract": "EvidenceReceipt/v1",
+      "evidence_class": "runtime",
+      "kind": "provider_query",
+      "kind_label": "业务查询",
+      "tool_name": "business_data_search",
+      "status": "success",
+      "outcome_code": "RUNTIME_FACT_PERSIST_FAILED",
+      "persistence_status": "persist_failed",
+      "evidence_id": null,
+      "subject": {"ontology_id": "demo-shop", "resource": "object", "key": "Widget"},
+      "grounding_status": "unverified",
+      "grounding_warnings": ["SOURCE_EVIDENCE_UNAVAILABLE"],
+      "derived_from": []
+    },
+    "ontology": {
+      "contract": "EvidenceReceipt/v1",
+      "evidence_class": "ontology",
+      "kind": "ontology_definition",
+      "kind_label": "本体依据",
+      "tool_name": "ontology_context",
+      "status": "success",
+      "outcome_code": null,
+      "persistence_status": "static",
+      "evidence_ids": [
+        "ont_ev_aaaaaaaaaaaa_bbbbbbbbbbbb_cccccccc_eeeeeeeeeeeeeeee",
+        "ont_ev_aaaaaaaaaaaa_bbbbbbbbbbbb_cccccccc_ffffffffffffffff"
+      ],
+      "subject": {"ontology_id": "demo-shop", "resource": "operation", "key": "place_order"},
+      "grounding_status": "not_applicable",
+      "grounding_warnings": [],
+      "derived_from": [],
+      "source": {
+        "source_path": "operations/place_order.md",
+        "source_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "ontology_version": "1.0.0",
+        "ontology_epoch": "bbbbbbbbbbbb0000000000000000000000000000000000000000000000000000",
+        "index_generation": "1111111111111111111111111111111111111111111111111111111111111111",
+        "title": "下单",
+        "snippet": "下单操作的输入、规则与输出说明。"
+      }
+    }
+  },
+  "wrapper": {
+    "contract": "ToolEvidenceProjection/v1",
+    "evidence_receipts": [
+      {
+        "contract": "EvidenceReceipt/v1",
+        "evidence_class": "ontology",
+        "kind": "ontology_definition",
+        "kind_label": "本体依据",
+        "tool_name": "ontology_context",
+        "status": "success",
+        "outcome_code": null,
+        "persistence_status": "static",
+        "evidence_ids": ["ont_ev_aaaaaaaaaaaa_bbbbbbbbbbbb_cccccccc_eeeeeeeeeeeeeeee"],
+        "subject": {"ontology_id": "demo-shop", "resource": "operation", "key": "place_order"},
+        "grounding_status": "not_applicable",
+        "grounding_warnings": [],
+        "derived_from": [],
+        "source": {
+          "source_path": "operations/place_order.md",
+          "source_content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "ontology_version": "1.0.0",
+          "ontology_epoch": "bbbbbbbbbbbb0000000000000000000000000000000000000000000000000000",
+          "index_generation": "1111111111111111111111111111111111111111111111111111111111111111",
+          "title": "下单",
+          "snippet": "下单操作的输入、规则与输出说明。"
+        }
+      }
+    ]
+  }
+}

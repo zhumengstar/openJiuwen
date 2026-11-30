@@ -1,0 +1,11 @@
+# 模板资产：零幻觉三视角（P0-2 交叉验证基础形态——无互审轮）
+blueprint:
+  id: zero-hallucination-trio
+  type: cross_validation
+  perspectives:
+    - {id: risk, instruction: 从风险视角独立分析问题}
+    - {id: efficiency, instruction: 从效率视角独立分析问题}
+    - {id: feasibility, instruction: 从可行性视角独立分析问题}
+  auditor:
+    id: auditor
+    instruction: 复查全体视角结论，指出相互矛盾之处，给出可信度最高的综合答案

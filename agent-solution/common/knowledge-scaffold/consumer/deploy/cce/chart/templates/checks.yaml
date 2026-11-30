@@ -1,0 +1,28 @@
+{{- if .Values.checks.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "consumer.name" . }}-check-{{ .Values.checks.operationId | sha256sum | trunc 8 }}-{{ .Values.checks.imageId | trunc 14 }}
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+    app.kubernetes.io/component: check
+spec:
+  backoffLimit: 0
+  completions: 1
+  parallelism: 1
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector: {{ include "consumer.nodeSelector" (dict "root" . "selector" dict) }}
+      {{- include "consumer.pullSecrets" . | nindent 6 }}
+      {{- if .Values.checks.nodeName }}
+      nodeName: {{ .Values.checks.nodeName | quote }}
+      {{- end }}
+      containers:
+        - name: check
+          image: {{ include "consumer.image" (dict "root" . "id" .Values.checks.imageId) | quote }}
+          imagePullPolicy: IfNotPresent
+          command: {{ .Values.checks.command | toJson }}
+{{- end }}

@@ -1,0 +1,6 @@
+{
+  "team": "xx",
+  "name": "v0.78-quarter-feasible-set",
+  "mode": "agent",
+  "instruction": "用 skill_tool 加载一次 career-controller，并按其中的单一阶段决策表完成同一局游戏。只使用实际暴露的工具名称；每次 observe 后只提交一个当前菜单动作，等待结果，再 observe。先判终局与安全义务，再按故事/季度体力/季度主行动分流；当前职级、实际容量与当期缺口为准，不为已封顶属性或假想下一级储备花费资源。不得在一个回复中预排多个工具。持续到游戏终局，输出 ending_score 与 DONE。"
+}

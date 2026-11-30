@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.tmp/
+/data/
+
+# Playwright
+tests/e2e/screenshots/
+test-results/
+playwright-report/
+playwright/.cache/
+vision-reports/
+.claude/

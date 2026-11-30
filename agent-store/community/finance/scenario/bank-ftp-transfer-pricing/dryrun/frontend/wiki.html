@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>业务逻辑说明 - 银行 FTP 客户转移定价</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #1a73e8; --bg-light: #f8f9fa; --border: #dee2e6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.85; color: #333; }
+    .wiki-sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .wiki-sidebar .nav-link { padding: 6px 12px; font-size: 14px; color: #555; border-left: 2px solid transparent; border-radius: 0; }
+    .wiki-sidebar .nav-link:hover { color: var(--primary); background: #e8f0fe; }
+    .wiki-sidebar .nav-link.active { color: var(--primary); font-weight: 600; border-left-color: var(--primary); background: #e8f0fe; }
+    .wiki-content h2 { font-size: 24px; font-weight: 700; margin-top: 40px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+    .wiki-content h3 { font-size: 19px; font-weight: 600; margin-top: 28px; color: #444; }
+    .wiki-content h4 { font-size: 16px; font-weight: 600; margin-top: 20px; }
+    .wiki-content p { margin-bottom: 14px; text-align: justify; }
+    .wiki-content ul, .wiki-content ol { margin-bottom: 14px; }
+    .wiki-content li { margin-bottom: 6px; }
+    .wiki-content table { font-size: 14px; margin-bottom: 16px; }
+    .wiki-content .formula { background: #f0f4f8; padding: 14px 20px; border-radius: 6px; margin: 14px 0; font-family: "Courier New", monospace; font-size: 15px; overflow-x: auto; }
+    .wiki-content .highlight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .warn-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .flow-step { display: flex; gap: 14px; margin: 10px 0; align-items: flex-start; }
+    .wiki-content .flow-num { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .wiki-content code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre { background: #263238; color: #aed581; padding: 16px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🏦 Bank FTP Transfer Pricing</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/">← 返回演示</a>
+      <a class="nav-link active" href="/wiki">📖 业务逻辑说明</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-md-3">
+      <nav class="wiki-sidebar nav flex-column" id="wiki-nav">
+        <a class="nav-link active" href="#overview">一、项目概述</a>
+        <a class="nav-link" href="#background">二、业务背景：什么是 FTP</a>
+        <a class="nav-link" href="#data-generation">三、数据生成算法</a>
+        <a class="nav-link" href="#yield-curve">四、收益率曲线构建</a>
+        <a class="nav-link" href="#ftp-pricing">五、FTP 定价方法</a>
+        <a class="nav-link" href="#customer-profit">六、客户盈利聚合与 EVA</a>
+        <a class="nav-link" href="#rate-scenario">七、利率场景模拟</a>
+        <a class="nav-link" href="#batch-scenario">八、批量情景仿真</a>
+        <a class="nav-link" href="#visualization">九、可视化图表解读</a>
+        <a class="nav-link" href="#pipeline-summary">十、完整流程总结</a>
+        <a class="nav-link" href="#extend">十一、扩展方向</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-md-9 wiki-content">
+
+<h2 id="overview">一、项目概述</h2>
+
+<p>本工程基于商业银行的<strong>内部资金转移定价（Funds Transfer Pricing，FTP）</strong>方法论，完整复现「模拟存贷业务数据 → 构建收益率曲线 → FTP 定价 → 客户维度利差拆分与 EVA → 利率场景模拟 → 报表与可视化」的端到端闭环。工程采用<strong>纯模拟数据集</strong>，无需任何真实银行生产数据，即可运行并输出具备教学与决策参考价值的客户定价与盈利分析结果。</p>
+
+<div class="info-box">
+<strong>核心目标：</strong>回答银行经营中的根本问题——<strong>每一笔业务、每一个客户，究竟为银行创造了多少净息差、贡献了多少经济增加值？</strong> 即使是资产负债管理（ALM）领域的初学者，也能通过本工程理解从资金定价到客户盈利归因的完整链路。
+</div>
+
+<h3>1.1 适用场景</h3>
+<ul>
+  <li><strong>贷款定价：</strong>基于资金的内部成本，为贷款报出合理的合同利率</li>
+  <li><strong>存款定价：</strong>量化存款资金对银行的价值，指导存款利率策略</li>
+  <li><strong>绩效归因：</strong>区分「业务部门赚的钱」与「资金中心赚的钱」，实现公平考核</li>
+  <li><strong>客户经营：</strong>识别高价值客户（整体存贷贡献为正）与消耗资本的亏损客户</li>
+  <li><strong>利率风险管理：</strong>通过升息/降息场景模拟，定位对利率最敏感的客户与业务</li>
+  <li><strong>组合压力测试：</strong>通过利率 × 客户风险等级的批量情景，批量测算组合盈利变化</li>
+</ul>
+
+<h3>1.2 工程特点</h3>
+<ul>
+  <li>全部模拟数据，合规无版权问题，开箱即用</li>
+  <li>严格遵循银行 FTP 定价的工业流程（非玩具 Demo）</li>
+  <li>实现两种主流定价方法：期限匹配法 + 现金流拆分法</li>
+  <li>客户维度聚合：FTP 净收益、平均利差、EVA、价值分类</li>
+  <li>模块化设计：数据生成、曲线构建、定价、客户盈利、场景、报表、可视化各自独立</li>
+</ul>
+
+<hr>
+
+<h2 id="background">二、业务背景：什么是 FTP</h2>
+
+<h3>2.1 FTP 的定义</h3>
+<p>FTP（Funds Transfer Pricing，内部资金转移定价）是商业银行内部的一种<strong>管理会计定价机制</strong>。它并非外部市场交易价格，而是银行内部「业务部门」与「资金中心（司库/Treasury）」之间为资金「买卖」约定的<strong>虚拟价格</strong>。</p>
+
+<p>可以把银行想象成两个部门：</p>
+<ul>
+  <li><strong>业务部门</strong>（公司金融部、零售银行部等）：负责吸收存款、发放贷款，直接面对客户。</li>
+  <li><strong>资金中心</strong>（司库 / Treasury）：统一管理全行的资金头寸、利率风险与流动性。</li>
+</ul>
+<p>当一笔业务发生时，业务部门与资金中心之间按 FTP 价格「结算」这笔资金的使用，从而把<strong>利率风险</strong>从业务部门剥离、集中到资金中心统一对冲。</p>
+
+<h3>2.2 为什么需要 FTP</h3>
+<p>没有 FTP 时，一笔业务「赚不赚钱」是模糊的。例如：</p>
+<ul>
+  <li>一笔贷款利率 5%，看似赚了 5%；但如果这笔资金来源（吸收存款）的成本是 3%，实际净息差只有 2%。</li>
+  <li>一笔活期存款利率 1%，看似成本低；但如果资金中心只能以更低的隔夜利率把它投出去，其真实价值还要打折扣。</li>
+</ul>
+<p>FTP 让银行能够：</p>
+<table class="table table-bordered">
+  <tr><th>价值</th><th>说明</th></tr>
+  <tr><td>科学定价</td><td>知道资金的「内部成本」，才能对贷款报出合理的合同利率、对存款制定合理的付息水平</td></tr>
+  <tr><td>绩效归因</td><td>区分「业务部门赚的钱」和「资金中心赚的钱」，公平考核</td></tr>
+  <tr><td>风险集中</td><td>利率风险、流动性风险统一由资金中心管理</td></tr>
+  <tr><td>客户经营</td><td>识别高价值客户与消耗资本的亏损客户</td></tr>
+</table>
+
+<h3>2.3 FTP 的两个方向</h3>
+<p>FTP 定价天然分为「负债端」与「资产端」两个方向，利差方向相反：</p>
+
+<table class="table table-bordered">
+  <tr><th>方向</th><th>业务含义</th><th>利差公式</th></tr>
+  <tr><td>负债端（存款）</td><td>业务部门把吸收的存款「卖」给资金中心，获得 FTP 收入</td><td><code>负债利差 = FTP_负债 − 客户合同存款利率</code></td></tr>
+  <tr><td>资产端（贷款）</td><td>业务部门向资金中心「买」入资金去放贷，付出 FTP 成本</td><td><code>资产利差 = 客户合同贷款利率 − FTP_资产</code></td></tr>
+</table>
+
+<div class="highlight-box">
+<strong>直觉理解：</strong>存款业务「卖资金」，FTP 越高越赚钱；贷款业务「买资金」，FTP 越低越赚钱。FTP 把一笔业务的利率风险从「利差整体」中剥离出来——业务部门只承担「客户信用风险」与「营销能力」，利率风险交给资金中心。
+</div>
+
+<h3>2.4 FTP 价格由什么决定</h3>
+<p>FTP 价格通常由两部分构成：</p>
+<ol>
+  <li><strong>基准利率（收益率曲线）</strong>：按业务期限从银行内部资金收益率曲线上取对应点的利率。</li>
+  <li><strong>业务点差（spread）</strong>：叠加流动性溢价、客户风险点差、产品类型点差、抵质押调整等。</li>
+</ol>
+<p>典型逻辑：</p>
+<ul>
+  <li><strong>期限</strong>：期限越长，基准利率越高（正常上倾的曲线）。</li>
+  <li><strong>流动性溢价</strong>：长期稳定资金更值钱（存款端享受溢价）；长期资产占用资金更久（资产端承担溢价）。</li>
+  <li><strong>风险点差</strong>：客户信用风险越高，资产端 FTP 成本越高。</li>
+  <li><strong>抵质押</strong>：有抵质押的贷款风险低，FTP 成本可相应下调。</li>
+</ul>
+
+<hr>
+
+<h2 id="data-generation">三、数据生成算法</h2>
+
+<h3>3.1 为什么使用模拟数据</h3>
+<p>真实的银行业务数据（存贷款台账、客户信息、合同利率）受监管与商业机密保护。本工程的模拟数据生成器 <code>data_generator.py</code> 通过<strong>锚定收益率曲线</strong>的机制生成合同利率，确保数据具备真实的定价结构——即合同利率相对 FTP 的利差分布符合银行业务直觉（存款合同利率通常低于 FTP、贷款合同利率通常高于 FTP，且存在噪声造成的少量负利差）。</p>
+
+<h3>3.2 生成三类数据</h3>
+<table class="table table-bordered">
+  <tr><th>数据</th><th>内容</th><th>关键字段</th></tr>
+  <tr><td>客户主数据</td><td>共享客户池，区分对公/零售 + 风险等级</td><td>cust_id、cust_type、customer_risk_level</td></tr>
+  <tr><td>负债端（存款）</td><td>活期 / 定期（3M/6M/1Y/3Y）</td><td>deposit_type、principal、contract_rate、customer_risk_level</td></tr>
+  <tr><td>资产端（贷款）</td><td>流贷 / 固贷 / 项目贷</td><td>loan_type、principal、collateral_flag、repayment_type、customer_risk_level</td></tr>
+</table>
+
+<div class="info-box">
+<strong>关键设计：</strong>客户（cust_id）在存款与贷款之间<strong>共享</strong>，因此同一个客户可同时拥有多笔存贷业务，为「客户维度聚合盈利分析」提供数据基础——这正是 FTP 客户经营的现实前提。
+</div>
+
+<div class="info-box">
+<strong>客户风险等级（客户级属性）：</strong>风险等级 1~5 挂在<strong>客户主数据</strong>上（而非逐笔业务随机），同一客户在存贷两端的风险等级一致。它通过 <code>risk_spread(level)</code> 进入 FTP 点差，也是「批量情景仿真」中「风险等级变动」维度的冲击对象。
+</div>
+
+<h3>3.3 合同利率生成（锚定曲线）</h3>
+<div class="formula">
+<b>存款合同利率</b> = curve(term) − 存款边际(120bps) + 噪声(±40bps)<br>
+<b>贷款合同利率</b> = curve(term) + 贷款边际(180bps) + 噪声(±60bps)
+</div>
+<p>这样设计使得：存款的 FTP 价格通常<strong>高于</strong>合同利率（负债利差为正），贷款的 FTP 价格通常<strong>低于</strong>合同利率（资产利差为正），但噪声可制造少量负利差客户，用于演示「亏损客户」的识别。</p>
+
+<h3>3.4 可配置参数</h3>
+<ul>
+  <li><code>n_customers</code>：客户数量（默认 200）</li>
+  <li><code>n_deposits</code> / <code>n_loans</code>：存/贷款业务笔数（默认 300 / 250）</li>
+  <li><code>seed</code>：随机种子（保证结果可复现）</li>
+  <li><code>corporate_ratio</code>：对公客户占比（默认 0.30）</li>
+  <li><code>deposit_margin_bps</code> / <code>loan_margin_bps</code>：合同利率相对曲线的边际</li>
+</ul>
+
+<hr>
+
+<h2 id="yield-curve">四、收益率曲线构建</h2>
+
+<h3>4.1 什么是 FTP 收益率曲线</h3>
+<p>FTP 收益率曲线表示银行资金中心在不同期限上「买入/卖出」内部资金的<strong>基准价格</strong>。它是 FTP 定价的锚：一笔业务先按自身期限取曲线上的基准利率，再叠加业务点差。</p>
+
+<h3>4.2 期限点与基准利率</h3>
+<p>工程内置一条模拟的正常上倾曲线（期限越长利率越高）：</p>
+<table class="table table-bordered">
+  <tr><th>期限标签</th><th>期限（年）</th><th>基准利率</th></tr>
+  <tr><td>0D</td><td>≈ 0.0027</td><td>1.50%</td></tr>
+  <tr><td>1M</td><td>≈ 0.0833</td><td>1.80%</td></tr>
+  <tr><td>3M</td><td>0.25</td><td>2.00%</td></tr>
+  <tr><td>6M</td><td>0.50</td><td>2.20%</td></tr>
+  <tr><td>1Y</td><td>1.00</td><td>2.50%</td></tr>
+  <tr><td>3Y</td><td>3.00</td><td>3.00%</td></tr>
+  <tr><td>5Y</td><td>5.00</td><td>3.30%</td></tr>
+</table>
+
+<h3>4.3 线性插值</h3>
+<p>任意期限 <code>term</code>（年）的基准利率通过<strong>线性插值</strong>得到：</p>
+<div class="formula">
+rate(term) = rate[i] + (rate[i+1] − rate[i]) / (tenor[i+1] − tenor[i]) × (term − tenor[i])
+</div>
+<p>期限落在曲线两端之外时，取最近端点的利率（平延外推）。</p>
+
+<h3>4.4 场景扰动（平行移动）</h3>
+<p>场景模拟采用<strong>平行移动</strong>：整条曲线每个利率同时加上 <code>bps / 10000</code>（小数）。升息 <code>+50bps</code>、降息 <code>-50bps</code>，观察利率变动对客户盈利的冲击。</p>
+
+<hr>
+
+<h2 id="ftp-pricing">五、FTP 定价方法</h2>
+
+<p>本工程实现两种主流定价方法，核心区别在于<strong>如何处理「分期还本」业务的多期现金流</strong>。</p>
+
+<h3>5.1 期限匹配法（match_maturity，最常用）</h3>
+<p>按业务的<strong>完整期限</strong>取曲线基准利率，再叠加业务点差。</p>
+
+<h4>负债端（存款）</h4>
+<div class="formula">
+FTP_负债 = curve(term) + deposit_type_spread + risk_spread(level) + liquidity_premium_liability<br>
+负债利差 = FTP_负债 − contract_rate
+</div>
+
+<h4>资产端（贷款）</h4>
+<div class="formula">
+FTP_资产 = curve(term) + loan_type_spread + risk_spread(level) + collateral_adj + liquidity_premium_asset<br>
+资产利差 = contract_rate − FTP_资产
+</div>
+
+<h4>业务点差参数表</h4>
+<table class="table table-bordered">
+  <tr><th>点差项</th><th>负债端</th><th>资产端</th></tr>
+  <tr><td>流动性溢价</td><td>+15 bps（稳定资金溢价）</td><td>+10 bps（长期占用资金）</td></tr>
+  <tr><td>风险点差</td><td colspan="2">按客户风险等级 1~5 级：0 / +8 / +15 / +25 / +40 bps</td></tr>
+  <tr><td>产品点差</td><td>活期 -10 / 定期3M +5 / 6M +10 / 1Y +15 / 3Y +20 bps</td><td>流贷 +10 / 固贷 +15 / 项目贷 +25 bps</td></tr>
+  <tr><td>抵质押调整</td><td>—</td><td>有抵质押 -10 bps，无抵质押 +15 bps</td></tr>
+</table>
+
+<h3>5.2 现金流拆分法（cashflow）</h3>
+<p>对<strong>分期还本</strong>业务，期限匹配法只用完整期限一个点，不够精细。现金流拆分法把本金拆成逐期现金流，每一期按自己的到期时间匹配曲线利率，再按本金加权平均。</p>
+
+<h4>现金流表构建（等额本金简化）</h4>
+<ul>
+  <li><code>n = round(term)</code>（按年取整，钳制在 1~10 期）</li>
+  <li>每期本金 <code>= principal / n</code>，现金流落在第 1、2、…、n 年</li>
+  <li>到期还本业务退化为单笔现金流，此时现金流法等价于期限匹配法</li>
+</ul>
+
+<h4>加权基准利率</h4>
+<div class="formula">
+weighted_rate = Σ ( curve(tᵢ) × amountᵢ ) / Σ amountᵢ
+</div>
+
+<div class="highlight-box">
+<strong>关键结论：</strong>在正常上倾的曲线下，现金流拆分法对各期现金流按「更短的平均期限」取利率，加权得到的基准利率通常<strong>低于</strong>期限匹配法的完整期限利率。因此分期还本贷款的 FTP 成本更低、利差更大——这正是更精细定价方法揭示的差异。本工程在分析报告中给出两种方法的价差（bps）供对比。
+</div>
+
+<h3>5.3 单笔利差收益额</h3>
+<div class="formula">
+spread_amount = principal × margin × term
+</div>
+<p>（简化年化口径：本金 × 利差 × 期限，用于后续客户维度聚合。）</p>
+
+<hr>
+
+<h2 id="customer-profit">六、客户盈利聚合与 EVA</h2>
+
+<h3>6.1 从单笔到客户</h3>
+<p>同一个客户往往既有存款又有贷款。只看单笔业务不够，需要<strong>聚合到客户维度</strong>：</p>
+<div class="formula">
+客户净收益 net_income = Σ(存款 spread_amount) + Σ(贷款 spread_amount)<br>
+客户平均利差 = Σ(principal × margin × term) / Σ(principal × term)
+</div>
+
+<h3>6.2 EVA（经济增加值）</h3>
+<p>FTP 净收益只反映了「利差贡献」，尚未考虑<strong>资本占用成本</strong>。EVA 在净收益基础上扣除资本成本，衡量客户「真正创造的价值」：</p>
+<div class="formula">
+资本占用 = Σ(贷款本金) × capital_ratio&nbsp;&nbsp;&nbsp;&nbsp;(默认 10%)<br>
+资本成本 = 资本占用 × capital_cost_rate&nbsp;&nbsp;&nbsp;&nbsp;(默认 10%)<br>
+EVA = net_income − 资本成本
+</div>
+<div class="info-box">
+<strong>简化假设：</strong>存款业务在简化模型中不占用资本（银行资本主要覆盖贷款这类信用风险资产），因此资本占用只由贷款本金产生。
+</div>
+
+<h3>6.3 客户价值分类</h3>
+<table class="table table-bordered">
+  <tr><th>分类</th><th>判定条件</th><th>经营建议</th></tr>
+  <tr><td>高价值客户</td><td>net_income &gt; 0 且 eva &gt; 0</td><td class="text-success">重点经营、加深合作</td></tr>
+  <tr><td>亏损客户</td><td>eva &lt; 0</td><td class="text-danger">重新议价或压降资本占用</td></tr>
+  <tr><td>一般客户</td><td>其余</td><td>维持并观察</td></tr>
+</table>
+
+<hr>
+
+<h2 id="rate-scenario">七、利率场景模拟</h2>
+
+<h3>7.1 为什么做场景模拟</h3>
+<p>FTP 定价的核心目的之一是把利率风险集中到资金中心。当市场利率变动时，资金中心的曲线整体平移，重定价后的 FTP 会改变每一笔业务的利差，进而影响客户层面的净收益与 EVA。通过场景对比，可以定位<strong>「对利率最敏感」的客户</strong>。</p>
+
+<h3>7.2 实现方式</h3>
+<div class="flow-step"><span class="flow-num">1</span><div>对基准曲线做平行移动（升息 +N bps / 降息 -N bps）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>用新曲线重新执行「FTP 定价 → 客户盈利聚合」</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>对比基准与场景的客户 EVA，识别盈亏翻转客户（盈利→亏损 / 亏损→盈利）</div></div>
+
+<div class="warn-box">
+<strong>业务含义：</strong>升息周期中，持有大量<strong>固定利率贷款</strong>或<strong>长期存款</strong>的客户，其利差会被压缩，可能出现「盈利→亏损」的翻转。识别这类客户有助于银行提前采取重定价、对冲或结构调整措施。
+</div>
+
+<hr>
+
+<h2 id="batch-scenario">八、批量情景仿真（利率 × 客户风险等级）</h2>
+
+<h3>8.1 为什么需要批量情景</h3>
+<p>第七章的利率场景模拟只回答「<strong>利率单独变动</strong>会怎样」。但在现实中，利率与客户信用风险往往<strong>同时</strong>变化——例如加息周期常叠加经济下行，客户信用评级整体下迁。批量情景把「利率」与「客户风险等级」两个冲击因子组成网格，一次性批量测算<strong>组合（portfolio）盈利变化</strong>。</p>
+
+<h3>8.2 两个冲击因子</h3>
+<table class="table table-bordered">
+  <tr><th>维度</th><th>取值（3 档）</th><th>业务含义</th></tr>
+  <tr><td>利率</td><td>降息 -50 / 基准 0 / 升息 +50 bps</td><td>收益率曲线整体平行移动</td></tr>
+  <tr><td>客户风险等级</td><td>下迁 -1 / 不变 0 / 上迁 +1 级</td><td>全体客户信用评级整体改善 / 恶化（clamp 到 1~5）</td></tr>
+</table>
+
+<div class="warn-box">
+<strong>风险上迁的传导路径：</strong>客户风险等级 +1 → <code>risk_spread(level)</code> 增大 → 贷款 FTP 成本上升 → 资产利差收窄 → 客户 EVA 下降。风险等级对<strong>资产端</strong>的冲击远大于负债端（信用风险主要附着在贷款上），因此「风险上迁」是典型的信用恶化压力情景。
+</div>
+
+<h3>8.3 3×3 网格与实现</h3>
+<p>两个维度各 3 档，组成 <strong>3 × 3 = 9 组情景</strong>（含 (0,0) 基准格）。每个网格点依次执行：</p>
+<div class="flow-step"><span class="flow-num">1</span><div>对基准曲线做平行移动（升息/降息）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>对客户风险等级做整体平移（+1 / -1，clamp 到 [1,5]）</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>用新曲线 + 新风险等级重新执行「FTP 定价 → 客户盈利聚合」</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div>对比基准，计算组合级 ΔEVA、盈亏翻转户数与敏感客户</div></div>
+
+<div class="formula">
+组合 ΔEVA = Σ(场景 EVA) − Σ(基准 EVA)<br>
+组合 Δ净收益 = Σ(场景 net_income) − Σ(基准 net_income)
+</div>
+
+<h3>8.4 输出：组合盈利变化</h3>
+<ul>
+  <li><strong>组合 ΔEVA 矩阵</strong>：行=风险等级、列=利率，单元格为该组合下组合 EVA 的变动值（万元）</li>
+  <li><strong>盈亏翻转户数</strong>：相对基准，盈利→亏损 / 亏损→盈利 的客户数</li>
+  <li><strong>最敏感客户 Top 10</strong>：按 |ΔEVA| 排序，定位受情景冲击最大的客户</li>
+  <li><strong>主导因子识别</strong>：比较「单独升息」与「单独风险上迁」对组合的影响绝对值，判断谁主导</li>
+  <li><strong>叠加非线性检验</strong>：比较「双重压力」与「单因子之和」的偏差，判断两因子是否近似独立</li>
+</ul>
+
+<div class="highlight-box">
+<strong>关键结论：</strong>EVA 对 curve 与 risk spread 近似<strong>线性</strong>（margin = contract − curve − spread，EVA 是 margin 的线性函数），因此「升息 + 风险上迁」的叠加效应通常接近单因子之和；若出现明显非线性偏差，说明交叉效应（如资本占用与风险敞口的联动）不可忽略。主导因子究竟是「利率」还是「风险」取决于组合结构——存款与贷款本金占比决定哪一侧更敏感。
+</div>
+
+<h3>8.5 结果在界面中的位置</h3>
+<p>运行分析后，结果页新增「🧪 批量情景」标签页，展示组合 ΔEVA 矩阵（正绿负红）、最差情景的最敏感客户明细；结构化分析报告也新增「八、批量情景仿真」章节；「🔍 计算过程」标签页新增 Step 8 汇总每组情景的组合指标。</p>
+
+<hr>
+
+<h2 id="visualization">九、可视化图表解读</h2>
+
+<h3>8.1 收益率曲线图</h3>
+<p>叠加展示基准 / 升息 / 降息三条曲线，观察平行移动的形态。正常上倾的曲线下，长期限业务对利率变动更敏感。</p>
+
+<h3>8.2 客户 EVA 盈利分布</h3>
+<p>客户 EVA 直方图，正负分别着色。理想情况下盈利客户与亏损客户应有明显区分；若亏损客户占比较高，提示整体定价偏低或资本占用过高。</p>
+
+<h3>8.3 Top 高价值 / 亏损客户排名</h3>
+<p>横向条形图展示 EVA 最高与最低的客户，直观识别「客户价值集中度」——少数头部客户往往贡献大部分 EVA，尾部客户则持续消耗资本。</p>
+
+<hr>
+
+<h2 id="pipeline-summary">十、完整流程总结</h2>
+
+<div class="flow-step"><span class="flow-num">1</span><div><strong>模拟数据生成</strong>（data_generator.py）——生成客户主数据（含风险等级）+ 存/贷款业务，合同利率锚定收益率曲线</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>收益率曲线构建</strong>（curve_builder.py）——期限点、线性插值、平行移动</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>FTP 定价</strong>（ftp_calc.py）——期限匹配法 + 现金流拆分法，逐笔计算 FTP 价格与利差</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div><strong>客户盈利聚合</strong>（customer_profit.py）——净收益、平均利差、资本成本、EVA、价值分类</div></div>
+<div class="flow-step"><span class="flow-num">5</span><div><strong>利率场景模拟</strong>（scenario.py）——升息/降息平行移动，识别盈亏翻转客户</div></div>
+<div class="flow-step"><span class="flow-num">6</span><div><strong>批量情景仿真</strong>（scenario.py）——利率 × 风险等级 3×3 网格，批量测算组合盈利变化</div></div>
+<div class="flow-step"><span class="flow-num">7</span><div><strong>可视化</strong>（visualizer.py）——收益率曲线、EVA 分布、Top 客户排名 3 张图</div></div>
+<div class="flow-step"><span class="flow-num">8</span><div><strong>报表输出</strong>（report_export.py）——结构化表格报告（含详细分析）+ Excel + Markdown</div></div>
+
+<hr>
+
+<h2 id="extend">十一、扩展方向</h2>
+<ul>
+  <li><strong>接入真实资金曲线：</strong>替换手写基准利率为真实市场行情（Shibor、国债收益率、LPR 等）</li>
+  <li><strong>期权调整（OAS）：</strong>对提前还款 / 提前支取期权进行定价调整，贴近生产级 FTP</li>
+  <li><strong>行为模型：</strong>引入存款沉淀率、提前还款率等行为假设，修正现金流拆分</li>
+  <li><strong>多曲线体系：</strong>区分「资金成本曲线」与「流动性溢价曲线」，更精细刻画资金价值</li>
+  <li><strong>期限结构扰动：</strong>场景模拟从「平行移动」升级为「陡峭化/平坦化」等非平行扰动</li>
+  <li><strong>组合级分析：</strong>从客户组合扩展到机构 / 条线 / 产品维度的盈利归因</li>
+  <li><strong>差异化风险迁移：</strong>批量情景的风险变动从「全体统一 ±1」升级为分客户群体（行业/评级）的差异化迁移矩阵</li>
+  <li><strong>监管与考核联动：</strong>与 FTP 考核、资产负债管理（ALM）系统对接，支持监管报送</li>
+  <li><strong>性能优化：</strong>将逐笔 for 循环改为向量化计算，支持海量生产数据</li>
+</ul>
+
+<hr>
+<p class="text-muted text-center" style="margin:30px 0">Bank FTP Transfer Pricing v1.0 · Apache 2.0 License · 全部数据为随机合成模拟数据，仅用于教学演示</p>
+
+    </div><!-- /wiki-content -->
+  </div><!-- /row -->
+</div>
+
+<script>
+// 侧边栏滚动高亮
+(function() {
+  var nav = document.getElementById('wiki-nav');
+  var links = nav.querySelectorAll('.nav-link');
+  var sections = [];
+  links.forEach(function(a) {
+    var id = a.getAttribute('href').replace('#', '');
+    var el = document.getElementById(id);
+    if (el) sections.push({ id: id, el: el, link: a });
+  });
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 100;
+    var current = sections[0];
+    sections.forEach(function(s) {
+      if (s.el.offsetTop <= scrollY) current = s;
+    });
+    links.forEach(function(a) { a.classList.remove('active'); });
+    if (current) current.link.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

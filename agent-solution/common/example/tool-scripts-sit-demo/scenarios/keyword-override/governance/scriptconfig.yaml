@@ -1,0 +1,15 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "SCENE_GENERAL_START {tool_name}"
+    tool_end: "SCENE_GENERAL_END {tool_name}"
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "SCENE_A_START"
+      tool_end: "SCENE_A_END"
+      description_keywords:
+        - keyword: "SCENE_KEY"
+          tool_start: "SCENE_KEY_START"
+          tool_end: "SCENE_KEY_END"
+    intent_c:
+      tool_start: "SCENE_C_START"
+      tool_end: "SCENE_C_END"

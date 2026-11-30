@@ -1,0 +1,1366 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+"""CompositeDomainStore — 默认数据面实现：MemoryUnit 领域 CRUD + 检索适配。
+
+构造时注入 ``manager`` 引用，真源读写一律经 ``manager.kv()`` 端口（与 control 面
+直连 KV 的路径同一条，授权代理在内）：领域方法先按 ``memory_unit`` 授权、端口再按
+``kv`` 授权，两层 resource 不同，分层授权是预期语义而非冗余。
+
+由 :meth:`CompositeDomainStore.for_manager` 供 ``CompositeStoreManager`` 在装配期
+直接构造（manager 就绪后把自身传入，闭合二者的构造期循环）：检索 profile 派生、
+召回路组装与绑定都在该方法内一次完成，manager 侧只是一次调用。
+
+召回路（:class:`~storage.domain_store_impl.recaller.Recaller`）是本数据面的内部件，
+契约与实现同处本包——生产链路里没有第二个消费方，``PipelineRetriever`` 只按首选路径
+委托本类的 ``recall`` / ``recall_and_get`` / ``retrieve``。
+"""
+
+from __future__ import annotations
+
+import copy
+import uuid
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
+from dataclasses import replace
+from datetime import UTC, datetime
+from typing import Any, cast
+
+from jiuwen_memory.common.errors import (
+    NotFoundError,
+    StorageRetrievalError,
+    UnsupportedStorageCapabilityError,
+    ValidationError,
+    safe_error_message,
+)
+from jiuwen_memory.common.log import get_logger, scope_for_log
+from jiuwen_memory.common.plaintext import PlaintextDataError
+from jiuwen_memory.common.type_def import (
+    MD_FILENAME_KEY,
+    MD_TITLE_KEY,
+    MEMORY_CLASS_KEY,
+    CandidateFuser,
+    ChannelError,
+    FilterExpr,
+    LifecycleState,
+    MemoryUnit,
+    ParsedQuery,
+    RankedStorageResult,
+    RecallBatch,
+    RecallChannel,
+    RecallResult,
+    RetrievalPipeline,
+    Scope,
+    ScoredMemoryUnit,
+    ScoredUnit,
+    Segment,
+    Temporal,
+    is_retrieval_candidate,
+    memory_key,
+)
+from jiuwen_memory.common.type_def.filter import FilterClause, FilterOp, and_merge
+from jiuwen_memory.common.type_def.memory_codec import dumps
+from jiuwen_memory.config.document_flag import WRITE_DOCUMENT_KEY, should_write_document
+from jiuwen_memory.storage.capability import StoreCapability, capabilities_of
+from jiuwen_memory.storage.domain_store import DomainStore, DomainStoreProducer
+from jiuwen_memory.storage.kv import load_memory_unit
+from jiuwen_memory.storage.kv_impl.memory_list import list_memory_entries
+from jiuwen_memory.storage.markdown import MarkdownStore
+from jiuwen_memory.storage.markdown_impl._md_blocks import (
+    collect_blocks_from_text,
+    content_hash,
+    document_line,
+)
+from jiuwen_memory.storage.markdown_impl._md_path import (
+    class_from_md_path,
+    project_from_md_path,
+    team_from_md_path,
+)
+from jiuwen_memory.storage.security import (
+    StorageAccessContext,
+    StorageAction,
+    StorageSecurity,
+)
+from jiuwen_memory.storage.shadow import DocumentShadowIndex
+from jiuwen_memory.storage.shard_search import configured_shards
+from jiuwen_memory.storage.store_manager import (
+    StoreManager,
+    StoreManagerProducer,
+    resolve_name,
+)
+from jiuwen_memory.storage.sync_gate import document_operation
+from jiuwen_memory.storage.types import (
+    IndexRemoveMode,
+    IndexWriteMode,
+    MemoryListResult,
+    ShardedGetResult,
+)
+
+from .recaller import RecallerProducer
+
+
+def _parse_pipeline(value: RetrievalPipeline | str | None) -> RetrievalPipeline:
+    """把配置值解析成 ``RetrievalPipeline``；缺省 ``RECALL_GET_RANK``，非法值抛
+    ``ValidationError``。装配直构路径（:meth:`CompositeDomainStore.for_manager`）与
+    Producer 路径（``_build``）共用本函数，两条路径的错误契约因此逐字一致。
+    """
+    if value is None:
+        return RetrievalPipeline.RECALL_GET_RANK
+    if isinstance(value, RetrievalPipeline):
+        return value
+    try:
+        return RetrievalPipeline(value)
+    except ValueError as exc:
+        supported = [item.value for item in RetrievalPipeline]
+        raise ValidationError(
+            f"Unsupported preferred_retrieval_pipeline {value!r}; expected one of {supported}"
+        ) from exc
+
+
+logger = get_logger(__name__)
+
+
+class CompositeDomainStore(DomainStore):
+    """默认数据面实现：MemoryUnit 领域 CRUD + 检索适配。"""
+
+    @property
+    def supports_exact_metadata_lookup(self) -> bool:
+        """Whether list metadata equality reads committed truth without index lag."""
+        return not self._write_document
+
+    def __init__(
+        self,
+        *,
+        manager: StoreManager,
+        preferred_pipeline: RetrievalPipeline,
+        kv_name: str = "default",
+        write_document: bool = False,
+        experience_partition: str = "",
+    ) -> None:
+        self._manager = manager
+        self._preferred_pipeline = preferred_pipeline
+        # 真源 KV 端口名：与其余消费方一致由装配期 resolve_name(config, "kv_store")
+        # 指名（见 for_manager / builder），不在运行期硬编码 "default"。
+        self._kv_name = kv_name
+        # recallers 由 manager 装配期通过 bind_recallers 注入；默认空列表。
+        self._recallers: list[Any] = []
+        # write_document 装配期固化（与 _preferred_pipeline 同范式，F07 §2）：
+        # true → 真源写影子索引 + md 人类视图，不写 KV；false → 仅写 KV。
+        # markdown/shadow 端口是否装配与它绑定（manager 扫命名空间决定）。
+        self._write_document = write_document
+        self._experience_partition = experience_partition
+
+    @classmethod
+    def for_manager(cls, manager: StoreManager, config: Any = None) -> CompositeDomainStore:
+        """供 :class:`CompositeStoreManager` 在装配期**直接构造**（不经 Producer）。
+
+        数据面持有 manager 引用，而 manager 又持有数据面——构造期天然循环。manager
+        在自身就绪后调用本方法把 ``self`` 传进来即可闭环，无须再经
+        ``DomainStoreProducer`` 按具名引用绕回去解析一次。
+
+        ``config`` 是本套数据面的 profile 视图（``domain_stores.<name>`` entry，命名
+        实例已 overlay 在 ``default`` entry 之上）：检索首选路径、真源 KV 端口名、召回
+        路选择键与文档模式开关全部从它派生，组装完即 :meth:`bind_recallers` 绑定——这几
+        件事本就同源，分开做只会给出「构造完但还没绑召回路」的半成品状态。
+
+        ``config=None`` 是手工/测试接线口：全默认、不装召回路（手工接线的 recaller
+        需要先有 manager 实例才能构造，仍走 :meth:`bind_recallers`）。
+        """
+        if config is None:
+            return cls(manager=manager, preferred_pipeline=RetrievalPipeline.RECALL_GET_RANK)
+        domain_store = cls(
+            manager=manager,
+            preferred_pipeline=_parse_pipeline(config.get("preferred_retrieval_pipeline")),
+            kv_name=resolve_name(config, "kv_store"),
+            write_document=should_write_document(config.get(WRITE_DOCUMENT_KEY, False)),
+            experience_partition=config.get("experience_partition", ""),
+        )
+        domain_store.bind_recallers(_assemble_recallers(config, storage=manager))
+        return domain_store
+
+    @property
+    def security(self) -> StorageSecurity:
+        return self._manager.security
+
+    @staticmethod
+    def _sanitize_document_content(units: list[MemoryUnit]) -> None:
+        """文档路径 content 单行清洗（文档记忆根设计 §12.4 的 enforcement point）。
+
+        块格式契约（``<标题>\\n<正文单行>\\n\\n``、看门狗按块解析、replace/remove 按
+        ``\\n\\n`` 切块比对正文）建立在「一个 unit 一行正文」上，但上游（LLM 抽取/
+        直写）不保证——content 含换行时：md 块被切碎、replace_content 比对失锚；
+        看门狗按块解析把第 2+ 行当独立幽灵 unit，且整段 content_hash 与任何单行
+        hash 对不上 → diff 出「删真 unit + 建幽灵 unit（新 uuid，断版本链）」。
+
+        故在 md.write / shadow.insert_units 分叉**之前**对 unit 本体原地折叠
+        ``" ".join(content.split())``——md 视图、unit_json、content_hash、后续
+        replace_content 锚点四方看到同一份单行 content。收口在文档路径入口
+        而非 extractor：单行是文档记忆的**存储层约束**（文档记忆根设计 §12.4），非抽取层
+        约束；KV 路径（结构化记忆）不受影响。
+        """
+        for unit in units:
+            if not unit.segments or unit.system_metadata.get("memory_type") == "experience":
+                continue
+            unit.segments[0].content = document_line(unit.segments[0].content)
+
+    @property
+    def recallers(self) -> list[Any]:
+        """已接入的 recaller 列表（只读视图；外部不应原地修改）。"""
+        return self._recallers
+
+    def bind_recallers(self, recallers: list[Any]) -> None:
+        """手动绑定检索适配器（测试/手工装配用）；同一实例不允许绑定两套不同 recaller。"""
+        bound = list(recallers)
+        same_binding = len(self._recallers) == len(bound) and all(
+            current is candidate for current, candidate in zip(self._recallers, bound)
+        )
+        if self._recallers and not same_binding:
+            raise ValidationError("CompositeDomainStore cannot be rebound to different recallers")
+        self._recallers = bound
+
+    def should_write_document(self) -> bool:
+        """运行期直接读实例属性，不查 config（装配期已固化，见 ``__init__``）。"""
+        return self._write_document
+
+    def _raw_markdown(self) -> MarkdownStore:
+        """取 markdown 端口；文档模式未装配时 manager 抛 UnsupportedStorageCapabilityError。"""
+        return self._manager.markdown()
+
+    def _raw_shadow_index(self) -> DocumentShadowIndex:
+        """取 shadow 端口；文档模式未装配时 manager 抛 UnsupportedStorageCapabilityError。"""
+        return self._manager.shadow_index()
+
+    def preferred_retrieval_pipeline(self) -> RetrievalPipeline:
+        return self._preferred_pipeline
+
+    def scopes(self, **kwargs: Any) -> list[Scope]:
+        if self.should_write_document():
+            shadow = self._raw_shadow_index()
+            if self._experience_partition:
+                return shadow.scopes(
+                    memory_type="experience",
+                    exclude_memory_type=self._experience_partition != "experience",
+                )
+            return shadow.scopes()
+        return self._kv().scopes()
+
+    def add(
+        self,
+        scope: Scope,
+        units: list[MemoryUnit],
+        *,
+        mode: IndexWriteMode = IndexWriteMode.ALL,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self._authorize(access, scope, StorageAction.ADD, "memory_unit")
+        # 本实现无独立投影能力（倒排/向量收进影子索引算子内部）：
+        # 调用方只要检索索引时（RETRIEVAL_ONLY）无事可做。
+        if mode is IndexWriteMode.RETRIEVAL_ONLY:
+            return
+        self._validate_units(scope, units)
+        if self.should_write_document():
+            # 文档路径：写 md + 建影子索引，不碰 KV（F07 §3.1 互斥路径）。
+            # md.write 内部按文件分组批量写、回填 unit.system_metadata["md_filename"]
+            # + 兜底 memory_class（空落 long_term_memory）；shadow.insert_units
+            # 从 system_metadata 读 md_filename 建 three-table 索引。
+            # 写窗口：两步写期间 md 与索引短暂不一致，挡住看门狗对账（文档记忆根设计 §12.9 风险 6，
+            # sync_gate 模块说明）——insert_units 含逐条 embed（完整模式远端 HTTP），
+            # 窗口可达秒级，2s debounce 挡不住。
+            logger.info(
+                "doc add: n=%d scope=%s", len(units), scope_for_log(scope)
+            )
+            self._sanitize_document_content(units)
+            md = self._raw_markdown()
+            shadow = self._raw_shadow_index()
+            with document_operation(md.root, shadow.write_lock_key, writing=True):
+                written = False
+                try:
+                    md.write(scope, units)
+                    written = True
+                    shadow.insert_units(scope, units)
+                except Exception as exc:
+                    logger.error("doc add failed: %s", exc)
+                    for u in units:
+                        fn = (u.system_metadata or {}).get(MD_FILENAME_KEY, "")
+                        c = u.segments[0].content if u.segments else ""
+                        is_experience = u.system_metadata.get("memory_type") == "experience"
+                        if fn and (written if is_experience else bool(c)):
+                            try:
+                                if is_experience:
+                                    md.change_experience(scope, u, None)
+                                else:
+                                    md.remove_content(scope, fn, c)
+                            except Exception as comp_exc:
+                                logger.warning(
+                                    "add 补偿失败 unit=%s: %s", u.id[:8], comp_exc
+                                )
+                    raise
+
+        else:
+            # 非文档路径：KV 真源（原样）。
+            kv = self._kv()
+            for unit in units:
+                kv.insert(scope, memory_key(unit.id), dumps(unit))
+
+    def update(
+        self,
+        scope: Scope,
+        units: list[MemoryUnit],
+        *,
+        mode: IndexWriteMode = IndexWriteMode.ALL,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> None:
+        # 本实现落地范围仅记忆本体，FORWARD_ONLY 与 ALL 行为相同（无检索索引可跳过）。
+        self._authorize(access, scope, StorageAction.UPDATE, "memory_unit")
+        if mode is IndexWriteMode.RETRIEVAL_ONLY:
+            return
+        self._validate_units(scope, units)
+        if self.should_write_document():
+            # 文档路径：影子索引 update_units 覆写 unit_json（content_hash 判定自动处理——
+            # OVERWRITE content 变 → 重建 FTS5/vec0；SUPERSEDE 状态变 → 只覆写 unit_json），
+            # content 变时同步 md.replace_content 改 md 文件（F07 §5.2.1 步骤③⑤）。
+            # 写窗口（sync_gate，文档记忆根设计 §12.9 风险 6）：update 是「先索引后 md」反序——
+            # update_units（含 OVERWRITE 重建的 re-embed）与 replace_content 之间，索引
+            # 已变而 md 还是旧的，看门狗在此插入会「删真 unit + 建幽灵」。整个 for 循环
+            # 共持一个窗口（批量 update 中途关窗会出现同类窗口）。
+            logger.info(
+                "doc update: n=%d scope=%s", len(units), scope_for_log(scope)
+            )
+            self._sanitize_document_content(units)
+            shadow = self._raw_shadow_index()
+            md = self._raw_markdown()
+            with document_operation(md.root, shadow.write_lock_key, writing=True):
+                for unit in units:
+                    # 先取旧 unit 拿 old content + md_filename（replace_content 的定位锚与路径）。
+                    olds = shadow.get_units(scope, [unit.id])
+                    old = olds[0] if olds else None
+                    if old is None and unit.system_metadata.get("memory_type") == "experience":
+                        raise NotFoundError("memory_unit", unit.id)
+                    if MD_TITLE_KEY in unit.system_metadata:
+                        # 与文件标题使用同一单行值，后续更新才能用旧标题准确定位。
+                        unit.system_metadata[MD_TITLE_KEY] = " ".join(
+                            str(unit.system_metadata[MD_TITLE_KEY] or "").split()
+                        )
+                    # 影子索引覆写（id 不存在内部报 NotFoundError，对齐 KVStore.update）。
+                    shadow.update_units(scope, [unit])
+                    # md 侧按 content 是否变化分两路：OVERWRITE（content 变）走
+                    # replace_content 改块（§5.2.1）；SUPERSEDE（content 不变、仅
+                    # lifecycle ACTIVE→SUPERSEDED）走 remove_content 删旧块——md 真源
+                    # 不能留"幽灵块"让用户看到新旧两条都在，必须物理删旧块与影子索引
+                    # lifecycle 投影列更新同口径（下方 line 见 remove_content 分支）。
+                    # 对比使用 segments[0].content，与 md/影子索引 _content_of 同源。
+                    if old is None:
+                        continue
+                    if old.system_metadata.get("memory_type") == "experience":
+                        try:
+                            md.change_experience(scope, old, unit)
+                        except Exception:
+                            shadow.update_units(scope, [old])
+                            raise
+                        continue
+                    old_content = old.segments[0].content if old.segments else ""
+                    new_content = unit.segments[0].content if unit.segments else ""
+                    md_filename = (old.system_metadata or {}).get(MD_FILENAME_KEY, "")
+                    # daily 文件的标题标识团队；只有非 daily 块使用 md_title。
+                    metadata = unit.system_metadata or {}
+                    new_title = None
+                    if (
+                        class_from_md_path(md_filename) != "daily_memory"
+                        and MD_TITLE_KEY in metadata
+                    ):
+                        new_title = str(metadata.get(MD_TITLE_KEY) or "").strip()
+                    title_changed = (
+                        new_title is not None
+                        and new_title != str(
+                            (old.system_metadata or {}).get(MD_TITLE_KEY) or ""
+                        ).strip()
+                        and old.lifecycle in (LifecycleState.ACTIVE, LifecycleState.ARCHIVED)
+                        and unit.lifecycle in (LifecycleState.ACTIVE, LifecycleState.ARCHIVED)
+                    )
+                    if old_content == new_content:
+                        # 纯 lifecycle 流转（content 不变）按「md 可见性」分三态（#261 方案 C）：
+                        # - SUPERSEDED/FORGOTTEN「隐藏态」= 从文档消失 → remove_content 物理删旧块；
+                        # - ARCHIVED「转冷态」= 可回溯、保留 md 块（不经此处）。
+                        # 与影子索引 unit_json 里 lifecycle 投影列更新同口径——md 真源不能留
+                        # "幽灵块"让用户看到与索引矛盾的两条都在。old 取自本次 update 前影子
+                        # 索引快照（上方 shadow.get_units），unit.lifecycle 是改过的新值。
+                        # 只在「可见态(ACTIVE/ARCHIVED)→隐藏态(SUPERSEDED/FORGOTTEN)」时删块；
+                        # 隐藏态间流转（如 SUPERSEDED→FORGOTTEN，块早已删除）不重删，避免
+                        # remove_content 未命中误报 drift。
+                        if (
+                            old.lifecycle in (LifecycleState.ACTIVE, LifecycleState.ARCHIVED)
+                            and unit.lifecycle in (
+                                LifecycleState.SUPERSEDED,
+                                LifecycleState.FORGOTTEN,
+                            )
+                        ):
+                            if md_filename:
+                                # remove_content 未命中（md 与索引漂移）返 False 不抛错，
+                                # 与 replace_content 同款降级——索引侧已更新，漂移交看门狗对账。
+                                try:
+                                    removed = md.remove_content(
+                                        scope, md_filename, old_content
+                                    )
+                                except Exception as exc:
+                                    logger.error(
+                                        "doc update failed unit=%s: %s",
+                                        unit.id[:8], exc,
+                                    )
+                                    try:
+                                        shadow.update_units(scope, [old])
+                                    except Exception as comp_exc:
+                                        logger.warning(
+                                            "update 补偿失败 unit=%s: %s",
+                                            unit.id[:8], comp_exc,
+                                        )
+                                    raise
+                                if not removed:
+                                    logger.warning(
+                                        "doc update: md block not found, drift "
+                                        "suspected unit=%s md_filename=%s",
+                                        unit.id[:8], md_filename,
+                                    )
+                        if not title_changed:
+                            continue
+                    if md_filename:
+                        # 未命中（md 与索引漂移，如手改 md）返 False——不抛错，索引侧已更新，
+                        # 漂移交看门狗（§12.3）后续对账，避免 update 因 md 异常而整体失败。
+                        # 补偿（F08 决策四「写失败补偿」）：md 抛异常（IO 硬失败）时 shadow
+                        # 已改成 new，回滚 shadow.update_units([old]) 还原旧值（content_hash
+                        # 还原，投影按 hash 变化自动重建回旧态）。返 False 不触发补偿。
+                        try:
+                            replaced = md.replace_content(
+                                scope, md_filename, old_content, new_content,
+                                new_title=new_title,
+                                old_title=(
+                                    str(old.system_metadata[MD_TITLE_KEY] or "").strip()
+                                    if new_title is not None and MD_TITLE_KEY in old.system_metadata
+                                    else None
+                                ),
+                            )
+                        except Exception as exc:
+                            logger.error(
+                                "doc update failed unit=%s: %s", unit.id[:8], exc
+                            )
+                            try:
+                                shadow.update_units(scope, [old])
+                            except Exception as comp_exc:
+                                logger.warning(
+                                    "update 补偿失败 unit=%s: %s",
+                                    unit.id[:8], comp_exc,
+                                )
+                            raise
+                        if not replaced:
+                            logger.warning(
+                                "doc update: md block not found, drift suspected "
+                                "unit=%s md_filename=%s", unit.id[:8], md_filename
+                            )
+        else:
+            # 非文档路径：KV 真源（原样）。
+            kv = self._kv()
+            for unit in units:
+                kv.update(scope, memory_key(unit.id), dumps(unit))
+
+    def delete(
+        self,
+        scope: Scope,
+        unit_ids: list[str],
+        *,
+        mode: IndexRemoveMode = IndexRemoveMode.HARD,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self._authorize(access, scope, StorageAction.DELETE, "memory_unit")
+        # 同 add：无检索索引可单独移除，软删除保留本体即无事可做（KV 时代语义）。
+        # 文档模式下本实现持有检索索引（FTS5/vec0 在 shadow 库里），但 SOFT 仍为
+        # no-op——检索退出由调用方先 lifecycle.transition 改状态（update(FORWARD_ONLY)
+        # 同步 lifecycle 投影列），检索侧靠谓词下推 + retriever 复核排除实现，
+        # 不在 delete(SOFT) 里删投影（避免 content 变更重建投影使 unit 重回检索）。
+        if mode is IndexRemoveMode.SOFT:
+            return
+        if self.should_write_document():
+            # 文档路径：影子索引 delete_units 同事务删三表 + md.remove_content 删对应块
+            # （F07 §5.4）。先 get_units 拿旧 unit（md_filename + content 定位 md 块）——
+            # delete_units 幂等不返存在信息，md 块定位靠旧 unit 的 content（类比 update 的
+            # replace_content 用 old_content 定位，§5.2.1 步骤⑤）。
+            # 写窗口（sync_gate，文档记忆根设计 §12.9 风险 6）：delete 也是「先索引后 md」反序——
+            # delete_units 与 remove_content 之间，索引已删而 md 还有行，看门狗在此插入
+            # 会把刚删的 unit 以新 uuid 复活（双写）。
+            logger.info(
+                "doc delete: n=%d scope=%s", len(unit_ids), scope_for_log(scope)
+            )
+            shadow = self._raw_shadow_index()
+            md = self._raw_markdown()
+            with document_operation(md.root, shadow.write_lock_key, writing=True):
+                olds = shadow.get_units(scope, unit_ids)
+                # 影子索引删三表（幂等，缺失静默跳过，§12.7 显式删三表不级联）。
+                shadow.delete_units(scope, unit_ids)
+                # md 侧：对每个存在的旧 unit 删对应块。get_units 缺失 id 省略 → 已不存在的
+                # unit 不删 md 块（md 与索引一致，本无块；若漂移交看门狗 §12.3 对账）。
+                # 补偿（F08 决策四「写失败补偿」）：某个 remove_content 抛异常（IO 硬失败）
+                # 时 shadow 已全删，回滚 shadow.insert_units(olds) 把删的全部插回（delete
+                # 后 id 已释放，insert 不冲突，新 rowid 自洽）。**md 侧补偿**：已成功删除的
+                # md 块（循环中失败前的 remove_content 已真删）须回写——记录已删 unit，失败时
+                # md.write 追加回（write 追加写 + _render_block 重建块格式，路径由 old 的
+                # coords 重算与原一致）。单块 remove_content 自身的原子写（_safe_restore）只
+                # 覆盖该次写入失败，跨块的中途失败不在其范围，故须本层显式回写已删块。
+                # 返 False 不触发补偿（软失败，未命中=md 本无该块，删无可删）。
+                removed: list[MemoryUnit] = []
+                try:
+                    for old in olds:
+                        content = old.segments[0].content if old.segments else ""
+                        md_filename = (old.system_metadata or {}).get(MD_FILENAME_KEY, "")
+                        if md_filename:
+                            # 未命中（md 与索引漂移，如手改 md / 看门狗先删）返 False——不抛错，
+                            # 索引侧已删，漂移交看门狗对账，避免 delete 因 md 异常而整体失败。
+                            if old.system_metadata.get("memory_type") == "experience":
+                                md.change_experience(scope, old, None)
+                                removed.append(old)
+                                continue
+                            ok = md.remove_content(scope, md_filename, content)
+                            if not ok:
+                                logger.warning(
+                                    "doc delete: md block not found, drift suspected "
+                                    "unit_id=%s md_filename=%s",
+                                    old.id[:8], md_filename,
+                                )
+                            removed.append(old)
+                except Exception as exc:
+                    logger.error("doc delete failed: %s", exc)
+                    # shadow 回滚：把删的全部插回。
+                    try:
+                        shadow.insert_units(scope, olds)
+                    except Exception as comp_exc:
+                        logger.warning("delete 补偿 shadow 回滚失败: %s", comp_exc)
+                    # md 回滚：把已成功删除的块追加回（restore_blocks 按 md_filename 定位，
+                    # 绕过 coords 丢失导致的 _md_path 路径错位）。
+                    if removed:
+                        try:
+                            md.restore_blocks(scope, removed)
+                        except Exception as md_comp_exc:
+                            logger.warning(
+                                "delete 补偿 md 回写失败 %d 块: %s",
+                                len(removed), md_comp_exc,
+                            )
+                    raise
+        else:
+            # 非文档路径：KV 真源（原样）。
+            kv = self._kv()
+            for unit_id in unit_ids:
+                kv.delete(scope, memory_key(unit_id))
+
+    def get(
+        self,
+        scope: Scope,
+        unit_ids: list[str],
+        *,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> list[MemoryUnit]:
+        self._authorize(access, scope, StorageAction.GET, "memory_unit")
+        return self._get_units(scope, unit_ids)
+
+    def list(
+        self,
+        scope: Scope,
+        *,
+        offset: int = 0,
+        limit: int = 100,
+        memory_types: list[str] | None = None,
+        filters: FilterExpr | None = None,
+        extensions: dict[str, str] | None = None,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> MemoryListResult:
+        self._authorize(access, scope, StorageAction.LIST, "memory_unit")
+        # 文档分流（F07 §5.3 方案A）：文档模式真源是 md+shadow，全量拉走 shadow.list_units
+        # （对应 KV.scan 的角色），过滤/排序/分页原样复用 list_memory_entries——该函数入参是
+        # list[tuple[str, bytes]]，shadow.list_units 产出 (unit_id, unit_json bytes) 正好对齐
+        # （unit_id 当 key、unit_json 当 raw_bytes），无需区分来源。非文档维持原 KV.list 路径。
+        if self.should_write_document():
+            entries = self._raw_shadow_index().list_units(scope)
+            if self._experience_partition:
+                partition_entries = []
+                for key, raw in entries:
+                    unit = load_memory_unit(raw, scope=scope, key=key)
+                    if unit is not None and self._in_document_partition(unit):
+                        partition_entries.append((key, raw))
+                entries = partition_entries
+            if self._experience_partition == "experience" and "skill" in (memory_types or ()):
+                skills = self._kv().list(scope, memory_types=["skill"], limit=1_000_000)
+                entries.extend(skills.entries)
+            result = list_memory_entries(
+                entries,
+                scope,
+                offset=offset,
+                limit=limit,
+                memory_types=memory_types,
+                filters=filters,
+                extensions=extensions,
+            )
+        else:
+            result = self._kv().list(
+                scope,
+                offset=offset,
+                limit=limit,
+                memory_types=memory_types,
+                filters=filters,
+                extensions=extensions,
+            )
+        items: list[MemoryUnit] = []
+        for key, raw in result.entries:
+            unit = load_memory_unit(raw, scope=scope, key=key)
+            if unit is not None:
+                items.append(unit)
+        return MemoryListResult(items=items, count=result.count)
+
+    def recall(
+        self,
+        scope: Scope,
+        query: ParsedQuery,
+        *,
+        channels: list[RecallChannel] | None,
+        recall_limit: int,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> RecallResult[ScoredUnit]:
+        self._authorize(access, scope, StorageAction.SEARCH, "memory_unit")
+        return self._recall(scope, query, channels=channels, recall_limit=recall_limit)
+
+    def recall_and_get(
+        self,
+        scope: Scope,
+        query: ParsedQuery,
+        *,
+        channels: list[RecallChannel] | None,
+        recall_limit: int,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> RecallResult[ScoredMemoryUnit]:
+        self._authorize(access, scope, StorageAction.SEARCH, "memory_unit")
+        return self._recall_and_get(
+            scope, query, channels=channels, recall_limit=recall_limit
+        )
+
+    def retrieve(
+        self,
+        scope: Scope,
+        query: ParsedQuery,
+        fuser: CandidateFuser,
+        *,
+        channels: list[RecallChannel] | None,
+        recall_limit: int,
+        rank_limit: int,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> RankedStorageResult:
+        self._authorize(access, scope, StorageAction.SEARCH, "memory_unit")
+        materialized = self._recall_and_get(
+            scope, query, channels=channels, recall_limit=recall_limit
+        )
+        filtered: list[list[ScoredMemoryUnit]] = []
+        for batch in materialized.batches:
+            candidates = []
+            for candidate in batch.candidates:
+                if _passes(candidate.unit, query):
+                    candidates.append(candidate)
+            filtered.append(candidates)
+        ranked = fuser.fuse(query, filtered)[:rank_limit]
+        return RankedStorageResult(candidates=ranked, errors=materialized.errors)
+
+    # -- md 文件级接口（read_md_file / edit_md_file，F08 §D1/§D4）----------------- #
+
+    def read_md_file(
+        self,
+        scope: Scope,
+        md_basename: str,
+        *,
+        project: str = "",
+        line_range: tuple[int, int] | None = None,
+        access: StorageAccessContext | None = None,
+        team: str = "",
+        collective_path: str = "",
+    ) -> list[MemoryUnit]:
+        """读 md 文件原文，按块算 content_hash 反查 shadow 取 MemoryUnit（F08 §D1）。
+
+        ``read_content`` 读 md 切片 → ``collect_blocks_from_text`` 按块算 hash →
+        ``find_unit_ids_by_content_hash``（scope 隔离）反查 → ``get_units`` 取完整 unit。
+        被行切片切断的不完整块 hash 匹配不上 shadow 完整块，自然跳过（F08 已知遗留 6）。
+
+        ``line_range`` 切片起点不一定落在块边界，首行可能是上一块以 ``#`` 开头的正文行，
+        故传 ``first_line_is_title=False`` 声明首块首行不当标题——否则该行被整行丢弃、
+        缺 hash 反查落空、unit 被误判「不存在/待删」，与逐行遍历时代的连坐删除残留同根。
+        """
+        self._authorize(access, scope, StorageAction.GET, "memory_unit")
+        if not self.should_write_document():
+            raise ValidationError(
+                "read_md_file requires document mode (write_document=true)"
+            )
+        md = self._raw_markdown()
+        shadow = self._raw_shadow_index()
+        text = md.read_content(
+            scope, md_basename, project=project, line_range=line_range,
+            **({"team": team} if team else {}),
+            **({"collective_path": collective_path} if collective_path else {}),
+        )
+        blocks = collect_blocks_from_text(text, first_line_is_title=False)
+        unit_ids: list[str] = []
+        for ch, _, _ in blocks:
+            unit_ids.extend(shadow.find_unit_ids_by_content_hash(scope, ch))
+        rel_path = collective_path or MarkdownStore.resolve_md_path(md_basename, project, team=team)
+        return [unit for unit in shadow.get_units(scope, unit_ids)
+                if unit.system_metadata.get(MD_FILENAME_KEY) == rel_path]
+
+    def edit_md_file(
+        self,
+        scope: Scope,
+        md_basename: str,
+        old_text: str,
+        new_text: str,
+        *,
+        project: str = "",
+        access: StorageAccessContext | None = None,
+        team: str = "",
+        collective_path: str = "",
+    ) -> list[MemoryUnit]:
+        """md 文件级唯一替换 + 继承式 SUPERSEDE 同步 shadow，返回新 unit（F08 §D4/§D5）。
+
+        写窗保护下：edit 前后读全文算块（精确 diff）→ ``edit_content`` 原子替换 md →
+        ``_supersede_shadow_for_md`` 同步 shadow（md 侧零触碰，只动 shadow 表）→
+        用新 content_hash 反查新 unit_id 返回。非文档模式抛 ``ValidationError``。
+        """
+        self._authorize(access, scope, StorageAction.ADD, "memory_unit")
+        if not self.should_write_document():
+            raise ValidationError(
+                "edit_md_file requires document mode (write_document=true)"
+            )
+        md = self._raw_markdown()
+        shadow = self._raw_shadow_index()
+        rel_path = collective_path or MarkdownStore.resolve_md_path(md_basename, project, team=team)
+        document_options = {"project": project, **({"team": team} if team else {})}
+        if collective_path:
+            document_options["collective_path"] = collective_path
+        with document_operation(md.root, shadow.write_lock_key, writing=True):
+            # edit 前旧全文快照（md 侧失败补偿用：shadow 同步失败时回写整个文件到编辑前
+            # 字节态）。同一次读既算块 diff 又留快照，避免二次读文件。
+            raw_old = md.read_content(scope, md_basename, **document_options)
+            # edit 前后全文块（含跨 scope），用于精确 diff：truly_inserted = new - old
+            # 只含 edit 真正新增的块（不含跨 scope 已有块——其 hash 在 old_full 里），
+            # 避免 list_units_by_md 跨 scope 导致当前 scope edit 误标/误插他 scope unit。
+            old_full = collect_blocks_from_text(raw_old)
+            if collective_path:
+                matching = [(h, body, idx) for h, body, idx in old_full if old_text in body]
+                if len(matching) != 1 or matching[0][1].count(old_text) != 1:
+                    raise ValidationError("Collective edit must select one unique body passage")
+                old_hash, old_body, old_index = matching[0]
+                prospective = old_body.replace(old_text, new_text, 1).strip()
+                if not prospective or "\n\n" in prospective or prospective.startswith("# "):
+                    raise ValidationError("Collective edit must preserve one non-empty memory block")
+                rows = shadow.list_units_by_md(scope, rel_path)
+                units = shadow.get_units(scope, [uid for uid, _ in rows])
+                owners = [
+                    unit for unit in units
+                    if unit.lifecycle == LifecycleState.ACTIVE and content_hash(unit.content) == old_hash
+                ]
+                if len(owners) != 1:
+                    raise ValidationError("Collective edit could not identify the original active unit")
+                if any(body == prospective and idx != old_index for _, body, idx in old_full):
+                    raise ValidationError("Collective edit cannot duplicate another block")
+            try:
+                # md 原子替换（唯一性校验 + 原子写；失败抛 NotFoundError/ValidationError）
+                md.edit_content(scope, md_basename, old_text, new_text, **document_options)
+                raw_new = md.read_content(scope, md_basename, **document_options)
+                new_full = collect_blocks_from_text(raw_new)
+                if collective_path:
+                    before = {h for h, _, _ in old_full}
+                    after = {h for h, _, _ in new_full}
+                    if before - after != {old_hash} or len(after - before) != 1:
+                        raise ValidationError("Collective edit must supersede exactly one memory block")
+                new_titles = {}
+                old_titles = {}
+                if class_from_md_path(rel_path) != "daily_memory":
+                    for raw, titles in ((raw_old, old_titles), (raw_new, new_titles)):
+                        for index, block in enumerate(raw.split("\n\n")):
+                            parts = block.split("\n")
+                            if len(parts) == 2 and parts[0].startswith("# "):
+                                titles[(content_hash(parts[1]), index)] = parts[0][2:].strip()
+                new_unit_ids = self._supersede_shadow_for_md(
+                    scope, rel_path, old_full, new_full, shadow,
+                    new_titles=new_titles, old_titles=old_titles,
+                )
+            except Exception:
+                # md 侧补偿：md 已改成 new 态、shadow 同步失败时，回写旧全文让 md 回到
+                # 编辑前字节态（shadow 侧由 _supersede_shadow_for_md 自身回滚）。restore
+                # 是无条件整文件覆盖——edit_content 抛 NotFoundError/ValidationError 时
+                # md 本就未变，回写相同内容幂等无害。补偿失败只记 warning 不掩盖原异常。
+                try:
+                    md.restore_content(scope, md_basename, raw_old, **document_options)
+                except Exception as restore_exc:
+                    logger.warning(
+                        "edit_md_file md 回滚失败 %s: %s", md_basename, restore_exc
+                    )
+                raise
+            return shadow.get_units(scope, new_unit_ids)
+
+    def _supersede_shadow_for_md(
+        self,
+        scope: Scope,
+        rel_path: str,
+        old_full: list[tuple[str, str, int]],
+        new_full: list[tuple[str, str, int]],
+        shadow: DocumentShadowIndex,
+        *,
+        new_titles: dict[tuple[str, int], str] | None = None,
+        old_titles: dict[tuple[str, int], str] | None = None,
+    ) -> list[str]:
+        """继承式 SUPERSEDE 同步 shadow（F08 §D4）：md 已改好，只动 shadow 表。
+
+        md 侧零触碰（``edit_content`` 已原子改好整个文件）——不复用 ``add``（会重复写
+        md 块）或 ``update``（它假设 md 还没改、自己改 md）。与现有 ``update`` SUPERSEDE
+        「先改 shadow 再改 md」的根本差异：edit_md_file 是「md 已改，只同步 shadow」。
+
+        落库动作（D4）：
+        1. 拿当前 scope 旧 unit（``list_units_by_md`` 跨 scope + ``get_units`` scope 过滤）；
+        2. edit 前后全文块 diff（精确，跨 scope 无关）——truly_inserted/superseded 只含
+           edit 真正产生/消失的块；
+        3. 构造 inserted 新 unit + ``insert_units``（先落新版，deepcopy 未改的 old 继承
+           元数据；D4.1 对齐按 block_index 继承 / 不对齐退化兜底）；
+        4. 标 superseded 旧 unit SUPERSEDED + ``update_units``（废旧版，在新版落地之后）。
+
+        顺序「先 insert 新版再 update 旧版」对齐 cloud_engine SUPERSEDE 范式
+        （``cloud_engine.py``：``new_index.build([new])`` 先落，再 ``old.lifecycle=SUPERSEDED``
+        标旧）——任何时刻都有一个可读版本。
+        """
+        # 1. 当前 scope 旧 unit（list_units_by_md 跨 scope 诊断口径，get_units 只返当前
+        #    scope 命中——跨 scope 的 uid 因 scope WHERE 不匹配被省略，实现 scope 隔离）。
+        old_pairs = shadow.list_units_by_md(scope, rel_path)
+        old_units = shadow.get_units(scope, [uid for uid, _ in old_pairs])
+        old_by_hash: dict[str, MemoryUnit] = {}
+        for u in old_units:
+            ch = content_hash(u.segments[0].content if u.segments else "")
+            old_by_hash[ch] = u
+
+        # 2. edit 前后全文 diff（精确，跨 scope 无关）。
+        old_full_hashes = {h for h, _, _ in old_full}
+        new_full_hashes = {h for h, _, _ in new_full}
+        truly_inserted_hashes = new_full_hashes - old_full_hashes
+        truly_superseded_full_hashes = old_full_hashes - new_full_hashes
+        # 当前 scope 旧 unit 中块消失的（superseded），与 edit 新增的块（inserted）。
+        superseded_units = [
+            u for h, u in old_by_hash.items() if h in truly_superseded_full_hashes
+        ]
+        inserted_blocks = [
+            (h, c, idx) for h, c, idx in new_full if h in truly_inserted_hashes
+        ]
+
+        now = datetime.now(UTC)
+        inserted_units: list[MemoryUnit] = []
+
+        # 3. 构造 inserted 新 unit（纯内存，不落库；deepcopy 此时未改的 old 继承元数据）。
+        #    统一先算齐整批，再一次性落库——把原「逐条 insert + 逐条 update」的 N+M 个
+        #    独立事务收进 2 个事务，失败中间态从「插一半/标一半」降到「要么全插/全标、
+        #    要么全没插/全没标」（见下方自回滚）。
+        if inserted_blocks and len(superseded_units) == len(inserted_blocks):
+            # D4.1 对齐：块数一致，按 block_index 一一继承对应旧 unit 全部元数据。
+            old_block_idx = {h: idx for h, _, idx in old_full}
+            superseded_sorted = sorted(
+                superseded_units,
+                key=lambda u: old_block_idx.get(
+                    content_hash(u.segments[0].content if u.segments else ""), 0
+                ),
+            )
+            inserted_sorted = sorted(inserted_blocks, key=lambda b: b[2])
+            for old, (_, new_c, _) in zip(superseded_sorted, inserted_sorted):
+                new = copy.deepcopy(old)  # old 此时 ACTIVE（未标 SUPERSEDED），继承全部元数据
+                new.id = str(uuid.uuid4())
+                new.supersedes = old.id
+                new.segments = [Segment(content=new_c)]
+                new.lifecycle = LifecycleState.ACTIVE
+                new.temporal.t_valid = now
+                inserted_units.append(new)
+        elif inserted_blocks:
+            # D4.1 不对齐退化兜底：跨块合并/拆分，无法明确继承源。scope 取当前 scope
+            # （edit 发起者，有明确 scope 上下文；不沿用看门狗 latest_scope_by_md 近似——
+            # 那是看门狗无 scope 时的兜底，edit 有 scope 应落发起者），project/memory_class
+            # 从 md 路径反推（共享 _md_path.project_from_md_path / class_from_md_path，
+            # 与看门狗 _build_unit 同一份 reverse 逻辑），provenance 标 md_edit_fallback，
+            # 不保留 supersedes（无明确继承源）。
+            fb_project = project_from_md_path(rel_path)
+            fb_class = class_from_md_path(rel_path)
+            for _, new_c, _ in inserted_blocks:
+                new = MemoryUnit(
+                    id=str(uuid.uuid4()),
+                    scope=scope,
+                    segments=[Segment(content=new_c)],
+                    lifecycle=LifecycleState.ACTIVE,
+                    temporal=Temporal(t_valid=now),
+                    system_metadata={
+                        "project": fb_project,
+                        **({"team": team_from_md_path(rel_path)}
+                           if fb_class == "team_memory" else {}),
+                        MEMORY_CLASS_KEY: fb_class,
+                        MD_FILENAME_KEY: rel_path,
+                    },
+                    provenance=["md_edit_fallback"],
+                )
+                inserted_units.append(new)
+
+        # 4. 落库：先批量插新（单事务）再批量标旧（单事务），对齐 cloud_engine SUPERSEDE
+        #    「先 insert 新版再 update 旧版」范式——任何时刻都有一个可读版本。D4.1：消失的
+        #    旧块一律标记，无论对齐与否。content_hash 不变 → update_units 只覆写 unit_json
+        #    + lifecycle 投影列，不重建 FTS5/vec0（sqlite_shadow_index._update_one）。
+        #    失败补偿（S09 第 12 条，F08 写失败补偿）：insert 单事务失败 → shadow 无变化，
+        #    无需回滚；update 单事务失败 → 新 unit 已落、旧 unit 因回滚天然保持 ACTIVE，
+        #    只需 delete 掉刚插的新 unit（幂等删三表）即「shadow 等价于未发生」。md 侧回滚
+        #    由调用方 edit_md_file 负责。补偿失败只记 warning，漂移交看门狗对账。
+        for new in inserted_units:
+            titles = [
+                title for (hash_value, _), title in (new_titles or {}).items()
+                if hash_value == content_hash(new.segments[0].content)
+            ]
+            if len(titles) == 1:
+                new.system_metadata[MD_TITLE_KEY] = titles[0]
+        if inserted_units:
+            shadow.insert_units(scope, inserted_units)
+        new_unit_ids = [u.id for u in inserted_units]
+        title_changed_units: list[MemoryUnit] = []
+        for key, title in (new_titles or {}).items():
+            previous_title = (old_titles or {}).get(key)
+            if previous_title is None or previous_title == title:
+                continue
+            matches = []
+            for unit in old_units:
+                if unit.lifecycle not in (LifecycleState.ACTIVE, LifecycleState.ARCHIVED):
+                    continue
+                if str(unit.system_metadata.get(MD_TITLE_KEY) or "") != previous_title:
+                    continue
+                content = unit.segments[0].content if unit.segments else ""
+                if content_hash(content) == key[0]:
+                    matches.append(unit)
+            if len(matches) == 1:
+                old = matches[0]
+                old.system_metadata[MD_TITLE_KEY] = title
+                title_changed_units.append(old)
+        for old in superseded_units:
+            old.lifecycle = LifecycleState.SUPERSEDED
+            old.temporal.t_invalid = now
+        try:
+            shadow_updates = [*superseded_units, *title_changed_units]
+            if shadow_updates:
+                shadow.update_units(scope, shadow_updates)
+        except Exception:
+            try:
+                shadow.delete_units(scope, new_unit_ids)
+            except Exception as rb_exc:
+                logger.warning(
+                    "edit_md_file shadow 补偿回滚失败 (rel_path=%s): %s", rel_path, rb_exc
+                )
+            raise
+
+        return [*new_unit_ids, *(unit.id for unit in title_changed_units)]
+
+    def health(self) -> None:
+        # 数据面无独立资源（recallers 是被注入的，非健康检查对象）；委托 manager 聚合。
+        self._manager.health()
+
+    @staticmethod
+    def _validate_units(scope: Scope, units: list[MemoryUnit]) -> None:
+        invalid = [unit.id for unit in units if unit.scope != scope]
+        if invalid:
+            raise ValidationError(f"MemoryUnit scope differs from explicit scope: {invalid}")
+
+    def _authorize(
+        self,
+        access: StorageAccessContext | None,
+        scope: Scope,
+        action: StorageAction,
+        resource: str,
+    ) -> None:
+        self._manager.security.authorize(access, scope, action, resource)
+
+    def _kv(self) -> Any:
+        # 与 control 面一致，经 manager 的具名 KV 端口取用（授权代理在内）：领域方法先按
+        # memory_unit 授权、端口再按 kv 授权，两层 resource 不同，分层授权是预期语义。
+        # 端口缺失时 manager 抛 UnsupportedStorageCapabilityError 并指明缺失端口。
+        return cast(Any, self._manager.kv(self._kv_name))
+
+    # -- 分片（F09 D11） ------------------------------------------------------- #
+
+    def _locator(self) -> Any:
+        """返回声明了 ``SHARD_LOCATOR`` 的 KV 端口；未启用分片时抛统一「不支持」。"""
+        kv = self._kv()
+        if StoreCapability.SHARD_LOCATOR not in capabilities_of(kv):
+            raise UnsupportedStorageCapabilityError(
+                "shards selection requires the configured kv port to declare "
+                "SHARD_LOCATOR (logical sharding is not enabled)"
+            )
+        return kv
+
+    def requested_shards(self, extensions: dict[str, Any] | None) -> frozenset[str] | None:
+        """解析 ``extensions["shards"]`` 并校验分片名（缺键查全部）。
+
+        这是「哪些分片」的存储侧入口：检索层只把扩展参数交下来，不再自己解析
+        存储内部 key（F09 D11 / 分层）。
+        """
+        selected = super().requested_shards(extensions)
+        if selected is None:
+            return None
+        self._reject_unknown_shards(selected)
+        return frozenset(selected)
+
+    def _reject_unknown_shards(self, selected: Iterable[str]) -> None:
+        """未配置的分片名一律 ``ValidationError``（F09 D11）。
+
+        ``requested_shards`` 与 ``get_in_shards`` 共用：否则拼写错误的分片名会被
+        伪装成「记忆不在目标分片」（全部落进 ``excluded_ids``）。
+        """
+        configured = configured_shards(self._locator())
+        unknown = [name for name in selected if name not in configured]
+        if unknown:
+            raise ValidationError(
+                f"unknown shard(s) {unknown}; configured shards: {list(configured)}"
+            )
+
+    def _filter_candidates_by_shards(
+        self, scope: Scope, candidates: list[ScoredUnit], shards: frozenset[str]
+    ) -> list[ScoredUnit]:
+        """返回前按生效归属做一次批量真源校验（不是逐条点读内容）。"""
+        unit_ids = list(dict.fromkeys(candidate.unit_id for candidate in candidates))
+        if not unit_ids:
+            return []
+        location = self._locator().locate(scope, unit_ids)
+        return [
+            candidate
+            for candidate in candidates
+            if location.found.get(candidate.unit_id) in shards
+        ]
+
+    def get_in_shards(
+        self,
+        scope: Scope,
+        unit_ids: list[str],
+        shards: frozenset[str],
+        *,
+        access: StorageAccessContext | None = None,
+        **kwargs: Any,
+    ) -> ShardedGetResult:
+        """按 id 点读并区分 found / missing / excluded（F09 D3）。"""
+        self._authorize(access, scope, StorageAction.GET, "memory_unit")
+        if not shards:
+            raise ValidationError("get_in_shards requires at least one shard")
+        self._reject_unknown_shards(shards)
+        locator = self._locator()
+        unique = list(dict.fromkeys(unit_ids))
+        location = locator.locate(scope, unique)
+        grouped: dict[str, list[str]] = {}
+        selected_order: list[str] = []
+        missing: list[str] = []
+        excluded: list[str] = []
+        for unit_id in unique:
+            shard = location.found.get(unit_id)
+            if shard is None:
+                missing.append(unit_id)
+            elif shard not in shards:
+                excluded.append(unit_id)
+            else:
+                grouped.setdefault(shard, []).append(unit_id)
+                selected_order.append(unit_id)
+        units: dict[str, MemoryUnit] = {}
+        for group in grouped.values():
+            for unit in self._get_units(scope, group, relax_session=True):
+                units[unit.id] = unit
+        found: list[MemoryUnit] = []
+        for unit_id in selected_order:
+            unit = units.get(unit_id)
+            if unit is None:
+                missing.append(unit_id)
+            else:
+                found.append(unit)
+        return ShardedGetResult(
+            found=found, missing_ids=missing, excluded_ids=excluded
+        )
+
+    def _in_document_partition(self, unit: MemoryUnit) -> bool:
+        if not self._experience_partition:
+            return True
+        is_experience = unit.system_metadata.get("memory_type") == "experience"
+        return is_experience == (self._experience_partition == "experience")
+
+    def _get_kv_skills(self, scope: Scope, ids: list[str], existing: dict) -> list[MemoryUnit]:
+        skills = []
+        for uid in set(ids) - existing.keys():
+            try:
+                raw = self._kv().get(scope, memory_key(uid))
+            except NotFoundError:
+                continue
+            unit = load_memory_unit(raw, scope=scope, key=uid)
+            if unit is not None and unit.system_metadata.get("memory_type") == "skill":
+                skills.append(unit)
+        return skills
+
+    def _get_units(
+        self, scope: Scope, unit_ids: list[str], *, relax_session: bool = False
+    ) -> list[MemoryUnit]:
+        """批量点读真源：按输入顺序返回，缺失 id 省略，重复 id 各自返回。
+
+        文档模式（``write_document=true``）走影子索引 ``shadow.get_units``——
+        真源已从 KV 切到 ``md``+``shadow``，KV 不再持有 MemoryUnit。``shadow.get_units``
+        契约即「缺失省略、按输入顺序保序」，与 KV 路径的语义对齐（§5.6 S2）。
+
+        非文档模式走 KV：``mget`` 不去重且任一 key 缺失即抛 ``NotFoundError``
+        （见 :meth:`KVStore.mget`），故去重与「索引↔真源短暂不一致」的兜底
+        都由本方法承担。影子索引路径无此问题——缺失 id 在 SQL 层自然省略。
+
+        ``relax_session=True`` 仅检索物化侧使用：召回放宽了 session 等值（四段），
+        物化回读须同口径放 session 等值，否则跨 session 命中的 unit 拉不到。
+        """
+        if not unit_ids:
+            return []
+        if self.should_write_document():
+            shadow = self._raw_shadow_index()
+            by_id = {
+                unit.id: unit
+                for unit in shadow.get_units(scope, unit_ids, relax_session=relax_session)
+                if self._in_document_partition(unit)
+            }
+            if self._experience_partition == "experience":
+                by_id.update({
+                    unit.id: unit for unit in self._get_kv_skills(scope, unit_ids, by_id)
+                })
+            # shadow.get_units 按 IN 查询返回唯一行，对重复 id 复用同一份 unit 对象，
+            # 与 KV 路径「重复 id 各自返回」行为一致（召回物化侧已 seen 去重，实际无重复）。
+            return [by_id[uid] for uid in unit_ids if uid in by_id]
+        kv = self._kv()
+        unique = list(dict.fromkeys(unit_ids))
+        try:
+            loaded = list(zip(unique, kv.mget(scope, [memory_key(uid) for uid in unique])))
+        except NotFoundError:
+            loaded = []
+            for unit_id in unique:
+                try:
+                    loaded.append((unit_id, kv.get(scope, memory_key(unit_id))))
+                except NotFoundError:
+                    continue
+        by_id: dict[str, MemoryUnit] = {}
+        for unit_id, raw in loaded:
+            unit = load_memory_unit(raw, scope=scope, key=memory_key(unit_id))
+            if unit is not None:
+                by_id[unit_id] = unit
+        return [by_id[unit_id] for unit_id in unit_ids if unit_id in by_id]
+
+    def _recall(
+        self,
+        scope: Scope,
+        query: ParsedQuery,
+        *,
+        channels: list[RecallChannel] | None,
+        recall_limit: int,
+    ) -> RecallResult[ScoredUnit]:
+        if channels == []:
+            raise ValidationError("channels must be omitted or contain at least one channel")
+        if self._experience_partition:
+            op = FilterOp.EQ if self._experience_partition == "experience" else FilterOp.NE
+            query = replace(
+                query,
+                scalar_filters=and_merge(query.scalar_filters, [
+                    FilterClause("system_metadata.memory_type", op, "experience"),
+                ]),
+            )
+        selected = [
+            recaller
+            for recaller in self._recallers
+            if channels is None or recaller.channel() in channels
+        ]
+        # 先校验 shards 再判空：非法分片参数必须报错，不能因为恰好没有选中通道而被放行。
+        shards = self.requested_shards(query.extensions)
+        if not selected:
+            return RecallResult()
+        if shards is not None:
+            unsupported = [
+                recaller.channel()
+                for recaller in selected
+                if not recaller.supports_shards()
+            ]
+            if unsupported:
+                # S09 错误语义：请求使用未声明能力 → 统一「不支持」，不与参数非法混用。
+                raise UnsupportedStorageCapabilityError(
+                    f"enabled recall channel(s) {unsupported} do not support shards"
+                )
+        batches: list[RecallBatch[ScoredUnit] | None] = [None] * len(selected)
+        errors: list[ChannelError] = []
+        with ThreadPoolExecutor(max_workers=len(selected)) as executor:
+            futures = {
+                executor.submit(
+                    copy_context().run, recaller.recall, scope, query, recall_limit
+                ): (index, recaller)
+                for index, recaller in enumerate(selected)
+            }
+            for future in as_completed(futures):
+                index, recaller = futures[future]
+                source = _recaller_source(recaller)
+                try:
+                    candidates = future.result()
+                except PlaintextDataError:
+                    raise
+                except Exception as exc:
+                    errors.append(
+                        ChannelError(
+                            channel=recaller.channel(),
+                            source=source,
+                            error_type=type(exc).__name__,
+                            message=safe_error_message(exc),
+                        )
+                    )
+                    continue
+                batches[index] = RecallBatch(recaller.channel(), source, candidates)
+        if errors and len(errors) == len(selected):
+            raise StorageRetrievalError(errors)
+        successful = [batch for batch in batches if batch is not None]
+        if shards is not None:
+            successful = [
+                RecallBatch(
+                    batch.channel,
+                    batch.source,
+                    self._filter_candidates_by_shards(scope, batch.candidates, shards),
+                )
+                for batch in successful
+            ]
+        return RecallResult(batches=successful, errors=errors)
+
+    def _recall_and_get(
+        self,
+        scope: Scope,
+        query: ParsedQuery,
+        *,
+        channels: list[RecallChannel] | None,
+        recall_limit: int,
+    ) -> RecallResult[ScoredMemoryUnit]:
+        recalled = self._recall(
+            scope, query, channels=channels, recall_limit=recall_limit
+        )
+        unit_ids: list[str] = []
+        seen: set[str] = set()
+        for batch in recalled.batches:
+            for candidate in batch.candidates:
+                if candidate.unit_id not in seen:
+                    seen.add(candidate.unit_id)
+                    unit_ids.append(candidate.unit_id)
+        units = {unit.id: unit for unit in self._get_units(scope, unit_ids, relax_session=True)}
+        batches = []
+        errors = list(recalled.errors)
+        for batch in recalled.batches:
+            candidates = []
+            for candidate in batch.candidates:
+                unit = units.get(candidate.unit_id)
+                if unit is None:
+                    errors.append(
+                        ChannelError(
+                            channel=batch.channel,
+                            source=batch.source,
+                            error_type="MissingMemoryUnit",
+                            message=f"MemoryUnit not found: {candidate.unit_id}",
+                        )
+                    )
+                    continue
+                candidates.append(
+                    ScoredMemoryUnit(unit, candidate.score, candidate.channel, candidate.evidence)
+                )
+            batches.append(RecallBatch(batch.channel, batch.source, candidates))
+        return RecallResult(batches=batches, errors=errors)
+
+
+def _passes(unit: MemoryUnit, query: ParsedQuery) -> bool:
+    return is_retrieval_candidate(
+        unit,
+        query,
+        filters=query.recheck_filters,
+    )
+
+
+def _recaller_source(recaller: Any) -> str:
+    layer = getattr(recaller, "layer", None)
+    if layer:
+        return f"{recaller.channel().value}_{layer}"
+    return type(recaller).__name__
+
+
+def _assemble_recallers(config: Any, *, storage: StoreManager) -> list[Any]:
+    """按能力开关组装召回路；每路 recaller 自取其 Store，可被 config 各自覆盖。
+
+    构建期同步执行，装配错误 fail-fast（F06 内收设计保留，调用时机在
+    :meth:`CompositeDomainStore.for_manager` 内）。具名构建（``config.name`` 非空）由
+    manager ``from_config`` 预注册进具名缓存，``RecallerProducer.dep`` 走具名引用路径，
+    recaller builder 内 ``StoreManagerProducer.resolve`` 命中缓存打破循环。匿名构建无
+    缓存键，此处用合成名（``id(storage)`` 保证唯一）预注册本实例，改走
+    ``RecallerProducer.build`` 直接把 manager 引用注入 params，让 builder 内的
+    ``resolve`` 走第一分支（``cls.dep``）命中合成名缓存——避免落到第三分支再建一个
+    匿名 manager 触发递归。
+
+    ``config`` 是某套数据面的 profile 视图。``RecallerProducer.dep`` 读的是
+    ``config.params``（**直读不回退 globals**），故 ``domain_stores`` 的命名 entry 必须
+    先 overlay 在 ``default`` entry 之上再传进来：漏掉 ``*_recaller`` 选择键会让 ``dep``
+    落到 ``cls.build(default, {}, ctx)`` **匿名新建**一套不共享的 recaller，静默退化。
+    """
+    if config.name:
+        # 具名构建：recaller 命名空间下声明的具名实例带 ``store_manager: <name>``
+        # 引用，``dep`` 走 ``build_named`` 命中缓存即可，无需注入。
+        def _dep(key: str, default_target: str) -> Any:
+            return RecallerProducer.dep(config, key, default=default_target)
+    else:
+        # 匿名构建：无 recaller 命名空间，用合成名注册 + 直接 build 注入 manager
+        # 引用，让 builder 内 ``StoreManagerProducer.resolve`` 走 ``cls.dep`` 第一
+        # 分支命中缓存。
+        synthetic_name = f"__anon_store_manager_{id(storage)}__"
+        StoreManagerProducer.put(synthetic_name, storage)
+
+        def _dep(key: str, default_target: str) -> Any:
+            target = config.get(key, default_target)
+            return RecallerProducer.build(
+                target, {"store_manager": synthetic_name}, config.ctx
+            )
+
+    if should_write_document(config.get(WRITE_DOCUMENT_KEY, False)):
+        # 文档模式：真源 md+shadow，召回统一走 ShadowRecaller（shadow.search_fulltext
+        # + search_vector 复合算子），替代 KV 时代的 keyword+vector+layers 四路——
+        # 那四路取 fulltext/vector 端口，文档模式不装配 → 全返空。graph 路独立于
+        # fulltext/vector 端口，按端口就绪与否决定是否并存（GraphRecaller 构造期硬取
+        # storage.graph，未配 graph store 时装配即抛，故需 has_graph_port 判定）。
+        recallers = [_dep("shadow_recaller", "shadow")]
+        if config.get("graph_enabled", True) and storage.has_graph():
+            recallers.append(_dep("graph_recaller", "graph"))
+        return recallers
+
+    recallers = [_dep("keyword_recaller", "keyword")]
+    if config.get("vector_enabled", True):
+        recallers.append(_dep("vector_recaller", "vector"))
+    if config.get("graph_enabled", True):
+        recallers.append(_dep("graph_recaller", "graph"))
+    # L0/L1 分层召回：layers_index_enabled 默认 true（与构建侧对齐：默认建默认查）。
+    # recaller 内部 store 为 None 时 recall 返空，不破坏其他路（向后兼容）。
+    if config.get("layers_index_enabled", True):
+        recallers.append(_dep("keyword_l0_recaller", "keyword_l0"))
+        recallers.append(_dep("keyword_l1_recaller", "keyword_l1"))
+        if config.get("vector_enabled", True):
+            recallers.append(_dep("vector_l0_recaller", "vector_l0"))
+            recallers.append(_dep("vector_l1_recaller", "vector_l1"))
+    return recallers
+
+
+@DomainStoreProducer.register("composite")
+def _build(config):
+    # 回取 manager：params["store_manager"] 为字符串引用（manager from_config 已预注册
+    # 进缓存，dep 走 build_named 命中）。必填、无 default——独立构建会触发 manager
+    # 匿名重建的无限递归，且违背「所有存储类从 StoreManager 获取」原则。
+    manager = StoreManagerProducer.dep(config)
+    if not isinstance(manager, StoreManager):
+        raise TypeError(
+            f"DomainStore builder assembled {type(manager).__name__}, expected StoreManager"
+        )
+    # 本路径不装召回路：非 composite target 自带检索路径（F06 决策 3），走到这里的
+    # composite 实例是「以别名注册的可换实现」，其召回路由注册方自行负责。
+    return CompositeDomainStore(
+        manager=manager,
+        preferred_pipeline=_parse_pipeline(config.get("preferred_retrieval_pipeline")),
+        kv_name=resolve_name(config, "kv_store"),
+    )

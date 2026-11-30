@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  容器化日志口径（BUG 191 问题1）：应用只写 stdout，由 Docker 日志驱动统一管理，
+  容器内不再落任何日志文件，消除"容器内文件 + Docker Logs"双写冗余。
+
+  【必须由 application.yml 的 logging.config 显式指定，不能改名为 logback-spring.xml】
+  依赖链上的 agent-core-java 在其 jar 根目录也带了一份 logback.xml（含 CONSOLE + RUN_LOG +
+  INTERFACE_LOG + PERFORMANCE_LOG）。Spring Boot 的 AbstractLoggingSystem 在未显式指定
+  logging.config 时，会先扫描"自初始化"文件名（logback-test.xml / logback.xml / *.groovy），
+  一旦扫到就直接采用、不再去找 logback-spring.xml —— 那条路径下本文件永远不会被读取。
+  显式配置 logging.config 后走 initializeWithSpecificConfig 分支，完全绕开该扫描，
+  也不依赖 BOOT-INF/classes 与 BOOT-INF/lib 的 classloader 先后顺序。
+
+  改动本文件名或删掉 application.yml 里的 logging.config => 依赖的 logback.xml 生效
+  => CONSOLE + 文件双写，冗余复现。
+-->
+<configuration>
+    <!-- 引入 Spring Boot 默认配置（提供 CONSOLE Appender、日志格式等） -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <!--
+      有意不使用 <springProfile> 包裹 <root>：
+      原实现只为 default|dev|test 与 prod 两组 profile 声明了 <root>，
+      profile 取第三类值（如拼写错误、新增环境名）时 root 上零 appender，服务彻底哑掉。
+      这里给出无条件的兜底 root，任何 profile 取值都至少保留 CONSOLE。
+    -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

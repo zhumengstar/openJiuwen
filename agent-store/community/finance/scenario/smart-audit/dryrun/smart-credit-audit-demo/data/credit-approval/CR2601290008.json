@@ -1,0 +1,149 @@
+{
+  "applicationSummary": {
+    "applicationNumber": "CR2601290008",
+    "applicantName": "客户丑",
+    "applicantIdNumber": "000000********0000",
+    "applicationAmount": 100000,
+    "applicationTerm": 12,
+    "loanPurpose": "个人消费（医疗）",
+    "applicationDate": "2026-07-09"
+  },
+  "ruleJudgment": {
+    "summary": {
+      "ruleSource": "《个人贷款管理办法》",
+      "enabledDate": "2025-03-20",
+      "configuredBy": "业务专家 员工甲",
+      "totalRules": 9,
+      "passedRules": 9,
+      "exceptionRules": 0
+    },
+    "auditPoints": [
+      {
+        "audit_point": "借款人主体资格核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_1_1",
+            "rule_description": "核对身份证姓名、号码与户口本、申请表一致。",
+            "conclusion": "通过",
+            "reason": "申请人客户丑姓名与身份号码各凭证一致。",
+            "reference": ["1. 身份证：姓名「客户丑」，号码「000000********0000」。"],
+            "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+          },
+          {
+            "rule_id": "audit_rule_1_2",
+            "rule_description": "确认完全民事行为能力人。",
+            "conclusion": "通过",
+            "reason": "申请人1961年3月出生，已年满65周岁，为完全民事行为能力人（未达限制民事行为能力高龄标准）。",
+            "reference": ["1. 身份证：出生「1961年3月5日」。"],
+            "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "收入水平交叉验证",
+        "rules": [
+          {
+            "rule_id": "audit_rule_2_1",
+            "rule_description": "交叉比对收入证明、流水及个税。",
+            "conclusion": "通过",
+            "reason": "退休金为稳定收入来源：社保流水每月15日稳定入账退休金4,200元，与退休证明一致。",
+            "reference": ["1. 退休证明：月退休金4,200元；2. 流水：每月15日入账4,200元，付款方社保机构。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(二)项、第十六条。"
+          }
+        ]
+      },
+      {
+        "audit_point": "资产与负债状况核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_3_1",
+            "rule_description": "核对不动产权属及权利限制。",
+            "conclusion": "通过",
+            "reason": "申请人名下住宅一套，权属清晰，无抵押查封。",
+            "reference": ["1. 不动产权证书：住宅76.8㎡，权利人客户丑。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(五)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "个人偿债能力计算",
+        "rules": [
+          {
+            "rule_id": "audit_rule_4_1",
+            "rule_description": "以退休金等稳定收入作为主要还款来源。",
+            "conclusion": "通过",
+            "reason": "月均稳定收入4,200元（退休金）。",
+            "reference": ["1. 《资金流水分析表》：月均流入4,200元。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_2",
+            "rule_description": "测算月均还款额。",
+            "conclusion": "通过",
+            "reason": "10万元、1年期、按月等额本息，月均还款约8,905元。注：月供高于月退休金，需子女共借或缩短测算（见提示）。",
+            "reference": ["1. 《贷款申请表》：申请金额10万元，期限1年。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_3",
+            "rule_description": "计算「月均还款额/月均稳定收入」比率。",
+            "conclusion": "通过，但需关注比率水平",
+            "reason": "经测算，月均还款8,905元 ÷ 月均稳定收入4,200元 ≈ 211%，单凭退休金无法覆盖月供；申请人子女已签署共同还款承诺书并提供收入证明（月薪15,000元），合并偿债比约46%，处于安全范围。机构需根据内部高龄借款人标准综合评估。",
+            "reference": "1. 8,905 ÷ 4,200 ≈ 211%（仅退休金）；2. 子女共借合并后偿债比 ≈ 46%。",
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          }
+        ]
+      }
+    ],
+    "exceptionRules": []
+  },
+  "materialReview": {
+    "reviewer": "录审专员 RFV",
+    "reviewCompletedTime": "2026-07-09 15:00",
+    "totalMaterials": 9,
+    "passedMaterials": 9,
+    "categories": [
+      {
+        "category": "基础身份类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "基础身份类", "materialName": "身份证", "status": "通过", "reviewTime": "2026-07-09 10:05", "reviewer": "RFV", "summary": "信息一致" },
+          { "category": "基础身份类", "materialName": "人脸核验", "status": "通过", "reviewTime": "2026-07-09 10:06", "reviewer": "RFV", "summary": "相似度97.5%" }
+        ]
+      },
+      {
+        "category": "还款能力类",
+        "totalCount": 3,
+        "passedCount": 3,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "还款能力类", "materialName": "退休金流水", "status": "通过", "reviewTime": "2026-07-09 11:25", "reviewer": "RFV", "summary": "3页/稳定入账" },
+          { "category": "还款能力类", "materialName": "退休证明", "status": "通过", "reviewTime": "2026-07-09 10:10", "reviewer": "RFV", "summary": "已盖章" },
+          { "category": "还款能力类", "materialName": "子女收入证明", "status": "通过", "reviewTime": "2026-07-09 10:12", "reviewer": "RFV", "summary": "月薪15,000元" }
+        ]
+      },
+      {
+        "category": "信用历史类",
+        "totalCount": 1,
+        "passedCount": 1,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "信用历史类", "materialName": "征信报告", "status": "通过", "reviewTime": "2026-07-09 10:15", "reviewer": "RFV", "summary": "无不良记录" }
+        ]
+      },
+      {
+        "category": "业务申请类",
+        "totalCount": 3,
+        "passedCount": 3,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "业务申请类", "materialName": "申请表", "status": "通过", "reviewTime": "2026-07-09 10:18", "reviewer": "RFV", "summary": "签字完整" },
+          { "category": "业务申请类", "materialName": "授权协议", "status": "通过", "reviewTime": "2026-07-09 10:20", "reviewer": "RFV", "summary": "已授权" },
+          { "category": "业务申请类", "materialName": "子女共同还款承诺书", "status": "通过", "reviewTime": "2026-07-09 10:22", "reviewer": "RFV", "summary": "已签署" }
+        ]
+      }
+    ]
+  }
+}

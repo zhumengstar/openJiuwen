@@ -1,0 +1,10 @@
+actrule:
+  max_subtasks: 10
+  max_steps: 12
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - tscript_probe
+    - call_mcp
+    - call_versatile
+    - call_subagent

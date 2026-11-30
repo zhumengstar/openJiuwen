@@ -1,0 +1,25 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+sqlalchemy>=2.0
+alembic>=1.13
+httpx>=0.27
+PyJWT>=2.8
+python-multipart>=0.0.9
+PyYAML>=6.0
+openjiuwen==0.1.19.post2
+JiuwenMemory==0.2.0
+# openjiuwen 0.1.19.post2 的异步读写锁把 acquire 放进
+# 新建 asyncio Task、release 在调用方 Task 执行；filelock 4.x 的 AsyncReadWriteLock
+# 按 Task 校验持有者，必然报 "Cannot release a lock ... not held by this task"，
+# 导致 SDK SkillTool 读 SKILL.md/references 全部失败。filelock 3.32.7（满足
+# openjiuwen 的 filelock>=3.25.0）按线程校验、SDK 单线程执行器下 acquire/release
+# 同线程，实测顺序/并发/二跳/取消后重读均成功。升级前须重跑真实 SkillTool 读取探针。
+filelock==3.32.7
+
+# 开发/测试
+pytest>=8.0
+pytest-cov>=6.0
+ruff>=0.6
+mypy>=1.10

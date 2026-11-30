@@ -1,0 +1,5696 @@
+{
+  "biz_dates": [
+    "20260720",
+    "20260719",
+    "20260718"
+  ],
+  "portfolio_count": 189,
+  "file_count": 567,
+  "out_dir": "/path/to/project/data/mail/statements",
+  "xlsx": 285,
+  "xls": 282,
+  "statement_layout": {
+    "A1": "标题区（券商普通对账单/资金账号/客户姓名/起止日期）",
+    "A2": "以下为“人民币”的资金情况",
+    "A3:C3": "资金金额（标签）",
+    "A4:C4": "资金金额（数值，提取点）",
+    "D3:F3/D4:F4": "可用金额",
+    "G3:I3/G4:I4": "市值合计",
+    "J3:L3/J4:L4": "修正金额",
+    "A5": "客户账务明细：",
+    "row6": "表头",
+    "row7-14": "8条港股通明细（F:G合并摘要）"
+  },
+  "items": [
+    {
+      "portfolio_name": "信托XX1",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX1-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 4729852.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX2",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX2-20260720.xls",
+      "kind": "xls",
+      "资金金额": 443035.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX3",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX3-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 282927.53,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX191",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX191-20260720.xls",
+      "kind": "xls",
+      "资金金额": 26696.14,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX5",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX5-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 333674.18,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX6",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX6-20260720.xls",
+      "kind": "xls",
+      "资金金额": 181378.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX7",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX7-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130956.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX8",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX8-20260720.xls",
+      "kind": "xls",
+      "资金金额": 461456.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX9",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX9-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 428401.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX10",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX10-20260720.xls",
+      "kind": "xls",
+      "资金金额": 361029.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX11",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX11-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 56232.41,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX12",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX12-20260720.xls",
+      "kind": "xls",
+      "资金金额": 135506.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX13",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX13-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 71151.35,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX14",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX14-20260720.xls",
+      "kind": "xls",
+      "资金金额": 164355.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX15",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX15-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130184.4,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX16",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX16-20260720.xls",
+      "kind": "xls",
+      "资金金额": 215265.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX17",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX17-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 33657.53,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX18",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX18-20260720.xls",
+      "kind": "xls",
+      "资金金额": 163692.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX19",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX19-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 340295.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX20",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX20-20260720.xls",
+      "kind": "xls",
+      "资金金额": 236815.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX21",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX21-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 162878.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX22",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX22-20260720.xls",
+      "kind": "xls",
+      "资金金额": 168060.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX23",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX23-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 134078.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX24",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX24-20260720.xls",
+      "kind": "xls",
+      "资金金额": 307400.35,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX25",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX25-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 355316.26,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX26",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX26-20260720.xls",
+      "kind": "xls",
+      "资金金额": 3190005.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX27",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX27-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 488784.58,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX28",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX28-20260720.xls",
+      "kind": "xls",
+      "资金金额": 199976.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX29",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX29-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 22310.41,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX30",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX30-20260720.xls",
+      "kind": "xls",
+      "资金金额": 353542.0,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX31",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX31-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 90673.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX32",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX32-20260720.xls",
+      "kind": "xls",
+      "资金金额": 86792.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX33",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX33-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 184774.74,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX34",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX34-20260720.xls",
+      "kind": "xls",
+      "资金金额": 96133.88,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX35",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX35-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 437338.6,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX36",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX36-20260720.xls",
+      "kind": "xls",
+      "资金金额": 229034.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX37",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX37-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103430.89,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX38",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX38-20260720.xls",
+      "kind": "xls",
+      "资金金额": 310510.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX39",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX39-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413079.62,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX40",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX40-20260720.xls",
+      "kind": "xls",
+      "资金金额": 369640.09,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX41",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX41-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 14999999.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX42",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX42-20260720.xls",
+      "kind": "xls",
+      "资金金额": 273317.89,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX43",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX43-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 188715.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX44",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX44-20260720.xls",
+      "kind": "xls",
+      "资金金额": 151961.92,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX45",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX45-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 70470.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX46",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX46-20260720.xls",
+      "kind": "xls",
+      "资金金额": 360009.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX47",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX47-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 479722.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX48",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX48-20260720.xls",
+      "kind": "xls",
+      "资金金额": 267941.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX49",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX49-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 415810.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX50",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX50-20260720.xls",
+      "kind": "xls",
+      "资金金额": 389602.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX51",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX51-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 95277.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX52",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX52-20260720.xls",
+      "kind": "xls",
+      "资金金额": 30772.4,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX53",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX53-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212347.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX54",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX54-20260720.xls",
+      "kind": "xls",
+      "资金金额": 61759.59,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX55",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX55-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473887.83,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX56",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX56-20260720.xls",
+      "kind": "xls",
+      "资金金额": 8951.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX57",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX57-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457342.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX58",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX58-20260720.xls",
+      "kind": "xls",
+      "资金金额": 237519.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX59",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX59-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 221323.73,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX60",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX60-20260720.xls",
+      "kind": "xls",
+      "资金金额": 234892.49,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX61",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX61-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 222652.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX62",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX62-20260720.xls",
+      "kind": "xls",
+      "资金金额": 112590.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX63",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX63-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114848.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX64",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX64-20260720.xls",
+      "kind": "xls",
+      "资金金额": 278119.92,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX65",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX65-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 406473.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX66",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX66-20260720.xls",
+      "kind": "xls",
+      "资金金额": 274347.73,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX67",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX67-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81838.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX68",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX68-20260720.xls",
+      "kind": "xls",
+      "资金金额": 492012.63,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX69",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX69-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 389831.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX70",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX70-20260720.xls",
+      "kind": "xls",
+      "资金金额": 442415.18,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX71",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX71-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 263400.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX72",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX72-20260720.xls",
+      "kind": "xls",
+      "资金金额": 448534.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX73",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX73-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 319269.26,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX74",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX74-20260720.xls",
+      "kind": "xls",
+      "资金金额": 59968.95,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX75",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX75-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103606.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX76",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX76-20260720.xls",
+      "kind": "xls",
+      "资金金额": 309082.23,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX77",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX77-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 104248.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX78",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX78-20260720.xls",
+      "kind": "xls",
+      "资金金额": 214648.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX79",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX79-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 40213.3,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX80",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX80-20260720.xls",
+      "kind": "xls",
+      "资金金额": 272835.98,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX81",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX81-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 383794.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX82",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX82-20260720.xls",
+      "kind": "xls",
+      "资金金额": 122434.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX83",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX83-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 75936.01,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX84",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX84-20260720.xls",
+      "kind": "xls",
+      "资金金额": 88007.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX85",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX85-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 496906.11,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX86",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX86-20260720.xls",
+      "kind": "xls",
+      "资金金额": 49360.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX87",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX87-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 151446.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX88",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX88-20260720.xls",
+      "kind": "xls",
+      "资金金额": 102892.65,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX89",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX89-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81056.73,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX90",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX90-20260720.xls",
+      "kind": "xls",
+      "资金金额": 496344.31,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX91",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX91-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 381628.63,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX92",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX92-20260720.xls",
+      "kind": "xls",
+      "资金金额": 101703.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX93",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX93-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 423539.07,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX94",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX94-20260720.xls",
+      "kind": "xls",
+      "资金金额": 160106.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX95",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX95-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 316182.75,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX96",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX96-20260720.xls",
+      "kind": "xls",
+      "资金金额": 156591.64,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX97",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX97-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 338437.77,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX98",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX98-20260720.xls",
+      "kind": "xls",
+      "资金金额": 203178.19,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX99",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX99-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 135838.17,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX100",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX100-20260720.xls",
+      "kind": "xls",
+      "资金金额": 155907.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX101",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX101-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457240.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX102",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX102-20260720.xls",
+      "kind": "xls",
+      "资金金额": 424819.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX103",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX103-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 446921.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX104",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX104-20260720.xls",
+      "kind": "xls",
+      "资金金额": 116280.8,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX105",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX105-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 409788.79,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX106",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX106-20260720.xls",
+      "kind": "xls",
+      "资金金额": 50973.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX107",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX107-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413232.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX108",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX108-20260720.xls",
+      "kind": "xls",
+      "资金金额": 107354.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX109",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX109-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 327449.2,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX110",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX110-20260720.xls",
+      "kind": "xls",
+      "资金金额": 268322.37,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX111",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX111-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 410164.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX112",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX112-20260720.xls",
+      "kind": "xls",
+      "资金金额": 148268.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX113",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX113-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 377303.19,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX114",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX114-20260720.xls",
+      "kind": "xls",
+      "资金金额": 46284.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX115",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX115-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 144210.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX116",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX116-20260720.xls",
+      "kind": "xls",
+      "资金金额": 266399.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX117",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX117-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 256963.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX118",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX118-20260720.xls",
+      "kind": "xls",
+      "资金金额": 260164.41,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX119",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX119-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 442736.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX120",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX120-20260720.xls",
+      "kind": "xls",
+      "资金金额": 350257.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX121",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX121-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 147397.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX122",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX122-20260720.xls",
+      "kind": "xls",
+      "资金金额": 396959.25,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX123",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX123-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 391533.88,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX124",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX124-20260720.xls",
+      "kind": "xls",
+      "资金金额": 439087.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX125",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX125-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 25906.74,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX126",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX126-20260720.xls",
+      "kind": "xls",
+      "资金金额": 42450.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX127",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX127-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 97864.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX128",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX128-20260720.xls",
+      "kind": "xls",
+      "资金金额": 33308.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX129",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX129-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 332114.6,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX130",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX130-20260720.xls",
+      "kind": "xls",
+      "资金金额": 17869.01,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX131",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX131-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 57180.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX132",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX132-20260720.xls",
+      "kind": "xls",
+      "资金金额": 419089.11,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX133",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX133-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 251887.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX134",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX134-20260720.xls",
+      "kind": "xls",
+      "资金金额": 146006.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX135",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX135-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 203379.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX136",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX136-20260720.xls",
+      "kind": "xls",
+      "资金金额": 64059.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX137",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX137-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 345570.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX138",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX138-20260720.xls",
+      "kind": "xls",
+      "资金金额": 408874.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX139",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX139-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114674.83,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX140",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX140-20260720.xls",
+      "kind": "xls",
+      "资金金额": 112298.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX141",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX141-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 468324.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX142",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX142-20260720.xls",
+      "kind": "xls",
+      "资金金额": 31707.07,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX143",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX143-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 359274.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX144",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX144-20260720.xls",
+      "kind": "xls",
+      "资金金额": 375307.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX145",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX145-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130948.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX146",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX146-20260720.xls",
+      "kind": "xls",
+      "资金金额": 316431.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX147",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX147-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 49540.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX148",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX148-20260720.xls",
+      "kind": "xls",
+      "资金金额": 94956.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX149",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX149-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 123840.62,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX150",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX150-20260720.xls",
+      "kind": "xls",
+      "资金金额": 57368.04,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX151",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX151-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 189365.52,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX152",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX152-20260720.xls",
+      "kind": "xls",
+      "资金金额": 250316.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX153",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX153-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 35065.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX192",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX192-20260720.xls",
+      "kind": "xls",
+      "资金金额": 362107.32,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX193",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX193-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413682.92,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX194",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX194-20260720.xls",
+      "kind": "xls",
+      "资金金额": 231936.34,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX157",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX157-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 108247.74,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX158",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX158-20260720.xls",
+      "kind": "xls",
+      "资金金额": 152436.34,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX195",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX195-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 178225.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX196",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX196-20260720.xls",
+      "kind": "xls",
+      "资金金额": 114203.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX197",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX197-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457833.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX198",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX198-20260720.xls",
+      "kind": "xls",
+      "资金金额": 84988.41,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX163",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX163-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130489.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX164",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX164-20260720.xls",
+      "kind": "xls",
+      "资金金额": 218169.06,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX199",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX199-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 374129.35,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX166",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX166-20260720.xls",
+      "kind": "xls",
+      "资金金额": 60400.3,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX167",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX167-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 336871.9,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX168",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX168-20260720.xls",
+      "kind": "xls",
+      "资金金额": 52087.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX169",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX169-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 194559.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX170",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX170-20260720.xls",
+      "kind": "xls",
+      "资金金额": 41686.09,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX171",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX171-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 430899.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX172",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX172-20260720.xls",
+      "kind": "xls",
+      "资金金额": 314001.36,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX173",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX173-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473433.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX174",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX174-20260720.xls",
+      "kind": "xls",
+      "资金金额": 166510.77,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX175",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX175-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466784.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX176",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX176-20260720.xls",
+      "kind": "xls",
+      "资金金额": 177240.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX177",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX177-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466549.71,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX178",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX178-20260720.xls",
+      "kind": "xls",
+      "资金金额": 32202.49,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX200",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX200-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212789.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX180",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX180-20260720.xls",
+      "kind": "xls",
+      "资金金额": 157370.65,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX181",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX181-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 500755.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX182",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX182-20260720.xls",
+      "kind": "xls",
+      "资金金额": 365410.37,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX183",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX183-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 85784.52,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX184",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX184-20260720.xls",
+      "kind": "xls",
+      "资金金额": 466957.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX185",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX185-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 127893.89,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX186",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX186-20260720.xls",
+      "kind": "xls",
+      "资金金额": 165184.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX187",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX187-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 99810.49,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX188",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX188-20260720.xls",
+      "kind": "xls",
+      "资金金额": 455746.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX189",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260720",
+      "file": "/path/to/project/data/mail/statements/信托XX189-20260720.xlsx",
+      "kind": "xlsx",
+      "资金金额": 469913.02,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX1",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX1-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 4729866.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX2",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX2-20260719.xls",
+      "kind": "xls",
+      "资金金额": 443024.95,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX3",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX3-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 282931.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX191",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX191-20260719.xls",
+      "kind": "xls",
+      "资金金额": 26684.83,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX5",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX5-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 333677.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX6",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX6-20260719.xls",
+      "kind": "xls",
+      "资金金额": 181385.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX7",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX7-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130968.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX8",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX8-20260719.xls",
+      "kind": "xls",
+      "资金金额": 461458.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX9",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX9-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 428393.91,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX10",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX10-20260719.xls",
+      "kind": "xls",
+      "资金金额": 361033.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX11",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX11-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 56241.01,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX12",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX12-20260719.xls",
+      "kind": "xls",
+      "资金金额": 135492.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX13",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX13-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 71165.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX14",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX14-20260719.xls",
+      "kind": "xls",
+      "资金金额": 164351.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX15",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX15-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130181.37,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX16",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX16-20260719.xls",
+      "kind": "xls",
+      "资金金额": 215269.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX17",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX17-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 33670.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX18",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX18-20260719.xls",
+      "kind": "xls",
+      "资金金额": 163695.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX19",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX19-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 340295.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX20",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX20-20260719.xls",
+      "kind": "xls",
+      "资金金额": 236811.25,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX21",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX21-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 162875.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX22",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX22-20260719.xls",
+      "kind": "xls",
+      "资金金额": 168060.86,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX23",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX23-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 134079.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX24",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX24-20260719.xls",
+      "kind": "xls",
+      "资金金额": 307403.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX25",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX25-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 355308.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX26",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX26-20260719.xls",
+      "kind": "xls",
+      "资金金额": 3190001.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX27",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX27-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 488790.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX28",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX28-20260719.xls",
+      "kind": "xls",
+      "资金金额": 199986.61,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX29",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX29-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 22317.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX30",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX30-20260719.xls",
+      "kind": "xls",
+      "资金金额": 353543.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX31",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX31-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 90670.53,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX32",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX32-20260719.xls",
+      "kind": "xls",
+      "资金金额": 86783.1,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX33",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX33-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 184782.11,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX34",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX34-20260719.xls",
+      "kind": "xls",
+      "资金金额": 96139.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX35",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX35-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 437348.34,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX36",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX36-20260719.xls",
+      "kind": "xls",
+      "资金金额": 229026.02,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX37",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX37-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103429.92,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX38",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX38-20260719.xls",
+      "kind": "xls",
+      "资金金额": 310514.75,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX39",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX39-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413084.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX40",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX40-20260719.xls",
+      "kind": "xls",
+      "资金金额": 369640.23,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX41",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX41-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 14999999.71,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX42",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX42-20260719.xls",
+      "kind": "xls",
+      "资金金额": 273326.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX43",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX43-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 188698.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX44",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX44-20260719.xls",
+      "kind": "xls",
+      "资金金额": 151970.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX45",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX45-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 70455.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX46",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX46-20260719.xls",
+      "kind": "xls",
+      "资金金额": 360010.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX47",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX47-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 479722.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX48",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX48-20260719.xls",
+      "kind": "xls",
+      "资金金额": 267938.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX49",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX49-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 415801.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX50",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX50-20260719.xls",
+      "kind": "xls",
+      "资金金额": 389606.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX51",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX51-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 95273.18,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX52",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX52-20260719.xls",
+      "kind": "xls",
+      "资金金额": 30763.58,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX53",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX53-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212350.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX54",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX54-20260719.xls",
+      "kind": "xls",
+      "资金金额": 61743.98,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX55",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX55-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473873.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX56",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX56-20260719.xls",
+      "kind": "xls",
+      "资金金额": 8946.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX57",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX57-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457345.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX58",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX58-20260719.xls",
+      "kind": "xls",
+      "资金金额": 237516.88,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX59",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX59-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 221321.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX60",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX60-20260719.xls",
+      "kind": "xls",
+      "资金金额": 234890.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX61",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX61-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 222649.06,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX62",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX62-20260719.xls",
+      "kind": "xls",
+      "资金金额": 112591.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX63",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX63-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114857.37,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX64",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX64-20260719.xls",
+      "kind": "xls",
+      "资金金额": 278119.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX65",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX65-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 406463.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX66",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX66-20260719.xls",
+      "kind": "xls",
+      "资金金额": 274355.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX67",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX67-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81833.63,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX68",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX68-20260719.xls",
+      "kind": "xls",
+      "资金金额": 492001.01,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX69",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX69-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 389841.07,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX70",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX70-20260719.xls",
+      "kind": "xls",
+      "资金金额": 442425.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX71",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX71-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 263405.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX72",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX72-20260719.xls",
+      "kind": "xls",
+      "资金金额": 448546.8,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX73",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX73-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 319274.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX74",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX74-20260719.xls",
+      "kind": "xls",
+      "资金金额": 59968.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX75",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX75-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103607.26,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX76",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX76-20260719.xls",
+      "kind": "xls",
+      "资金金额": 309073.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX77",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX77-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 104260.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX78",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX78-20260719.xls",
+      "kind": "xls",
+      "资金金额": 214646.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX79",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX79-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 40226.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX80",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX80-20260719.xls",
+      "kind": "xls",
+      "资金金额": 272834.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX81",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX81-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 383787.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX82",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX82-20260719.xls",
+      "kind": "xls",
+      "资金金额": 122439.52,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX83",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX83-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 75927.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX84",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX84-20260719.xls",
+      "kind": "xls",
+      "资金金额": 88005.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX85",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX85-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 496913.95,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX86",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX86-20260719.xls",
+      "kind": "xls",
+      "资金金额": 49359.31,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX87",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX87-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 151458.79,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX88",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX88-20260719.xls",
+      "kind": "xls",
+      "资金金额": 102889.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX89",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX89-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81053.19,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX90",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX90-20260719.xls",
+      "kind": "xls",
+      "资金金额": 496347.3,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX91",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX91-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 381614.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX92",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX92-20260719.xls",
+      "kind": "xls",
+      "资金金额": 101714.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX93",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX93-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 423549.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX94",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX94-20260719.xls",
+      "kind": "xls",
+      "资金金额": 160109.83,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX95",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX95-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 316182.75,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX96",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX96-20260719.xls",
+      "kind": "xls",
+      "资金金额": 156599.19,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX97",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX97-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 338433.61,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX98",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX98-20260719.xls",
+      "kind": "xls",
+      "资金金额": 203177.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX99",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX99-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 135837.2,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX100",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX100-20260719.xls",
+      "kind": "xls",
+      "资金金额": 155899.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX101",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX101-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457243.65,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX102",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX102-20260719.xls",
+      "kind": "xls",
+      "资金金额": 424819.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX103",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX103-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 446905.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX104",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX104-20260719.xls",
+      "kind": "xls",
+      "资金金额": 116276.11,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX105",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX105-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 409779.0,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX106",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX106-20260719.xls",
+      "kind": "xls",
+      "资金金额": 50964.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX107",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX107-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413228.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX108",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX108-20260719.xls",
+      "kind": "xls",
+      "资金金额": 107361.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX109",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX109-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 327447.71,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX110",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX110-20260719.xls",
+      "kind": "xls",
+      "资金金额": 268327.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX111",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX111-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 410172.18,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX112",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX112-20260719.xls",
+      "kind": "xls",
+      "资金金额": 148278.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX113",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX113-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 377310.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX114",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX114-20260719.xls",
+      "kind": "xls",
+      "资金金额": 46289.59,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX115",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX115-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 144197.54,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX116",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX116-20260719.xls",
+      "kind": "xls",
+      "资金金额": 266408.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX117",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX117-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 256970.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX118",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX118-20260719.xls",
+      "kind": "xls",
+      "资金金额": 260154.32,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX119",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX119-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 442740.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX120",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX120-20260719.xls",
+      "kind": "xls",
+      "资金金额": 350256.32,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX121",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX121-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 147398.14,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX122",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX122-20260719.xls",
+      "kind": "xls",
+      "资金金额": 396943.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX123",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX123-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 391541.43,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX124",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX124-20260719.xls",
+      "kind": "xls",
+      "资金金额": 439070.79,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX125",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX125-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 25910.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX126",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX126-20260719.xls",
+      "kind": "xls",
+      "资金金额": 42456.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX127",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX127-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 97861.89,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX128",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX128-20260719.xls",
+      "kind": "xls",
+      "资金金额": 33309.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX129",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX129-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 332108.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX130",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX130-20260719.xls",
+      "kind": "xls",
+      "资金金额": 17870.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX131",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX131-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 57177.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX132",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX132-20260719.xls",
+      "kind": "xls",
+      "资金金额": 419087.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX133",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX133-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 251879.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX134",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX134-20260719.xls",
+      "kind": "xls",
+      "资金金额": 146003.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX135",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX135-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 203387.37,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX136",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX136-20260719.xls",
+      "kind": "xls",
+      "资金金额": 64054.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX137",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX137-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 345576.63,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX138",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX138-20260719.xls",
+      "kind": "xls",
+      "资金金额": 408869.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX139",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX139-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114671.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX140",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX140-20260719.xls",
+      "kind": "xls",
+      "资金金额": 112286.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX141",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX141-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 468329.03,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX142",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX142-20260719.xls",
+      "kind": "xls",
+      "资金金额": 31705.6,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX143",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX143-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 359283.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX144",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX144-20260719.xls",
+      "kind": "xls",
+      "资金金额": 375309.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX145",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX145-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130934.73,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX146",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX146-20260719.xls",
+      "kind": "xls",
+      "资金金额": 316440.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX147",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX147-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 49529.91,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX148",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX148-20260719.xls",
+      "kind": "xls",
+      "资金金额": 94949.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX149",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX149-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 123828.93,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX150",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX150-20260719.xls",
+      "kind": "xls",
+      "资金金额": 57375.14,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX151",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX151-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 189377.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX152",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX152-20260719.xls",
+      "kind": "xls",
+      "资金金额": 250315.54,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX153",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX153-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 35066.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX192",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX192-20260719.xls",
+      "kind": "xls",
+      "资金金额": 362103.79,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX193",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX193-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413696.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX194",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX194-20260719.xls",
+      "kind": "xls",
+      "资金金额": 231924.64,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX157",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX157-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 108250.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX158",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX158-20260719.xls",
+      "kind": "xls",
+      "资金金额": 152432.28,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX195",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX195-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 178225.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX196",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX196-20260719.xls",
+      "kind": "xls",
+      "资金金额": 114198.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX197",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX197-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457832.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX198",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX198-20260719.xls",
+      "kind": "xls",
+      "资金金额": 84980.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX163",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX163-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130488.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX164",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX164-20260719.xls",
+      "kind": "xls",
+      "资金金额": 218172.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX199",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX199-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 374138.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX166",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX166-20260719.xls",
+      "kind": "xls",
+      "资金金额": 60406.78,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX167",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX167-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 336865.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX168",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX168-20260719.xls",
+      "kind": "xls",
+      "资金金额": 52099.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX169",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX169-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 194564.89,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX170",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX170-20260719.xls",
+      "kind": "xls",
+      "资金金额": 41688.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX171",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX171-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 430892.62,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX172",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX172-20260719.xls",
+      "kind": "xls",
+      "资金金额": 314000.61,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX173",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX173-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473450.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX174",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX174-20260719.xls",
+      "kind": "xls",
+      "资金金额": 166510.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX175",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX175-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466775.74,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX176",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX176-20260719.xls",
+      "kind": "xls",
+      "资金金额": 177236.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX177",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX177-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466547.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX178",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX178-20260719.xls",
+      "kind": "xls",
+      "资金金额": 32204.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX200",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX200-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212798.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX180",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX180-20260719.xls",
+      "kind": "xls",
+      "资金金额": 157372.65,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX181",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX181-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 500759.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX182",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX182-20260719.xls",
+      "kind": "xls",
+      "资金金额": 365399.9,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX183",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX183-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 85779.58,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX184",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX184-20260719.xls",
+      "kind": "xls",
+      "资金金额": 466953.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX185",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX185-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 127897.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX186",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX186-20260719.xls",
+      "kind": "xls",
+      "资金金额": 165176.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX187",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX187-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 99795.31,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX188",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX188-20260719.xls",
+      "kind": "xls",
+      "资金金额": 455743.35,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX189",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260719",
+      "file": "/path/to/project/data/mail/statements/信托XX189-20260719.xlsx",
+      "kind": "xlsx",
+      "资金金额": 469913.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX1",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX1-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 4729860.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX2",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX2-20260718.xls",
+      "kind": "xls",
+      "资金金额": 443030.61,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX3",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX3-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 282913.04,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX191",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX191-20260718.xls",
+      "kind": "xls",
+      "资金金额": 26685.23,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX5",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX5-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 333673.86,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX6",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX6-20260718.xls",
+      "kind": "xls",
+      "资金金额": 181379.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX7",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX7-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130965.98,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX8",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX8-20260718.xls",
+      "kind": "xls",
+      "资金金额": 461446.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX9",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX9-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 428403.15,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX10",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX10-20260718.xls",
+      "kind": "xls",
+      "资金金额": 361033.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX11",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX11-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 56235.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX12",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX12-20260718.xls",
+      "kind": "xls",
+      "资金金额": 135496.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX13",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX13-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 71156.07,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX14",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX14-20260718.xls",
+      "kind": "xls",
+      "资金金额": 164349.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX15",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX15-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130182.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX16",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX16-20260718.xls",
+      "kind": "xls",
+      "资金金额": 215272.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX17",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX17-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 33655.1,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX18",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX18-20260718.xls",
+      "kind": "xls",
+      "资金金额": 163699.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX19",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX19-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 340292.95,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX20",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX20-20260718.xls",
+      "kind": "xls",
+      "资金金额": 236822.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX21",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX21-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 162877.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX22",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX22-20260718.xls",
+      "kind": "xls",
+      "资金金额": 168069.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX23",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX23-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 134074.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX24",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX24-20260718.xls",
+      "kind": "xls",
+      "资金金额": 307399.96,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX25",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX25-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 355306.17,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX26",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX26-20260718.xls",
+      "kind": "xls",
+      "资金金额": 3189996.91,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX27",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX27-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 488791.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX28",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX28-20260718.xls",
+      "kind": "xls",
+      "资金金额": 199989.9,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX29",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX29-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 22311.53,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX30",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX30-20260718.xls",
+      "kind": "xls",
+      "资金金额": 353542.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX31",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX31-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 90675.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX32",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX32-20260718.xls",
+      "kind": "xls",
+      "资金金额": 86782.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX33",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX33-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 184787.34,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX34",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX34-20260718.xls",
+      "kind": "xls",
+      "资金金额": 96135.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX35",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX35-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 437335.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX36",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX36-20260718.xls",
+      "kind": "xls",
+      "资金金额": 229035.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX37",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX37-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103430.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX38",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX38-20260718.xls",
+      "kind": "xls",
+      "资金金额": 310509.09,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX39",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX39-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413077.04,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX40",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX40-20260718.xls",
+      "kind": "xls",
+      "资金金额": 369634.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX41",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX41-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 14999996.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX42",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX42-20260718.xls",
+      "kind": "xls",
+      "资金金额": 273326.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX43",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX43-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 188712.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX44",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX44-20260718.xls",
+      "kind": "xls",
+      "资金金额": 151965.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX45",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX45-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 70471.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX46",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX46-20260718.xls",
+      "kind": "xls",
+      "资金金额": 360022.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX47",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX47-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 479729.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX48",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX48-20260718.xls",
+      "kind": "xls",
+      "资金金额": 267932.07,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX49",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX49-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 415803.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX50",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX50-20260718.xls",
+      "kind": "xls",
+      "资金金额": 389607.5,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX51",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX51-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 95260.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX52",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX52-20260718.xls",
+      "kind": "xls",
+      "资金金额": 30772.82,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX53",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX53-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212349.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX54",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX54-20260718.xls",
+      "kind": "xls",
+      "资金金额": 61746.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX55",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX55-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473871.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX56",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX56-20260718.xls",
+      "kind": "xls",
+      "资金金额": 8965.88,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX57",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX57-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457336.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX58",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX58-20260718.xls",
+      "kind": "xls",
+      "资金金额": 237518.62,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX59",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX59-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 221313.88,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX60",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX60-20260718.xls",
+      "kind": "xls",
+      "资金金额": 234894.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX61",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX61-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 222652.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX62",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX62-20260718.xls",
+      "kind": "xls",
+      "资金金额": 112599.91,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX63",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX63-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114845.23,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX64",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX64-20260718.xls",
+      "kind": "xls",
+      "资金金额": 278113.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX65",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX65-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 406474.86,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX66",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX66-20260718.xls",
+      "kind": "xls",
+      "资金金额": 274343.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX67",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX67-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81839.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX68",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX68-20260718.xls",
+      "kind": "xls",
+      "资金金额": 492006.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX69",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX69-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 389832.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX70",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX70-20260718.xls",
+      "kind": "xls",
+      "资金金额": 442422.9,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX71",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX71-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 263412.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX72",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX72-20260718.xls",
+      "kind": "xls",
+      "资金金额": 448544.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX73",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX73-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 319263.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX74",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX74-20260718.xls",
+      "kind": "xls",
+      "资金金额": 59967.04,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX75",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX75-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 103621.02,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX76",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX76-20260718.xls",
+      "kind": "xls",
+      "资金金额": 309066.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX77",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX77-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 104258.47,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX78",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX78-20260718.xls",
+      "kind": "xls",
+      "资金金额": 214653.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX79",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX79-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 40224.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX80",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX80-20260718.xls",
+      "kind": "xls",
+      "资金金额": 272829.32,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX81",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX81-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 383798.45,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX82",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX82-20260718.xls",
+      "kind": "xls",
+      "资金金额": 122431.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX83",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX83-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 75923.21,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX84",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX84-20260718.xls",
+      "kind": "xls",
+      "资金金额": 88010.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX85",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX85-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 496914.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX86",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX86-20260718.xls",
+      "kind": "xls",
+      "资金金额": 49359.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX87",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX87-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 151444.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX88",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX88-20260718.xls",
+      "kind": "xls",
+      "资金金额": 102891.09,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX89",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX89-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 81059.26,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX90",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX90-20260718.xls",
+      "kind": "xls",
+      "资金金额": 496350.05,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX91",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX91-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 381624.63,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX92",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX92-20260718.xls",
+      "kind": "xls",
+      "资金金额": 101699.23,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX93",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX93-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 423534.98,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX94",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX94-20260718.xls",
+      "kind": "xls",
+      "资金金额": 160110.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX95",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX95-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 316182.31,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX96",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX96-20260718.xls",
+      "kind": "xls",
+      "资金金额": 156590.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX97",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX97-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 338450.4,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX98",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX98-20260718.xls",
+      "kind": "xls",
+      "资金金额": 203164.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX99",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX99-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 135822.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX100",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX100-20260718.xls",
+      "kind": "xls",
+      "资金金额": 155896.35,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX101",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX101-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457236.06,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX102",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX102-20260718.xls",
+      "kind": "xls",
+      "资金金额": 424816.86,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX103",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX103-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 446914.87,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX104",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX104-20260718.xls",
+      "kind": "xls",
+      "资金金额": 116278.41,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX105",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX105-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 409781.97,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX106",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX106-20260718.xls",
+      "kind": "xls",
+      "资金金额": 50981.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX107",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX107-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413216.79,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX108",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX108-20260718.xls",
+      "kind": "xls",
+      "资金金额": 107358.78,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX109",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX109-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 327438.46,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX110",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX110-20260718.xls",
+      "kind": "xls",
+      "资金金额": 268335.04,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX111",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX111-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 410172.8,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX112",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX112-20260718.xls",
+      "kind": "xls",
+      "资金金额": 148277.78,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX113",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX113-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 377312.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX114",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX114-20260718.xls",
+      "kind": "xls",
+      "资金金额": 46279.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX115",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX115-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 144199.62,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX116",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX116-20260718.xls",
+      "kind": "xls",
+      "资金金额": 266396.57,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX117",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX117-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 256968.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX118",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX118-20260718.xls",
+      "kind": "xls",
+      "资金金额": 260151.11,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX119",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX119-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 442742.27,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX120",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX120-20260718.xls",
+      "kind": "xls",
+      "资金金额": 350243.65,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX121",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX121-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 147409.22,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX122",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX122-20260718.xls",
+      "kind": "xls",
+      "资金金额": 396961.03,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX123",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX123-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 391536.14,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX124",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX124-20260718.xls",
+      "kind": "xls",
+      "资金金额": 439082.91,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX125",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX125-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 25919.18,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX126",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX126-20260718.xls",
+      "kind": "xls",
+      "资金金额": 42450.44,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX127",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX127-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 97853.74,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX128",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX128-20260718.xls",
+      "kind": "xls",
+      "资金金额": 33297.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX129",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX129-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 332105.06,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX130",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX130-20260718.xls",
+      "kind": "xls",
+      "资金金额": 17872.75,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX131",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX131-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 57178.84,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX132",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX132-20260718.xls",
+      "kind": "xls",
+      "资金金额": 419094.06,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX133",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX133-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 251893.4,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX134",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX134-20260718.xls",
+      "kind": "xls",
+      "资金金额": 145997.24,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX135",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX135-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 203373.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX136",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX136-20260718.xls",
+      "kind": "xls",
+      "资金金额": 64054.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX137",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX137-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 345562.61,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX138",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX138-20260718.xls",
+      "kind": "xls",
+      "资金金额": 408868.25,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX139",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX139-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 114671.59,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX140",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX140-20260718.xls",
+      "kind": "xls",
+      "资金金额": 112293.52,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX141",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX141-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 468338.33,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX142",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX142-20260718.xls",
+      "kind": "xls",
+      "资金金额": 31695.29,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX143",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX143-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 359283.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX144",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX144-20260718.xls",
+      "kind": "xls",
+      "资金金额": 375313.48,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX145",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX145-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130942.53,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX146",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX146-20260718.xls",
+      "kind": "xls",
+      "资金金额": 316432.16,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX147",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX147-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 49539.39,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX148",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX148-20260718.xls",
+      "kind": "xls",
+      "资金金额": 94951.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX149",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX149-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 123831.69,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX150",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX150-20260718.xls",
+      "kind": "xls",
+      "资金金额": 57376.03,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX151",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX151-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 189361.81,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX152",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX152-20260718.xls",
+      "kind": "xls",
+      "资金金额": 250315.13,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX153",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX153-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 35064.99,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX192",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX192-20260718.xls",
+      "kind": "xls",
+      "资金金额": 362109.58,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX193",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX193-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 413689.49,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX194",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX194-20260718.xls",
+      "kind": "xls",
+      "资金金额": 231931.1,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX157",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX157-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 108237.72,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX158",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX158-20260718.xls",
+      "kind": "xls",
+      "资金金额": 152431.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX195",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX195-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 178217.7,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX196",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX196-20260718.xls",
+      "kind": "xls",
+      "资金金额": 114195.32,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX197",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX197-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 457828.68,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX198",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX198-20260718.xls",
+      "kind": "xls",
+      "资金金额": 84981.94,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX163",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX163-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 130502.77,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX164",
+      "broker_title": "示例券商8",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX164-20260718.xls",
+      "kind": "xls",
+      "资金金额": 218171.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX199",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX199-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 374138.51,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX166",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX166-20260718.xls",
+      "kind": "xls",
+      "资金金额": 60396.76,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX167",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX167-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 336864.31,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX168",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX168-20260718.xls",
+      "kind": "xls",
+      "资金金额": 52083.42,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX169",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX169-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 194565.9,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX170",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX170-20260718.xls",
+      "kind": "xls",
+      "资金金额": 41687.34,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX171",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX171-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 430885.85,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX172",
+      "broker_title": "示例券商3",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX172-20260718.xls",
+      "kind": "xls",
+      "资金金额": 313993.52,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX173",
+      "broker_title": "示例券商2",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX173-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 473444.78,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX174",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX174-20260718.xls",
+      "kind": "xls",
+      "资金金额": 166511.92,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX175",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX175-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466776.08,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX176",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX176-20260718.xls",
+      "kind": "xls",
+      "资金金额": 177228.8,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX177",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX177-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 466549.56,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX178",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX178-20260718.xls",
+      "kind": "xls",
+      "资金金额": 32205.36,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX200",
+      "broker_title": "示例券商4",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX200-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 212793.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX180",
+      "broker_title": "示例券商9",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX180-20260718.xls",
+      "kind": "xls",
+      "资金金额": 157383.02,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX181",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX181-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 500752.38,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX182",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX182-20260718.xls",
+      "kind": "xls",
+      "资金金额": 365393.95,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX183",
+      "broker_title": "示例券商5",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX183-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 85775.66,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX184",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX184-20260718.xls",
+      "kind": "xls",
+      "资金金额": 466957.55,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX185",
+      "broker_title": "示例证券",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX185-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 127890.12,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX186",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX186-20260718.xls",
+      "kind": "xls",
+      "资金金额": 165180.36,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX187",
+      "broker_title": "示例券商1",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX187-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 99793.67,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX188",
+      "broker_title": "示例券商7",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX188-20260718.xls",
+      "kind": "xls",
+      "资金金额": 455740.75,
+      "cash_cell": "A4"
+    },
+    {
+      "portfolio_name": "信托XX189",
+      "broker_title": "示例券商6",
+      "account_no": "00000000****0000000",
+      "biz_date": "20260718",
+      "file": "/path/to/project/data/mail/statements/信托XX189-20260718.xlsx",
+      "kind": "xlsx",
+      "资金金额": 469914.06,
+      "cash_cell": "A4"
+    }
+  ]
+}

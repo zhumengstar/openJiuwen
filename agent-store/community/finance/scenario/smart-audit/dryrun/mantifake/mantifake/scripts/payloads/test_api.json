@@ -1,0 +1,96 @@
+{
+  "ai_ensemble_score": 0,
+  "ai_verdict": {
+    "confidence_score": 0.0,
+    "ensemble_score": 0.0,
+    "is_ai_generated": false,
+    "max_detector_prob": 0.0,
+    "reason": "AI \u751f\u6210\u68c0\u6d4b\u5668\u672a\u53d1\u73b0\u660e\u663e\u5f02\u5e38\u3002",
+    "risk_level": "low",
+    "supporting_models": [],
+    "verdict": "human_likely"
+  },
+  "elapsed_ms": 10600,
+  "field_evidence": [],
+  "filename": "04b6ba0c795b41de849889be6ff29793.jpg",
+  "final_business_verdict": {
+    "ai_verdict": "human_likely",
+    "drivers": [],
+    "review_required": false,
+    "risk_level": "low",
+    "summary": "\u672a\u53d1\u73b0\u660e\u663e AI \u751f\u6210\u6216\u5c40\u90e8\u7be1\u6539\u8bc1\u636e\u3002",
+    "tamper_verdict": "no_tamper_evidence",
+    "verdict": "pass"
+  },
+  "id": "32818466",
+  "image_url": "/uploads/32818466.jpg",
+  "judgement": {
+    "explanation": "\u7efc\u5408\u5404\u68c0\u6d4b\u7ef4\u5ea6\u5206\u6790\uff0c\u5f53\u524d\u56fe\u50cf\u5728 AI \u751f\u6210\u5acc\u7591\u5ea6\u4e0e\u4f20\u7edf\u7be1\u6539\u5acc\u7591\u5ea6\u4e0a\u5747\u4e3a 0.0%\uff0c\u6240\u6709\u68c0\u6d4b\u5668\u5747\u5904\u4e8e\u2018bypassed\u2019\u72b6\u6001\uff08\u5373\u672a\u89e6\u53d1\u6216\u6743\u91cd\u5f52\u96f6\uff09\uff0c\u8868\u660e\u5728\u5f53\u524d\u68c0\u6d4b\u573a\u666f\u4e0b\uff0c\u7cfb\u7edf\u672a\u53d1\u73b0\u4efb\u4f55 AI \u751f\u6210\u6216\u50cf\u7d20\u7ea7\u7be1\u6539\u7684\u663e\u8457\u7279\u5f81\u3002\n\n\u540e\u7aef\u7ed3\u6784\u5316\u7be1\u6539\u5224\u5b9a\u660e\u786e\u6307\u51fa\uff1a\u672a\u53d1\u73b0\u7a33\u5b9a\u5c40\u90e8\u7be1\u6539\u533a\u57df\uff0c\u98ce\u9669\u7b49\u7ea7\u4e3a\u2018low\u2019\uff0c\u4e14\u65e0\u4efb\u4f55\u5f02\u5e38\u68c0\u6d4b\u5668\u89e6\u53d1\uff08evidence_detectors \u4e3a\u7a7a\uff0ctop_bboxes \u4e3a\u7a7a\uff09\uff0c\u8fdb\u4e00\u6b65\u9a8c\u8bc1\u4e86\u56fe\u50cf\u5b8c\u6574\u6027\u3002\n\n\u3010\u7248\u9762\u903b\u8f91\u4e0e\u5fae\u89c2\u50cf\u7d20\u63a8\u7406\u3011\u65b9\u9762\uff0cOCR \u63d0\u53d6\u7684\u6587\u672c\u7248\u9762\u7ed3\u6784\u6570\u636e\u4e3a\u7a7a\uff08[]\uff09\uff0c\u65e0\u6cd5\u8fdb\u884c\u5b57\u53f7\u7578\u53d8\u3001\u989c\u8272\u4e0d\u4e00\u81f4\u6216 Z-Score \u5c40\u90e8\u566a\u58f0\u5f02\u5e38\u5206\u6790\u3002\u56e0\u6b64\uff0c\u65e0\u6cd5\u4ece\u7248\u9762\u903b\u8f91\u5c42\u9762\u53d1\u73b0\u5982\u2018\u5173\u952e\u5b57\u6bb5\u5b57\u53f7\u7a81\u5140\u2019\u3001\u2018\u989c\u8272\u8272\u5dee\u2019\u6216\u2018\u7269\u7406\u91cd\u53e0\u2019\u7b49\u5178\u578b\u4f2a\u9020\u75d5\u8ff9\u3002\n\n\u6240\u6709\u68c0\u6d4b\u5668\u88ab bypass \u7684\u5408\u7406\u6027\u5728\u4e8e\uff1a\u5f53\u524d\u68c0\u6d4b\u573a\u666f\u4e3a\u2018default\u2019\uff0c\u7cfb\u7edf\u5bf9\u4f4e\u98ce\u9669\u3001\u65e0\u660e\u663e\u7be1\u6539\u7279\u5f81\u7684\u56fe\u50cf\u81ea\u52a8\u5c4f\u853d\u9ad8\u7075\u654f\u5ea6\u68c0\u6d4b\u5668\u4ee5\u907f\u514d\u8bef\u62a5\uff08\u4f8b\u5982 HF: demo_model_001 \u7b49\u57fa\u4e8e\u8bed\u4e49\u7684\u6a21\u578b\u5728\u65e0\u663e\u8457\u8bed\u4e49\u5f02\u5e38\u65f6\u5408\u7406 bypass\uff09\u3002\n\n\u7efc\u4e0a\uff0c\u8be5\u56fe\u50cf\u672a\u5448\u73b0\u4efb\u4f55\u53ef\u8bc6\u522b\u7684\u4f2a\u9020\u75d5\u8ff9\uff0c\u65e0\u8bba\u662f AI \u751f\u6210\u3001\u62fc\u63a5\u7be1\u6539\u8fd8\u662f\u7248\u9762\u903b\u8f91\u5f02\u5e38\u5747\u672a\u88ab\u53d1\u73b0\u3002\u5224\u5b9a\u4e3a\u539f\u59cb\u672a\u7be1\u6539\u56fe\u50cf\uff0c\u98ce\u9669\u7b49\u7ea7\u2018low\u2019\u3002",
+    "risk_level": "low"
+  },
+  "results": [
+    {
+      "detector": "CNNDetection",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "UniversalFakeDetect",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "AIDE",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "HF: demo_model_001",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "HF: demo_model_002 (SigLIP)",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "DocTamper",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "OCR+Laplacian (Semantic Text)",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    },
+    {
+      "detector": "MVSS-Net (Tampering)",
+      "error": "\u56e0\u573a\u666f\u8def\u7531\u7b56\u7565\u6743\u91cd\u4e3a 0 \u88ab\u65c1\u8def",
+      "status": "bypassed",
+      "weight": 0.0
+    }
+  ],
+  "scenario": "default",
+  "tamper_ensemble_score": 0,
+  "tamper_verdict": {
+    "confidence_score": 0,
+    "ensemble_score": 0,
+    "evidence_detectors": [],
+    "is_tampered": false,
+    "max_local_peak_score": 0.0,
+    "reason": "\u672a\u53d1\u73b0\u7a33\u5b9a\u5c40\u90e8\u7be1\u6539\u533a\u57df\u3002",
+    "risk_level": "low",
+    "top_bboxes": [],
+    "verdict": "no_tamper_evidence"
+  },
+  "timestamp": 1778341552210.0647,
+  "verification": null
+}

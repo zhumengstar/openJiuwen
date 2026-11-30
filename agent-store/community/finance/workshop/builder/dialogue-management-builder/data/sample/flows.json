@@ -1,0 +1,122 @@
+{
+  "items": [
+    {
+      "flow_id": "FL-COLLECT",
+      "version": 1,
+      "title": "催收提醒外呼流程（合成样例）",
+      "entry_stage": "remind",
+      "stages": [
+        {
+          "stage": "remind",
+          "node_ref": {
+            "node_id": "ND-REMIND",
+            "version": 1
+          }
+        },
+        {
+          "stage": "complaint",
+          "node_ref": {
+            "node_id": "ND-COMPLAINT",
+            "version": 1
+          }
+        },
+        {
+          "stage": "not_owner",
+          "node_ref": {
+            "node_id": "ND-NOT-OWNER",
+            "version": 1
+          }
+        },
+        {
+          "stage": "safe_end",
+          "node_ref": {
+            "node_id": "ND-HANGUP",
+            "version": 1
+          }
+        },
+        {
+          "stage": "voicemail",
+          "node_ref": {
+            "node_id": "ND-VOICEMAIL",
+            "version": 1
+          }
+        },
+        {
+          "stage": "wrong_number",
+          "node_ref": {
+            "node_id": "ND-WRONG-NUMBER",
+            "version": 1
+          }
+        },
+        {
+          "stage": "id_unconfirmed",
+          "node_ref": {
+            "node_id": "ND-ID-UNCONFIRMED",
+            "version": 1
+          }
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    },
+    {
+      "flow_id": "FL-MARKETING",
+      "version": 1,
+      "title": "营销通知外呼流程（合成样例，与催收流程共享投诉/非本人节点）",
+      "entry_stage": "announce",
+      "stages": [
+        {
+          "stage": "announce",
+          "node_ref": {
+            "node_id": "ND-ANNOUNCE",
+            "version": 1
+          }
+        },
+        {
+          "stage": "complaint",
+          "node_ref": {
+            "node_id": "ND-COMPLAINT",
+            "version": 1
+          }
+        },
+        {
+          "stage": "not_owner",
+          "node_ref": {
+            "node_id": "ND-NOT-OWNER",
+            "version": 1
+          }
+        },
+        {
+          "stage": "safe_end",
+          "node_ref": {
+            "node_id": "ND-HANGUP",
+            "version": 1
+          }
+        },
+        {
+          "stage": "voicemail",
+          "node_ref": {
+            "node_id": "ND-VOICEMAIL",
+            "version": 1
+          }
+        },
+        {
+          "stage": "wrong_number",
+          "node_ref": {
+            "node_id": "ND-WRONG-NUMBER",
+            "version": 1
+          }
+        },
+        {
+          "stage": "id_unconfirmed",
+          "node_ref": {
+            "node_id": "ND-ID-UNCONFIRMED",
+            "version": 1
+          }
+        }
+      ],
+      "status": "approved",
+      "data_marker": "synthetic"
+    }
+  ]
+}

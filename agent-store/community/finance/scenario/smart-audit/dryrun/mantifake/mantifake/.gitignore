@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Config secrets
+server/config/settings.json
+
+# Model weights (too large for git)
+models_backup/
+*.pth
+*.pt
+*.bin
+*.safetensors
+
+# HuggingFace cache
+huggingface/
+
+# Runtime data
+uploads/
+results/
+server/server.log
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.log
+.venv2/
+.gstack/
+
+#docker_image
+mantifake*.tar
+
+#docker_image_id
+sha256*
+
+# ===== 本地开发备份目录 =====
+**/_backup_pre_*/
+
+# ===== 配置文件运行时备份 =====
+server/config/*.bak
+server/config/*.bak.*
+server/config/*.corrupt.*
+
+# ===== Docker 构建 wheel 缓存 =====
+wheels/
+
+# ===== 评测脚本运行时产物 =====
+server/eval/logs/
+server/eval/results/
+server/eval/crops_cache/
+server/eval/testset_backup*.json
+
+# ===== 大数据集与截图 =====
+test_images/football_eval/
+screenshots/
+server/templates/football/
+
+# ===== 测试图片二进制（不入库，运行时本地生成或自备样图）=====
+# 保留 expected.json 等纯文本配置；图片二进制含像素数据，不入 git。
+# 用 scripts/generate_test_images.py 本地生成冒烟测试样图。
+test_images/**/*.jpg
+test_images/**/*.jpeg
+test_images/**/*.png
+test_images/**/*.bmp
+test_images/**/*.tiff
+
+# ===== 第三方 vendored 源码（不入库，客户交付走镜像 tar）=====
+external/
+
+# ===== detectors/ 运行时拉取的开源检测器源码（不入库，仅保留 .gitkeep 空壳）=====
+# 这些源码在打镜像/本地开发时从 github clone 填充，不随仓库入库（避免 OSS 相似度扫描命中）
+detectors/BR-Gen/model_zoo/
+detectors/BR-Gen/*/
+detectors/cnn_detection/*
+detectors/aide/*
+detectors/dire/*
+detectors/universal_fake_detect/*
+!detectors/**/.gitkeep
+
+# ===== 客户部署包（交付产物，不在 git）=====
+deploy_package/
+

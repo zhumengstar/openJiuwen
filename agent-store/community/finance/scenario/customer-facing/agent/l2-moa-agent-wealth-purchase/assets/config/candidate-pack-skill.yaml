@@ -1,0 +1,86 @@
+# =============================================================================
+# 本地验证用候选包（Skill 直连版）
+#
+# 相对基座 classpath:candidates/l1-pack.yaml 的变化：
+#   1. 去掉 cap.wealth.product.purchase（理财业务走 versatile-wealth AGENT 直连），
+#      使理财类诉求唯一命中本地 Skill 候选 cap.skill.finance.purchase；
+#   2. 显式声明 cap.skill.finance.purchase（kind=SKILL，adapter 必须等于
+#      moa.skill-agent.agent-id，默认 skill-agent），替代参考工程里
+#      FinanceSkillCandidateResolver.withDemoCandidate 的 Java Bean 注入。
+#
+# 使用方式：由 assets/edp/config/skill-local.yml 的
+#   moa.orchestration.candidate-pack 指向本文件。
+# =============================================================================
+candidates:
+  - id: cap.skill.finance.purchase
+    name: 理财购买
+    description: 根据客户需求推荐和选择理财产品，完成资金筹划与购买
+    utterances: [买理财, 我要买理财, 购买理财]
+    keywords: [买理财, 购买理财, 理财选品购买]
+    risk: LOW
+    kind: SKILL
+    versatile: { adapter: skill-agent, intent: 理财组合办理 }
+
+  - id: cap.account.balance.query
+    name: 查询账户余额
+    description: 查询本人名下借记卡、活期账户的可用余额与账户余额
+    utterances: [查一下余额, 我的余额是多少, 卡里还有多少钱, 帮我查下存款]
+    keywords: [余额, 存款, 账户, 多少钱]
+    risk: LOW
+    versatile: { adapter: versatile-account, intent: 查询账户余额 }
+
+  - id: cap.account.debitcard.replace
+    name: 借记卡换卡
+    description: 为本人借记卡（储蓄卡）办理换卡
+    utterances: [借记卡换卡, 我要换借记卡, 帮我换一张储蓄卡]
+    keywords: [借记卡换卡, 储蓄卡换卡, 换卡, 换借记卡, 换储蓄卡]
+    risk: HIGH
+    versatile: { adapter: versatile-account, intent: 借记卡换卡 }
+
+  - id: cap.creditcard.repay
+    name: 信用卡还款
+    description: 用本人借记卡账户为本人信用卡还款
+    utterances: [我要还信用卡, 帮我还款, 还一下信用卡的钱]
+    keywords: [还款, 还钱, 还信用卡]
+    risk: HIGH
+    versatile: { adapter: versatile-account, intent: 信用卡还款 }
+
+  - id: cap.creditcard.replace
+    name: 信用卡换卡
+    description: 为本人信用卡到期后更换新卡
+    utterances: [信用卡换卡, 信用卡到期换新, 我要换信用卡, 帮我换一张信用卡]
+    keywords: [信用卡换卡, 信用卡到期换新, 换卡, 换信用卡]
+    risk: HIGH
+    versatile: { adapter: versatile-creditcard, intent: 信用卡到期换新 }
+
+  - id: cap.loan.repay
+    name: 贷款还款
+    description: 归还本人名下贷款的本金与利息
+    utterances: [我要还贷款, 归还贷款, 还一下贷款的钱]
+    keywords: [还款, 还钱, 贷款]
+    risk: HIGH
+    versatile: { adapter: versatile-account, intent: 贷款还款 }
+
+  - id: cap.weather.query
+    name: 查询天气
+    description: 查询指定城市当日天气
+    utterances: [查下今天的天气, 今天天气怎么样, 看看天气]
+    keywords: [天气, 下雨, 气温]
+    risk: LOW
+    versatile: { adapter: versatile-account, intent: 查询天气 }
+
+  - id: cap.colleague.info
+    name: 查询同事信息
+    description: 按姓名查询同事的部门、职位与工位信息
+    utterances: [查下同事的信息, 帮我查同事, 同事信息查询]
+    keywords: [同事, 信息]
+    risk: LOW
+    versatile: { adapter: versatile-account, intent: 查询同事信息 }
+
+  - id: cap.transfer
+    name: 转账
+    description: 向指定收款人转账指定金额
+    utterances: [我要转账, 帮我汇款, 给某人打钱]
+    keywords: [转账, 汇款, 转钱]
+    risk: HIGH
+    versatile: { adapter: versatile-transfer, intent: 快速转账 }

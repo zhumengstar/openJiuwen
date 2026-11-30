@@ -1,0 +1,32 @@
+# coordinator 子 Agent 提示词资产元数据（协调调度）。
+# 共享段落插槽 {{shared_segments}} 按 shared-segments 声明的秩序拼装；成品中每段只出现一次。
+asset-version: "1.0.0"
+injection-target: "subagent.system-prompt"
+enable-flag: "deepanalyze.subagents.enabled"
+base-core-template-version: "not-applicable"
+base-core-template-not-applicable-reason: "subagent prompt has no core template base; role text migrated from DA agent-definitions.ts"
+anti-hallucination-tier: "basic"
+shared-segments:
+  - "language-rule"
+  - "anti-hallucination"
+  - "output-format"
+strength: "hard"
+tool-references:   # 文本引用的工具名与缺失处置：工具目录（工具团队交付）落地前豁免，落地后由装配面执行裁剪判定
+  - tool: "wiki_browse"
+    on-missing: "exempt"
+  - tool: "workflow_run"
+    on-missing: "exempt"
+  - tool: "delegate_task"
+    on-missing: "exempt"
+  - tool: "push_content"
+    on-missing: "exempt"
+  - tool: "todo_create"
+    on-missing: "exempt"
+  - tool: "workflow_status"
+    on-missing: "exempt"
+presence-markers:
+  - "协调调度助手"
+  - "依赖图构建"
+  - "子任务描述规范"
+  - "失败恢复策略"
+dual-ecology-reviewed: "passed 2026-09-18: migrated from DA agent-definitions.ts role text; standard skill-file and tool-name references are host tool-catalog references, not DA-ecology-only constructs."

@@ -1,0 +1,290 @@
+# agent-memory 装配配置示例（被 examples/quickstart.py 通过 Config.from_yaml 解析）
+#
+# 配置是**两级命名空间**：顶层 = 各组件（Producer 的 TOP_NAME），其下 = 具名实例（target/params）。
+# globals 按键覆盖内置默认；同名实例默认整体替换，修改实例时须保留需要的 params。
+# 依赖写法：「引用名(字符串)」= 共享同一具名实例；「内联(映射)」= 就地建匿名实例。
+#
+# 下面除 globals 外全部注释掉 → 本文件等价于纯默认装配；按需取消注释即可覆盖。
+
+# ---- 跨切面参数（写一处，各组件经 globals 读到；具名实例 params 可覆盖）----
+globals:
+  # dreaming_standby: true    # 要求共享任务 KV、lock.dreaming 分布式锁及周期调度器
+  vector_enabled: true        # 向量索引 + 向量召回路
+  graph_enabled: true         # 图召回路
+  rerank_enabled: true        # 披露前精排
+  embedder_dim: 64
+  chunk_size: 120
+  policies:                   # 运行时可变策略（交 PolicyManager；值保持字符串）
+    rerank.enabled: "true"
+    hierarchy.enabled: "false"   # 开启后自动接入 Snapshot，显式或已注册后台任务生成父树
+    hierarchy.auto_derive: "false"  # 自动任务的独立开关，开启后仍须调用 Runtime 注册
+
+# ---- 换存储后端：覆盖各命名空间下的 default 实例（三方后端必填参数在 build 期即校验）----
+# kv_store:
+#   default: { target: redis, params: { url: "redis://localhost:6379/0", db: 0 } }
+# vector_store:
+#   default: { target: milvus, params: { uri: "http://localhost:19530" } }
+
+# ---- 覆盖算子参数 ----
+# fuser:
+#   default: { target: rrf, params: { k: 80 } }
+
+# ---- 换真实模型（不配则是 echo 回显桩：返回最后一条 user 消息原文，没有真实推理）----
+# 各 LLM 消费方（classifier / extractor / abstractor / associator / evolver /
+# layer_annotator / query_parser / router 等）经 params 里的「llm: default」引用共享
+# 这一个具名实例，因此换这里即全局生效。注意 router 段要自己写上该引用，内置默认
+# 只为其余组件写好了。
+# llm:
+#   default:
+#     target: dashscope          # 或 openai
+#     params:
+#       llm_api_key: "sk-..."    # 建议从环境变量注入，勿提交进仓库
+#       llm_model: qwen-plus     # openai 缺省 gpt-4o
+#       llm_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+#       llm_temperature: 0.0
+#       llm_max_tokens: 4096
+
+# ---- 本地高级精排（需安装 extra: embed，并准备模型文件）----
+# reranker:
+#   default: { target: bge_reranker, params: { reranker_bge_model: /models-local/bge-reranker-v2-m3 } }
+#   # 仅使用本地目录或已准备好的 HuggingFace 缓存，运行时不会下载权重。
+
+# ---- 跨实例分布式锁 ----
+# 不设默认实现：要用就必须显式配，避免「忘了配 Redis」静默退化成不跨实例的单机锁。
+# memory 实现只供单测与本地开发，不提供跨实例互斥；生产一律用 redis。
+# ssl_verify 只管是否校验服务端证书，加密开关在 url 的 scheme 上（须 rediss://）。
+# lock:
+#   dreaming:                          # 主备实例使用同一 Redis 库与锁名
+#     target: redis
+#     params:
+#       url: "redis://localhost:6379/1"   # 与 kv_store 分库，便于单独观测与清理
+#       lease_ms: 30000                   # 租约；guard 以 lease_ms/3 为周期自动续期
+#       wait_timeout_ms: 10000            # 有界等待上限，超时抛 LockTimeoutError
+
+# ---- 多实例 + 引用共享示例：构建侧与召回侧共享同一具名 vector_store ----
+# vector_store:
+#   shared_vec: { target: milvus, params: { uri: "http://localhost:19530" } }
+# constructor:
+#   default: { target: hybrid, params: { vector_store: shared_vec } }   # 引用 → 与召回侧共享
+# recaller:
+#   vector: { target: vector, params: { vector_store: shared_vec } }
+
+# ---- 动态 prompt 四步编排（DynamicEvolver：extract→consolidate→reflect→落盘）----
+# prompts 段（顶层，与 globals 同级）：按 phase → key → prompt 文本。
+# metadata 只写 prompt 的 **key**（引用此处的命名 prompt），三步统一，运行时由
+# PromptRegistry 按 phase+key 查真实文本发给 LLM。
+# prompts:
+#   extract:
+#     episodic: "抽取事件，输出 JSON [{source_id, content, tier, tags}]"
+#     preference: "抽取偏好，输出 JSON [{source_id, content, tier, tags}]"
+#   consolidate:
+#     episodic: "事件变化时替换旧记忆，输出 JSON {decision, existing_id, reason}"
+#   reflect:
+#     default: "对候选记忆做一致性反思，必要时修正 content"
+
+# 启用动态四步：把默认 evolver 的 target 改为 dynamic（与 orchestrating 平级）。
+# 可选 target：
+#   - orchestrating  默认。legacy 四模式（EXTRACT/CONSOLIDATE/ASSOCIATE/FORGET），
+#                    EXTRACT 走 _dedup_batch 判定+落盘耦合的旧路径。
+#   - dynamic        动态 prompt 四步编排（extract→consolidate(判定)→reflect→落盘），
+#                    EXTRACT 走 DynamicEvolver；其余三模式继承 orchestrating 行为。
+# 切换 default 实例时请一并保留具名依赖；阈值可选。
+# evolver:
+#   default:
+#     target: dynamic
+#     params:
+#       extractor: default
+#       abstractor: default
+#       associator: default
+#       index_builder: default
+#       message_store: default
+#       dedup: default
+#       llm: default
+#       # dedup_medium_similarity: 0.7   # 可选：consolidate 中段阈值（< 此值直接 ADD）
+#       # dedup_high_similarity: 1.0   # 可选：高相似阈值（1.0 仅让精确重复短路）
+
+# ====================================================================== #
+# 群体记忆：空间治理 + 归属判定
+# ====================================================================== #
+#
+# 由两个互不相关的开关控制，可各自独立开启，默认都关：
+#
+#   空间治理 —— permission.default.target = space_aware
+#     开启后：两轴角色判定、归属对比、归属主体档、检索谓词第一族、空间状态校验
+#   归属判定 —— 声明 router 命名空间且判定表非空
+#     开启后：写入侧 scope 可省、coords 生效、候选空间集合、检索谓词第二族
+#
+# 四种组合里三种合法，一种在装配期被拒：
+#
+#   都不开        与改造前一致，是灰度上线的起点
+#   只开空间治理   空间之间有权限边界，scope 仍必填、coords 不产生落点
+#   只开归属判定   装配期拒绝。内容按坐标分流进协作空间，而协作空间此时没有任何
+#                权限边界，方向为放行且从调用侧看不出异常
+#   两个都开      完整特性
+#
+# 另有一项前置：条目落在非空 space 上，而默认的 in_memory 引擎只接受
+# scope.space == ""，因此必须一并换成 cloud 引擎。
+#
+# 判定表配错一律在装配期抛 ValidationError，不会静默降级。常见几条：
+# memory_classes 缺失或为空、fallback 类别不是恰好一个、owner=user 的类别声明了
+# cross_user、cross_user 类别未给 members 也未声明 sanitized、space_template 未
+# 引用该类别的 owner。
+#
+# examples/config.yml 末段有同样一块，两处等价，按自己用的那份改即可。注意启用后
+# quickstart.py 前几节会整体跳过——它们用 space 为空的显式 scope 写入，开启空间治理
+# 后这类写入由放行改为拒绝。
+#
+# 两个可选的配套策略。它们属于 globals.policies，请加进文件开头已有的那个 globals 段内，
+# 不要在下面的块里另起一个 globals 顶层键——那会让后一个覆盖前一个，静默丢掉已有配置：
+#
+# #   # fallback 空间（调用方主空间）不存在时按调用方身份自动创建并登记归属。默认开。
+# #   # 关掉即回到硬前置：接入方须在用户开通时预建主空间，否则新主体首次写入失败。
+# #   space.auto_create_fallback: "true"
+# #   # 一次调用参与的空间数上限，写入侧与检索侧同取。缺省 8。这是功能天花板而非
+# #   # 性能参数：主体参与的空间超过它时，超出部分写入不进候选、检索也取不到。
+# #   space.fanout_limit: "8"
+#
+# 以下是本文件的最后一块，整块去掉行首的 "# " 即可启用——从下一行的 engine: 一直选到
+# 文件末尾都可以，块内的说明行是双层注释，去掉一层仍是注释：
+#
+# engine:
+#   default:
+#     target: cloud
+#     params:
+#       ingestor: default
+#       index_builder: default
+#       retriever: default
+#       kv_store: default
+#       scheduler: default
+#       evolver: default
+#       lifecycle: default
+# permission:
+#   # 与 sqlite 判定实现互斥，同一部署不得同时装配两个
+#   default: { target: space_aware, params: { db_path: ":memory:" } }
+# router:
+#   default:
+#     # 首版只交付这一个模型实现。它取 llm 命名空间的实现，而默认是 echo 回显桩——
+#     # 不换成真实模型，判定会把所有条目判进 fallback 类别，分流看不出效果。
+#     # 换真实模型见上文「换真实模型」小节。
+#     # 不想配模型时改成 keyword_demo：quickstart.py 内注册的关键词桩，
+#     # 离线可跑、结果确定，用于看清分流与隔离的行为。
+#     target: llm
+#     params:
+#       # 取 llm 命名空间的 default 实例。这一行不写，判定算子会回落到内置 echo 桩——
+#       # 即使上面配了真实模型也不生效（其余组件的引用已由内置默认写好，无须自己加）。
+#       llm: default
+#       # ---- 字段速查（下面的示例只用到其中一部分）----
+#       # memory_classes 每项 10 个字段，只有 name 无条件必填：
+#       #   name            类别名，判定结果落进条目的 system_metadata["memory_class"]
+#       #   description     默认空。拼进判定 prompt，模型据它选类别
+#       #   owner           归属维实体名，须是坐标键之一。非 record_only 类别必填
+#       #   space_template  空间名模板。非 record_only 类别必填，须引用 owner，各类别不得重复
+#       #   fallback        默认 false。全表须恰好一个 true，且该类别不得 cross_user
+#       #   cross_user      默认 false。owner=user 的类别不得设；设了须给 members 或 sanitized
+#       #   members         默认空。cross_user 类别的成员来源说明（文字，运行时不读）
+#       #   sanitized       默认 false。与 members 二选一，声明该类别内容已脱敏
+#       #   record_only     默认 false。true 即不落独立空间：条目落 fallback，归属只记标签
+#       #   tag_key         默认空。record_only 类别的标签键，不写则按 <owner>_id 生成
+#       # narrow_dims 每项 4 个字段：entity 与 tag_key 必填（tag_key 不得重复），
+#       #   applies_to 默认对全部类别生效，question 默认空（判定时问模型的那句话）。
+#       # 以上约束在装配期校验，配错即 ValidationError，不会留到运行时。
+#       # target: llm 时另可配 router_max_attempts（默认 3）、
+#       # router_retry_backoff（默认 1000）。
+#       # 接入方的产品概念，内核只作字典键透传；内核自带 user/agent/session 三项，
+#       # 取值以调用方身份为准、不接受覆盖，因此这里不得与那三项重名。
+#       coord_entities: [project, team]
+#       # 一个类别 = 一个归属维 + 一个空间名模板。
+#       # 判据是「换掉哪个坐标这条记忆就不成立，那个坐标即它的归属维」。
+#       memory_classes:
+#         - name: user_profile
+#           # description 会拼进判定 prompt，模型据它选类别，写清楚这一类是什么
+#           description: 关于用户本人的事实、偏好与习惯，换一个用户就不成立
+#           owner: user                  # 归属维实体名
+#           space_template: "u_{user}"   # 空间名模板，必须引用该类别的 owner
+#           fallback: true               # 兜底落点，有且仅有一个，且不得 cross_user
+#         - name: long_term_memory
+#           description: 关于某个项目的事实、决定与约定，换一个项目就不成立
+#           owner: project
+#           space_template: "p_{project}"
+#           cross_user: true             # 该类别的空间跨用户可见，是设计意图
+#           members: 项目参与者           # cross_user 必须给出成员来源或声明 sanitized
+#         - name: daily_memory
+#           description: 关于某个 agent-team 的协作方式，换一个 team 就不成立
+#           owner: team
+#           # record_only：不落独立空间，命中该类别的条目落 fallback 空间，归属实体
+#           # 只记成一个标签。该形态下团队记忆不在团队内共享——标签只在作者自己的
+#           # 空间内起收窄作用。要在团队内共享就删掉本行并按 long_term_memory 的写法配。
+#           record_only: true
+#           tag_key: team_id             # 不写则按 <owner>_id 生成
+#       # 收窄维：命中即在条目上打标签，检索按同一组标签收窄
+#       narrow_dims:
+#         - entity: agent
+#           tag_key: agent_id
+#           question: 这条记忆是否只对这一个代理成立？
+#         - entity: session
+#           tag_key: session_id
+#           question: 这条记忆是否只在这一次会话内有意义？
+#         - entity: project
+#           tag_key: project_id
+#           applies_to: [user_profile]    # 只对这些类别生效；不写则对全部类别生效
+#           question: 这条记忆是否与某个具体项目相关？
+
+
+# ---- 显式 TIME 建树 ----
+# 在上述 globals.policies 中将 hierarchy.enabled 设为 "true"；自定义 policies 完整替换
+# 默认策略表，需自行保留所用键。写完后调用 API（security 使用正常认证上下文）：
+# options = EvolveTaskOptions.time_hierarchy(
+#     home, span_start=start, span_end=end, reuse_existing=True,
+# )
+# job_id = api.evolve(
+#     home, options.mode, hierarchy_options=options.hierarchy_options,
+#     reuse_existing=options.reuse_existing, security=security,
+# )
+# info = api.job_status(job_id, security=security)
+# async_timer 需等到终态；默认 in_process 在提交中完成。
+# 内置构建预设：TimeSpan 累计跨度 2 小时、Scene 最大跨度 14 天、Event 相似阈值 0.65。
+# 开启树后普通 search 使用接口预设 TIME/time_span、rollup=true、expand_depth=1。
+# 可在 search 上显式传 expand_depth=0、rollup=False 等覆盖；父子总数不超过 top_k。
+# 查询前须完成显式或后台建树；无有效 TimeSpan 时不自动回退。
+# 关闭树开关会忽略合法叶提示、树查询和建树选项；普通写入/查询/演进照常执行。
+# 如需覆盖，在现有 globals 段内添加 hierarchy_profiles；不要重复声明 globals。
+# 查询展开与父优先排序已接入；后台配置及注册见下文。
+
+
+# ---- 可选后台自动增量建树 ----
+# 在现有 globals.policies 中同时开启 hierarchy.enabled 和 hierarchy.auto_derive。
+# 下列段若已存在请合并，避免同名 YAML 键覆盖已有配置；不需改 add/search/evolve 调用。
+# scheduler:
+#   default:
+#     target: async_timer
+#     params:
+#       tick_interval: 10
+# job_factory:
+#   default:
+#     target: default
+#     params:
+#       hierarchy_derive_interval: 1800   # 秒，不得小于 tick_interval
+#       hierarchy_derive_lookback: 604800 # 秒，仅限制未挂父 Snapshot
+#       hierarchy_max_leaves: 5000  # 完整候选保护上限，不是每轮截取的批大小
+#       hierarchy_page_size: 200
+#       # lock: default        # 可选，引用已配置的具名锁；与显式建树共用
+#       hierarchy_lock_wait_ms: 30000
+# 每层未挂父候选与未来输入合计受 max_leaves 限制，尚未封口的尾组也占额度。
+# 补齐完整子树仍受叶子上限限制；home 中活动父节点另有 3 * max_leaves 上限。
+# 超限本轮失败，不截断候选、不进入持续故障保护；下轮仍尝试，已完成的下层保留。
+# 数量持续超限可能连续失败；显式建树也受限，需调高上限或在保留完整旧子树的前提下
+# 分范围处理。调高上限需评估内存/读取成本并重新装配 Runtime；详见 S08 配置规约。
+# 内置 profile：TimeSpan 累计跨度/静默 2 小时；Scene 最大跨度 14 天、静默 1 天；
+# Event 按语义分组、静默 3 天。静默只用于自动尾组封口，不改变显式建树分组。
+# runtime = assemble_runtime(config=config)
+# home = Scope(org="org1", space="space1", user="user1", agent="agent1", session="")
+# started = await runtime.start_background_jobs(home, security=security)
+# home 是树驻留范围 tree_home_scope；不是目录或树 ID，可包含多棵树。
+# org/space 精确匹配，非空主体字段限制候选，父写到 home，叶保留原 Scope。
+# if not started.skipped:
+#     info = runtime.api.job_status(started.job_ids[0], security=security)
+#     # info.detail["last_run_status"] / json.loads(info.detail["last_run_detail"])
+# 宿主进程保持运行，退出时 runtime.close()；单个 home 可通过 api.job_cancel 停止。
+# 缺时/迟到/过窗输入只记录跳过，正常输入继续；确认本层未写入的准备失败可在下轮重试。
+# 部分写入或写入结果不确定（含写入后失锁）需要先核对并修复，
+# 不能把完整性故障当作普通跳过；后台不自动修树，不持久化注册记录。

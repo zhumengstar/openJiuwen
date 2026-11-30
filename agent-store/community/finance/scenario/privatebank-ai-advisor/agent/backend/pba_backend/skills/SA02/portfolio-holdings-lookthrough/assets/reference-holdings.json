@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-10-01T00:00:00+08:00",
+  "note": "reference 模式固定参考持仓（REQ-0015：reference = 显式标识的合成数据）",
+  "holdings": [
+    {
+      "client_id": "synthetic-client-a",
+      "account_id": "acc-a1",
+      "asset_id": "cash-cny",
+      "asset_class": "cash",
+      "quantity": 100.0,
+      "price": {"amount": 1.0, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": true,
+      "illiquid": false
+    },
+    {
+      "client_id": "synthetic-client-a",
+      "account_id": "acc-a1",
+      "asset_id": "bond-gov-cn",
+      "asset_class": "fixed_income",
+      "quantity": 400.0,
+      "price": {"amount": 1.02, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": true,
+      "illiquid": false
+    },
+    {
+      "client_id": "synthetic-client-a",
+      "account_id": "acc-a1",
+      "asset_id": "equity-csi300",
+      "asset_class": "equity",
+      "quantity": 300.0,
+      "price": {"amount": 1.0, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": true,
+      "illiquid": false
+    },
+    {
+      "client_id": "synthetic-client-a",
+      "account_id": "acc-a1",
+      "asset_id": "fund-pe-01",
+      "asset_class": "alternatives",
+      "quantity": 200.0,
+      "price": {"amount": 1.0, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": false,
+      "illiquid": true,
+      "underlying_refs": ["pe-company-x"],
+      "unknown_underlying": false
+    },
+    {
+      "client_id": "synthetic-client-b",
+      "account_id": "acc-b1",
+      "asset_id": "cash-cny",
+      "asset_class": "cash",
+      "quantity": 100.0,
+      "price": {"amount": 1.0, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": true,
+      "illiquid": false
+    },
+    {
+      "client_id": "synthetic-client-b",
+      "account_id": "acc-b1",
+      "asset_id": "alt-pe-locked",
+      "asset_class": "alternatives",
+      "quantity": 400.0,
+      "price": {"amount": 1.0, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": false,
+      "illiquid": true,
+      "unknown_underlying": true
+    },
+    {
+      "client_id": "synthetic-client-b",
+      "account_id": "acc-b1",
+      "asset_id": "bond-gov-cn",
+      "asset_class": "fixed_income",
+      "quantity": 500.0,
+      "price": {"amount": 1.02, "currency": "CNY", "unit": "wan_yuan"},
+      "tradable": true,
+      "illiquid": false
+    }
+  ]
+}

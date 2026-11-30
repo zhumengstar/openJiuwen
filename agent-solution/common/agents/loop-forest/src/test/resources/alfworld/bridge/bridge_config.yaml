@@ -1,0 +1,23 @@
+# ALFWorld bridge config (full surface required by AlfredTWEnv 0.4.x)
+general:
+  training_method: "dagger"
+dataset:
+  data_path: null
+  eval_id_data_path: null
+  eval_ood_data_path: null
+  num_train_games: -1
+  num_eval_games: -1
+  eval_splits: ["valid_seen"]
+  duplicate_state_ob: true
+env:
+  expert_type: "memory"
+  domain_randomization: false
+  goal_desc_human_anns_prob: 0
+  task_types: [1, 2, 3, 4, 5, 6, 7]
+dagger:
+  training:
+    batch_size: 1
+    max_nb_steps_per_episode: 40
+logic:
+  domain: "LOGIC_DIR/alfred.pddl"
+  grammar: "LOGIC_DIR/alfred.twl2"

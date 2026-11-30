@@ -1,0 +1,233 @@
+# agent-runtime 服务 K8s 部署模板（双尖括号大写变量占位，render_and_apply.sh 渲染）。
+# 形态（HLD §8）：多副本无状态 + ClusterIP Service 前置负载均衡；后台任务
+# 经 Redis 选主键全局单副本执行 —— 副本数只改 Deployment.spec.replicas。
+# 兼容 K8s v1.19（apps/v1 / rbac.authorization.k8s.io/v1 / core v1）。
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>-sa
+  namespace: <<NAMESPACE>>
+---
+# RM 需要 CRUD AgentServer Pod（deploy/read/list/delete），与 gateway 的
+# agentserver-creator Role 同面；namespaced，不越权。
+# AGENT_RUNTIME_DEPLOY_MODE=routing（外部预建 Pod 模式）时本服务零 K8s API
+# 调用：SA 可不绑本 Role（或裁到仅 pods:get 供排障），Pod 由客户 StatefulSet
+# 预建并经 POST /api/session/register_pods 注册（2026-10 routing 供给模式）
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-creator
+  namespace: <<NAMESPACE>>
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-binding
+  namespace: <<NAMESPACE>>
+subjects:
+  - kind: ServiceAccount
+    name: <<AGENT_RUNTIME_NAME>>-sa
+    namespace: <<NAMESPACE>>
+roleRef:
+  kind: Role
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-creator
+  apiGroup: rbac.authorization.k8s.io
+---
+# AgentServer Pod 拉起发生在 AGENTSERVER namespace（与 Service 自身 namespace
+# 可以不同）—— RBAC 是 namespaced 的，必须在目标 namespace 再授权一份
+# （否则 create_namespaced_pod 403 → DeployFailed → route 全部 NO_POD_AVAILABLE）
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-creator
+  namespace: <<AGENT_RUNTIME_AGENTSERVER_NAMESPACE>>
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-binding
+  namespace: <<AGENT_RUNTIME_AGENTSERVER_NAMESPACE>>
+subjects:
+  - kind: ServiceAccount
+    name: <<AGENT_RUNTIME_NAME>>-sa
+    namespace: <<NAMESPACE>>
+roleRef:
+  kind: Role
+  name: <<AGENT_RUNTIME_NAME>>-agentserver-creator
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>
+  namespace: <<NAMESPACE>>
+  labels:
+    app: <<AGENT_RUNTIME_NAME>>
+spec:
+  replicas: <<AGENT_RUNTIME_REPLICAS>>
+  selector:
+    matchLabels:
+      app: <<AGENT_RUNTIME_NAME>>
+  template:
+    metadata:
+      labels:
+        app: <<AGENT_RUNTIME_NAME>>
+    spec:
+      serviceAccountName: <<AGENT_RUNTIME_NAME>>-sa
+      # 软反亲和：优先把副本分到不同节点；节点紧张时允许同节点（2 节点集群必需）
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - <<AGENT_RUNTIME_NAME>>
+                topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: agent-runtime
+          image: <<AGENT_RUNTIME_IMAGE>>
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: rest
+              containerPort: 8091
+          # 就绪/存活探针：lifespan 完成即 sysctx 就绪（Redis/DB 不可用起不来）
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: rest
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: rest
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: <<AGENT_RUNTIME_CPU_REQUEST>>
+              memory: <<AGENT_RUNTIME_MEMORY_REQUEST>>
+            limits:
+              cpu: <<AGENT_RUNTIME_CPU_LIMIT>>
+              memory: <<AGENT_RUNTIME_MEMORY_LIMIT>>
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+          env:
+            - name: AGENT_RUNTIME_MODE
+              value: "server"
+            - name: OPENJIUWEN_SERVICE_HOST
+              value: "0.0.0.0"
+            - name: OPENJIUWEN_SERVICE_PORT
+              value: "8091"
+            # 集群内 Redis / MySQL（ClusterIP Service DNS）
+            - name: OPENJIUWEN_SERVICE_REDIS_URL
+              value: "redis://<<AGENT_RUNTIME_REDIS_HOST>>:<<AGENT_RUNTIME_REDIS_PORT>>/<<AGENT_RUNTIME_REDIS_DB>>"
+            - name: OPENJIUWEN_SERVICE_REQUEST_TIMEOUT_SECONDS
+              value: "<<AGENT_RUNTIME_REQUEST_TIMEOUT>>"
+            - name: OPENJIUWEN_SERVICE_DB_TYPE
+              value: "<<AGENT_RUNTIME_DB_TYPE>>"
+            - name: OPENJIUWEN_SERVICE_DB_HOST
+              value: "<<AGENT_RUNTIME_DB_HOST>>"
+            - name: OPENJIUWEN_SERVICE_DB_PORT
+              value: "<<AGENT_RUNTIME_DB_PORT>>"
+            - name: OPENJIUWEN_SERVICE_DB_NAME
+              value: "<<AGENT_RUNTIME_DB_NAME>>"
+            - name: OPENJIUWEN_SERVICE_DB_USER
+              value: "<<AGENT_RUNTIME_DB_USER>>"
+            - name: OPENJIUWEN_SERVICE_DB_PASSWORD
+              value: "<<AGENT_RUNTIME_DB_PASSWORD>>"
+            # 红线：多副本来自本 Deployment 的 replicas；框架这项 >1 会因缺
+            # 分布式锁后端在启动时 fail-fast（SystemContext._validate_lock_capabilities），
+            # 必须保持 1 —— 跨副本互斥由服务自身的 Redis 选主键保证。
+            - name: OPENJIUWEN_SERVICE_DEPLOY_REPLICAS
+              value: "1"
+            # 空 kubeconfig → Pod 内走 in-cluster ServiceAccount
+            - name: AGENT_RUNTIME_KUBECONFIG
+              value: ""
+            # runtime 自身 ns（downward API）：模板 namespace 为空时 AgentServer
+            # 落同名 ns；代码另有 SA 文件兜底（config.own_namespace），注入仅为显式化
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: AGENT_RUNTIME_LOG_LEVEL
+              value: "<<AGENT_RUNTIME_LOG_LEVEL>>"
+            # ---- 周期任务与健康探测 ----
+            # rm_watch tick 间隔(死 Pod 轮询+健康探测同拍;调大应同步调大
+            # sweeper.WATCH_LOCK_TTL,判死时延≈HEALTH_FAIL_THRESHOLD×间隔)
+            - name: AGENT_RUNTIME_WATCH_INTERVAL
+              value: "<<AGENT_RUNTIME_WATCH_INTERVAL>>"
+            # 健康探测单次 HTTP 超时(秒;AgentServer 慢启动/高负载被误杀时调大)
+            - name: AGENT_RUNTIME_HEALTH_PROBE_TIMEOUT
+              value: "<<AGENT_RUNTIME_HEALTH_PROBE_TIMEOUT>>"
+            # 无 Lua 兼容模式(2026-10-redis-no-lua-compat):on=Lua(默认,存量
+            # 行为逐字节不变);off=SM/RM 状态层走 WATCH/MULTI/EXEC(公用 Redis
+            # 禁 EVAL 环境,off 不发任何 EVAL 命令)
+            - name: AGENT_RUNTIME_REDIS_LUA
+              value: "<<AGENT_RUNTIME_REDIS_LUA>>"
+            # agent-server Pod 供给模式(2026-10 routing 供给模式):full=自建/
+            # 自删(默认,存量行为不变);routing=客户 StatefulSet 预建+register_pods
+            # 注册,本服务只分配不建删,零 K8s API 调用(SA 无需任何 pods 权限,
+            # autoscale 关闭、cleanup 拒绝;存活检测=HTTP 健康探测)
+            - name: AGENT_RUNTIME_DEPLOY_MODE
+              value: "<<AGENT_RUNTIME_DEPLOY_MODE>>"
+            # ---- 系统自评估（2026-09;默认全空 = 纯规则评估,无 LLM 外呼）----
+            # 采样/评估两 job 间隔(秒);LLM 三项(base_url+model 均非空才启用,
+            # api_key 可空=内网免鉴权端点);pod_budget=集群 AgentServer Pod
+            # 预算(0=预算规则关闭)。详见 docs/spec/evaluation.md
+            - name: AGENT_RUNTIME_EVAL_SAMPLE_INTERVAL
+              value: "<<AGENT_RUNTIME_EVAL_SAMPLE_INTERVAL>>"
+            - name: AGENT_RUNTIME_EVAL_INTERVAL
+              value: "<<AGENT_RUNTIME_EVAL_INTERVAL>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_BASE_URL
+              value: "<<AGENT_RUNTIME_EVAL_LLM_BASE_URL>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_API_KEY
+              value: "<<AGENT_RUNTIME_EVAL_LLM_API_KEY>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_MODEL
+              value: "<<AGENT_RUNTIME_EVAL_LLM_MODEL>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_PROVIDER
+              value: "<<AGENT_RUNTIME_EVAL_LLM_PROVIDER>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_MAX_TOKENS
+              value: "<<AGENT_RUNTIME_EVAL_LLM_MAX_TOKENS>>"
+            - name: AGENT_RUNTIME_EVAL_LLM_DISABLE_THINKING
+              value: "<<AGENT_RUNTIME_EVAL_LLM_DISABLE_THINKING>>"
+            # stdout 主形态：关闭容器内文件 handler（console 保留；日志采集走
+            # stdout——容器文件在 pod 重启/漂移后丢失且无处导出）
+            - name: OPENJIUWEN_RUNTIME_LOG_FILE
+              value: "disabled"
+---
+# LB 入口：ClusterIP（gateway 在集群内经此访问；多副本由 kube-proxy 轮询）
+apiVersion: v1
+kind: Service
+metadata:
+  name: <<AGENT_RUNTIME_NAME>>
+  namespace: <<NAMESPACE>>
+spec:
+  selector:
+    app: <<AGENT_RUNTIME_NAME>>
+  ports:
+    - name: rest
+      port: 8091
+      targetPort: 8091
+  type: ClusterIP

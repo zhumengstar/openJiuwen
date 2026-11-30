@@ -1,0 +1,193 @@
+/* Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved. */
+.mwr .reasoning-graph {
+  --reasoning-accent: #e98535;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 640px;
+  min-width: 0;
+  background: var(--surface-card);
+  color: var(--ink2);
+  outline: none;
+}
+
+.mwr .reasoning-graph.is-expanded {
+  position: fixed;
+  inset: 20px;
+  z-index: 120;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax rgb(10 24 40 / 35%), 0 24px 80px rgb(10 24 40 / 20%);
+}
+
+.mwr .reasoning-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+}
+.mwr .reasoning-header > div { display: grid; gap: 4px; min-width: 0; }
+.mwr .reasoning-header strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mwr .reasoning-header span { color: var(--muted); font-size: 10px; }
+.mwr .reasoning-header button, .mwr .reasoning-playback button {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 28px; height: 28px; padding: 0;
+  border: 1px solid var(--border-default); border-radius: 6px;
+  color: var(--muted); background: var(--surface-card); cursor: pointer;
+}
+.mwr .reasoning-header button:hover, .mwr .reasoning-playback button:hover {
+  color: var(--color-primary); border-color: var(--color-primary-muted);
+}
+.mwr .reasoning-graph button:focus-visible, .mwr .reasoning-graph input:focus-visible {
+  outline: 2px solid var(--color-primary); outline-offset: 3px;
+}
+.mwr .reasoning-graph button:disabled { opacity: .4; cursor: default; }
+.mwr .reasoning-stats {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  padding: 0 16px 12px; font-size: 10px; color: var(--muted);
+}
+.mwr .reasoning-stats b { font-variant-numeric: tabular-nums; color: var(--ink2); }
+.mwr .reasoning-stats .reasoning-visited-count {
+  padding: 3px 6px; border-radius: 5px; color: var(--reasoning-accent);
+  background: color-mix(in srgb, var(--reasoning-accent) 10%, transparent);
+}
+.mwr .reasoning-visited-count b { color: inherit; }
+.mwr .reasoning-status { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.mwr .reasoning-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.mwr .reasoning-status[data-live='true'] { color: var(--ontology-object); }
+.mwr .reasoning-status[data-live='true'] i {
+  background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ontology-object) 10%, transparent);
+}
+.mwr .reasoning-current {
+  display: flex; align-items: center; gap: 9px; flex: none;
+  margin: 0 12px; padding: 10px 11px; min-height: 60px;
+  border: 1px solid color-mix(in srgb, var(--reasoning-accent) 22%, var(--border-default));
+  border-radius: 8px; background: color-mix(in srgb, var(--reasoning-accent) 5%, var(--surface-card));
+}
+.mwr .reasoning-current > svg { color: var(--reasoning-accent); flex: none; }
+.mwr .reasoning-current > div { min-width: 0; display: grid; gap: 4px; }
+.mwr .reasoning-current small { font-size: 10px; color: var(--reasoning-accent); }
+.mwr .reasoning-current strong { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mwr .reasoning-current[data-error='true'] { border-color: var(--crit); }
+.mwr .reasoning-current[data-error='true'] :is(svg, small) { color: var(--crit); }
+.mwr .reasoning-canvas { color: var(--reasoning-accent); }
+.mwr .reasoning-edge > path {
+  fill: none; stroke: var(--reasoning-accent); stroke-width: 1.7;
+  stroke-linecap: round; stroke-dasharray: none; vector-effect: non-scaling-stroke;
+}
+.mwr .reasoning-edge[data-state='unvisited'] > path { stroke: var(--text-tertiary); opacity: .2; stroke-width: 1; }
+.mwr .reasoning-edge[data-state='related'] > path { stroke: var(--reasoning-accent); opacity: .9; stroke-width: 1.8; }
+.mwr .reasoning-edge:hover > path { opacity: 1; }
+.mwr .reasoning-edge[data-state='active'] > path,
+.mwr .reasoning-edge[data-state='related'][data-emphasized='true'] > path { stroke-width: 2.7; opacity: 1; }
+.mwr .reasoning-edge[data-state='unvisited'][data-confidence='inferred'] > path { stroke-dasharray: 5 5; }
+.mwr .reasoning-action-label {
+  --reasoning-label-opacity: .1;
+  opacity: var(--reasoning-label-opacity); pointer-events: none;
+}
+.mwr .reasoning-action-label[data-emphasized='true'] { --reasoning-label-opacity: 1; }
+.mwr .reasoning-action-label > rect {
+  fill: color-mix(in srgb, var(--reasoning-accent) 7%, var(--surface-card));
+  stroke: color-mix(in srgb, var(--reasoning-accent) 45%, var(--border-default)); stroke-width: 1;
+}
+.mwr .reasoning-action-label > text {
+  fill: var(--reasoning-accent); font-size: 14px; font-weight: 650;
+  text-anchor: middle; dominant-baseline: central;
+}
+.mwr .reasoning-action-label[data-error='true'] > rect { stroke: var(--crit); }
+.mwr .reasoning-action-label[data-error='true'] > text { fill: var(--crit); }
+.mwr .reasoning-edge > path.reasoning-edge-flow {
+  stroke: var(--ontology-operation); stroke-width: 4; stroke-dasharray: 4 24;
+  animation: reasoning-flow 1.3s linear infinite;
+}
+.mwr .reasoning-edge > path.reasoning-edge-target {
+  stroke: transparent; stroke-width: 14; stroke-dasharray: none; pointer-events: stroke;
+}
+.mwr .reasoning-node { cursor: pointer; outline: none; }
+.mwr .reasoning-node-target { fill: transparent; }
+.mwr .reasoning-node-shape { fill: var(--ontology-object); stroke: var(--surface-card); stroke-width: 2; transition: fill .2s, opacity .2s; }
+.mwr .reasoning-node[data-type='operation'] .reasoning-node-shape { fill: var(--ontology-operation); }
+.mwr .reasoning-node[data-state='idle'] .reasoning-node-shape { opacity: .22; }
+.mwr .reasoning-node[data-state='active'] .reasoning-node-shape { stroke: var(--reasoning-accent); stroke-width: 3; }
+.mwr .reasoning-node[data-state='error'] .reasoning-node-shape { stroke: var(--crit); stroke-width: 3; }
+.mwr .reasoning-node-halo { fill: none; stroke: var(--reasoning-accent); stroke-width: 1.8; opacity: 0; }
+.mwr .reasoning-node[data-state='active'] .reasoning-node-halo { opacity: .5; }
+.mwr .reasoning-node[data-selected='true'] .reasoning-node-halo,
+.mwr .reasoning-node:focus-visible .reasoning-node-halo { stroke: var(--color-primary); opacity: .9; }
+.mwr .reasoning-canvas[data-animated='true'] .reasoning-node[data-state='active'] .reasoning-node-halo {
+  animation: reasoning-pulse 1.8s ease-out infinite;
+}
+.mwr .reasoning-node-label {
+  --reasoning-label-opacity: 1;
+  fill: var(--ink2); font-size: 16px; font-weight: 550; text-anchor: middle;
+  stroke: var(--surface-card); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke;
+  pointer-events: none; opacity: var(--reasoning-label-opacity);
+}
+.mwr .reasoning-node[data-type='operation'] .reasoning-node-label { --reasoning-label-opacity: .16; }
+.mwr .reasoning-node .reasoning-node-label[data-visible='false'], .mwr .reasoning-edge-label[data-visible='false'] {
+  --reasoning-label-opacity: 0;
+}
+.mwr .reasoning-transient-label[data-emphasized='true'] { animation: reasoning-label-fade 2.2s ease-out both; }
+.mwr .reasoning-edge:hover .reasoning-edge-label,
+.mwr .reasoning-node:hover .reasoning-node-action, .mwr .reasoning-node:focus-visible .reasoning-node-action,
+.mwr .reasoning-node:hover .reasoning-node-label, .mwr .reasoning-node:focus-visible .reasoning-node-label,
+.mwr .reasoning-node[data-type='object'][data-selected='true'] .reasoning-node-label { --reasoning-label-opacity: 1; }
+.mwr .reasoning-node[data-state='active'] .reasoning-node-label { font-weight: 750; }
+.mwr .reasoning-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 10px 8px; color: var(--muted); font-size: 9px; }
+.mwr .reasoning-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.mwr .reasoning-legend-object { width: 7px; height: 7px; border-radius: 50%; background: var(--ontology-object); }
+.mwr .reasoning-legend-operation { width: 7px; height: 7px; transform: rotate(45deg); background: var(--ontology-operation); }
+.mwr .reasoning-legend-relation { width: 13px; border-top: 1.5px solid var(--text-secondary); opacity: .72; }
+.mwr .reasoning-legend-path { width: 13px; height: 2px; background: var(--reasoning-accent); }
+.mwr .reasoning-legend-inferred { width: 13px; border-top: 1.5px dashed var(--muted); }
+.mwr .reasoning-legend-current { width: 9px; height: 9px; border: 1.5px solid var(--reasoning-accent); border-radius: 50%; }
+.mwr .reasoning-steps { display: flex; gap: 5px; padding: 0 12px; min-height: 27px; overflow-x: auto; scrollbar-width: thin; }
+.mwr .reasoning-steps button {
+  display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; max-width: 132px;
+  padding: 5px 7px; border: 1px solid var(--border-default); border-radius: 5px;
+  background: var(--surface-card); color: var(--muted); cursor: pointer; font-size: 9px;
+}
+.mwr .reasoning-steps span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mwr .reasoning-steps b { font-size: 9px; font-variant-numeric: tabular-nums; }
+.mwr .reasoning-steps button[aria-current='step'] {
+  border-color: var(--reasoning-accent); color: var(--reasoning-accent);
+  background: color-mix(in srgb, var(--reasoning-accent) 6%, var(--surface-card));
+}
+.mwr .reasoning-playback { padding: 11px 14px 12px; }
+.mwr .reasoning-playback-actions { display: flex; align-items: center; gap: 6px; }
+.mwr .reasoning-playback-actions > span { color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.mwr .reasoning-playback button.reasoning-follow { margin-left: auto; width: auto; gap: 4px; padding: 0 7px; font-size: 10px; color: var(--color-primary); }
+.mwr .reasoning-playback input { width: 100%; height: 4px; margin: 11px 0 3px; accent-color: var(--reasoning-accent); cursor: pointer; }
+.mwr .reasoning-node-detail, .mwr .reasoning-node-empty {
+  flex: none; margin: 0 12px 12px; padding: 10px 11px; border: 1px solid var(--border-default);
+  border-radius: 7px; background: var(--surface-subtle); font-size: 10px; color: var(--muted);
+}
+.mwr .reasoning-node-detail > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.mwr .reasoning-node-detail strong { color: var(--ink2); font-size: 11px; overflow-wrap: anywhere; }
+.mwr .reasoning-node-detail small { margin-left: auto; color: var(--ontology-object); font-size: 9px; }
+.mwr .reasoning-node-detail p { margin: 7px 0; line-height: 1.6; }
+.mwr .reasoning-node-detail code { display: block; margin-top: 6px; font-size: 9px; color: var(--text-tertiary); overflow-wrap: anywhere; }
+.mwr .reasoning-placeholder { min-height: 320px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 28px; color: var(--muted); text-align: center; }
+.mwr .reasoning-placeholder > svg { color: var(--color-primary); opacity: .55; }
+.mwr .reasoning-placeholder > strong { color: var(--ink2); font-size: 13px; }
+.mwr .reasoning-placeholder > p { margin: 0; font-size: 12px; line-height: 1.7; }
+.mwr .reasoning-graph.is-expanded .reasoning-canvas { flex: 1 1 0; min-height: 260px; }
+.mwr .reasoning-graph.is-expanded .reasoning-canvas > svg { min-height: 260px; }
+.mwr .reasoning-graph.is-expanded .reasoning-node-detail { max-width: 640px; }
+
+@keyframes reasoning-flow { to { stroke-dashoffset: -56; } }
+@keyframes reasoning-pulse { from { r: 15; opacity: .8; } to { r: 29; opacity: 0; } }
+@keyframes reasoning-label-fade {
+  0%, 55% { opacity: 1; }
+  100% { opacity: var(--reasoning-label-opacity); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mwr .reasoning-node-halo, .mwr .reasoning-edge > path.reasoning-edge-flow { animation: none !important; }
+  .mwr .reasoning-transient-label[data-emphasized='true'] { animation-duration: .01ms; }
+}
+@media (max-width: 600px) {
+  .mwr .reasoning-graph.is-expanded { inset: 8px; }
+}

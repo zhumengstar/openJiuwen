@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "0.6.0",
+  "workflowId": "sit-no-llm",
+  "workflowName": "sit-no-llm",
+  "workflowVersion": "0.6.0",
+  "description": "FEAT-031 §4 no-LLM SIT fixture",
+  "components": [
+    {
+      "id": "node_start",
+      "type": "jiuwen.start",
+      "configs": {
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "input",
+              "description": "user input",
+              "id": "query",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "input",
+              "description": "user input",
+              "id": "query",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "userFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "systemFields": {
+          "query": ""
+        },
+        "userFields": {}
+      },
+      "outputs": {
+        "systemFields": {
+          "query": ""
+        },
+        "userFields": {}
+      }
+    },
+    {
+      "id": "node_echo",
+      "type": "jiuwen.message",
+      "configs": {
+        "template": "{{query}}",
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "echo input",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": true
+            }
+          ],
+          "outputs": []
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}"
+        }
+      },
+      "outputs": {
+        "result": ""
+      }
+    },
+    {
+      "id": "node_end",
+      "type": "jiuwen.end",
+      "configs": {
+        "responseMode": "directResponse",
+        "responseTemplate": "{{result}}",
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "final result",
+              "id": "result",
+              "type": "string",
+              "value": "${node_echo.result}",
+              "required": false
+            }
+          ],
+          "outputs": []
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "isStreamOut": true
+      },
+      "inputs": {
+        "userFields": {
+          "result": "${node_echo.result}"
+        }
+      },
+      "outputs": {
+        "responseContent": ""
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_echo"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_echo"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ],
+  "metadata": {}
+}

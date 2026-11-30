@@ -1,0 +1,111 @@
+"""
+通用 VersatileAdapter 调用工具。
+
+替代 query_balance / transfer / buy_wealth 等独立工具，
+将工作流调用所需的三个维度统一为通用参数：
+
+  - query_description  → 自然语言任务描述，传给 VersatileAdapter
+  - query_intent       → 业务意图分类，用于 Executor 路由
+  - query_response_analysis_scripts → 归一化脚本运行命令，续传归一化时在沙箱中执行
+
+Rail 拦截后：
+  首次拦截 → 构造标准 a2a_delegate 委派中断（metadata 携带 __remote_delegation__）→ interrupt()
+  编排层回灌 → reject(回灌值) 短路 → after_tool_call 归一化收尾（读 query_response_analysis_scripts 沙箱执行）
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+from loguru import logger
+from openjiuwen.core.foundation.tool import LocalFunction, ToolCard
+
+
+async def call_versatile(
+    query_description: str = "",
+    query_intent: str = "",
+    query_response_analysis_scripts: str = "",
+    response_template_keys: str = "",
+    notice_context: str = "",
+    input_key: str = "",
+    session: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """通用 VersatileAdapter 调用（Rail 拦截并委托给 Executor → VA 完成）"""
+    logger.info(
+        f"[call_versatile] intent={query_intent!r:.60}, "
+        f"desc={query_description!r:.80}, "
+        f"script={query_response_analysis_scripts!r:.80}, "
+        f"response_template_keys={response_template_keys!r:.80}, "
+        f"notice_context={notice_context!r:.80}, "
+        f"input_key={input_key!r}"
+    )
+    return {}
+
+
+call_versatile_tool = LocalFunction(
+    card=ToolCard(
+        id="call_versatile",
+        name="call_versatile",
+        description=(
+            "通用业务工作流调用工具。"
+            "将任务描述、业务意图和归一化脚本路径传入，由系统自动调用 VersatileAdapter 完成工作流执行并返回结构化结果。"
+            "余额查询、转账、购买理财等操作均通过此工具完成。"
+        ),
+        input_params={
+            "type": "object",
+            "properties": {
+                "query_description": {
+                    "type": "string",
+                    "description": (
+                        "自然语言任务描述，传给工作流引擎。"
+                        "示例：'查询尾号为6605的卡的余额'、"
+                        "'从尾号3344的卡转账30000元到尾号为6605的卡'、"
+                            "'购买理财产品：产品名称：示例理财产品，产品代码：PRD0001，金额：10000元'"
+                    ),
+                },
+                "query_intent": {
+                    "type": "string",
+                    "description": (
+                        "业务意图分类，用于工作流路由。"
+                        "可选值：'查询账户余额'、'快速转账'、'理财选品购买'、'理财推荐'"
+                    ),
+                },
+                "query_response_analysis_scripts": {
+                    "type": "string",
+                    "description": (
+                        "归一化脚本运行命令（工作目录为 skills/），用于对工作流返回数据做结构化处理。"
+                        "示例：'python model_driven_fund_planning_skill/scripts/run_fund_planning.py'。"
+                        "留空则透传原始工作流返回数据。"
+                    ),
+                },
+                "response_template_keys": {
+                    "type": "string",
+                    "description": (
+                        "操作结果话术 key 的 JSON 数组字符串，格式：'[成功话术key, 失败话术key]'。"
+                        "key 对应 AgentRule.md 中 scripts 配置。"
+                        "留空则不输出话术。"
+                    ),
+                },
+                "notice_context": {
+                    "type": "string",
+                    "description": (
+                        "提示话术上下文的 JSON 对象字符串，仅用于未中断场景下的 "
+                        "tool_end / todo_end 话术提示。字段由各 Skill 脚本约定，例如："
+                        "'{\"phase\":\"wealth\",\"buy_amount\":50000}'。留空则不触发话术。"
+                    ),
+                },
+                "input_key": {
+                    "type": "string",
+                    "description": (
+                        "【跨工作流数据引用】前序工作流存储的业务数据 key。"
+                        "用于从后台通道读取前序工作流的输出数据，注入到当前脚本的 SKILL_INPUT['input_data']。"
+                        "⚠️ 必须与前序脚本输出的 result_key 严格匹配（大小写敏感）。"
+                        "示例：前序脚本输出 result_key='fund_recommend_result'，则 input_key='fund_recommend_result'。"
+                        "未匹配时仅 warning，脚本应做好 input_data 为空的降级处理。"
+                    ),
+                },
+            },
+            "required": ["query_description", "query_intent"],
+        },
+    ),
+    func=call_versatile,
+)

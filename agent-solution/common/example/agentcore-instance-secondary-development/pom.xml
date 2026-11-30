@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.7</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.openjiuwen.example</groupId>
+    <artifactId>agentcore-instance-secondary-development</artifactId>
+    <version>0.1.2</version>
+    <packaging>pom</packaging>
+    <name>Agent Library secondary development example</name>
+    <modules>
+        <module>deepagent-a-library</module>
+        <module>customer-agent-runtime</module>
+    </modules>
+    <properties>
+        <java.version>17</java.version>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <agent-runtime-java.version>0.1.4</agent-runtime-java.version>
+        <agent-runtime-ext-java.version>0.1.3</agent-runtime-ext-java.version>
+        <agent-core-java.version>0.1.17</agent-core-java.version>
+    </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-runtime-java</artifactId>
+                <version>${agent-runtime-java.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

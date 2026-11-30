@@ -1,0 +1,41 @@
+# 环境变量（含密钥，禁止提交）
+.env
+
+# 输出文件
+output/
+dryrun/cache/
+*.csv
+*.xlsx
+*.png
+
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# 虚拟环境
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# 日志
+*.log
+logs/
+
+# 代码扫描报告
+.fcc-report*
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 模型文件
+model/*.pkl
+model/*.joblib

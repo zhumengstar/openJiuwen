@@ -1,0 +1,17 @@
+{
+  "workflowId": "wf-normal-1",
+  "workflowName": "主流程",
+  "description": "主流程",
+  "schemaVersion": "0.6.0",
+  "workflowVersion": "0.6.0",
+  "components": [
+    {"id": "start", "name": "start", "type": "jiuwen.start", "configs": {}},
+    {"id": "llm", "name": "llm", "type": "jiuwen.LLMComponent",
+     "configs": {"model": {"modelName": "glm-4"}}},
+    {"id": "end", "name": "end", "type": "jiuwen.end", "configs": {}}
+  ],
+  "connections": [
+    {"source": {"componentId": "start"}, "target": {"componentId": "llm"}},
+    {"source": {"componentId": "llm"}, "target": {"componentId": "end"}}
+  ]
+}

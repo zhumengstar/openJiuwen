@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "id": "wealthpilot-agent",
+  "version": "1.0.0",
+  "updated_at": "2026-09-14T00:00:00Z",
+  "description": "财富客户经理助手：Java 17 / Spring Boot 3.2 + openJiuwen ReActAgent 智能体，编排财富数据 MCP 工具与内置技能，提供客户 360、产品检索、到期提醒、资产配置诊断、营销文案初稿与客户初印象能力",
+  "author": {
+    "name": "WealthPilot 维护团队",
+    "email": "maintainers@example.internal"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "wealth-management", "retail-banking"],
+  "category": "financial"
+}

@@ -1,0 +1,115 @@
+{
+  "relatedParty": {
+    "CS-2026-001": {
+      "related_transactions": [
+        {
+          "counterparty": "东莞鑫华金属材料（同一实控人）",
+          "amount": 61000000,
+          "nature": "采购+往来款",
+          "note": "期末往来余额大，资金占用嫌疑"
+        }
+      ],
+      "guarantees_out": 68000000,
+      "mutual_guarantee_circle": [
+        "华南智造集团（互保）"
+      ],
+      "top_suppliers": [
+        {
+          "name": "东莞鑫华金属材料",
+          "share": 0.31,
+          "risk": "medium"
+        },
+        {
+          "name": "苏州捷控自动化",
+          "share": 0.18,
+          "risk": "low"
+        }
+      ],
+      "top_customers": [
+        {
+          "name": "华南智造集团",
+          "share": 0.32,
+          "risk": "medium"
+        }
+      ]
+    },
+    "CS-2026-002": {
+      "related_transactions": [
+        {
+          "counterparty": "启润供应链管理（兄弟公司）",
+          "amount": 8600000,
+          "nature": "关联采购",
+          "note": "占采购 18%，定价公允性未见异常"
+        }
+      ],
+      "guarantees_out": 0,
+      "mutual_guarantee_circle": [],
+      "top_suppliers": [
+        {
+          "name": "某元器件原厂授权分销",
+          "share": 0.34,
+          "risk": "low"
+        }
+      ],
+      "top_customers": [
+        {
+          "name": "某头部跨境电商平台",
+          "share": 0.46,
+          "risk": "medium"
+        }
+      ]
+    },
+    "CS-2026-003": {
+      "related_transactions": [
+        {
+          "counterparty": "实控人关联物业（办公场地租赁）",
+          "amount": 1200000,
+          "nature": "关联租赁",
+          "note": "租金公允性待核"
+        }
+      ],
+      "guarantees_out": 2000000,
+      "mutual_guarantee_circle": [],
+      "top_suppliers": [
+        {
+          "name": "华南钢材市场",
+          "share": 0.21,
+          "risk": "low"
+        }
+      ],
+      "top_customers": [
+        {
+          "name": "区域五金连锁",
+          "share": 0.19,
+          "risk": "low"
+        }
+      ]
+    },
+    "CS-2026-004": {
+      "related_transactions": [
+        {
+          "counterparty": "宏达表面处理原料（实控人亲属控制）",
+          "amount": 26000000,
+          "nature": "关联销售+资金往来",
+          "note": "关联销售占比 26%，实控人个人卡收付货款"
+        }
+      ],
+      "guarantees_out": 12000000,
+      "mutual_guarantee_circle": [],
+      "top_suppliers": [
+        {
+          "name": "宏达表面处理原料",
+          "share": 0.26,
+          "risk": "high"
+        }
+      ],
+      "top_customers": [
+        {
+          "name": "华南建材贸易",
+          "share": 0.24,
+          "risk": "medium"
+        }
+      ]
+    }
+  }
+}

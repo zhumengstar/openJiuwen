@@ -1,0 +1,6 @@
+endpoint: https://router.example.internal
+api_key: __YOUR_API_KEY__
+threshold: 0.5
+options:
+  enabled: true
+  strategy: fast

@@ -1,0 +1,9 @@
+# 本例说明环境变量装配；凭据值只设置在运行环境中。
+model:
+  base_url_env: DIALOGUE_MODEL_BASE_URL
+  model_name_env: DIALOGUE_MODEL_NAME
+  api_key_env: DIALOGUE_MODEL_API_KEY
+  timeout_seconds_env: DIALOGUE_MODEL_TIMEOUT_SECONDS
+  # 额外 Header：运行环境设置 JSON 字符串，例如 {"userId":"BANK_MODEL_USER","token":"BANK_MODEL_TOKEN"}
+  header_env_bindings_env: DIALOGUE_MODEL_HEADER_ENV_BINDINGS
+# Flash 模型名使用服务端实际支持的标识；不配置时自主模式明确提示模型未绑定。

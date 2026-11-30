@@ -1,0 +1,34 @@
+[
+  {
+    "productId": "PRODUCT_A",
+    "name": "产品A",
+    "riskLevel": "R2",
+    "minAmount": 100,
+    "maxAmount": 100000,
+    "description": "短期稳健型理财产品"
+  },
+  {
+    "productId": "PRODUCT_B",
+    "name": "产品B",
+    "riskLevel": "R1",
+    "minAmount": 1000,
+    "maxAmount": 100000,
+    "description": "30天封闭式稳健理财"
+  },
+  {
+    "productId": "PRODUCT_C",
+    "name": "产品C",
+    "riskLevel": "R2",
+    "minAmount": 100,
+    "maxAmount": 100000,
+    "description": "灵活申赎现金管理类"
+  },
+  {
+    "productId": "PRODUCT_D",
+    "name": "产品D",
+    "riskLevel": "R3",
+    "minAmount": 5000,
+    "maxAmount": 100000,
+    "description": "黄金主题基金联接"
+  }
+]

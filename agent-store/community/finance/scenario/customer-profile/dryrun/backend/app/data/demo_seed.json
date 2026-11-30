@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "note": "显式合成演示数据（非真实客户）。姓名/机构/证件/手机号均为脱敏占位，不指向任何真实主体；完整演示手机号只由本地不入库的初始化脚本装载。",
+  "org": "branch_hd",
+  "owners": ["rm_demo_1", "rm_demo_2", "rm_demo_3"],
+  "workflow": {
+    "evidence_owner": "rm_demo_1",
+    "claim_submitter": "rm_demo_1",
+    "claim_verifier": "lead_demo"
+  },
+  "customers": [
+    {
+      "id": "cust001",
+      "display_name": "客户甲",
+      "city": "杭州",
+      "risk_level": "C3",
+      "tier": "金卡",
+      "aum": 1200000,
+      "owner": "rm_demo_1",
+      "gender": "M",
+      "id_card": "000000********0001",
+      "mobile": "138****0001"
+    },
+    {
+      "id": "cust002",
+      "display_name": "客户乙",
+      "city": "杭州",
+      "risk_level": "C2",
+      "tier": "白金",
+      "aum": 3500000,
+      "owner": "rm_demo_1",
+      "gender": "F",
+      "id_card": "000000********0002",
+      "mobile": "138****0002"
+    },
+    {
+      "id": "cust003",
+      "display_name": "客户丙",
+      "city": "上海",
+      "risk_level": "C4",
+      "tier": "金卡",
+      "aum": 780000,
+      "owner": "rm_demo_1",
+      "gender": "M",
+      "id_card": "000000********0003",
+      "mobile": "138****0003"
+    },
+    {
+      "id": "cust004",
+      "display_name": "客户丁",
+      "city": "北京",
+      "risk_level": "C3",
+      "tier": "白金",
+      "aum": 2100000,
+      "owner": "rm_demo_2",
+      "gender": "F",
+      "id_card": "000000********0004",
+      "mobile": "138****0004"
+    },
+    {
+      "id": "cust005",
+      "display_name": "客户戊",
+      "city": "深圳",
+      "risk_level": "C5",
+      "tier": "普通",
+      "aum": 260000,
+      "owner": "rm_demo_2",
+      "gender": "M",
+      "id_card": "000000********0005",
+      "mobile": "138****0005"
+    },
+    {
+      "id": "cust006",
+      "display_name": "客户己",
+      "city": "杭州",
+      "risk_level": "C2",
+      "tier": "白金",
+      "aum": 4200000,
+      "owner": "rm_demo_1",
+      "gender": "F",
+      "id_card": "000000********0006",
+      "mobile": "138****0006"
+    },
+    {
+      "id": "cust007",
+      "display_name": "客户庚",
+      "city": "南京",
+      "risk_level": "C4",
+      "tier": "金卡",
+      "aum": 950000,
+      "owner": "rm_demo_3",
+      "gender": "M",
+      "id_card": "000000********0007",
+      "mobile": "138****0007"
+    },
+    {
+      "id": "cust008",
+      "display_name": "客户辛",
+      "city": "上海",
+      "risk_level": "C3",
+      "tier": "金卡",
+      "aum": 1450000,
+      "owner": "rm_demo_3",
+      "gender": "F",
+      "id_card": "000000********0008",
+      "mobile": "138****0008"
+    },
+    {
+      "id": "cust009",
+      "display_name": "客户壬",
+      "city": "北京",
+      "risk_level": "C1",
+      "tier": "私行",
+      "aum": 12000000,
+      "owner": "rm_demo_2",
+      "gender": "M",
+      "id_card": "000000********0009",
+      "mobile": "138****0009"
+    },
+    {
+      "id": "cust010",
+      "display_name": "客户癸",
+      "city": "广州",
+      "risk_level": "C3",
+      "tier": "金卡",
+      "aum": 1100000,
+      "owner": "rm_demo_3",
+      "gender": "F",
+      "id_card": "000000********0010",
+      "mobile": "138****0010"
+    },
+    {
+      "id": "cust011",
+      "display_name": "客户A11",
+      "city": "深圳",
+      "risk_level": "C4",
+      "tier": "普通",
+      "aum": 320000,
+      "owner": "rm_demo_1",
+      "gender": "M",
+      "id_card": "000000********0011",
+      "mobile": "138****0011"
+    },
+    {
+      "id": "cust012",
+      "display_name": "客户A12",
+      "city": "杭州",
+      "risk_level": "C2",
+      "tier": "白金",
+      "aum": 2800000,
+      "owner": "rm_demo_2",
+      "gender": "F",
+      "id_card": "000000********0012",
+      "mobile": "138****0012"
+    },
+    {
+      "id": "cust013",
+      "display_name": "客户A13",
+      "city": "南京",
+      "risk_level": "C5",
+      "tier": "普通",
+      "aum": 150000,
+      "owner": "rm_demo_3",
+      "gender": "M",
+      "id_card": "000000********0013",
+      "mobile": "138****0013"
+    },
+    {
+      "id": "cust014",
+      "display_name": "客户A14",
+      "city": "上海",
+      "risk_level": "C3",
+      "tier": "金卡",
+      "aum": 1020000,
+      "owner": "rm_demo_1",
+      "gender": "F",
+      "id_card": "000000********0014",
+      "mobile": "138****0014"
+    },
+    {
+      "id": "cust015",
+      "display_name": "客户A15",
+      "city": "北京",
+      "risk_level": "C4",
+      "tier": "金卡",
+      "aum": 690000,
+      "owner": "rm_demo_2",
+      "gender": "M",
+      "id_card": "000000********0015",
+      "mobile": "138****0015"
+    },
+    {
+      "id": "cust016",
+      "display_name": "客户A16",
+      "city": "广州",
+      "risk_level": "C2",
+      "tier": "私行",
+      "aum": 8600000,
+      "owner": "rm_demo_3",
+      "gender": "F",
+      "id_card": "000000********0016",
+      "mobile": "138****0016"
+    },
+    {
+      "id": "cust017",
+      "display_name": "客户A17",
+      "city": "深圳",
+      "risk_level": "C3",
+      "tier": "白金",
+      "aum": 2050000,
+      "owner": "rm_demo_1",
+      "gender": "M",
+      "id_card": "000000********0017",
+      "mobile": "138****0017"
+    },
+    {
+      "id": "cust018",
+      "display_name": "客户A18",
+      "city": "杭州",
+      "risk_level": "C4",
+      "tier": "普通",
+      "aum": 410000,
+      "owner": "rm_demo_2",
+      "gender": "F",
+      "id_card": "000000********0018",
+      "mobile": "138****0018"
+    },
+    {
+      "id": "cust019",
+      "display_name": "客户A19",
+      "city": "上海",
+      "risk_level": "C5",
+      "tier": "普通",
+      "aum": 190000,
+      "owner": "rm_demo_3",
+      "gender": "M",
+      "id_card": "000000********0019",
+      "mobile": "138****0019"
+    },
+    {
+      "id": "cust020",
+      "display_name": "客户A20",
+      "city": "南京",
+      "risk_level": "C3",
+      "tier": "金卡",
+      "aum": 1330000,
+      "owner": "rm_demo_1",
+      "gender": "F",
+      "id_card": "000000********0020",
+      "mobile": "138****0020"
+    }
+  ],
+  "legal_entities": [
+    {
+      "id": "ent001",
+      "display_name": "示例科技有限公司",
+      "owner": "rm_demo_1",
+      "official_tier": "小微",
+      "extra": {"registered_capital": "5000000", "valuation": null}
+    }
+  ],
+  "legal_arrangements": [
+    {
+      "id": "arr001",
+      "display_name": "示例家族信托",
+      "owner": "rm_demo_1",
+      "extra": {"arrangement_type": "trust"}
+    }
+  ],
+  "relations": [
+    {
+      "subject_id": "cust001",
+      "predicate": "spouse_of",
+      "object_id": "cust002",
+      "status": "ACTIVE",
+      "verified": true
+    },
+    {
+      "subject_id": "cust001",
+      "predicate": "child_of",
+      "object_id": "cust003",
+      "status": "ACTIVE",
+      "verified": true,
+      "predicate_label": "father_of",
+      "reverse": true
+    },
+    {
+      "subject_id": "cust004",
+      "predicate": "spouse_of",
+      "object_id": "cust005",
+      "status": "DISPUTED",
+      "verified": false
+    },
+    {
+      "subject_id": "cust006",
+      "predicate": "father_of",
+      "object_id": "cust014",
+      "status": "ACTIVE",
+      "verified": true
+    },
+    {
+      "subject_id": "cust001",
+      "predicate": "owns_equity_of",
+      "object_id": "ent001",
+      "status": "ACTIVE",
+      "verified": true,
+      "qualifiers": {"ratio": "60%", "valuation": null}
+    },
+    {
+      "subject_id": "cust001",
+      "predicate": "trustee_of",
+      "object_id": "arr001",
+      "status": "ACTIVE",
+      "verified": true,
+      "qualifiers": {"role": "委托人"}
+    }
+  ],
+  "consents": [
+    {
+      "subject_id": "cust002",
+      "recipient": "rm_demo_1",
+      "purpose": "family_governance",
+      "action_scope": "data_share",
+      "status": "granted",
+      "valid_from_days": -30,
+      "valid_to_days": 180,
+      "granted_at_days": -30
+    },
+    {
+      "subject_id": "cust001",
+      "recipient": "rm_demo_1",
+      "purpose": "customer_service",
+      "action_scope": "marketing",
+      "status": "granted",
+      "valid_from_days": -10,
+      "valid_to_days": 355,
+      "granted_at_days": -10
+    },
+    {
+      "subject_id": "cust001",
+      "recipient": "rm_demo_1",
+      "purpose": "customer_service",
+      "action_scope": "care",
+      "status": "granted",
+      "valid_from_days": -10,
+      "valid_to_days": 355,
+      "granted_at_days": -10
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap');
+:root{--bg:#0b1c2c;--panel:#102536;--line:#1f3b52;--ink:#e8eef4;--muted:#8aa0b5;--teal:#2dd4bf}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:240px 1fr 280px;background:var(--bg);color:var(--ink);font-family:"DM Sans","PingFang SC",sans-serif}
+.navrail,.dock{background:var(--panel);border-right:1px solid var(--line);padding:18px;overflow:auto}
+.dock{border-right:0;border-left:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--teal),#38bdf8);color:#042f2e;display:grid;place-items:center;font-weight:700}
+h2{font-size:1.05rem;margin:12px 0 4px}h3{font-size:.75rem;color:var(--muted);margin:18px 0 8px;letter-spacing:.08em;text-transform:uppercase}
+.meta-line{font-size:.72rem;color:var(--muted)}
+#skillList{list-style:none;padding:0;margin:0}#skillList li{padding:10px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px}
+#skillList em{display:block;font-style:normal;font-size:.68rem;color:var(--muted);margin-top:4px}
+.nav-q{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit}
+.nav-q:hover{border-color:var(--teal)}
+.work{display:flex;flex-direction:column;min-height:100vh}
+.messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex}.row.user{justify-content:flex-end}.row.bot{justify-content:flex-start}
+.bubble-wrap{max-width:75%}.meta{font-size:.68rem;color:var(--muted);margin-bottom:4px}.row.user .meta{text-align:right}
+.bubble{padding:10px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.45}
+.row.user .bubble{background:#0f766e;border-bottom-right-radius:4px}
+.row.bot .bubble{background:#13293d;border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer-card{margin:0 16px 16px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#0d2233;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.composer-card .attach-bar{grid-column:1/-1}
+textarea{grid-column:1;border:0;background:transparent;color:var(--ink);resize:vertical;min-height:64px;font:inherit;outline:none}
+.send{border:0;background:var(--teal);color:#042f2e;font-weight:700;border-radius:12px;padding:12px 16px;cursor:pointer}
+.drop{border:1px dashed var(--line);border-radius:16px;padding:28px 14px;text-align:center;color:var(--muted);cursor:pointer;min-height:160px;display:grid;place-items:center}
+.drop.drag{border-color:var(--teal);color:var(--teal)}
+.ghost{margin-top:10px;width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px;cursor:pointer}
+.attach-bar{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#12324a;display:inline-flex;gap:6px;align-items:center}
+.chip button{border:0;background:transparent;color:var(--ink);cursor:pointer}
+@media(max-width:1100px){body{grid-template-columns:1fr}.navrail,.dock{display:none}}

@@ -1,0 +1,23 @@
+{
+  "id": "testcase-03",
+  "alias": "T3",
+  "category": "transfer-recovery",
+  "title": "拒绝首笔后更改方案",
+  "description": "拒绝推荐方案首笔 → TRANSFER_RECOVERY → change → 备选方案成功；拒绝话术仅 1 次",
+  "userId": "U10001",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "plan1",
+    "no",
+    "change",
+    "yes",
+    "yes"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "maxRejectionPhraseCount": 1
+  }
+}

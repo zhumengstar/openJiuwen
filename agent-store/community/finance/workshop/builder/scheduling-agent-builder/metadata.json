@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "id": "scheduling-agent-builder",
+  "version": "0.1.0",
+  "updated_at": "2026-08-31T00:00:00Z",
+  "description": "A minimal, composable builder for adapting Scheduling Agent solutions.",
+  "author": {"name": "Finance Builder Maintainers"},
+  "licence": "Apache 2.0",
+  "tags": ["financial", "scheduling", "agent-builder", "orchestration"],
+  "category": "financial"
+}

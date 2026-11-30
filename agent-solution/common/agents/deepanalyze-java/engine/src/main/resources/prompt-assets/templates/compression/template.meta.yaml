@@ -1,0 +1,7 @@
+# 受控副本元数据：core DEFAULT_COMPRESSION_PROMPT 受控副本的版本钉死与漂移核对记录。
+# 漂移检出工具：com.openjiuwen.da.assembly.drift.TemplateDriftChecker（CI 可执行）。
+base-core-version: "0.1.15"
+drift-checks:
+  - date: "2026-09-16"
+    conclusion: "follow"
+    rationale: "Initial controlled copy extracted from agent-core-java 0.1.15 DialogueCompressor.DEFAULT_COMPRESSION_PROMPT via reflection (byte-exact, 2748 chars)."

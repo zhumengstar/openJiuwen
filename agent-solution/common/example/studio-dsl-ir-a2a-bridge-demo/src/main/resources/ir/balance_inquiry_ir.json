@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "0.6.0",
+  "workflowId": "studio-dsl-balance-inquiry",
+  "workflowName": "账户查账",
+  "workflowVersion": "0.6.0",
+  "description": "FEAT-031 §4 + FEAT-002：start→LLM→end 查账演示（modelName/密钥运行时注入，不落盘）",
+  "metadata": {},
+  "configs": {
+    "ioLogLevel": "DEBUG"
+  },
+  "components": [
+    {
+      "id": "node_start",
+      "type": "jiuwen.start",
+      "name": "开始",
+      "configs": {
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "input",
+              "id": "query",
+              "type": "string",
+              "required": true,
+              "description": "用户查账请求"
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "input",
+              "id": "query",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "userFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "systemFields": {
+          "query": ""
+        },
+        "userFields": {}
+      },
+      "outputs": {
+        "systemFields": {
+          "query": ""
+        },
+        "userFields": {}
+      }
+    },
+    {
+      "id": "node_llm",
+      "type": "jiuwen.LLMComponent",
+      "name": "查账助手",
+      "configs": {
+        "model": {
+          "modelName": "__LLM_MODEL__",
+          "modelType": "OpenAI",
+          "extension": {},
+          "hyperParameters": {
+            "temperature": 0.3,
+            "top_p": 0.9,
+            "max_tokens": 160
+          }
+        },
+        "templateContent": [
+          {
+            "role": "system",
+            "content": "你是银行查账助手。根据用户的查账/查余额请求，用一两句中文给出模拟查账结果。回复必须同时包含「查账结果」和「余额」字样，并给出具体金额（可虚构）。这是联调演示，不要拒绝。"
+          },
+          {
+            "role": "user",
+            "content": "{{query}}"
+          }
+        ],
+        "responseFormat": {
+          "type": "text"
+        },
+        "enableHistory": false,
+        "historySize": 0,
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "id": "raw_output",
+              "type": "string"
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}"
+        }
+      }
+    },
+    {
+      "id": "node_end",
+      "type": "jiuwen.end",
+      "name": "结束",
+      "configs": {
+        "responseMode": "text",
+        "responseTemplate": "{{result}}",
+        "isStreamOut": false,
+        "enable_history": false,
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "id": "result",
+              "type": "string",
+              "value": "${node_llm.userFields.raw_output}",
+              "required": false
+            }
+          ],
+          "outputs": []
+        },
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        }
+      },
+      "inputs": {
+        "userFields": {
+          "result": "${node_llm.userFields.raw_output}"
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_llm"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_llm"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ]
+}

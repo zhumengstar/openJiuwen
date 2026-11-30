@@ -1,0 +1,14 @@
+{
+  "disclaimer_required": true,
+  "completeness": "incomplete",
+  "missing_fields": [
+    "投资金额",
+    "资金来源"
+  ],
+  "required_keys": [
+    "summary",
+    "disclaimer",
+    "announcement_type"
+  ],
+  "skill_id": "announcement-element-check"
+}

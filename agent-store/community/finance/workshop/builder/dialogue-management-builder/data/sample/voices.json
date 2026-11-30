@@ -1,0 +1,92 @@
+{
+  "items": [
+    {
+      "voice_id": "V-REM-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-REM-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-REM-002",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-REM-002",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-CMP-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-CMP-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-NOT-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-NOT-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-CLAR-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-CLAR-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-REM-003",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-REM-003",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-REM-004",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-REM-004",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-END-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-END-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-VM-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-VM-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-WRN-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-WRN-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    },
+    {
+      "voice_id": "V-IDU-001",
+      "version": 1,
+      "audio_format": "wav",
+      "matched_script_id": "SK-IDU-001",
+      "matched_script_version": 1,
+      "data_marker": "synthetic"
+    }
+  ]
+}

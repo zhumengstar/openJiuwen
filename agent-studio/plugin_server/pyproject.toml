@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openjiuwen-plugin-server"
+version = "0.1.0"
+requires-python = ">=3.11.4"
+dependencies = [
+    "uvicorn[standard]==0.34.0",
+    "fastapi==0.118.2",
+    "pypinyin==0.55.0",
+    "fastmcp==2.12.4",
+    "tavily-python==0.7.12",
+    "python-dotenv==1.1.1",
+    "requests==2.31.0",
+    "pytz==2025.2",
+]
+
+[tool.uv]
+default-groups = ['dev']
+
+[[tool.uv.index]]
+name = "aliyun"
+url = "https://mirrors.aliyun.com/pypi/simple/"
+
+[dependency-groups]
+dev = [
+]
+
+[tool.coverage.run]
+omit = ["tests/*"]

@@ -1,0 +1,171 @@
+# ====================================================================
+# 企业贷后风险评估 —— 评分配置（单一可信源，业务可例行调优）
+# 说明：本文件为 Layer2 多维打分的全部阈值与权重，无需改代码即可优化。
+#       metric.type 取值：
+#         lookup    : 按字段值查表 map（缺省取 default）
+#         range_gte : 自高到低匹配第一个 gte 命中
+#         range_lt  : 自低到高匹配第一个 lt 命中，else 兜底
+#         composite : 复合逻辑，交由 engine 中同名 script 函数处理
+# ====================================================================
+
+# ---------- 五级分类映射 ----------
+five_level:
+  - { max: 20,  level: 正常, has_risk: false }
+  - { max: 40,  level: 关注, has_risk: false }
+  - { max: 60,  level: 次级, has_risk: true  }
+  - { max: 80,  level: 可疑, has_risk: true  }
+  - { max: 100, level: 损失, has_risk: true  }
+
+risk_threshold: 40   # 最终分 > 40 即判定“有违约风险”（对应次级及以上）
+
+# ---------- 报告文案阈值 ----------
+# 报告生成与结论文案统一从此处读取，避免在代码中硬编码
+report_thresholds:
+  alert_red_score_from: 60    # 红色预警起评分
+  debt_asset_warn: 0.70       # 资产负债率警戒线
+  dscr_warn: 1.2              # DSCR 安全线
+  weak_dim_score: 55          # 高风险维度提示阈值
+  weak_sub_score: 60          # 子指标偏弱提示阈值
+
+# ---------- 维度定义 ----------
+dimensions:
+
+  - key: operating
+    name: 经营风险
+    weight: 0.30
+    sub_items:
+      - key: basic
+        name: 企业基本面
+        weight: 0.15
+        metrics:
+          - { key: ownership,    name: 企业性质, type: lookup, map: {央国企: 20, 上市民企: 40, 民营中小: 70, 外资: 50}, default: 50 }
+          - { key: company_age, name: 企业年龄, type: range_gte, branches: [ {gte: 10, score: 15, label: '>10年'}, {gte: 5, score: 20, label: '>5年'}, {gte: 2, score: 40, label: '>2年'}, {else: true, score: 70, label: '≤2年'} ] }
+      - key: finance
+        name: 财务健康度
+        weight: 0.30
+        metrics:
+          - { key: debt_asset_ratio,   name: 资产负债率,   type: range_gte, branches: [ {gte: 0.80, score: 90}, {gte: 0.70, score: 80}, {gte: 0.60, score: 50}, {gte: 0.50, score: 30}, {gte: 0.40, score: 20}, {gte: 0.00, score: 10} ] }
+          - { key: dscr,               name: 偿债备付率,   type: range_lt,  branches: [ {lt: 0.8, score: 90}, {lt: 1.0, score: 75}, {lt: 1.2, score: 60}, {lt: 1.5, score: 35}, {else: true, score: 15} ] }
+          - { key: current_ratio,      name: 流动比率,     type: range_lt,  branches: [ {lt: 0.5, score: 90}, {lt: 0.8, score: 70}, {lt: 1.0, score: 50}, {lt: 1.5, score: 30}, {else: true, score: 15} ] }
+          - { key: interest_coverage,  name: 利息保障倍数, type: range_lt,  branches: [ {lt: 1, score: 90}, {lt: 1.5, score: 70}, {lt: 2, score: 50}, {lt: 3, score: 30}, {else: true, score: 15} ] }
+      - key: cashflow
+        name: 现金流状况
+        weight: 0.25
+        metrics:
+          - { key: deposit_decline_rate, name: 存款下降率, type: range_gte, branches: [ {gte: 0.30, score: 90}, {gte: 0.20, score: 70}, {gte: 0.10, score: 50}, {gte: 0.00, score: 15} ] }
+          - { key: operating_cf, name: 经营现金流, type: composite, script: operating_cf_logic }
+      - key: repay
+        name: 还款表现
+        weight: 0.15
+        metrics:
+          - { key: overdue_count_6m, name: 近6月逾期次数, type: composite, script: overdue_logic }
+          - { key: max_overdue_days, name: 最大逾期天数, type: range_gte, branches: [ {gte: 90, score: 90, label: ">90天"}, {gte: 30, score: 60, label: ">30天"}, {gte: 1, score: 30, label: ">0天"}, {else: true, score: 10, label: "0天"} ] }
+      - key: rating_signal
+        name: 内部评级信号
+        weight: 0.15
+        metrics:
+          - { key: current_rating, name: 当前内部评级, type: lookup, map: {AAA: 5, AA: 10, A: 30, BBB: 40, BB: 70, B: 85}, default: 70 }
+          - { key: rating_change, name: 评级变化, type: composite, script: rating_change_logic }
+
+  - key: credit
+    name: 信用风险
+    weight: 0.25
+    sub_items:
+      - key: finance_struct
+        name: 融资结构
+        weight: 0.25
+        metrics:
+          - { key: short_term_debt_ratio, name: 短期融资占比, type: range_gte, branches: [ {gte: 0.70, score: 85}, {gte: 0.50, score: 55}, {gte: 0.30, score: 30}, {gte: 0.00, score: 15} ] }
+          - { key: interbank_to_asset, name: 同业融资/总资产, type: composite, script: interbank_ratio_bonus }   # >50% 加20
+          - { key: interbank_institution_count, name: 同业机构数, type: composite, script: interbank_count_bonus } # >5 加10
+      - key: personal_credit
+        name: 个人征信
+        weight: 0.25
+        metrics:
+          - { key: personal_overdue_5y, name: 近5年个人逾期, type: composite, script: personal_overdue_logic }
+      - key: credit_card
+        name: 信用卡
+        weight: 0.15
+        metrics:
+          - { key: credit_card_cashout, name: 信用卡套现, type: composite, script: credit_card_logic }
+      - key: credit_usage
+        name: 授信使用
+        weight: 0.20
+        metrics:
+          - { key: credit_utilization_ratio, name: 授信使用率, type: range_gte, branches: [ {gte: 0.90, score: 80}, {gte: 0.70, score: 50}, {gte: 0.50, score: 30}, {gte: 0.00, score: 15} ] }
+      - key: judicial_credit
+        name: 司法信用
+        weight: 0.15
+        metrics:
+          - { key: judicial, name: 司法信用, type: composite, script: judicial_logic }
+
+  - key: debt
+    name: 债项风险
+    weight: 0.20
+    sub_items:
+      - key: collateral
+        name: 抵质押
+        weight: 0.40
+        metrics:
+          - { key: coverage_ratio, name: 覆盖率,     type: range_gte, branches: [ {gte: 1.5, score: 10}, {gte: 1.2, score: 25}, {gte: 1.0, score: 40}, {gte: 0.8, score: 70}, {gte: 0.0, score: 90} ] }
+          - { key: value_decline,  name: 价值下降,   type: range_gte, branches: [ {gte: 0.30, score: 80}, {gte: 0.20, score: 60}, {gte: 0.10, score: 40}, {gte: 0.05, score: 25}, {gte: 0.00, score: 10} ] }
+          - { key: collateral_type, name: 押品类型, type: lookup, map: {存单: 5, 足额不动产: 15, 上市股权: 30, 普通不动产: 35, 非上市股权: 55, 无: 90}, default: 55 }
+      - key: guarantee
+        name: 担保
+        weight: 0.35
+        metrics:
+          - { key: guarantee_type,    name: 担保类型,   type: lookup, map: {足额抵押: 10, 存单质押: 5, 上市股权: 25, 组合: 30, 第三方民营担保: 50, 关联互保: 75, 空壳: 85, 纯信用: 90}, default: 50 }
+          - { key: guarantor_rating,  name: 担保人评级, type: composite, script: guarantor_logic }
+          - { key: related_guarantee_ratio, name: 关联担保比, type: range_gte, branches: [ {gte: 0.50, score: 80}, {gte: 0.30, score: 50}, {gte: 0.10, score: 30}, {gte: 0.00, score: 10} ] }
+      - key: five_level
+        name: 五级分类
+        weight: 0.25
+        metrics:
+          - { key: five_level_class, name: 五级分类, type: lookup, map: {损失: 100, 可疑: 90, 次级: 80, 关注: 50, 正常: 15}, default: 50 }
+
+  - key: industry
+    name: 行业风险
+    weight: 0.15
+    sub_items:
+      - key: industry_class
+        name: 行业分类
+        weight: 0.30
+        metrics:
+          - { key: industry_category, name: 行业分类, type: lookup, map: {鼓励: 15, 中性: 35, 限制: 70}, default: 35 }
+      - key: cycle
+        name: 周期景气
+        weight: 0.25
+        metrics:
+          - { key: industry_cycle, name: 行业周期景气, type: composite, script: industry_cycle_logic }
+      - key: npl
+        name: 不良率
+        weight: 0.25
+        metrics:
+          - { key: industry_npl, name: 行业不良率综合, type: composite, script: industry_npl_logic }
+      - key: benchmark
+        name: 基准偏离
+        weight: 0.20
+        metrics:
+          - { key: benchmark_deviation, name: 基准偏离, type: range_gte, branches: [ {gte: 0.50, score: 70}, {gte: 0.30, score: 45}, {gte: 0.15, score: 30}, {gte: 0.00, score: 15} ] }
+
+  - key: region
+    name: 区域风险
+    weight: 0.10
+    sub_items:
+      - key: region_class
+        name: 区域分类
+        weight: 0.40
+        metrics:
+          - { key: region_category, name: 区域分类, type: lookup, map: {一二线: 15, 财政强省: 20, 三四线: 40, 资源型: 55, 高债务: 75, 人口流出: 70, 地产风险: 75}, default: 40 }
+      - key: region_quant
+        name: 区域量化
+        weight: 0.40
+        metrics:
+          - { key: gov_debt_ratio, name: 政府债务比, type: range_gte, branches: [ {gte: 3.0, score: 85}, {gte: 2.0, score: 55}, {gte: 1.0, score: 30}, {gte: 0.0, score: 15} ] }
+          - { key: real_estate_npl_ratio, name: 房产不良率, type: range_gte, branches: [ {gte: 0.04, score: 80}, {gte: 0.02, score: 50}, {gte: 0.01, score: 30}, {gte: 0.00, score: 20} ] }
+          - { key: dishonest_growth_rate, name: 失信增长, type: range_gte, branches: [ {gte: 0.25, score: 75}, {gte: 0.10, score: 45}, {gte: 0.01, score: 25}, {gte: 0.00, score: 15} ] }
+      - key: population
+        name: 人口趋势
+        weight: 0.20
+        metrics:
+          - { key: population_trend, name: 人口趋势, type: lookup, map: {大幅流出: 70, 小幅流出: 45, 持平: 25, 流入: 10}, default: 25 }

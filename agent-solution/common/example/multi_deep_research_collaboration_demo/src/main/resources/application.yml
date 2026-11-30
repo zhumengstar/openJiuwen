@@ -1,0 +1,83 @@
+server:
+  port: ${RESEARCH_PORT:18098}
+
+spring:
+  application:
+    name: multi-deep-research-collaboration-demo
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+openjiuwen:
+  demo:
+    research:
+      llm:
+        provider: ${LLM_PROVIDER:OpenAI}
+        api-key: ${LLM_API_KEY:}
+        api-base: ${LLM_API_BASE:https://api.deepseek.com/v1}
+        model-name: ${LLM_MODEL:deepseek-v4-pro}
+        ssl-verify: ${LLM_SSL_VERIFY:false}
+        timeout-seconds: ${LLM_TIMEOUT_SECONDS:120}
+        max-retries: ${LLM_MAX_RETRIES:2}
+      knowledge-base: classpath:research/knowledge-base.json
+      agent-a:
+        prompt: classpath:prompts/agent-a.md
+        workspace: ${RESEARCH_AGENT_A_WORKSPACE:target/research-collaboration-workspaces/agent-a}
+        max-iterations: ${RESEARCH_AGENT_A_MAX_ITERATIONS:8}
+        completion-timeout-seconds: ${RESEARCH_COMPLETION_TIMEOUT_SECONDS:600}
+      agent-b:
+        prompt: classpath:prompts/agent-b.md
+        workspace: ${RESEARCH_AGENT_B_WORKSPACE:target/research-collaboration-workspaces/agent-b}
+        max-iterations: ${RESEARCH_AGENT_B_MAX_ITERATIONS:8}
+        completion-timeout-seconds: ${RESEARCH_COMPLETION_TIMEOUT_SECONDS:600}
+  service:
+    service-id: multi-deep-research-collaboration-demo
+    handler: agentcore-ext
+    agentcore:
+      request-context:
+        enabled: true
+    query:
+      webflux:
+        enabled: true
+    a2a:
+      # Also controls the default self-discovery base. RESEARCH_PORT changes both defaults.
+      public-url: ${RESEARCH_PUBLIC_URL:http://127.0.0.1:${server.port}}
+      agent-description: Knowledge-base search technology research by two collaborating DeepAgents
+      provider-organization: OpenJiuwen
+      streaming: true
+      task-completion-timeout-seconds: ${RESEARCH_COMPLETION_TIMEOUT_SECONDS:600}
+      default-input-modes: [text, text/plain]
+      default-output-modes: [text, text/plain]
+      agents:
+        agent-a:
+          agent-name: ResearchAnalyst
+          agent-description: Analyze requirements, delegate evidence research to Agent B, calculate TCO and recommend a solution
+          remote-agents:
+            - name: agent-b
+              # Discovery appends /.well-known/agent-card.json. Do not point at /a2a alone.
+              url: ${RESEARCH_AGENT_B_URL:http://127.0.0.1:${server.port}/a2a/agents/agent-b}
+              timeout-seconds: ${RESEARCH_REMOTE_TIMEOUT_SECONDS:600}
+              streaming: true
+          skills:
+            - id: knowledge_base_technology_selection
+              name: Knowledge-base technology selection
+              description: Delegate evidence research to Agent B, compare capabilities and planning costs, and produce a cited recommendation
+              tags: [research, a2a, cost-analysis]
+        agent-b:
+          agent-name: ResearchEvidence
+          agent-description: Search packaged technical sources and verify capabilities, limitations and planning assumptions
+          # No global remote-agents are configured; B has no outgoing delegation tool.
+          remote-agents: []
+          skills:
+            - id: research_evidence
+              name: Research technical evidence
+              description: Retrieve PostgreSQL, OpenSearch and Redis knowledge-base search evidence with source IDs, URLs, limitations and illustrative cost inputs
+              tags: [research, retrieval, evidence]
+    middleware:
+      checkpointer:
+        # Activate the redis-checkpointer profile to enable Redis persistence.
+        type: in_memory
+        redis-ref: default
+        ttl-seconds: 86400
+

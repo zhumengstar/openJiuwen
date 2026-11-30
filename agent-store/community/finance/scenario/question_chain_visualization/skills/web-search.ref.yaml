@@ -1,0 +1,4 @@
+kind: workshop-skill
+name: web-search
+source:
+  path: community/finance/workshop/skills/question-chain-visualization/web-search

@@ -1,0 +1,66 @@
+# ====================================================================
+# 企业贷后风险评估 —— 规则配置（Layer1 一票否决 + Layer3 专家规则）
+# 说明：阈值与罚分集中于此，便于风控运营例行调优、灰度上线、版本回溯。
+#       每条规则含：key/name/condition(表达式)/penalty(仅专家规则)/desc
+#       condition 表达式由 engine 安全求值，字段名引用合并后的数据字段。
+# ====================================================================
+
+# ---------------- Layer1：一票否决（硬止损） ----------------
+# 任一命中 -> 直接终止，判定高风险，不进入后续评分。
+veto_rules:
+  - key: V1
+    name: 历史司法冻结
+    desc: 存在历史司法冻结记录
+    condition: "len(history_frozen_records) > 0"
+    trigger_text: "历史冻结记录数 > 0"
+  - key: V2
+    name: 重要股东风险
+    desc: 重要股东存在信用瑕疵
+    condition: "important_shareholder_credit_flaw == True"
+    trigger_text: "重要股东信用瑕疵 = True"
+  - key: V3
+    name: 企业失信
+    desc: 企业被列入失信名单
+    condition: "is_dishonest == True"
+    trigger_text: "失信 = True"
+  - key: V4
+    name: 实控人失联
+    desc: 实际控制人失联
+    condition: "controlling_person_missing == True"
+    trigger_text: "失联 = True"
+  - key: V5
+    name: 停工未恢复
+    desc: 经营异常停工且未恢复
+    condition: "is_suspended == True and is_recovered == False"
+    trigger_text: "停工=True 且 已恢复=False"
+  - key: V6
+    name: 覆盖不足且无法补充
+    desc: 抵质押覆盖率不足且无法补充押品
+    condition: "coverage_ratio < 1.0 and collateral_supplementable == False"
+    trigger_text: "覆盖率<1.0 且 可补充=False"
+  - key: V7
+    name: 纯信用低评级高杠杆
+    desc: 纯信用担保 + 内部评级低 + 高杠杆
+    condition: "guarantee_type == '纯信用' and rating_le(current_rating, 'BB') and debt_asset_ratio > 0.70"
+    trigger_text: "担保=纯信用 且 评级<=BB 且 负债率>0.70"
+
+# ---------------- Layer3：专家规则（弹性修正/风险校准） ----------------
+# 命中即罚分；多规则命中触发交叉风险加成。
+expert_rules:
+  - { key: E1, name: DSCR偿债备付率,     condition: "dscr < 1.2",                                       penalty: 12, desc: "DSCR<1.2 偿债能力偏弱" }
+  - { key: E2, name: 现金短债比,         condition: "cash_short_debt_ratio < 0.8",                       penalty: 10, desc: "现金短债比<0.8 短期偿付压力大" }
+  - { key: E3, name: 押品价值下跌,       condition: "value_decline >= 0.15",                            penalty: 10, desc: "押品价值下跌>=15%" }
+  - { key: E4, name: 实控人股权质押比,   condition: "equity_pledge_ratio >= 0.5",                       penalty: 12, desc: "实控人股权质押比>=50%" }
+  - { key: E5, name: 法人关联同业融资,   condition: "legal_rep_related_financing > 50000000",           penalty: 10, desc: "法人关联同业融资>5000万" }
+  - { key: E6, name: 纳税下降或降级,     condition: "tax_payment_decline >= 0.3 or rating_consecutive_downgrade >= 2", penalty: 10, desc: "纳税下降>=30% 或 连续降级>=2" }
+  - { key: E7, name: 营运资本比,         condition: "working_capital_ratio < 0.1",                       penalty: 10, desc: "营运资本/总资产<10%" }
+  - { key: E8, name: 经营流水同比下滑,   condition: "monthly_revenue_decline >= 0.20",                  penalty: 12, desc: "月收入下降>=20%" }
+  - { key: E9, name: 同业融资总金额,     condition: "interbank_total_amount > 100000000",               penalty: 8,  desc: "同业融资总额>1亿" }
+
+# 交叉风险加成：触发专家规则数 >= cross_min 条后，每多 1 条加 cross_step 分
+cross:
+  cross_min: 3          # 达到 3 条开始计算交叉加成
+  cross_step: 5         # (触发数 - (cross_min-1)) * cross_step
+
+# 最终分上限
+score_cap: 100

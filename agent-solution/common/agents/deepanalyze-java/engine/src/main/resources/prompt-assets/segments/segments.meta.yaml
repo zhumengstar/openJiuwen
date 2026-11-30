@@ -1,0 +1,17 @@
+# 共享段落资产元数据（FEAT-054 §3.5：与主 Agent 同源一致，成品中只出现一次）。
+# 段落文本迁移自 DA agent-definitions.ts / output-format.ts / tool-guidance.ts。
+asset-version: "1.0.0"
+segments:
+  - name: "language-rule"
+    file: "language-rule.zh.md"
+    source: "DA agent-definitions.ts getLanguageRule"
+  - name: "output-format"
+    file: "output-format.zh.md"
+    source: "DA output-format.ts getOutputFormatSection"
+  - name: "tool-guidance"
+    file: "tool-guidance.zh.md"
+    source: "DA tool-guidance.ts getToolGuidanceSection"
+    tool-references-note: "本段落即工具能力参考；各工具能力描述随工具团队 manifest 演进，缺失工具的处置按子 Agent 资产 tool-references 声明执行"
+  - name: "finish-reminder"
+    file: "finish-reminder.zh.md"
+    source: "DA tool-guidance.ts getFinishReminderSection"

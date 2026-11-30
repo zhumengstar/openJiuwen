@@ -1,0 +1,9 @@
+target/
+logs/
+*.log
+.idea/
+*.iml
+skills/
+
+# 测试残留（任务计划落盘）
+engine/.task_plan/

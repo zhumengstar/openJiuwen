@@ -1,0 +1,29 @@
+input:
+  type: object
+  properties:
+    action: {type: string, enum: [select]}
+    product_id: {type: string, maxLength: 64}
+    amount: {type: string, maxLength: 32}
+  required: [action, product_id, amount]
+  additionalProperties: false
+
+result:
+  type: object
+  properties:
+    product_id: {type: string, maxLength: 64}
+    name: {type: string, maxLength: 200}
+    amount: {type: string, maxLength: 32}
+    wealth_card: {type: string, maxLength: 32}
+    recommendation_version: {type: integer, minimum: 1}
+  required: [product_id, name, amount, wealth_card, recommendation_version]
+  additionalProperties: false
+
+summary:
+  type: object
+  properties:
+    product_id: {type: string, maxLength: 64}
+    name: {type: string, maxLength: 200}
+    amount: {type: string, maxLength: 32}
+    card_tail: {type: string, minLength: 4, maxLength: 4}
+  required: [product_id, name, amount, card_tail]
+  additionalProperties: false

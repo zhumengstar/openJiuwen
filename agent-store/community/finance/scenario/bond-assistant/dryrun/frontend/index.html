@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>债券报价助手 v1.0</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <link href="/common/js/vendor/bootstrap.min.css" rel="stylesheet">
+    <link href="/common/js/vendor/font-awesome/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/common/css/core.css">
+    <style>
+        .bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .trader-page { min-height: 100vh; height: 100vh; background: #f5f7fa; display: flex; flex-direction: column; overflow: hidden; }
+        .trader-content-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .trader-main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+        .trader-left { width: 50%; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid #e5e7eb; background: #f7f7f7; overflow: hidden; }
+        .trader-right { width: 50%; min-width: 280px; min-height: 0; flex: 1 1 50%; display: flex; flex-direction: column; background: #f8fafc; overflow: hidden; }
+        .trader-chat-area { display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+        .trader-room-list { flex: 0 0 30%; min-width: 120px; display: flex; flex-direction: column; border-right: 1px solid #e5e7eb; background: #f7f7f7; overflow: hidden; }
+        .trader-room-search { padding: 8px 12px; background: #f7f7f7; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
+        .trader-room-search input { flex: 1; border: none; border-radius: 4px; padding: 6px 12px; font-size: 0.85rem; background: #fff; }
+        .trader-room-search input::placeholder { color: #999; }
+        .trader-room-search .btn-add { width: 28px; height: 28px; border: none; background: transparent; color: #666; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0; }
+        .trader-room-list-body { flex: 1; overflow-y: auto; }
+        .trader-room-item { display: flex; align-items: center; padding: 12px 12px; cursor: pointer; background: #fff; border: none; border-bottom: 1px solid #eee; text-align: left; width: 100%; transition: background 0.15s; }
+        .trader-room-item:hover { background: #f0f0f0; }
+        .trader-room-item.active { background: #e5e5e5; }
+        .trader-room-item .room-avatar { width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .trader-room-item .room-avatar i { opacity: 0.95; }
+        .trader-room-item .room-info { flex: 1; min-width: 0; margin-left: 12px; }
+        .trader-room-item .room-name { font-size: 0.95rem; color: #000; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .trader-room-item .room-issue { font-size: 0.8rem; color: #888; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .trader-chat-panel { flex: 1 1 70%; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: #ededed; overflow: hidden; }
+        .trader-chat-header { flex-shrink: 0; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; font-weight: 600; color: #000; font-size: 1rem; display: flex; align-items: center; justify-content: space-between; }
+        .trader-chat-header .header-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .trader-chat-messages { flex: 1; min-height: 0; height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px; background: #ededed; -webkit-overflow-scrolling: touch; }
+        .trader-chat-input { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #e5e7eb; }
+        .trader-chat-input-field { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; }
+        .trader-chat-input-field:focus { outline: none; border-color: #667eea; }
+        .trader-chat-send-btn { flex-shrink: 0; padding: 8px 14px; font-size: 0.9rem; border-radius: 8px; font-weight: 500; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; cursor: pointer; }
+        .trader-chat-send-btn:hover { opacity: 0.95; color: #fff; }
+        .trader-msg { display: flex; align-items: flex-start; margin-bottom: 14px; width: 100%; }
+        .trader-msg .msg-avatar { width: 40px; height: 40px; border-radius: 4px; background: #e5e7eb; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #666; font-size: 0.85rem; font-weight: 500; }
+        .trader-msg .msg-body-wrap { margin-left: 10px; max-width: 70%; width: fit-content; min-width: 0; }
+        .trader-msg .msg-sender { font-size: 0.75rem; color: #576b95; margin-bottom: 4px; }
+        .trader-msg .msg-bubble { padding: 8px 12px; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.06); font-size: 0.9rem; color: #000; word-break: break-word; line-height: 1.5; }
+        .trader-msg .msg-time-inline { font-size: 0.7rem; color: #999; margin-top: 4px; }
+        /* 系统使用者(wx_id001)发的消息：整行靠右，气泡贴右侧，类似微信自己发的消息 */
+        .trader-msg.msg-self { flex-direction: row-reverse; justify-content: flex-start; }
+        .trader-msg.msg-self .msg-body-wrap { margin-left: 0; margin-right: 10px; align-items: flex-end; display: flex; flex-direction: column; max-width: 70%; width: fit-content; min-width: 0; }
+        .trader-msg.msg-self .msg-sender { text-align: right; }
+        .trader-msg.msg-self .msg-bubble { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; box-shadow: 0 1px 2px rgba(102,126,234,0.25); }
+        .trader-msg.msg-self .msg-time-inline { color: rgba(255,255,255,0.85); }
+        .trader-msg-divider { text-align: center; margin: 14px 0; }
+        .trader-msg-divider span { font-size: 0.75rem; color: #b2b2b2; }
+        .trader-parse-placeholder { color: #718096; font-size: 0.9rem; padding: 1rem; text-align: center; }
+        .trader-right-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; height: 100%; }
+        .trader-right-top { flex: 0 0 60%; min-height: 0; display: flex; flex-direction: row; overflow: hidden; border-bottom: 1px solid #e2e8f0; }
+        .trader-bond-info-section { flex: 0 0 50%; width: 50%; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid #e2e8f0; overflow: hidden; }
+        .trader-bond-info-body { flex: 1; min-height: 0; padding: 10px 12px; font-size: 0.85rem; overflow-y: auto; }
+        .trader-bond-info-placeholder { padding: 8px 0; }
+        .trader-bond-info-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .trader-bond-info-table th { text-align: left; color: #6b7280; font-weight: 500; padding: 4px 8px 4px 0; width: 5em; vertical-align: top; }
+        .trader-bond-info-table td { color: #374151; padding: 4px 0; word-break: break-word; }
+        .trader-ad-pre { white-space: pre-wrap; word-break: break-word; font-size: 0.8rem; font-family: inherit; background: #f9fafb; padding: 8px; border-radius: 6px; border: 1px solid #e5e7eb; max-height: 220px; overflow-y: auto; margin: 0; }
+        .trader-parse-section { flex: 0 0 50%; width: 50%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .trader-quote-section { flex: 0 0 40%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .trader-section-title { font-weight: 600; color: #374151; font-size: 0.9rem; padding: 8px 12px; background: #f1f5f9; flex-shrink: 0; }
+        .trader-parse-result-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+        .trader-parse-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+        .trader-parse-card.fail { border-color: #fecaca; background: #fef2f2; }
+        .trader-parse-origin { font-size: 0.8rem; color: #6b7280; margin-bottom: 8px; }
+        .trader-parse-fields { font-size: 0.85rem; margin-bottom: 8px; }
+        .trader-parse-fields-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .trader-parse-fields-table th { text-align: left; color: #9ca3af; font-weight: 500; padding: 4px 10px 4px 0; width: 30%; vertical-align: top; }
+        .trader-parse-fields-table td { color: #374151; padding: 4px 0; word-break: break-all; }
+        .trader-parse-fields .label { color: #9ca3af; }
+        .trader-parse-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .trader-parse-origin { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .trader-parse-badge-adopted {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+            background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+        }
+        .trader-parse-block.adopted { border-left: 3px solid #10b981; padding-left: 8px; margin-left: -2px; }
+        .trader-parse-block.adopted .trader-parse-actions .trader-btn-adopt,
+        .trader-parse-block.adopted .trader-parse-actions .trader-btn-parse-reject,
+        .trader-parse-block.adopted .trader-parse-actions .trader-btn-parse-edit { display: none; }
+        .trader-quote-table-wrap { flex: 1; min-height: 0; overflow: auto; }
+        .trader-quote-table { font-size: 0.8rem; margin: 0; }
+        .trader-quote-empty { display: none; }
+        .trader-quote-table-wrap.empty .trader-quote-table tbody { display: none; }
+        .trader-quote-table-wrap.empty .trader-quote-empty { display: block; }
+        .trader-op-cell { white-space: nowrap; }
+        .trader-op-cell .btn { padding: 0.15rem 0.4rem; font-size: 0.75rem; }
+        .trader-footer { padding: 0.75rem 1rem; background: #fff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .trader-time-axis { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .trader-time-label { font-size: 0.85rem; color: #4a5568; font-weight: 500; }
+        .trader-progress-wrap { flex: 1; min-width: 120px; max-width: 320px; }
+        .trader-progress-bar { position: relative; height: 24px; background: #e2e8f0; border-radius: 12px; overflow: visible; }
+        .trader-progress-fill { height: 100%; border-radius: 12px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.2s; }
+        .trader-progress-thumb { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(102,126,234,0.4); transition: left 0.2s; }
+        .trader-advance-btn { padding: 0.4rem 0.9rem; font-size: 0.9rem; border-radius: 8px; font-weight: 500; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; cursor: pointer; transition: opacity 0.2s; }
+        .trader-advance-btn:hover { opacity: 0.95; }
+        .trader-advance-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .trader-parse-btn { padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: 8px; font-weight: 500; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; cursor: pointer; }
+        .trader-parse-btn:hover { opacity: 0.95; color: #fff; }
+        .trader-quote-btn { padding: 0.5rem 1rem; font-size: 0.9rem; border-radius: 8px; font-weight: 500; background: #fff; color: #374151; border: 1px solid #e2e8f0; cursor: pointer; }
+        .trader-quote-btn:hover { background: #f0f4ff; border-color: #667eea; color: #667eea; }
+        .trader-footer { justify-content: flex-start; }
+        .trader-footer-demo { flex-shrink: 0; display: flex; align-items: center; gap: 0.5rem; padding-right: 0.75rem; border-right: 1px solid #e2e8f0; margin-right: 0.25rem; }
+        .trader-footer-demo .form-check-label { font-size: 0.82rem; color: #4b5563; white-space: nowrap; user-select: none; }
+        .trader-footer-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; flex: 1; min-width: 0; }
+        .trader-footer-right { margin-left: auto; flex-shrink: 0; }
+        .trader-parse-card.trader-parse-pending { border-color: #bfdbfe; background: #eff6ff; }
+        .trader-parse-pending-msg { color: #2563eb; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; }
+    </style>
+</head>
+<body class="trader-page">
+    <nav class="navbar navbar-dark bg-gradient-primary">
+        <div class="container-fluid">
+            <a href="/" class="navbar-brand mb-0 h1 text-white text-decoration-none me-3">
+                <i class="fas fa-exchange-alt me-2"></i>债券报价助手
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="./flywheel.html" class="btn btn-outline-light btn-sm" id="traderNavFlywheel" title="报价解析数据飞轮"><i class="fas fa-sync-alt me-1"></i>数据飞轮</a>
+                <button type="button" class="btn btn-outline-light btn-sm" id="btnLogout" title="退出登录"><i class="fas fa-sign-out-alt me-1"></i>退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3 flex-grow-1 d-flex flex-column overflow-hidden p-0 trader-content-wrap">
+        <div class="trader-main flex-grow-1">
+        <div class="trader-left">
+            <div class="trader-chat-area">
+                <aside class="trader-room-list">
+                    <div class="trader-room-search">
+                        <input type="text" placeholder="搜索" id="traderRoomSearch" aria-label="搜索群聊">
+                        <button type="button" class="btn-add" title="添加"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div class="trader-room-list-body" id="traderRoomList">
+                        <div class="p-3 text-muted small" id="roomListHint">加载群列表…</div>
+                    </div>
+                </aside>
+                <div class="trader-chat-panel">
+                    <div class="trader-chat-header">
+                        <span class="header-title" id="traderChatHeader">请选择左侧群聊</span>
+                    </div>
+                    <div class="trader-chat-messages" id="traderChatMessages">
+                        <div class="text-muted text-center py-5" id="chatPlaceholder">选择群聊后显示该群当日聊天记录</div>
+                    </div>
+                    <div class="trader-chat-input">
+                        <input type="text" class="trader-chat-input-field" id="traderChatInput" placeholder="输入消息…" aria-label="输入消息">
+                        <button type="button" class="trader-chat-send-btn" id="traderChatSendBtn" aria-label="发送"><i class="fas fa-paper-plane"></i> 发送</button>
+                    </div>
+                </div>
+            </div>
+            <div class="trader-footer">
+                <div class="trader-footer-demo">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="demoModeSwitch" role="switch" aria-label="动态演示模式">
+                        <label class="form-check-label" for="demoModeSwitch" id="demoModeLabel">静态演示</label>
+                    </div>
+                </div>
+                <div class="trader-footer-actions">
+                    <button type="button" class="trader-parse-btn" id="btnStartParse"><i class="fas fa-cogs me-1"></i>开始解析</button>
+                </div>
+                <div class="trader-footer-right">
+                    <button type="button" class="trader-quote-btn" id="btnResetInit"><i class="fas fa-undo me-1"></i>恢复初始化</button>
+                </div>
+            </div>
+        </div>
+        <div class="trader-right">
+            <div class="trader-right-inner">
+                <div class="trader-right-top">
+                    <div class="trader-bond-info-section">
+                        <div class="trader-section-title"><i class="fas fa-info-circle me-1"></i>债券基本信息</div>
+                        <div class="trader-bond-info-body" id="traderBondInfoBody">
+                            <div class="trader-bond-info-placeholder text-muted small" id="traderBondInfoPlaceholder">选择左侧群聊后显示群内小广告原文与解析入库的结构化发行信息</div>
+                        </div>
+                    </div>
+                    <div class="trader-parse-section">
+                        <div class="trader-section-title"><i class="fas fa-list-alt me-1"></i>解析结果</div>
+                        <div class="trader-parse-result-list" id="traderParseResultList">
+                            <div class="trader-parse-placeholder" id="traderParsePlaceholder">选择群聊并点击「开始解析」后，将按条解析未处理的小广告与报价语料，结果展示于此</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="trader-quote-section">
+                    <div class="trader-section-title d-flex align-items-center justify-content-between flex-wrap gap-1">
+                        <span><i class="fas fa-table me-1"></i>最终报价列表 <span class="text-muted fw-normal small">（该群已采纳并保存的报价）</span></span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnExportExcel"><i class="fas fa-file-excel me-1"></i>导出 Excel</button>
+                    </div>
+                    <div class="trader-quote-table-wrap empty" id="traderQuoteTableWrap">
+                        <table class="table table-sm table-hover trader-quote-table" id="traderQuoteTable">
+                            <thead><tr><th>销售姓名</th><th>机构名称</th><th>账户</th><th>券</th><th>标位</th><th>投标量</th><th>限比</th><th>避开</th><th>备注</th><th>报价时间</th><th>操作</th></tr></thead>
+                            <tbody id="traderQuoteTableBody"></tbody>
+                        </table>
+                        <div class="trader-quote-empty text-muted small text-center py-3" id="traderQuoteEmpty">请先选择左侧群聊，选中后将加载该群已保存的报价</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- 解析结果手动修改弹窗 -->
+    <div class="modal fade" id="traderParseEditModal" tabindex="-1" aria-labelledby="traderParseEditModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" id="traderParseEditModalLabel">手动修改解析结果</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body small">
+                    <input type="hidden" id="traderParseEditTarget" value="">
+                    <div class="mb-2"><label class="form-label mb-0">机构名称</label><input type="text" class="form-control form-control-sm" id="traderParseEditInstitution" placeholder="机构"></div>
+                    <div class="mb-2"><label class="form-label mb-0">账户</label><input type="text" class="form-control form-control-sm" id="traderParseEditAccount" placeholder="如 账户4"></div>
+                    <div class="mb-2"><label class="form-label mb-0">券</label><input type="text" class="form-control form-control-sm" id="traderParseEditTranche" placeholder="如 24示例K1"></div>
+                    <div class="mb-2"><label class="form-label mb-0">标位(%)</label><input type="text" class="form-control form-control-sm" id="traderParseEditRate" placeholder="如 2.6"></div>
+                    <div class="mb-2"><label class="form-label mb-0">投标量(万)</label><input type="text" class="form-control form-control-sm" id="traderParseEditQty" placeholder="如 3000"></div>
+                    <div class="mb-2"><label class="form-label mb-0">限比</label><input type="text" class="form-control form-control-sm" id="traderParseEditLimit" placeholder="如 10%"></div>
+                    <div class="mb-2"><label class="form-label mb-0">避开</label><input type="text" class="form-control form-control-sm" id="traderParseEditAvoid" placeholder="避开机构"></div>
+                    <div class="mb-2"><label class="form-label mb-0">备注</label><input type="text" class="form-control form-control-sm" id="traderParseEditRemark" placeholder="备注"></div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="traderParseEditSave">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 解析进度（分批请求 + 进度条） -->
+    <div class="modal fade" id="traderParseProgressModal" tabindex="-1" aria-labelledby="traderParseProgressModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" id="traderParseProgressModalLabel">正在解析</h5>
+                </div>
+                <div class="modal-body">
+                    <div id="parseProgressMsg" class="mb-2 small">准备中…</div>
+                    <div class="progress" style="height: 10px;">
+                        <div id="parseProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div id="parseProgressDetail" class="small text-muted mt-2 d-none"></div>
+                    <div id="parseProgressError" class="text-danger small mt-2 d-none"></div>
+                </div>
+                <div class="modal-footer py-2 d-none" id="parseProgressFooter">
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal" id="parseProgressDismiss">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改报价弹窗 -->
+    <div class="modal fade" id="traderQuoteEditModal" tabindex="-1" aria-labelledby="traderQuoteEditModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" id="traderQuoteEditModalLabel">修改报价</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body small">
+                    <input type="hidden" id="traderQuoteEditId" value="">
+                    <input type="hidden" id="traderQuoteEditChatLogId" value="">
+                    <input type="hidden" id="traderQuoteEditParseResultId" value="">
+                    <div class="mb-2"><label class="form-label mb-0">销售姓名</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditTraderName" readonly></div>
+                    <div class="mb-2"><label class="form-label mb-0">机构名称</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditInstitution" required></div>
+                    <div class="mb-2"><label class="form-label mb-0">账户</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditAccount" placeholder="可选"></div>
+                    <div class="mb-2"><label class="form-label mb-0">券</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditTranche" required></div>
+                    <div class="mb-2"><label class="form-label mb-0">标位(%)</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditRate" placeholder="如 2.6"></div>
+                    <div class="mb-2"><label class="form-label mb-0">投标量(万)</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditQty" placeholder="如 3000"></div>
+                    <div class="mb-2"><label class="form-label mb-0">限比</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditLimit" placeholder="如 10%"></div>
+                    <div class="mb-2"><label class="form-label mb-0">避开</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditAvoid"></div>
+                    <div class="mb-2"><label class="form-label mb-0">备注</label><input type="text" class="form-control form-control-sm" id="traderQuoteEditRemark"></div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="traderQuoteEditSave">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/common/js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/common/js/auth.js"></script>
+    <script src="./bond-quote.js"></script>
+    <script>
+    document.getElementById('traderNavBack') && document.getElementById('traderNavBack').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = '/portal/nav.html';
+    });
+    </script>
+</body>
+</html>

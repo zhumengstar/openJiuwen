@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/wealthpilot/wealth-customer-first-impression
+kind: workshop-skill
+name: wealth-customer-first-impression
+source:
+  path: community/finance/workshop/skills/wealthpilot/wealth-customer-first-impression

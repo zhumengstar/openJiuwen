@@ -1,0 +1,99 @@
+# 复制到发布包目录外，命名为 consumer-values.yaml；镜像地址另填 consumer-images.yaml。
+# 必填项须与实际环境一致；已有资源按模板名称创建时，可直接保留对应值。
+# 下列密钥在 CCE 控制台进入集群 → 配置与密钥 → 密钥中准备，选择应用部署的命名空间；已有则复用。
+
+global:
+  clusterFlavor: standard # 集群类型，默认 standard。
+  imageDelivery:
+    # 在控制台密钥列表确认 default-secret 可用于拉取 SWR 镜像；已有系统密钥无需重建。
+    pullSecretNames:
+      - default-secret
+  auth:
+    # auth-server 在用户登录后生成令牌，用这两项标记认证服务和应用；升级时保持原值。
+    # 填写认证服务标识。例如 release 名为 consumer 时，可填 http://consumer-auth:5056；使用认证发现接口时，须确保调用方可达。
+    issuer: https://auth.example.com
+    audience: knowledge-scaffold # 登录令牌所属的应用名称，保留 knowledge-scaffold 即可。
+  integration:
+    serviceTokenSecret:
+      name: integration-credentials # 必填：在控制台创建同名 Opaque 密钥，保存服务调用令牌。
+      key: service-token # 创建密钥时添加此 key，value 填服务调用令牌。
+  access:
+    elb:
+      id: replace-with-existing-elb-id # 必填：替换为已有 ELB 的实例 ID。
+    protocol: HTTPS # 网页访问协议；HTTPS 需要证书，也可改为 HTTP。
+    listenerPort: 443 # 网页监听端口，避免冲突；改用 HTTP 时同步调整，例如 80。
+    # 在控制台创建 kubernetes.io/tls 类型密钥，上传证书和私钥（tls.crt、tls.key）；证书须覆盖访问域名或 IP。
+    tlsSecretName: web-tls # 网页使用 HTTPS 时，创建并填写此证书密钥；HTTP 时留空。
+    routes: # 网页请求的转发规则。
+      - id: web # 规则名称，保留 web 即可。
+        host: '' # 可选：仅接收指定域名的请求；留空不限定域名。填写时不带协议或端口。
+        path: / # 匹配的访问路径，保留 / 可接收网站根路径及其下的请求。
+        pathType: Prefix # 按上述路径前缀匹配，保留 Prefix 即可。
+        endpointId: frontend # 将匹配的请求转发到网页服务，保留 frontend 即可。
+    protocols:
+      enabled: false # 开放 A2A、ACP；复用网页入口，将协议请求转发至 backend。
+      forwardedAllowIps: '' # 可信入口代理 IP/CIDR，多个用逗号分隔；用于识别外部协议。
+    mcp:
+      enabled: false # 是否创建供外部客户端访问 MCP 的 HTTPS 入口；需要时改为 true。
+      listenerPort: 8443 # 外部客户端连接 MCP 的端口，不能与网页监听端口相同。
+      tlsSecretName: mcp-tls # enabled=true 时，在控制台创建此 TLS 证书密钥，上传方式同上。
+      routes: [] # enabled=false 时保留 []；改为 true 时，用下方 routes 配置替换本行。
+      # routes: # MCP 请求的转发规则，去掉下方配置行开头的 # 后使用。
+      #   - id: mcp # 规则名称，保留 mcp 即可。
+      #     host: '' # 可选：仅接收指定域名的请求；留空不限定域名。
+      #     path: / # 匹配根路径及其下的请求，包含知识检索和问答的 MCP 路径。
+      #     pathType: Prefix # 按路径前缀匹配，保留 Prefix 即可。
+      # 启用后还须填写下方 consumer.mcp.publicBaseUrl，作为客户端连接地址的基础。
+
+consumer:
+  environmentSecretName: '' # 可选：给 backend、MCP 补充环境变量的 Secret 名称，通常留空。
+  mcp:
+    publicBaseUrl: '' # 开放 MCP 时必填：https://域名或IP:端口；端口与上方 MCP 监听端口一致，不附加路径。
+    tokenSecret: # backend 用此密钥生成 MCP 访问令牌，MCP 服务用它校验令牌是否有效。
+      name: mcp-credentials # 必填：在 CCE 控制台创建同名 Opaque 密钥。
+      key: token-secret # 创建时添加此 key，value 填随机字符串，后续部署保持原值。
+  nodeSelector: {} # runtime 部署节点：{} 自动选择；指定节点示例 {kubernetes.io/hostname: worker-01}，worker-01 填目标节点的 hostname 标签值。
+  persistence:
+    # 必填：已有 runtime PVC，使用已绑定的 EVS 文件系统卷（ReadWriteOnce、Filesystem）。
+    existingClaim: consumer-runtime
+  ingress:
+    elbClass: performance # 按实际 ELB 类型填写：performance 独享型，union 共享型。
+
+sharedAuth:
+  adminTokenSecret:
+    name: auth-credentials # 必填：在控制台创建同名 Opaque 密钥，包含下方两个 key。
+    key: admin-token # value 填认证管理接口使用的随机令牌。
+  bootstrapPasswordSecret:
+    name: auth-credentials # 复用上面的密钥，不必再创建一个。
+    key: bootstrap-password # 在同一密钥中添加此 key，value 填管理员初始登录密码。
+  enableRegistration: true # 是否允许用户注册，默认允许。
+  userMaxCount: 0 # 用户总数上限，0 为不限制，包括管理员。
+  accessTtlSeconds: 900 # 登录访问令牌有效期（秒），范围 60～3600。
+  refreshTtlSeconds: 259200 # 刷新令牌有效期（秒），最小 60。
+  nodeSelector: {} # auth-server 部署节点：{} 自动选择；指定节点示例 {kubernetes.io/hostname: worker-01}，worker-01 填目标节点的 hostname 标签值。
+  persistence:
+    # 必填：已有 auth PVC，卷要求同 runtime，但必须使用独立 PVC。
+    existingClaim: consumer-auth
+
+frontend:
+  nodeSelector: {} # frontend 部署节点：{} 自动选择；指定节点示例 {kubernetes.io/hostname: worker-01}，worker-01 填目标节点的 hostname 标签值。
+
+upgradeBackup:
+  # 升级前必填，首次安装可留空：两个 PVC 对应的 VolumeSnapshotClass（卷快照类）名称。
+  # 须匹配源卷 CSI 驱动，删除策略为 Delete；两个卷条件相同时可填写同一名称。
+  runtimeSnapshotClass: '' # runtime 卷快照类。
+  authSnapshotClass: '' # auth 卷快照类。
+  solverSnapshotClass: '' # 启用求解器后，升级前填写其 PVC 的卷快照类。
+  retainGroups: 2 # 保留最近两组成功升级前的快照，可改为其他正整数。
+
+solver:
+  enabled: false # 是否部署独立 OR-Tools 求解器。
+  persistence:
+    existingClaim: '' # 启用时必填：已有独立 EVS 文件系统 PVC，保存求解状态。
+  tokenSecret:
+    name: '' # 启用时必填：在 CCE 控制台创建 Opaque 密钥，供 backend 和求解器共同使用。
+    key: token # 密钥中的 key，value 填随机调用令牌。
+  defaultBindingEnabled: false # 自动配置工作空间默认绑定；开启时 bindingRevisionId 保留下行默认值。
+  bindingRevisionId: connector-binding-unconfigured # 保留默认按工作空间选择；指定值须与已登记的绑定一致。
+  credentialRef: secret://solver/ortools-primary # 与工作空间绑定中的凭据引用一致。
+  nodeSelector: {} # 求解器节点：{} 自动选择；指定节点示例 {kubernetes.io/hostname: worker-01}。

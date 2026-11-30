@@ -1,0 +1,25 @@
+{
+  "description": "投行信息披露助手 agent e2e",
+  "cases": [
+    {
+      "case_id": "001",
+      "skill_id": "disclosure-cross-check",
+      "title": "披露口径交叉核验"
+    },
+    {
+      "case_id": "002",
+      "skill_id": "prospectus-gap-review",
+      "title": "招股书缺漏审阅"
+    },
+    {
+      "case_id": "003",
+      "skill_id": "dd-checklist-industry",
+      "title": "分行业尽调清单"
+    },
+    {
+      "case_id": "004",
+      "skill_id": "roadshow-qa-draft",
+      "title": "路演问答备答草稿"
+    }
+  ]
+}

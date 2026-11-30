@@ -1,0 +1,136 @@
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+deploy/jiuwenswarm-ee/conf
+
+# Environment variables
+.env
+.env.custom*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.production.nolua
+.env.production.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Python venv
+.venv311/
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Vite cache
+.vite
+
+# TypeScript cache
+*.tsbuildinfo
+
+# uv.lock (keep versioned)
+uv.lock
+
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+.Python
+*.db
+backend/venv/*
+.venv/*
+venv/*
+ENV/*
+env/*
+.conda/*
+*.egg-info
+.eggs/
+dist/
+build/
+*.egg
+
+# uv temp files
+tmpclaude-*
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+.trae
+
+# 本地 EDPAgent 子目录忽略
+applications/a2a_service/agents/EDPAgent/
+# agent-runtime 多副本部署/测试产物
+applications/agent_runtime/deploy/rendered/
+applications/agent_runtime/.replicas.json
+applications/agent_runtime/.replicas.txt
+applications/agent_runtime/logs/
+
+# 本地渲染实例（含真实密码）
+applications/agent_runtime/deploy/agent_runtime.env

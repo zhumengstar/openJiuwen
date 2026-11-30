@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "cluster_id": "CL-REMINDER",
+      "version": 1,
+      "name": "还款提醒话术簇",
+      "description": "催收提醒场景的审核话术集合（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-COMPLAINT",
+      "version": 1,
+      "name": "投诉安抚话术簇",
+      "description": "客户表达投诉时的受控安抚话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-NOT-OWNER",
+      "version": 1,
+      "name": "非本人话术簇",
+      "description": "接听人非本人时的受控结束话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-CLARIFY",
+      "version": 1,
+      "name": "澄清话术簇",
+      "description": "模糊表达时的受控澄清话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-HANGUP",
+      "version": 1,
+      "name": "安全挂断话术簇",
+      "description": "连续无命中等场景的受控结束话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-VOICEMAIL",
+      "version": 1,
+      "name": "语音信箱话术簇",
+      "description": "语音信箱场景的受控留言与结束话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-WRONG-NUMBER",
+      "version": 1,
+      "name": "号码错误话术簇",
+      "description": "错号场景的受控致歉与结束话术（合成样例）",
+      "data_marker": "synthetic"
+    },
+    {
+      "cluster_id": "CL-ID-UNCONFIRMED",
+      "version": 1,
+      "name": "身份确认失败话术簇",
+      "description": "身份无法确认场景的受控结束话术（合成样例）",
+      "data_marker": "synthetic"
+    }
+  ]
+}

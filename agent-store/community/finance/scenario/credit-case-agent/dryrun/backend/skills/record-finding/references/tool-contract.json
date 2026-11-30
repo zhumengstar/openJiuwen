@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "skill": "record-finding",
+  "tool": "record_finding",
+  "script": "scripts/record_finding.py",
+  "runtime_owner": "主 Case Agent",
+  "entrypoint": {
+    "python": "compute(payload)",
+    "cli": "python scripts/record_finding.py --input payload.json"
+  },
+  "payload": {
+    "raw": {
+      "type": "any",
+      "required": false,
+      "description": "调用方提供的数据切片；由平台适配器从案件状态读取"
+    },
+    "args": {
+      "type": "object",
+      "required": true,
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "required": true,
+          "description": "案件编号"
+        },
+        "conclusion": {
+          "type": "string",
+          "required": true,
+          "description": "调查结论（含待核事项）"
+        },
+        "hypothesisId": {
+          "type": "string",
+          "required": false,
+          "description": "关联假设的原 hypothesisId（优先；同案校验，不存在时回退 hypothesisStatement 原文匹配）"
+        },
+        "hypothesisStatement": {
+          "type": "string",
+          "required": false,
+          "description": "关联假设陈述原文；无 hypothesisId 时按此精确匹配，无关联留空"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "required": true,
+          "description": "支撑结论的证据 ID 列表"
+        }
+      }
+    }
+  },
+  "required_args": [
+    "caseId",
+    "conclusion",
+    "evidenceIds"
+  ],
+  "returns": {
+    "ok": {
+      "type": "boolean",
+      "description": "是否成功"
+    },
+    "data": {
+      "type": "object",
+      "description": "结构化结果",
+      "fields": [
+        "caseId",
+        "conclusion",
+        "hypothesisId",
+        "hypothesisStatement",
+        "evidenceIds"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "description": "ok=false 时返回 code/message",
+      "codes": [
+        "INVALID_INPUT",
+        "NO_DATA",
+        "MISSING_FIELD",
+        "INVALID_ENUM",
+        "UNSUPPORTED"
+      ]
+    }
+  },
+  "exit_codes": {
+    "0": "success",
+    "2": "invalid input",
+    "3": "validation failed",
+    "4": "no data"
+  },
+  "data_dependency": "adapter",
+  "migration": {
+    "reusable": [
+      "SKILL.md",
+      "scripts/record_finding.py",
+      "references/tool-contract.json"
+    ],
+    "must_implement": [
+      "数据切片注入（按 payload.raw 契约）",
+      "业务落库（证据/状态/审计）",
+      "同名工具注册（可选，亦可用脚本 CLI）"
+    ],
+    "forbidden": [
+      "脚本内 import 目标项目业务模块",
+      "脚本内访问数据库或网络"
+    ]
+  }
+}

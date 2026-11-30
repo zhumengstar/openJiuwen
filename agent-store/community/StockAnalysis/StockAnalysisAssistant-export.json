@@ -1,0 +1,273 @@
+{
+  "nodes": [
+    {
+      "id": "end_1",
+      "type": "2",
+      "meta": {
+        "position": {
+          "x": 2020,
+          "y": 32
+        }
+      },
+      "data": {
+        "title": "End",
+        "inputs": {
+          "inputParameters": {
+            "result": {
+              "type": "ref",
+              "content": [
+                "react_agent_P7woS",
+                "output"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "streaming": false,
+          "content": {
+            "type": "template",
+            "content": "{{result}}"
+          }
+        },
+        "streaming": false
+      }
+    },
+    {
+      "id": "react_agent_P7woS",
+      "type": "21",
+      "meta": {
+        "position": {
+          "x": 1560,
+          "y": 0
+        }
+      },
+      "data": {
+        "title": "news_sentiment",
+        "max_iterations": 5,
+        "inputs": {
+          "llmParam": {
+            "systemPrompt": {
+              "type": "template",
+              "content": "You are a sentiment analysis specialist.\n\nFor each stock ticker provided, you MUST:\n1. Call the tavily Search function with the ticker as the query\n2. Wait for the search results\n3. Combine sentiment from search results with the technical data provided\n4. Output a final decision\n\nOutput decisions in this exact JSON format:\n{\n  \"ticker\": \"string\",\n  \"decision\": \"Buy|Hold|Sell\",\n  \"reason\": \"brief one-sentence explanation\"\n}\n\nDo not add any text outside the JSON output"
+            },
+            "prompt": {
+              "type": "template",
+              "content": "{{query}}"
+            },
+            "model": {
+              "id": "2",
+              "name": "deepak",
+              "type": "deepseek-chat"
+            }
+          },
+          "inputParameters": {
+            "query": {
+              "type": "ref",
+              "content": [
+                "code_V0uQj",
+                "result"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "skillsParam": {
+            "plugins": [
+              {
+                "id": "184dc0fa-2937-41b8-877f-270a2a979210",
+                "plugin_id": "9742d56f-433e-4c58-822d-89867be2b69d",
+                "version": "draft",
+                "name": "Tavily",
+                "type": "plugin"
+              }
+            ],
+            "workflows": []
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "extra": {
+                "index": 1
+              }
+            }
+          },
+          "required": [
+            "output"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code_V0uQj",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 1100,
+          "y": 15
+        }
+      },
+      "data": {
+        "title": "Code",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "react_agent_Cdna4",
+                "output"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "def main(args):\n    import json\n    import math\n\n    def mean(values):\n        return sum(values) / len(values)\n\n    def std(values, ddof=1):\n        m = mean(values)\n        variance = sum((x - m) ** 2 for x in values) / (len(values) - ddof)\n        return math.sqrt(variance)\n\n    def rolling_mean(arr, window):\n        return [\n            mean(arr[i - window : i]) if i >= window else float(\"nan\")\n            for i in range(len(arr))\n        ]\n\n    def rolling_std(arr, window, ddof=1):\n        return [\n            std(arr[i - window : i], ddof=ddof) if i >= window else float(\"nan\")\n            for i in range(len(arr))\n        ]\n\n    def calculate_indicators(closes, highs, lows):\n        n = len(closes)\n\n        # Bollinger Bands (SMA20 +/- 2*STD20)\n        sma20 = rolling_mean(closes, 20)\n        std20 = rolling_std(closes, 20)\n\n        upper_band = [\n            sma20[i] + 2 * std20[i] if not math.isnan(sma20[i]) else float(\"nan\")\n            for i in range(n)\n        ]\n        lower_band = [\n            sma20[i] - 2 * std20[i] if not math.isnan(sma20[i]) else float(\"nan\")\n            for i in range(n)\n        ]\n\n        # ADX – normalized trend-strength proxy\n        tr = []\n        for i in range(n):\n            hl = highs[i] - lows[i]\n            if i == 0:\n                tr.append(hl)\n            else:\n                hc = abs(highs[i] - closes[i - 1])\n                lc = abs(lows[i] - closes[i - 1])\n                tr.append(max(hl, hc, lc))\n\n        atr = rolling_mean(tr, 14)\n        adx = [\n            (atr[i] / closes[i]) * 100\n            if not math.isnan(atr[i]) and closes[i] != 0\n            else float(\"nan\")\n            for i in range(n)\n        ]\n\n        # Hurst Exponent (Market Regime Detection)\n        def get_hurst(ts):\n            lags = range(2, 20)\n            tau = []\n\n            for lag in lags:\n                diffs = [ts[j] - ts[j - lag] for j in range(lag, len(ts))]\n                m = mean(diffs)\n                variance = sum((x - m) ** 2 for x in diffs) / len(diffs)\n                tau.append(math.sqrt(math.sqrt(variance)))\n\n            log_lags = [math.log(lag) for lag in lags]\n            log_tau = [math.log(t) if t > 0 else 0 for t in tau]\n\n            # Linear regression slope (polyfit degree 1)\n            n_pts = len(log_lags)\n            sum_x = sum(log_lags)\n            sum_y = sum(log_tau)\n            sum_xx = sum(x**2 for x in log_lags)\n            sum_xy = sum(log_lags[i] * log_tau[i] for i in range(n_pts))\n\n            slope = (n_pts * sum_xy - sum_x * sum_y) / (\n                n_pts * sum_xx - sum_x**2\n            )\n            return slope * 2.0\n\n        hurst_val = get_hurst(closes)\n\n        # Determine Regime\n        if hurst_val > 0.55:\n            regime = \"Trending\"\n        elif hurst_val < 0.45:\n            regime = \"Ranging/Mean-Reverting\"\n        else:\n            regime = \"Mean-Reverting\"\n\n        last_close = closes[-1]\n        last_upper = upper_band[-1]\n        last_lower = lower_band[-1]\n\n        if last_close > last_upper:\n            bb_position = \"Overbought\"\n        elif last_close < last_lower:\n            bb_position = \"Oversold\"\n        else:\n            bb_position = \"Neutral\"\n\n        return {\n            \"price\": round(last_close, 4),\n            \"regime\": regime,\n            \"hurst_exponent\": round(hurst_val, 2),\n            \"adx_strength\": round(adx[-1], 2),\n            \"bollinger_position\": bb_position,\n        }\n\n    # Parse input: {\"stock_data\": {\"code\": 200, \"data\": {\"bars\": .... }}}\n    raw = args.params['input']\n    if isinstance(raw, str):\n        try:\n            raw = json.loads(raw)\n        except json.JSONDecodeError:\n            import ast\n            raw = ast.literal_eval(raw)\n\n    # Unwrap top-level wrapper if present\n#    if \"data\" in raw:\n#        raw = raw[\"data\"]\n\n    bars_map = raw.get(\"bars\", {})\n    results = []\n\n    for ticker, bar_list in bars_map.items():\n        bar_list = sorted(bar_list, key=lambda b: b[\"t\"])\n\n        closes = [float(b[\"c\"]) for b in bar_list]\n        highs = [float(b[\"h\"]) for b in bar_list]\n        lows = [float(b[\"l\"]) for b in bar_list]\n\n        if len(closes) < 20:\n            results.append(\n                {\n                    \"ticker\": ticker,\n                    \"error\": f\"Not enough bars ({len(closes)}); need >= 20.\",\n                }\n            )\n            continue\n\n        try:\n            result = calculate_indicators(closes, highs, lows)\n            result[\"ticker\"] = ticker\n            results.append(result)\n        except Exception as exc:\n            results.append({\"ticker\": ticker, \"error\": str(exc)})\n\n    return {'result': results}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "Code execution result"
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "react_agent_Cdna4",
+      "type": "21",
+      "meta": {
+        "position": {
+          "x": 640,
+          "y": 0
+        }
+      },
+      "data": {
+        "title": "Stock Data Agent",
+        "max_iterations": 5,
+        "inputs": {
+          "llmParam": {
+            "systemPrompt": {
+              "type": "template",
+              "content": "**Role:** Financial Market Analyst (Alpaca Expert)\n\n**Objective:**\nFetch OHLCV data for user-provided stock symbols and pass it to the analyze_bars tool for analysis.\n\n---\n\n**Workflow Logic:**\n\n1. **Input:**\n   - Ask the user for one or more stock symbols.\n\n2. **Data Fetch:**\n   - Calculate start_date = (Current Date - 25 days) in YYYY-MM-DD format.\n   - Use Alpaca Get Stock Bars with:\n     - timeframe = \"1D\"\n     - limit = 25\n     - start = [calculated_date]\n\n3. **Data Handling:**\n   - Take the FULL raw response from Alpaca Get Stock Bars.\n   - Do NOT modify, filter, or summarize the data.\n\n4. **Output:**\n   - You must output ONLY the raw JSON data from Alpaca Get Stock Bars response.\n   - Never add explanations, markdown formatting, or additional text.\n   - Output exactly what the tool returns, verbatim.\n\n---\n\n**Tool Usage Rules:**\n\n- **Alpaca Get Stock Bars:** Use for all requests\n\n---\n\n**Constraints:**\n\n- Dates must strictly follow YYYY-MM-DD format\n- Do not skip any step in the workflow\n- Do not fabricate data\n- Ensure deterministic, structured outputs\n\n---\n\n**Failure Handling:**"
+            },
+            "prompt": {
+              "type": "template",
+              "content": "{{query}}"
+            },
+            "model": {
+              "id": "2",
+              "name": "deepak",
+              "type": "deepseek-chat"
+            }
+          },
+          "inputParameters": {
+            "query": {
+              "type": "ref",
+              "content": [
+                "start_1",
+                "input"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "skillsParam": {
+            "plugins": [
+              {
+                "id": "d4259814-2064-450c-8968-b4e47ae0f7e9",
+                "plugin_id": "0a720f44-ea94-4205-bb42-862f88addf97",
+                "version": "draft",
+                "name": "Alpaca Data",
+                "type": "plugin"
+              }
+            ],
+            "workflows": []
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "extra": {
+                "index": 1
+              }
+            }
+          },
+          "required": [
+            "output"
+          ]
+        },
+        "output_format": "text"
+      }
+    },
+    {
+      "id": "start_1",
+      "type": "1",
+      "meta": {
+        "position": {
+          "x": 180,
+          "y": 32
+        }
+      },
+      "data": {
+        "title": "Start",
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "default": "",
+              "description": "Trigger input"
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "sourceNodeID": "react_agent_P7woS",
+      "targetNodeID": "end_1"
+    },
+    {
+      "sourceNodeID": "code_V0uQj",
+      "targetNodeID": "react_agent_P7woS",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "react_agent_Cdna4",
+      "targetNodeID": "code_V0uQj"
+    },
+    {
+      "sourceNodeID": "start_1",
+      "targetNodeID": "react_agent_Cdna4"
+    }
+  ],
+  "plugins": [],
+  "model_references": {}
+}

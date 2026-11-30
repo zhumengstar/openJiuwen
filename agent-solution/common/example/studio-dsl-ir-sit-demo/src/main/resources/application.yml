@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: studio-dsl-ir-sit
+
+openjiuwen:
+  service:
+    agent-id: studio-dsl-ir-sit
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: run_studio_dsl_ir_sit
+          name: run_studio_dsl_ir_sit
+          description: No-LLM Studio IR fixture for FEAT-031 §4 SIT.

@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "detected_clauses",
+    "digest"
+  ],
+  "properties": {
+    "detected_clauses": {
+      "type": "array"
+    },
+    "digest": {
+      "type": "string"
+    },
+    "focus": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

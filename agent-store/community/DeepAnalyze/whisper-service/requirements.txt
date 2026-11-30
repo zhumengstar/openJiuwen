@@ -1,0 +1,7 @@
+openai-whisper>=20230314
+torch>=2.0.0
+torchaudio>=2.0.0
+numpy<2
+
+# Optional faster backend (CTranslate2). Enable with WHISPER_BACKEND=faster-whisper:
+# faster-whisper>=1.0.3

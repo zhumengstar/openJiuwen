@@ -1,0 +1,351 @@
+# ============================================================
+# 文档 1：共享配置（始终激活）
+# = 原单实例配置的完整内容，与现状逐字段一致
+# 不含 deep-agent.instances、不含 deep-agent.max-iterations
+# 不含 a2a.public-url、不含 a2a.agents
+# ============================================================
+server:
+  port: ${SERVER_PORT:8190}
+  tomcat:
+    max-swallow-size: 2MB              # Tomcat 连接异常时丢弃的未读取数据最大字节数（非请求体大小限制，对 JSON 请求体不生效）
+    max-http-form-post-size: 2MB      # 仅限制 application/x-www-form-urlencoded 表单 POST 大小（对 JSON 请求体不生效）
+  max-http-request-header-size: 8KB   # 限制 HTTP 请求头大小
+
+spring:
+  application:
+    name: edp-agent-engine
+  config:
+    # 工具安全护栏配置（SF-002）。部署需要场景差异层时，在本列表末尾追加该层文件：
+    # 被导入文件优先于本文件，后导入的优先于先导入的
+    import:
+      - classpath:governance/guardrail-base.yml
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    concurrency:
+      # 单实例最大并发任务数（-1=不限, >0=上限, 0或<-1=启动失败）。
+      # 作为本版本并发规格：超过此值的请求会被准入控制拒绝（HTTP 503），
+      # 避免事件管道饱和坍塌。部署侧可按环境能力上调或设为 -1 解除限制。
+      max-concurrent-tasks: ${OPENJIUWEN_SERVICE_CONCURRENCY_MAX_CONCURRENT_TASKS:30}
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: "EDPAgent"
+      agent-description: "EDPAgent — EDP deep agent with scenario-driven banking workflow processing"
+      provider-organization: "Huawei"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      # A2A 任务快照写 Redis（checkpointer.type=redis 时）的非终态节流窗（毫秒）。
+      # 终态与 INPUT_REQUIRED 恒直写；同进程读不受影响，仅跨实例快照新鲜度随窗口变大。
+      task-store-write-throttle-ms: 5000
+      # 远端 A2A agent 声明：框架在 ApplicationReadyEvent 时自动拉取 AgentCard 并注册到
+      # A2ARemoteAgentCardRegistry；JiuwenCoreAgentExtHandler.streamQuery 执行前会调用
+      # RemoteA2aToolInstaller.install() 自动注入 RemoteA2aInterruptRail（工具名 = name）。
+      # LLM 调用该工具时触发 _interrupt_kind=a2a_delegate 中断，由 A2AEnabledServeOrchestrator
+      # + RemoteInvocationBatchCoordinator + A2ARemoteAgentClient 接管远端调用与续传。
+      remote-invocation:
+        max-concurrency: 16
+        max-queue-size: 256
+        queue-timeout-seconds: 30
+      remote-agents:
+        - name: versatile-agent
+          url: ${EDP_AGENT_VERSATILE_A2A_URL}
+          streaming: true
+      skills:
+        - id: "edp_banking_workflow"
+          name: "EDP Banking Workflow"
+          description: "Process EDP banking workflow requests including account balance lookup, transfer preparation, and scenario-driven business steps"
+          tags: ["edp", "banking", "workflow"]
+          examples: ["查询账户余额", "办理转账业务"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+    external:
+      sandbox:
+        enabled: ${EDPA_SANDBOX_GOVERNED_ENABLED:false}   # 治理装饰层开关，true 触发 AgentCoreSandboxClientFactory Bean 创建
+        timeout-ms: 60000                              # 装饰层全局超时（毫秒），与 deep-agent.sandbox.exec-timeout-seconds 取较短者生效
+        retry:
+          max: 2                                       # 失败重试次数（0=不重试）
+          backoff-ms: 1000                             # 重试退避间隔（毫秒）
+        circuit-breaker:
+          enabled: true                                # 启用熔断器
+          failure-threshold: 5                         # 连续失败达到此阈值后熔断器打开
+          reset-timeout-ms: 30000                      # 熔断打开后经过此时间进入半开状态（毫秒）
+        audit:
+          enabled: true                                # 启用审计日志（EXTERNAL_CALL_AUDIT 标记）
+        servers:
+          - server-id: default                         # 服务器标识，factory.create() 无参版本默认查找 "default"
+            service-url: ${EDPA_SANDBOX_SERVICE_URL}  # 沙箱服务地址，必须与 deep-agent.sandbox.service-url 一致
+            sandbox-type: jiuwenbox                    # 沙箱类型
+            launcher-type: pre_deploy                  # 启动器类型
+            on-stop: delete                            # 停止时行为
+            root-path: .                               # 沙箱根路径
+            idle-ttl-seconds: 300                      # 空闲存活秒数
+            extra-params:                              # 需求2 DecoratingSandboxClient 的 filesystem_policy 注入
+              policy:
+                filesystem_policy:
+                  read_write:
+                    - ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+                  directories:
+                    - path: ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+                      permissions: "0755"
+              policy_mode: append
+
+    # ==================== 统一 Redis 存储装配（FEAT-053）====================
+    # 五条存储路径（会话断点恢复/Todo 持久化/会话状态共享/工具调用计数/工具间数据透传）
+    # 共用统一连接配置，由 agent-runtime 适配层建连；企业插件 jar 部署后自动接管，配置零改动。
+    # checkpointer.type=redis 为 EDPA 统一接入必配（默认原生实现激活条件）。
+    # 旧 deep-agent.redis.* 连接类键已废止：残留将导致启动失败（迁移指引见启动报错）。
+    middleware:
+      checkpointer:
+        type: redis                          # 默认实现激活条件；EDPA 统一接入必配
+        redis-ref: default
+        ttl-seconds: 604800                  # A2A Task / agent-core checkpointer 统一 TTL（runtime 侧）
+      redis:
+        default:
+          type: standalone                   # 或 cluster（本版本不支持 sentinel，FEAT-053 D2）
+          host: ${EDPA_REDIS_HOST:localhost} # 环境变量名可延续，配置键已统一；多实例部署须配共享 Redis 地址
+          port: ${EDPA_REDIS_PORT:6379}
+          database: ${EDPA_REDIS_DB:0}
+          timeout-ms: 5000
+          encrypted-password: ${EDPA_REDIS_PASSWORD_ENCRYPTED:}
+
+    # ==================== OTel 轨迹上报（DFX-001，默认关闭） ====================
+    # 能力由 agent-service-adapters-agentcore-ext 的 middleware/otel 提供，无需引入新依赖。
+    # 取消注释并按需配置即可启用；运行时依赖 agent-runtime-java 含传播注册机制（PR !162）。
+    # 优先级：本 yaml > OTEL_* 环境变量 > 内置默认（逐项回退）。
+    # otel:
+    #   enabled: true                        # 总开关，默认 false；关闭时零行为零开销
+    #   endpoint: http://collector:4317      # OTLP 端点；grpc 默认 4317，http 默认 4318（自动补 /v1/traces）
+    #   protocol: grpc                       # 导出协议：grpc / http
+    #   timeout: 10s                         # 导出超时（Spring Duration：10s / 500ms / 纯毫秒数）
+    #   service-name: edp-agent              # resource service.name，平台侧按此检索
+    #   service-version: ""                  # 可选，resource service.version
+    #   service-instance-id: ""              # 可选，resource service.instance.id；不配则随机 UUID
+    #   sample-rate: 1.0                     # 采样率 [0.0, 1.0]，父采样决策继承
+    #   headers: {}                          # 可选导出请求头（map 形态，设置后整体替代 OTEL_EXPORTER_OTLP_HEADERS）
+    # 对应环境变量回退：OTEL_EXPORTER_OTLP_ENDPOINT / _PROTOCOL / _HEADERS / _TIMEOUT（毫秒）、
+    # OTEL_SERVICE_NAME / OTEL_SERVICE_VERSION / OTEL_SERVICE_INSTANCE_ID、OTEL_TRACES_SAMPLER_ARG。
+
+    # ==================== 全链路轨迹 trajectory.link（DFX-001 第二批，默认关闭） ====================
+    # 能力由 agentcore-ext 的 middleware/trajectory 提供：trace_id 归一（含重启恢复）、执行树、
+    # 审计快照与五类决策留证（记录写 Redis，需 checkpointer.type=redis 且配 middleware.redis.default）。
+    # 查询端点：GET /manage/trajectory/runs?traceId=... 、GET /manage/trajectory/audit?tenantId=...&conversationId=...
+    # trajectory:
+    #   link:
+    #     enabled: true                     # 总开关，默认 false；关闭时零行为变化
+    #     ttl-seconds: 604800               # 记录 TTL（默认 7 天；须不短于 carrier-ttl-seconds）
+    #     queue-capacity: 10000             # 异步写队列背压上限（满则丢弃并 WARN，不占执行线程）
+    #     flush-interval-ms: 1000           # 单后台线程批量刷写间隔
+    #     carrier-ttl-seconds: 86400        # trace 上下文载体条目滑动 TTL（默认 24h）
+    # 对应环境变量（Spring 宽松绑定）：OPENJIUWEN_SERVICE_TRAJECTORY_LINK_*；
+    # 另需 OPENJIUWEN_SERVICE_MIDDLEWARE_CHECKPOINTER_TYPE=redis 与
+    # OPENJIUWEN_SERVICE_MIDDLEWARE_REDIS_DEFAULT_HOST/PORT（middleware redis 端点）。
+
+# ==================== 沙箱降级统一策略（FEAT-049） ====================
+# 唯一策略声明点：fail | local-execute。未声明（缺省）恒为 fail，降级须显式声明。
+# 覆盖启动期（沙箱拉取失败）与运行期（rail 层脚本执行失败）全部降级路径；非法取值启动 fail-fast。
+# 与旧键 deep-agent.sandbox.fallback-on-failure 同时声明时以本键为准（旧键仅做兼容映射）。
+# 配置变更需重启进程生效，运行期不可变。
+sandbox:
+  fallback:
+    mode: ${EDPA_SANDBOX_FALLBACK_MODE:}
+
+deep-agent:
+  # 输入安全配置（/a2a、/v1 入口 Filter 层校验：请求体大小、文本长度和 parts 数量限制）
+  input-security:
+    enabled: ${EDPA_INPUT_SECURITY_ENABLED:true}        # 输入安全 Filter 总开关
+    max-text-length: ${EDPA_MAX_TEXT_LENGTH:100000}     # 单条文本最大长度（text/content 字段，超限返回 400 / -32602）
+    max-parts-count: ${EDPA_MAX_PARTS_COUNT:100}        # parts 数组最大元素数（超限返回 400 / -32602）
+    max-body-size: ${EDPA_MAX_BODY_SIZE:2097152}        # HTTP 请求体最大字节数（默认 2MB，超限返回 413；Tomcat 配置无法限制 JSON 请求体，由 Filter 层拦截）
+
+  # 模型配置（backend 定义服务端连接，model 定义模型参数）
+  # 与 DeepAgent Starter 标准一致，放在 deep-agent 顶层
+  backend:
+    # 模型提供商名称（如 openai、anthropic、deepseek 等）
+    client_provider: ${EDP_AGENT_MODEL_PROVIDER:openai}
+    # API 密钥
+    api_key: ${EDP_AGENT_MODEL_API_KEY}
+    # API 基础地址
+    api_base: ${EDP_AGENT_MODEL_BASE_URL}
+    # 请求超时时间（秒），必须 > 0
+    timeout: 120.0
+    # 最大重试次数
+    max_retries: 5
+    # Rail 层 LLM IO 异常最大重试次数（不含首次调用）
+    llm_retry_max: 3
+    # Rail 层 LLM 重试退避基础时间（秒）
+    llm_retry_backoff_base: 1.0
+    # 是否验证 SSL 证书
+    verify_ssl: false
+    # 自定义请求头（模型服务鉴权，可选）
+    headers:
+      userId: ${EDP_AGENT_MODEL_USERID:9999}
+      token: ${EDP_AGENT_MODEL_TOKEN:}
+    # 自定义 SSL 证书路径（可选）
+    # ssl_cert: /path/to/cert.pem
+    # 客户端 ID（可选，不填会自动生成 UUID）
+    # client_id: my-client-id
+
+  model:
+    # 模型名称
+    model: ${EDP_AGENT_MODEL_NAME:deepseek-v4-pro}
+    thinking:
+      type: disabled
+
+  # 场景配置路径（指向自定义场景目录，含 governance/ 与 skills/）
+  scenario-home: ${EDP_AGENT_SCENARIO_HOME:../scenarios/wealth-demo}
+  # Redis 业务键（FEAT-053：连接类键已废止并迁移到 openjiuwen.service.middleware.*，
+  # 残留将导致启动失败；本处仅保留 EDPA 业务语义键）
+  redis:
+    # Checkpointer TTL（分钟），用于会话中断恢复
+    checkpointer-ttl-minutes: ${EDPA_REDIS_CHECKPOINTER_TTL:60}
+  # Versatile 配置（远端调用已改为 A2A remote-agents，详见 openjiuwen.service.a2a.remote-agents）
+  versatile:
+    # 以下 url/adapter-a2a-url/timeout/url-variables/query-params/headers 为旧版直连 REST 配置，已废弃删除。
+    # circuit-breaker 仍由 VersatileDelegateRail 使用（熔断器前置检查 + 后置记录）。
+    circuit-breaker:
+      # 是否启用熔断器
+      enabled: ${EDP_AGENT_VERSATILE_CB_ENABLED:true}
+      # 连续失败达到此阈值后熔断器打开
+      failure-threshold: ${EDP_AGENT_VERSATILE_CB_FAILURE_THRESHOLD:5}
+      # 熔断打开后经过此时间进入半开状态（毫秒）
+      reset-timeout-ms: ${EDP_AGENT_VERSATILE_CB_RESET_TIMEOUT_MS:30000}
+  # MCP SSE 连接配置（工具服务主备灰度）
+  mcpsse:
+    # MCP SSE 主 URL（灰度：wap_grayFlag 以 JD 开头时使用）
+    master-url: ${EDP_MCP_MASTER_URL}
+    # MCP SSE 备 URL（灰度：wap_grayFlag 非 JD 开头时使用）
+    standby-url: ${EDP_MCP_STANDBY_URL}
+    # MCP SSE 鉴权 Token
+    access-token: ${EDP_MCP_ACCESS_TOKEN}
+    # MCP SSE 应用名称
+    app-name: ${EDP_MCP_APP_NAME:test_app}
+  # 沙箱配置（控制命令执行的隔离环境、超时与降级策略）
+  sandbox:
+    # 是否启用沙箱模式
+    enabled: ${EDPA_SANDBOX_ENABLED:false}
+    # jiuwenswarm 服务地址
+    service-url: ${EDPA_SANDBOX_SERVICE_URL}
+    # 沙箱 ID 前缀
+    sandbox-id-prefix: ${EDPA_SANDBOX_ID_PREFIX:edp}
+    # 执行命令超时（秒），与治理装饰层 timeout-ms 取较短者生效
+    exec-timeout-seconds: ${EDPA_SANDBOX_EXEC_TIMEOUT:60}
+    # 技能包部署路径（沙箱内）
+    skill-deploy-path: ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+    # 启动时自动创建沙箱
+    auto-create-on-startup: ${EDPA_SANDBOX_AUTO_CREATE:true}
+    # 沙箱停止策略（delete/pause）
+    on-stop: ${EDPA_SANDBOX_ON_STOP:delete}
+    # 沙箱失败降级旧布尔开关：语义已并入统一策略 sandbox.fallback.mode
+    # （true≈local-execute，false≈fail），仅在新键未声明时生效；默认 false（原 true，行为变更）
+    fallback-on-failure: ${EDPA_SANDBOX_FALLBACK_ON_FAILURE:false}
+    # 不走沙箱的命令列表（逗号分隔）
+    excluded-commands: ${EDPA_SANDBOX_EXCLUDED_COMMANDS:whoami,hostname}
+    # 容器隔离级别（SESSION/SYSTEM/CUSTOM）
+    container-scope: ${EDPA_SANDBOX_CONTAINER_SCOPE:SESSION}
+    # 创建沙箱超时（秒）
+    create-timeout-seconds: ${EDPA_SANDBOX_CREATE_TIMEOUT:30}
+
+# 日志配置
+logging:
+  # 显式指定 logback 配置，走 initializeWithSpecificConfig 分支，绕开"自初始化文件名"扫描。
+  # 不指定的话，依赖 agent-core-java jar 根目录自带的 logback.xml 会被优先采用（BUG 191 问题1）。
+  config: classpath:logback-edp.xml
+  # 容器内不落日志文件：日志只写 stdout，由 Docker 日志驱动统一滚动与保留。
+  # 因此不再配置 logging.file.name / logging.logback.rollingpolicy.*。
+  pattern:
+    # 保持与改造前逐字节一致的输出格式（最小改动原则）。
+    # 本串照抄 agent-core-java 自带 logback.xml 的 CONSOLE_PATTERN：改用本仓库的
+    # logback-edp.xml 后会转用 Spring Boot 默认 pattern，时间戳、级别对齐、logger 宽度、
+    # 分隔符全变，且丢掉 DefaultLogger 写入 MDC 的 trace_id / log_type 两个链路字段，
+    # 下游若有按旧格式写死的采集正则或 grep，会因此失配。这里整体覆盖，保证格式不变。
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{trace_id:-N/A}] [%X{log_type:-common}] %-5level %logger{36} - %msg%n"
+  level:
+    # EDP 核心包日志级别
+    com.openjiuwen.edp: DEBUG
+    # agentcore 扩展层日志级别
+    com.openjiuwen.service.adapters.agentcore.ext: DEBUG
+    # 应用编排层日志级别
+    com.openjiuwen.service.app.orchestrator: DEBUG
+
+# ============================================================
+# 文档 2：多实例配置（profile = multi 时激活）
+# 激活方式：SPRING_PROFILES_ACTIVE=multi
+# 不设 profile 或设其他值 → 仅加载文档 1 → 单实例模式
+# 设 multi → 文档 1 + 文档 2 合并 → 多实例模式
+# ============================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: multi
+
+openjiuwen:
+  service:
+    a2a:
+      # ==================== 多实例模式（FEAT-042）====================
+      # 多实例模式下使用 agents Map（复数形式），每实例独立声明 agent-name / agent-description / skills。
+      # <id> 必须与 deep-agent.instances 的 key 对齐。
+      # 首个声明的实例为默认实例（FEAT-042 §3.4）。
+      # 详见设计文档 DOC/Feat-Func-042-edpagent-multi-instance.md §6 及附录 B
+      public-url: ${EDP_AGENT_PUBLIC_URL:http://127.0.0.1:8190}
+      # 多实例 A2A 卡片元数据（复数形式，每实例独立声明）
+      agents:
+        code-assistant:                    # ← 与 deep-agent.instances.code-assistant 对齐
+          agent-name: "CodeAssistant"
+          agent-description: "Code review assistant — reviews code snippets and provides feedback"
+          skills:
+            - id: "code_review_skill"
+              name: "Code Review"
+              description: "Review code snippets for quality, security, performance and logic issues"
+              tags: ["code", "review"]
+              examples: ["审查这段代码", "review this code"]
+              input-modes: ["text", "text/plain"]
+              output-modes: ["text", "text/plain"]
+        data-assistant:                     # ← 与 deep-agent.instances.data-assistant 对齐
+          agent-name: "DataAnalyst"
+          agent-description: "Data analysis assistant — analyzes numeric data and provides statistics"
+          skills:
+            - id: "analyze_data_skill"
+              name: "Analyze Data"
+              description: "Compute totals, averages, medians, trends and distribution from numeric data"
+              tags: ["data", "analysis"]
+              examples: ["分析这组数据", "analyze this data"]
+              input-modes: ["text", "text/plain"]
+              output-modes: ["text", "text/plain"]
+
+deep-agent:
+  # 全局最大迭代轮数（0 = 未声明，退化 actrule.maxSteps > 15 兜底链）
+  # 实例级可通过 instances.<name>.max-iterations 覆盖
+  max-iterations: ${EDP_AGENT_MAX_ITERATIONS:0}
+
+  # ==================== 多实例配置（FEAT-042） ====================
+  # 启用多实例模式需同时配置以下两层，且实例名（key）必须对齐：
+  #   ① deep-agent.instances.<实例名>.*        — EDPA 装配层：实例执行配置（下方）
+  #   ② openjiuwen.service.a2a.agents.<实例名>.* — runtime 托管层：A2A 卡片元数据（上方 a2a 段）
+  # 首个声明的实例为默认实例（FEAT-042 §3.4）。
+  # 详见设计文档 DOC/Feat-Func-042-edpagent-multi-instance.md §6 及附录 B
+  instances:
+    code-assistant:                    # 首个 = 默认实例
+      scenario: ./scenarios/code-review  # ① 业务场景（完全覆盖全局 scenario-home）
+      workspace: workspaces/code-assistant  # ② 工作空间（缺省推导 workspaces/<实例名>）
+      max-iterations: 10               # ③ 最大迭代轮数（缺省继承全局）
+      # backend 缺省 → 继承全局（使用 EDP_AGENT_MODEL_API_KEY / EDP_AGENT_MODEL_BASE_URL）
+      model:                           # ⑤ 模型参数（字段级合并全局）
+        model: ${CODE_ASSISTANT_MODEL:deepseek-v4-flash}
+
+    data-assistant:
+      scenario: ./scenarios/data-analysis
+      # workspace 缺省 → 推导 workspaces/data-assistant
+      # max-iterations 缺省 → 继承全局
+      backend:                           # ⑤ 实例级后端覆盖（GLM API，字段级合并全局）
+        api_key: ${DATA_ASSISTANT_API_KEY}
+        api_base: ${DATA_ASSISTANT_BASE_URL}
+      model:
+        model: ${DATA_ASSISTANT_MODEL:glm-5.2}
+        thinking:
+          type: disabled

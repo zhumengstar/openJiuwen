@@ -1,0 +1,618 @@
+{
+  "nodes": {
+    "llm": {
+      "titlePrefix": "大模型",
+      "description": "调用，使用变量和提示词生成响应。",
+      "outputFormat": {
+        "label": "输出格式",
+        "placeholder": "请选择输出格式",
+        "text": "文本",
+        "markdown": "Markdown",
+        "json": "JSON"
+      }
+    },
+    "code": {
+      "titlePrefix": "代码",
+      "description": "代码节点，用于运行自定义的 JavaScript 或 Python 代码。",
+      "outputDescription": "代码执行结果"
+    },
+    "plugin": {
+      "description": "工具节点，用于调用具体的插件工具执行特定任务。"
+    },
+    "httpRequest": {
+      "titlePrefix": "HTTP请求",
+      "description": "向外部API发起HTTP/HTTPS请求，支持认证、重试逻辑和响应处理。",
+      "urlSection": {
+        "title": "URL配置",
+        "description": "配置请求URL和HTTP方法"
+      },
+      "headersSection": {
+        "title": "请求头"
+      },
+      "queryParamsSection": {
+        "title": "查询参数"
+      },
+      "bodySection": {
+        "title": "请求体"
+      },
+      "authSection": {
+        "title": "身份认证"
+      },
+      "responseSection": {
+        "title": "响应处理"
+      },
+      "advancedSection": {
+        "title": "高级选项"
+      },
+      "errorSection": {
+        "title": "错误处理"
+      },
+      "url": {
+        "label": "URL地址"
+      },
+      "method": {
+        "label": "HTTP方法"
+      },
+      "body": {
+        "contentType": "内容类型",
+        "content": "请求体内容"
+      },
+      "auth": {
+        "type": "认证类型",
+        "username": "用户名",
+        "password": "密码",
+        "token": "Bearer令牌",
+        "apiKey": "API密钥",
+        "location": "API密钥位置",
+        "paramName": "参数名称"
+      },
+      "response": {
+        "format": "响应格式",
+        "mode": "响应模式"
+      },
+      "advanced": {
+        "timeout": "超时时间（秒）",
+        "followRedirects": "跟随重定向",
+        "ignoreSsl": "忽略SSL问题",
+        "retry": {
+          "enabled": "启用重试",
+          "maxRetries": "最大重试次数",
+          "backoffType": "退避策略"
+        },
+        "rateLimit": {
+          "enabled": "启用速率限制",
+          "requestsPerUnit": "单位时间请求数",
+          "unit": "时间单位"
+        }
+      },
+      "error": {
+        "processType": "错误处理类型",
+        "timeout": "超时时间"
+      },
+      "output": {
+        "errorCode": "错误码（成功时为0）",
+        "errorMsg": "错误消息（成功时为空）",
+        "data": "响应数据（200 OK时的JSON对象）"
+      }
+    },
+    "reactAgent": {
+      "ReactAgent": "反应代理",
+      "titlePrefix": "反应代理",
+      "description": "反应代理节点",
+      "maxIterations": "最大迭代次数",
+      "maxIterationsDescription": "设置智能体的最大迭代次数，范围为 1-20",
+      "skills": "技能",
+      "skillsDescription": "选择插件和工作流作为 ReAct 代理的工具",
+      "plugins": "插件",
+      "pluginsPlaceholder": "选择插件",
+      "workflows": "工作流程",
+      "workflowsPlaceholder": "选择工作流程"
+    },
+    "knowledgeRetrieval": {
+      "titlePrefix": "知识检索",
+      "description": "根据输入查询从知识库中检索相关文档。",
+      "knowledge": "知识",
+      "targetKnowledge": "知识库",
+      "addKnowledgeBase": "添加知识库",
+      "noKnowledgeBase": "未选择知识库",
+      "selectKnowledgeBase": "选择知识库",
+      "cancel": "取消",
+      "save": "保存",
+      "retrievalSettings": "检索设置",
+      "knowledgeCannotBeEmpty": "知识库不能为空",
+      "maxRecallCount": "最大召回数量",
+      "maxRecallTooltip": "控制从知识库中返回的最大文档片段数量。值越高覆盖范围越广，值越低结果越集中。范围：1-20。",
+      "minMatchScore": "最小匹配分数",
+      "minScoreTooltip": "设置检索结果的相似度过滤阈值。只有相似度得分高于此值的文档片段才会被返回。值越高结果越精确但数量越少。范围：0-1。",
+      "minScoreWarning": "将最小匹配分数设置为1可能导致没有匹配结果。",
+      "useGraphRetrieval": "图检索",
+      "graphRetrievalHelpText": "启用后，执行图扩展以在单步中发现多跳连接关系。",
+      "agenticRetrieval": "智能检索",
+      "agenticRetrievalHelpText": "通过 LLM Agent 进行多轮检索和查询改写，优化检索效果。",
+      "tooltipQuestion": "❓ 问题",
+      "tooltipDescription": "📋 说明",
+      "tooltipGraphExpansion": "🔗 图扩展",
+      "tooltipStep1": "🔍 步骤1：初始检索",
+      "tooltipStep2": "✏️ 步骤2：查询改写与再检索",
+      "tooltipAnswer": "✅ 答案",
+      "graphExampleQuestion": "获得2024年诺贝尔物理学奖的研究员在哪里攻读博士？",
+      "graphExampleExpansion": "发现连接关系：(Geoffrey Hinton → 获奖 → 2024诺贝尔物理学奖) 和 (Geoffrey Hinton → 博士 → 爱丁堡大学)，单步完成。",
+      "graphExampleAnswer": "爱丁堡大学 — 通过单步多跳图连接关系找到答案。",
+      "agenticExampleQuestion": "获得2024年诺贝尔物理学奖的英裔加拿大研究员在哪里攻读博士？",
+      "agenticExampleStep1": "检索诺贝尔奖文档 → 识别出目标研究员为 Geoffrey Hinton。",
+      "agenticExampleStep2": "将查询改写为「Geoffrey Hinton 博士教育」→ 检索大学档案和传记。",
+      "agenticExampleAnswer": "爱丁堡大学 — 通过3个来源交叉验证，置信度98.7%。",
+      "agenticModel": "模型",
+      "sampleReference": "参考示例",
+      "noGraphEnhancement": "所选知识库不支持图检索。",
+      "queryLabel": "查询"
+    },
+    "condition": {
+      "titlePrefix": "选择器",
+      "description": "连接多个下游分支。只有满足设定条件的对应分支才会被执行。",
+      "typeMismatch": "期望{{expectedType}}类型，但输入的是{{actualType}}类型",
+      "type": {
+        "array": "数组",
+        "object": "对象",
+        "string": "字符串",
+        "number": "数字",
+        "integer": "整数",
+        "boolean": "布尔值"
+      },
+      "invalidDateTimeFormat": "期望日期时间格式（ISO 8601），例如：2026-01-09T15:44:53.043Z",
+      "conditionValueCannotBeEmpty": "条件值不能为空",
+      "conditionValueRequired": "条件值是必需的",
+      "pleaseSelectVariableToCheck": "请选择要判断的变量",
+      "pleaseSelectLeftValue": "请选择左值",
+      "pleaseSelectRightValue": "请选择右值",
+      "ifBranchMustBeConnected": "\"如果\"分支必须连线到节点",
+      "elseBranchMustBeConnected": "\"否则\"分支必须连线到节点",
+      "elseIfBranchMustBeConnected": "\"否则如果\"分支必须连线到节点",
+      "branchType": {
+        "if": "如果",
+        "else": "否则",
+        "elseIf": "否则如果"
+      },
+      "branchesMustBeConnected": "以下分支必须连线到节点: {{types}}",
+      "branchLabel": "条件分支",
+      "operators": {
+        "eq": "等于",
+        "neq": "不等于",
+        "gt": "大于",
+        "gte": "大于等于",
+        "lt": "小于",
+        "lte": "小于等于",
+        "contains": "包含",
+        "notContains": "不包含",
+        "isEmpty": "为空",
+        "isNotEmpty": "不为空"
+      },
+      "unconditional": "无条件",
+      "logic": {
+        "and": "且",
+        "or": "或"
+      }
+    },
+    "loop": {
+      "titlePrefix": "循环",
+      "description": "用于通过设置迭代次数和逻辑来重复执行一系列任务。",
+      "loopCountCannotBeEmpty": "循环次数不能为空",
+      "loopCountVariableNotFound": "循环次数引用的变量不存在",
+      "loopCountMustBePositive": "循环次数必须大于0",
+      "loopCountExceedsLimit": "循环次数不能超过1000",
+      "loopCountMustBeNumber": "循环次数必须为数字",
+      "loopArrayConfigCannotBeEmpty": "循环数组配置不能为空",
+      "atLeastOneArrayVariable": "至少需要一个数组变量",
+      "arrayVariableNameCannotBeEmpty": "数组变量名不能为空",
+      "intermediateVarCannotBeEmpty": "中间变量 \"{{field}}\" 不能为空",
+      "intermediateVarNotFound": "中间变量 \"{{field}}\" 引用的变量不存在",
+      "arrayVariableValueCannotBeEmpty": "数组变量 \"{{field}}\" 的值不能为空",
+      "arrayVariableCannotBeEmpty": "数组变量 \"{{field}}\" 不能为空",
+      "arrayVariableNotFound": "数组变量 \"{{field}}\" 引用的变量不存在",
+      "arrayVariableMustBeArray": "数组变量 \"{{field}}\" 必须是数组类型",
+      "arrayVariableCannotBeEmptyArray": "数组变量 \"{{field}}\" 不能为空数组",
+      "loopBodyMustContainStartAndEnd": "循环体必须包含开始和结束节点",
+      "loopBodyMustHaveCompletePath": "循环体必须有从开始到结束的完整路径"
+    },
+    "input": {
+      "titlePrefix": "输入",
+      "description": "输入节点，用于在工作流执行过程中暂停并等待用户输入。",
+      "output": "输出"
+    },
+    "output": {
+      "titlePrefix": "输出",
+      "description": "输出节点，用于输出工作流执行过程中的中间结果或最终结果。"
+    },
+    "start": {
+      "description": "工作流的起始节点，用于设置启动工作流所需的信息。"
+    },
+    "end": {
+      "description": "工作流的最终节点，用于返回工作流运行后的结果信息。",
+      "outputConfiguredNote": "已配置\"输出内容\"，工作流将仅返回字段 response；若需返回输出变量，请清空\"输出内容\"配置。"
+    },
+    "questioner": {
+      "titlePrefix": "提问器",
+      "description": "提问节点，用于向用户提出问题并收集回答。",
+      "maxQuestions": "最大提问次数",
+      "maxQuestionsDescription": "设置最大提问次数，范围 1-10",
+      "userResponseOutput": "用户响应输出变量",
+      "maxResponseRequired": "最大提问次数不能为空",
+      "mustBeInteger": "必须是整数",
+      "mustBePositiveInteger": "必须是大于0且不大于10的整数"
+    },
+    "intent": {
+      "titlePrefix": "意图识别",
+      "description": "意图识别节点，用于根据用户不同的输入匹配不同的意图。",
+      "atLeastOneIntent": "至少需要添加一个意图",
+      "intentNameCannotBeEmpty": "意图 {{index}} 的名称不能为空",
+      "intentNameTooLong": "意图 {{index}} 的名称长度不能超过50个字符",
+      "intentMustBeConnected": "意图\"{{name}}\"必须连线到节点",
+      "intentsMustBeConnected": "以下意图必须连线到节点: {{names}}",
+      "otherIntentMustBeConnected": "其他意图端口必须连线到节点"
+    },
+    "textEditor": {
+      "titlePrefix": "文本编辑",
+      "description": "文本编辑节点，用于在工作流中处理和转换文本内容。"
+    },
+    "variableMerge": {
+      "titlePrefix": "变量聚合",
+      "description": "工作流的变量聚合节点，用于将多个分组的变量进行聚合。",
+      "configCannotBeEmpty": "变量聚合配置不能为空",
+      "atLeastOneGroup": "至少需要添加一个变量分组",
+      "groupNameRequired": "第 {{index}} 个分组的名称不能为空",
+      "groupAtLeastOneVariable": "分组 \"{{name}}\" 至少需要包含一个变量",
+      "output": "输出",
+      "aggregationStrategy": "聚合策略",
+      "firstNonNull": "返回每个分组中第一个非空的值",
+      "mode": "模式",
+      "modeFirstNonNull": "返回第一个非空值",
+      "modeAppend": "追加",
+      "numberOfInputs": "输入数量",
+      "input": "输入",
+      "modeCombine": "合并",
+      "modeChooseBranch": "选择分支",
+      "modeSqlQuery": "SQL 查询",
+      "sqlQuery": "SQL 查询",
+      "sqlQueryPlaceholder": "SELECT * FROM input1 JOIN input2 ON input1.id = input2.id",
+      "combineBy": "合并方式",
+      "combineByMatchingFields": "匹配字段",
+      "combineByPosition": "按位置",
+      "combineByAllCombinations": "所有可能的组合",
+      "matchField1": "输入 1 字段",
+      "matchField2": "输入 2 字段",
+      "matchFieldPlaceholder": "例如 id",
+      "outputType": "输出类型",
+      "outputTypeKeepMatches": "保留匹配项",
+      "outputTypeEnrichInput1": "扩充输入 1",
+      "outputTypeKeepEverything": "保留所有内容",
+      "inputField": "输入字段",
+      "addInput": "添加输入",
+      "keepUnpaired": "包含未配对项",
+      "fuzzyCompare": "模糊比较",
+      "clashHandling": "冲突处理",
+      "clashWhenClash": "字段值冲突时",
+      "clashAddInputNumber": "始终在字段名中添加输入编号",
+      "clashPreferInput1": "优先使用输入 1 的值",
+      "clashPreferInput2": "优先使用输入 2 的值",
+      "clashMergingNested": "嵌套字段合并方式",
+      "clashShallowMerge": "浅合并",
+      "clashDeepMerge": "深度合并",
+      "clashMinimizeEmptyFields": "减少空字段",
+      "chooseBranchInput": "输出",
+      "chooseBranchEmpty": "单个空项",
+      "sqlQueryLabel": "查询语句",
+      "sqlQueryPlaceholder": "SELECT * FROM input1 JOIN input2 ON input1.id = input2.id",
+"unknownMode": "未知模式：{{mode}}",
+      "unknownCombineBy": "未知合并方式：{{combineBy}}",
+      "unknownOutputType": "未知输出类型：{{outputType}}",
+      "matchFieldRequired": "分组 \"{{name}}\" 需要指定匹配字段",
+      "chooseIndexInvalid": "分组 \"{{name}}\" 的分支索引超出范围",
+      "sqlQueryRequired": "分组 \"{{name}}\" 需要提供 SQL 查询语句",
+      "tooltipType": "分组的变量类型默认以第一个变量的类型为主",
+      "noVariables": "暂无变量，点击上方按钮添加",
+      "noGroups": "暂无分组，点击下方按钮添加",
+      "addGroup": "添加分组"
+    },
+    "subWorkflow": {
+      "title": "工作流",
+      "description": "可执行嵌套子工作流",
+      "workflowFallback": "工作流"
+    },
+    "continue": {
+      "titlePrefix": "继续循环",
+      "title": "继续循环",
+      "description": "继续节点，用于在循环中跳过当前迭代并继续下一次迭代。"
+    },
+    "break": {
+      "titlePrefix": "跳出循环",
+      "title": "跳出循环",
+      "description": "中断节点，用于在循环中立即退出循环。"
+    },
+    "blockStart": {
+      "title": "开始",
+      "description": "块的起始节点。"
+    },
+    "blockEnd": {
+      "title": "结束",
+      "description": "块的结束节点。"
+    },
+    "variable": {
+      "titlePrefix": "变量",
+      "description": "用于重置循环变量的值以进行下一次迭代",
+      "title": "变量",
+      "settings": "设置",
+      "notConfigured": "未配置",
+      "assignmentConfigEmpty": "赋值配置不能为空",
+      "atLeastOneAssignment": "至少需要一个赋值操作",
+      "operatorEmpty": "操作符不能为空",
+      "onlyAssignSupported": "仅支持赋值操作",
+      "leftVariableEmpty": "左侧变量不能为空",
+      "leftVariableTypeEmpty": "左侧变量类型不能为空",
+      "leftVariableMustBeRef": "左侧变量必须是引用类型",
+      "leftRefPathEmpty": "左侧变量引用路径不能为空",
+      "leftRefPathMustContain": "左侧变量引用路径必须包含节点和变量名",
+      "leftRefPathNoEmpty": "左侧变量引用路径不能包含空值",
+      "rightValueEmpty": "右侧值不能为空",
+      "rightValueTypeEmpty": "右侧值类型不能为空",
+      "rightValueTypeInvalid": "右侧值类型无效",
+      "typeMismatch": "类型不匹配：左侧为 {{leftType}}，右侧为 {{rightType}}",
+      "duplicateVariableName": "变量名重复：{{name}}"
+    }
+  },
+  "editorStates": {
+    "loadingWorkflow": "正在加载工作流画布...",
+    "loadFailed": "加载工作流画布失败",
+    "cannotGetWorkflowData": "无法获取工作流数据",
+    "retry": "重新加载",
+    "backToList": "返回工作流列表"
+  },
+  "formMaterials": {
+    "validate": {
+      "variableNameEmpty": "变量名不能为空",
+      "variableNamePattern": "变量名只能包含字母、数字、下划线，且必须以字母开头",
+      "fieldRequired": "字段为必填项",
+      "unknownVariable": "未知变量"
+    },
+    "common": {
+      "selectVariable": "选择变量",
+      "pressAtToSelectVariable": "按 '@' 选择变量",
+      "add": "添加",
+      "empty": "空",
+      "inputKey": "输入键名",
+      "configureViaChildFields": "通过子字段配置"
+    },
+    "fileType": {
+      "default": "默认",
+      "image": "图片",
+      "svg": "SVG",
+      "audio": "音频",
+      "video": "视频",
+      "voice": "语音",
+      "doc": "文档",
+      "ppt": "演示文稿",
+      "excel": "表格",
+      "txt": "文本",
+      "code": "代码",
+      "zip": "压缩包"
+    },
+    "input": {
+      "pleaseInputArray": "请输入数组",
+      "pleaseSelectBoolean": "请选择布尔值",
+      "true": "True",
+      "false": "False",
+      "pleaseInputInteger": "请输入整数",
+      "pleaseInputMap": "请输入映射",
+      "pleaseInputNumber": "请输入数字",
+      "pleaseInputObject": "请输入对象",
+      "pleaseInputString": "请输入字符串",
+      "uploadFile": "上传文件",
+      "uploadMode": "上传",
+      "urlMode": "链接",
+      "enterFileUrl": "请输入文件链接",
+      "dragUploadText": "拖拽文件上传 或 点击上传",
+      "dragUploadSubText": "单个文件大小不得超过 500 MB",
+      "fileUploadError": "请上传文件",
+      "fileUrlError": "请输入文件链接",
+      "uploading": "上传中",
+      "uploadSuccess": "文件上传成功"
+    },
+    "editor": {
+      "noDefaultValue": "无默认值",
+      "defaultValueLocked": "默认值已锁定",
+      "defaultValueIfNotProvided": "参数未提供时的默认值",
+      "inputVariableName": "输入变量名",
+      "description": "描述",
+      "helpLLMUnderstandProperty": "帮助 LLM 理解该属性",
+      "defaultValue": "默认值",
+      "duplicateParameterName": "参数名重复",
+      "completeCurrentParameterFirst": "请先完成当前参数的设置再添加新参数",
+      "parameterNameAlreadyExists": "参数名 \"{{name}}\" 已存在，请使用不同的参数名"
+    },
+    "promptEditor": {
+      "placeholder": "使用 {{变量名}} 引用输入参数"
+    }
+  },
+  "historyPanel": {
+    "title": "历史版本",
+    "subtitle": "查看和管理工作流版本",
+    "createCopyFailed": "创建副本失败:",
+    "versionContentNotFound": "历史版本内容不存在",
+    "restoreVersionFailed": "还原版本失败:",
+    "deleteVersionFailed": "删除版本失败:",
+    "invalidTime": "无效时间",
+    "timeFormatError": "时间格式错误",
+    "noVersionDescription": "无版本描述",
+    "fetchVersionHistoryFailed": "获取版本历史失败",
+    "selectWorkflowPrompt": "请选择工作流以查看版本历史。",
+    "loadFailed": "加载失败",
+    "loading": "加载中...",
+    "noVersionData": "暂无版本数据",
+    "restoreToThisVersion": "还原为此版本",
+    "restoreConfirmMessage": "还原后，将覆盖最新编写的工作流内容",
+    "confirm": "确认",
+    "deleteVersion": "删除版本",
+    "deleteConfirmMessage": "确定要删除版本 {{version}} 吗？删除后无法恢复",
+    "delete": "删除",
+    "switching": "切换中...",
+    "versionDescription": "版本描述",
+    "createCopy": "创建副本",
+    "deleting": "删除中..."
+  },
+  "publishDialog": {
+    "fetchVersionListFailed": "获取版本列表失败:",
+    "enterPublishVersion": "请输入发布版本",
+    "versionFormatIncorrect": "版本号格式不正确，请使用 v1.2.3 格式",
+    "enterPublishDescription": "请输入发布描述",
+    "descriptionMinLength": "发布描述至少需要5个字符",
+    "descriptionMaxLength": "发布描述不能超过200个字符",
+    "workflowInfoNotFound": "工作流信息不存在",
+    "publishSuccess": "工作流发布成功",
+    "publishFailed": "发布失败",
+    "publishWorkflowFailed": "发布工作流失败:",
+    "publishFailedRetry": "发布失败，请稍后重试",
+    "publishWorkflow": "发布工作流",
+    "publishVersion": "发布版本",
+    "versionPlaceholder": "请输入版本号，如: v0.0.1",
+    "publishDescription": "发布描述",
+    "descriptionPlaceholder": "请输入本次发布的描述信息...",
+    "cancel": "取消",
+    "publishing": "发布中...",
+    "confirmPublish": "确认发布"
+  },
+  "testrun": {
+    "saving": "保存中...",
+    "testRun": "试运行"
+  },
+  "testrunPanel": {
+    "fillRequiredFields": "请填写必填字段",
+    "running": "运行中...",
+    "testRunInput": "试运行输入",
+    "completeInputToContinue": "完成以下输入后，继续试运行",
+    "continueRunning": "继续运行",
+    "continueRunningWithCount": "继续运行 (还有 {{count}} 个待处理)",
+    "cancel": "取消",
+    "run": "运行",
+    "testRun": "试运行"
+  },
+  "testdebug": {
+    "testNode": "测试节点"
+  },
+  "testDebugPanel": {
+    "nodeDataNotLoaded": "节点数据未加载",
+    "missingSpaceId": "缺少空间ID，请确保工作空间信息正确",
+    "missingNodeId": "缺少节点ID，请重新选择节点",
+    "unknownError": "执行过程中发生未知错误",
+    "running": "运行中...",
+    "completeInputToContinue": "完成以下输入后，继续试运行",
+    "cancel": "取消",
+    "run": "运行",
+    "testRun": "试运行"
+  },
+  "nodeInputPanel": {
+    "inputParams": "输入参数",
+    "jsonMode": "JSON 模式",
+    "output": "输出",
+    "completeInputToContinue": "完成以下输入后，继续执行"
+  },
+  "debug": {
+    "debug": "调试"
+  },
+  "debugPanel": {
+    "debug": "调试",
+    "noInputOutputData": "该组件没有输入输出数据",
+    "componentInfo": "组件信息",
+    "status": "状态",
+    "executionTime": "执行时间",
+    "model": "模型",
+    "items": "项",
+    "invalidDate": "无效日期",
+    "timeFormatError": "时间格式错误",
+    "loadingDebugData": "正在加载 {{nodeName}} 的调测数据",
+    "missingWorkflowOrSpaceId": "缺少工作流或空间ID",
+    "loadedExecutionLogDetails": "已加载 {{nodeName}} 的执行日志详情",
+    "executionLogDetailsEmpty": "获取到的执行日志详情为空",
+    "unknownError": "未知错误",
+    "loadDebugDataFailed": "加载调测数据失败",
+    "loadFailed": "加载失败",
+    "fetchingData": "获取数据中...",
+    "noExecutionLogs": "暂无执行日志",
+    "executionLogs": "执行日志",
+    "reloadingExecutionLogs": "正在重新加载执行日志列表...",
+    "retry": "重试",
+    "clearedSelection": "已清空选择，请重新选择执行时间",
+    "selectExecutionLog": "请选择执行日志",
+    "fetchingLatestLogs": "正在获取最新的执行日志...",
+    "refreshExecutionLogs": "刷新执行日志",
+    "currentExecutionTime": "当前执行时间",
+    "missingLogSummaryData": "缺少 LogSummary 数据",
+    "missingLogSummaryDescription": "调测树需要 logSummary 数据来显示组件执行信息，但当前没有找到。",
+    "unknownComponent": "未知组件",
+    "name": "名称"
+  },
+  "formModel": {
+    "model": "模型",
+    "loadingModels": "加载模型中...",
+    "loadFailed": "加载模型失败，请重试",
+    "notSelected": "未选择",
+    "modelDisabled": "模型已禁用，请重新选择",
+    "enableHistory": "启用对话历史",
+    "modelNotExists": "模型不存在或已禁用，请重新选择"
+  },
+  "formInput": {
+    "input": "输入",
+    "method": "方法"
+  },
+  "formOutput": {
+    "output": "输出"
+  },
+  "formVersion": {
+    "version": "版本"
+  },
+  "formPrompt": {
+    "userPrompt": "用户提示词",
+    "systemPrompt": "系统提示词",
+    "unlink": "解除关联",
+    "unlinkConfirm": "确认解除提示词\"{{promptName}}-{{version}}\"与工作流节点的关联？此操作无法撤销。",
+    "confirm": "确认"
+  },
+  "formContentEditor": {
+    "outputContent": "输出内容",
+    "streamingOutput": "流式输出"
+  },
+  "pluginSelector": {
+    "selectPluginTools": "选择插件工具",
+    "selectPlugins": "选择插件",
+    "supportMultipleSelection": "支持同时选择多个插件中的多个工具",
+    "supportPluginSelection": "仅按插件选择，选中后自动包含该插件下全部工具",
+    "searchPlaceholder": "搜索插件名称",
+    "noSearchResults": "未找到匹配的插件",
+    "noAvailablePlugins": "暂无可用插件",
+    "plugin": "插件",
+    "noDescription": "暂无描述",
+    "draftVersion": "草稿版本",
+    "version": "版本",
+    "draft": "草稿",
+    "selectVersion": "请选择插件版本",
+    "toolList": "工具列表",
+    "pluginIncluded": "插件包含工具",
+    "loadingTools": "正在加载工具列表...",
+    "noTools": "暂无工具",
+    "selectPlugin": "选择插件",
+    "selectedPlugin": "已选插件",
+    "selectedToolCount": "已选 {{count}} 个工具",
+    "selectedPluginCount": "已选 {{count}} 个插件",
+    "cancel": "取消",
+    "confirm": "确认选择"
+  },
+  "workflowSelector": {
+    "selectWorkflow": "选择已有工作流",
+    "loadingWorkflows": "加载工作流列表中...",
+    "noAvailableWorkflows": "暂无可用工作流",
+    "selected": "已选择",
+    "createdAt": "创建时间",
+    "pagination": "共 {{total}} 个工作流，第 {{current}} / {{total}} 页",
+    "selectedCount": "已选择 {{count}} 个工作流",
+    "cancel": "取消",
+    "confirmAdd": "确认添加"
+  }
+}

@@ -1,0 +1,35 @@
+# DeepAnalyze Personal Edition - Full (all weights pre-bundled)
+# Suitable for offline deployment or first-time users with adequate disk.
+# Target size: ~10 GB
+# Modified by 钟河东 — 下架 Docling 与 VLM sidecar 权重打包
+
+FROM da:full
+
+# Pre-download all module weights into /app/data/_bundled/
+# These are hardlinked to /app/data/models/<module>/ at first-run wizard time.
+
+# Set HF mirror for build-time downloads
+ENV HF_ENDPOINT=https://hf-mirror.com
+
+RUN mkdir -p /app/data/_bundled/bge-m3 \
+             /app/data/_bundled/whisper
+
+# BGE-M3 weights (~2.2 GB)
+RUN python3 -c "from sentence_transformers import SentenceTransformer; \
+                 SentenceTransformer('BAAI/bge-m3')" && \
+    cp -r ~/.cache/huggingface/hub/models--BAAI--bge-m3/snapshots/*/ \
+          /app/data/_bundled/bge-m3/ || echo "BGE-M3 download failed, will download at runtime"
+
+# Whisper tiny + base (~220 MB)
+RUN python3 -c "import whisper; whisper.load_model('tiny'); whisper.load_model('base')" && \
+    cp ~/.cache/whisper/*.pt /app/data/_bundled/whisper/ || echo "Whisper download failed"
+
+# Mark image variant
+ENV DA_IMAGE_VARIANT=personal-full \
+    DA_BUNDLE_TYPE=full
+
+LABEL org.opencontainers.image.title="DeepAnalyze Personal Full"
+LABEL org.opencontainers.image.description="All weights pre-bundled for offline deployment"
+LABEL org.opencontainers.image.version="0.8.5"
+
+CMD ["python3", "start.py"]

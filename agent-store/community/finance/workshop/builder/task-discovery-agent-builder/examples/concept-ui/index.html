@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「找事」场景概念机</title>
+<style>
+  /* 设计语言对齐 scheduling 概念机（WorkSwarm/JiuwenSwarm 风格）：
+     海军蓝侧栏 + 薄荷绿点缀 + 暖纸色卡片 + 衬线标题 + eyebrow 小标签 */
+  :root{
+    --navy:#0d2030; --navy-2:#132c3d; --ink:#17252c; --muted:#6f7b7f;
+    --paper:#f4f2eb; --card:#fffef9; --line:#dcded8;
+    --green:#2f806a; --green-soft:#dcece4; --amber:#b16b21; --amber-soft:#f5ead8;
+    --red:#a54c43; --red-soft:#f5e3e0; --violet:#6d28d9; --violet-soft:#f1ebfd;
+    --shadow:0 3px 14px rgba(22,45,54,.035); --shadow-lg:0 12px 34px rgba(20,40,48,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:light}
+  body{background:var(--paper);color:var(--ink);
+       font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  button,input,textarea{font:inherit}
+  .app-shell{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}
+
+  /* ---------------- 侧栏 ---------------- */
+  .sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+           padding:27px 18px 22px;color:#f7f6ef;background:var(--navy);overflow:hidden}
+  .sidebar::before{content:"";position:absolute;width:270px;height:270px;left:-130px;bottom:-130px;
+                   border:1px solid rgba(106,191,161,.15);border-radius:50%;
+                   box-shadow:0 0 0 45px rgba(106,191,161,.025),0 0 0 90px rgba(106,191,161,.018)}
+  .brand{display:flex;align-items:center;gap:12px;padding:0 8px 26px;position:relative}
+  .brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;
+              color:var(--navy);background:#76c4a6;font:800 18px/1 Georgia,serif}
+  .brand strong,.brand small{display:block}
+  .brand strong{font-size:15px;letter-spacing:.02em}
+  .brand small{color:#90a5ae;font-size:10px;margin-top:3px;letter-spacing:.12em;text-transform:uppercase}
+  .story-link{position:relative;display:flex;align-items:center;gap:9px;margin:0 2px 4px;
+              padding:10px 12px;border:1px solid rgba(118,196,166,.38);border-radius:9px;
+              color:#d9eee6;background:rgba(118,196,166,.08);font-size:11px;text-decoration:none}
+  .story-link:hover{background:rgba(118,196,166,.14);border-color:#76c4a6;color:#fff}
+  .side-label{margin:24px 8px 10px;color:#708892;font-size:10px;font-weight:700;
+              letter-spacing:.14em;text-transform:uppercase}
+  .chips{display:flex;flex-direction:column;gap:2px;position:relative}
+  .chip{border:0;padding:8px 12px;border-radius:8px;color:#a9bac0;background:transparent;
+        font-size:11.5px;text-align:left;cursor:pointer;transition:.15s ease}
+  .chip:hover{background:rgba(255,255,255,.07);color:#fff}
+  .q-hdr{margin:18px 8px 8px;color:#708892;font-size:10px;font-weight:700;
+         letter-spacing:.14em;text-transform:uppercase}
+  .q-hdr:first-of-type{margin-top:0}
+  .q-hdr-sub{color:#90a5ae;font-size:9.5px;margin-top:2px}
+  .sidebar-foot{margin-top:auto;position:relative;color:#69818b;font-size:10px;
+                padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .health-row{display:flex;align-items:center;gap:7px;color:#a9bac0;font-size:11px;margin-bottom:5px}
+  .health-dot{width:7px;height:7px;border-radius:50%;background:#68bd98;
+              box-shadow:0 0 0 3px rgba(104,189,152,.12)}
+  .sidebar-foot p b{color:#a9bac0}
+
+  /* ---------------- 主区 ---------------- */
+  .main{min-width:0}
+  .topbar{min-height:96px;display:flex;align-items:center;justify-content:space-between;
+          gap:24px;padding:20px 36px;background:rgba(255,254,249,.86);
+          border-bottom:1px solid var(--line);backdrop-filter:blur(9px)}
+  .eyebrow{margin:0 0 7px;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.17em}
+  h1{margin:0;font:600 22px/1.25 Georgia,"Songti SC",serif;letter-spacing:-.01em}
+  .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .privacy-badge{padding:7px 11px;color:#557069;background:var(--green-soft);
+                 border-radius:99px;font-size:11px}
+  .doc-link{color:#526269;font-size:12px}
+  .doc-link b{color:var(--green)}
+  .workspace-grid{display:grid;grid-template-columns:minmax(520px,1fr) minmax(320px,392px);
+                  max-width:1450px;margin:0 auto}
+  .builder-pane{padding:24px 30px 56px;min-width:0}
+  @media(max-width:1080px){.workspace-grid{grid-template-columns:minmax(480px,1fr) 348px}
+    .builder-pane{padding-left:22px;padding-right:22px}}
+  @media(max-width:860px){.app-shell{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:15px}
+    .side-label,.chips,.sidebar-foot{display:none}
+    .workspace-grid{display:block}
+    .trace-pane{position:static;height:auto;min-height:380px;border-left:0;
+                border-top:1px solid var(--line)}}
+
+  .sess-row{max-width:890px;display:flex;align-items:center;gap:8px;margin-top:8px}
+  .turn-ind{font-size:10.5px;font-weight:700;color:var(--green);
+            background:var(--green-soft);border-radius:99px;padding:3px 10px}
+  .sess-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);
+            font-size:11px;padding:4px 12px;border-radius:99px;cursor:pointer;
+            transition:.15s ease}
+  .sess-btn:hover{color:var(--ink);border-color:var(--green)}
+
+  /* 提问卡 */
+  .ask-card{max-width:890px;margin-bottom:15px;padding:18px 20px;border:1px solid var(--line);
+            border-radius:13px;background:var(--card);box-shadow:var(--shadow)}
+  .askbar{display:flex;gap:10px}
+  input{flex:1;border:1px solid #d4d8d4;border-radius:8px;color:#213238;background:#fff;
+        outline:0;padding:11px 13px;font-size:13px;transition:.15s ease}
+  input:focus{border-color:#5c9c87;box-shadow:0 0 0 3px rgba(71,139,116,.11)}
+  #go{min-width:118px;display:flex;align-items:center;justify-content:center;gap:8px;
+      border:0;border-radius:8px;color:#fff;background:var(--green);cursor:pointer;
+      box-shadow:0 6px 14px rgba(47,128,106,.22);font-weight:700;font-size:13px;
+      transition:.15s ease}
+  #go:hover{background:#276e5b}
+  #go:disabled{opacity:.6;cursor:wait}
+
+  /* Tab */
+  .tabs{display:flex;gap:6px;margin-bottom:14px;max-width:890px;
+        border-bottom:1px solid var(--line);padding-bottom:11px;align-items:center}
+  .tab{border:1px solid transparent;background:transparent;font-size:12.5px;font-weight:700;
+       color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;transition:.15s}
+  .tab:hover{color:var(--green)}
+  .tab.on{background:var(--green-soft);color:var(--green);border-color:#c9d9d1}
+  .hitbadge{background:var(--red);color:#fff;font-size:9.5px;font-weight:700;
+            border-radius:99px;padding:1px 7px;margin-left:5px}
+
+  /* 回答组件 */
+  #out{min-height:220px;font-size:13.5px;line-height:1.75;max-width:890px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;margin:0 8px 10px 0;
+        border:1px solid #c8d0cc;border-radius:6px;color:#687671;background:rgba(255,255,255,.5);
+        font:700 10px/1.2 monospace;letter-spacing:.06em}
+  .pill.ok{color:#276f5b;border-color:#9cc9b8;background:#e0f0e8}
+  .pill.degraded{color:#8b5b20;border-color:#dac29f;background:var(--amber-soft)}
+  .pill.na{color:#91423b;border-color:#ddb6b1;background:var(--red-soft)}
+  .pill.err{color:#91423b;border-color:#ddb6b1;background:var(--red-soft)}
+  .meta-tag{display:inline-block;font-size:10px;font-weight:600;padding:5px 9px;
+            margin:0 8px 10px 0;border:1px solid #d6e3dc;border-radius:6px;
+            color:#4d7065;background:#f0f6f2;font-family:monospace}
+  .meta-tag b{color:var(--green)}
+
+  .items{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  .item{display:flex;gap:14px;border:1px solid var(--line);border-radius:11px;
+        padding:11px 14px;background:var(--card);box-shadow:var(--shadow);animation:in .25s ease}
+  .item .time{min-width:62px;text-align:center;font-weight:700;font-size:13px;
+              color:#276e5b;background:var(--green-soft);border-radius:8px;
+              align-self:flex-start;padding:6px 8px}
+  .item .time.untimed{background:#eef0ec;color:#8a9292;font-size:11px;font-weight:500}
+  .item .sum{font-weight:600;font-size:14px}
+  .item .evi{color:var(--muted);font-size:11.5px;margin-top:3px}
+  .item .evi i{font-style:normal;color:var(--green);font-weight:600}
+
+  .cmts{display:flex;flex-direction:column;gap:11px;margin-top:6px}
+  .cmt{border:1px solid var(--line);border-left-width:4px;border-radius:11px;
+       padding:12px 15px;background:var(--card);box-shadow:var(--shadow);animation:in .25s ease}
+  .cmt.hit{border-left-color:var(--green)} .cmt.miss{border-left-color:var(--amber)}
+  .cmt .head{font-weight:700;font-size:14px;margin-bottom:4px}
+  .cmt .line{font-size:12px;color:var(--muted);margin-top:2px}
+  .cmt .line b{color:var(--ink);font-weight:600}
+  .cmt .line.ok b{color:var(--green)} .cmt .line.warn b{color:var(--amber)}
+  .cmt .hop{display:inline-block;font-size:9px;font-weight:600;color:#687b80;
+            border:1px solid #d6e3dc;background:#f0f6f2;border-radius:6px;
+            padding:2px 8px;margin-top:7px;font-family:monospace}
+
+  /* Agent 模式（FEAT-012）：回答正文 + 工具调用步骤 */
+  .agent-ans{margin-top:14px;padding:16px 18px;background:var(--card);
+             border:1px solid var(--line);border-left:4px solid var(--green);
+             border-radius:11px;font-size:13.5px;line-height:1.8;box-shadow:var(--shadow)}
+  .agent-ans b{color:var(--green)}
+  .asteps{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .astep{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;
+         background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .astep i{flex:0 0 20px;height:20px;border-radius:50%;background:var(--green-soft);
+           color:var(--green);font:700 10.5px/20px Inter,sans-serif;
+           text-align:center;font-style:normal}
+  .astep .b{min-width:0;flex:1}
+  .astep b{font-size:12px;color:var(--ink)}
+  .astep code{display:block;margin:2px 0;font:11px/1.5 ui-monospace,Consolas,monospace;
+              color:var(--muted);word-break:break-all}
+  .astep span{display:block;font-size:11px;color:var(--muted)}
+  .srcref{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;
+          font:600 11px/1.5 Inter,"PingFang SC",sans-serif;color:var(--green);
+          background:var(--green-soft);border:1px solid #c2d8cc;cursor:pointer;
+          text-decoration:none;transition:.12s ease}
+  .srcref.news{color:#2b5f8a;background:#e4eef6;border-color:#c8d9e6}
+  .srcref:hover{filter:brightness(.95);box-shadow:var(--shadow)}
+  .src-row{margin-top:10px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .src-lab{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+  .dpcard.flash{border-color:var(--green);box-shadow:0 0 0 3px rgba(47,128,106,.16)}
+
+  .receipt{margin-top:14px;border:1px solid #d1d5cf;border-radius:11px;
+           background:rgba(255,254,249,.68);padding:13px 15px}
+  .receipt h3{font-size:9px;color:var(--green);font-weight:800;letter-spacing:.14em;
+              margin-bottom:9px}
+  .metrics{display:flex;gap:9px;flex-wrap:wrap}
+  .metric{flex:1;min-width:118px;border:1px solid #dfe2de;border-radius:9px;
+          background:#fff;padding:8px 12px}
+  .metric .v{font-size:16px;font-weight:700;font-family:Georgia,serif}
+  .metric .v small{font-size:10px;color:var(--muted);font-weight:400}
+  .metric .k{font-size:10px;color:var(--muted);margin-top:1px}
+  .bar{height:5px;border-radius:99px;background:#e6e8e2;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+
+  .banner{margin-top:9px;border-radius:9px;padding:10px 13px;font-size:12.5px}
+  .banner.warn{background:var(--amber-soft);color:var(--amber);border:1px solid #dac29f}
+  .banner.na{background:var(--violet-soft);color:var(--violet);border:1px solid #ddd2f2}
+  .banner.err{background:var(--red-soft);color:var(--red);border:1px solid #ddb6b1}
+  .empty{color:#798381;text-align:center;padding:36px 0;font-size:13px;max-width:890px}
+  .empty .ico{font-size:28px;display:block;margin-bottom:8px}
+  .why{color:var(--muted);font-size:12px}
+  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* 数据面 */
+  .dp-group{margin-bottom:16px;max-width:890px}
+  .dp-group h3{font-size:12px;font-weight:700;margin:4px 0 9px;color:#405057;
+               font-family:Georgia,serif}
+  .dpcard{border:1px solid var(--line);border-radius:10px;background:var(--card);
+          padding:10px 13px;margin-bottom:8px;transition:all .2s;box-shadow:var(--shadow)}
+  .dpcard.hit{border-color:#9cc9b8;background:#eef6f1;box-shadow:0 0 0 3px rgba(47,128,106,.1)}
+  .dp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dp-top b{font-size:13px;flex:1;min-width:200px}
+  .dptag{font-size:9.5px;font-weight:700;color:#4d7065;background:#f0f6f2;
+         border:1px solid #d6e3dc;border-radius:6px;padding:2px 8px;
+         font-family:monospace;text-transform:uppercase}
+  .dptag.doc{color:#8b5b20;background:var(--amber-soft);border-color:#dac29f}
+  .dptag.kb{color:#91423b;background:var(--red-soft);border-color:#ddb6b1}
+  .dpdate{font-size:11px;color:var(--muted)}
+  .dp-sub{font-size:11.8px;color:var(--muted);margin-top:3px}
+  .dp-tags{font-size:11.8px;color:var(--ink);margin-top:3px}
+  .dp-min{font-size:11.5px;color:var(--muted);background:#f6f5ef;border:1px dashed var(--line);
+          border-radius:7px;padding:3px 9px;margin-top:5px}
+  .hittag{font-size:9px;font-weight:800;color:#fff;background:var(--green);
+          border-radius:99px;padding:2px 8px;letter-spacing:.05em}
+
+  /* ---------------- 推理侧栏（progress-rail 风格） ---------------- */
+  .trace-pane{position:sticky;top:0;height:100vh;padding:26px 24px;border-left:1px solid var(--line);
+              background:#eae9e2;overflow-y:auto}
+  .pane-head h2{font:600 17px Georgia,"Songti SC",serif;margin:0}
+  #trace{margin-top:16px}
+  .trace{position:relative}
+  .tnode{position:relative;display:flex;gap:11px;min-height:46px;padding-bottom:14px;
+         opacity:.32;transition:opacity .3s}
+  .tnode.on{opacity:1}
+  .tnode:not(:last-child)::after{content:"";position:absolute;top:24px;bottom:2px;left:11px;
+                                 width:1px;background:#c7ccc8}
+  .tnode i{position:relative;z-index:1;flex:0 0 auto;width:23px;height:23px;display:grid;
+           place-items:center;border:1px solid #c5cbc7;border-radius:50%;background:#eae9e2;
+           font:700 8px/1 monospace;font-style:normal;color:#9aa29f}
+  .tnode.ok.on i{color:#fff;border-color:var(--green);background:var(--green)}
+  .tnode.warn.on i{color:#fff;border-color:var(--amber);background:var(--amber)}
+  .tnode.degraded.on i,.tnode.na.on i{color:var(--amber);border-color:var(--amber);background:#fff}
+  .tnode.running i{border-color:var(--green);box-shadow:0 0 0 4px rgba(47,128,106,.12);
+                   animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(47,128,106,.06)}}
+  .tnode .body{min-width:0;flex:1}
+  .tnode .t{font-size:11px;font-weight:700;color:#3c4b50;margin-top:3px}
+  .tnode .st{font-size:8.5px;font-weight:800;border-radius:5px;padding:2px 6px;
+             margin-left:6px;vertical-align:1px;font-family:monospace}
+  .tnode.ok .st{color:#276f5b;background:#e0f0e8}
+  .tnode.warn .st,.tnode.degraded .st{color:#8b5b20;background:var(--amber-soft)}
+  .tnode.na .st{color:#91423b;background:var(--red-soft)}
+  .tnode ul{list-style:none;margin-top:4px}
+  .tnode li{font-size:10.3px;color:#79827f;line-height:1.6;padding-left:10px;position:relative}
+  .tnode li::before{content:"·";position:absolute;left:1px;color:var(--green);font-weight:800}
+  .tnode.verdict{background:rgba(255,254,249,.72);border:1px solid #c9cfca;border-radius:11px;
+                 padding:11px 12px}
+  .tnode.verdict::after{display:none}
+  .tnode.verdict .t{font-family:Georgia,serif;font-size:13px;color:#405057}
+  .tnode.verdict li{color:var(--ink);font-weight:600;font-size:11px}
+  .spin{display:inline-block;width:10px;height:10px;border:2px solid var(--green);
+        border-top-color:transparent;border-radius:99px;animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">事</span>
+      <div><strong>Task Discovery</strong><small>Agent Builder</small></div>
+    </div>
+    <a class="story-link" href="/joint-review">◇ 打开联创复盘故事</a>
+    <div class="side-label">示例问法</div>
+    <div class="q-hdr">👤 找人<span class="q-hdr-sub">谁在哪个岗位</span></div>
+    <div class="chips">
+      <button class="chip" onclick="fillAndAsk('大模型领域的首席专家聘的是谁？')">大模型领域的首席专家聘的是谁？</button>
+      <button class="chip" onclick="fillAndAsk('智能找事专项的项目组成员有哪些人？')">智能找事专项的项目组成员有哪些人？</button>
+    </div>
+    <div class="q-hdr">📋 找事 · 承诺追踪<span class="q-hdr-sub">定了什么事、进展如何</span></div>
+    <div class="chips">
+      <button class="chip" onclick="fillAndAsk('上次和客户X开会答应的事现在进展如何？')">上次和客户X开会答应的事现在进展如何？</button>
+      <button class="chip" onclick="fillAndAsk('09-20 前要交的安全测评报告，现在到哪一步了？')">09-20 前要交的安全测评报告，现在到哪一步了？</button>
+      <button class="chip" onclick="fillAndAsk('智能找事专项启动会上定的那些事，都落实了吗？')">智能找事专项启动会上定的那些事，都落实了吗？</button>
+    </div>
+    <div class="q-hdr">📅 日程查询<span class="q-hdr-sub">今天/近期的安排</span></div>
+    <div class="chips">
+      <button class="chip" onclick="fillAndAsk('我今天的工作安排')">我今天的工作安排</button>
+      <button class="chip" onclick="fillAndAsk('近期要跟进的事项')">近期要跟进的事项</button>
+    </div>
+    <div class="sidebar-foot">
+      <div class="health-row"><span class="health-dot"></span><span id="extractor">提取器加载中…</span></div>
+      <p>冻结时钟 <b id="anchor">—</b> · 合成脱敏样例</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TASK DISCOVERY WORKSPACE</p>
+        <h1>找事 · 找人 · 答案可溯源</h1>
+      </div>
+      <div class="top-actions">
+        <a class="doc-link" href="/news" target="_blank" rel="noreferrer">网讯门户 ↗</a>
+        <span class="privacy-badge">证据可溯原则 · 无证据支撑即缺陷</span>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <section class="builder-pane">
+        <div class="ask-card">
+          <div class="askbar">
+            <input id="q" placeholder="例如：我今天的工作安排 ／ 上次和客户X开会答应的事现在进展如何？" autofocus>
+            <button id="go" onclick="ask()">找 事 →</button>
+          </div>
+          <div class="sess-row">
+            <span id="turn-ind" class="turn-ind" hidden></span>
+            <button id="new-session" class="sess-btn" onclick="newSession()" hidden>🆕 新会话</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab on" id="tab-answer" onclick="switchTab('answer')">回答</button>
+          <button class="tab" id="tab-data" onclick="switchTab('data')">数据面 <span id="hitbadge" class="hitbadge" hidden></span></button>
+        </div>
+        <div id="out"><div class="empty"><span class="ico">🗂️</span>等待提问…</div></div>
+        <div id="datapane" hidden></div>
+      </section>
+
+      <aside class="trace-pane">
+        <p class="eyebrow">REASONING</p>
+        <h2 style="font:600 17px Georgia,'Songti SC',serif">推理过程</h2>
+        <div id="trace"><div class="empty" style="padding:14px 0;text-align:left"><span class="ico">🧭</span>发起提问后，这里展示 Agent 每一轮调用了什么工具、看到了什么、最终如何裁决。</div></div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script>
+let PRESET='normal';
+let DATA=null, HITSET=new Set(), TAB='answer';
+const $=s=>document.querySelector(s);
+const EXTRACTOR_NAMES={'rule':'规则触发词提取','llm+rule-fallback':'LLM 提取 · 规则兜底'};
+const DOMAIN_NAMES={schedule:'日程',todo:'待办',oa_message:'OA消息',email:'邮件',meeting:'会议'};
+fetch('/api/data').then(r=>r.json()).then(d=>{DATA=d;renderData();}).catch(()=>{});
+function switchTab(t){
+  TAB=t;
+  $('#tab-answer').classList.toggle('on',t==='answer');
+  $('#tab-data').classList.toggle('on',t==='data');
+  $('#out').hidden=t!=='answer';
+  $('#datapane').hidden=t!=='data';
+  if(t==='data')renderData();
+}
+function computeHits(d){
+  const hay=[d.not_answerable_reason||'', d.answer||''];
+  (d.items||[]).forEach(i=>hay.push(i['来源定位']||''));
+  (d.commitments||[]).forEach(c=>{hay.push(c['证据']||'');hay.push(c['现状']||'');});
+  (d.steps||[]).forEach(s=>hay.push(s.result||''));
+  const blob=hay.join(' ');
+  const ids=new Set();
+  if(!DATA)return ids;
+  DATA.personal.forEach(e=>{if(blob.includes(e.entry_id))ids.add(e.entry_id);});
+  DATA.files.forEach(e=>{if(blob.includes(e.doc_id))ids.add(e.doc_id);});
+  DATA.knowledge.forEach(e=>{
+    const srcHit=(e.extracted_from||[]).some(doc=>ids.has(doc));
+    if(blob.includes(e.kb_id)||srcHit)ids.add(e.kb_id);
+  });
+  return ids;
+}
+function renderData(){
+  const box=$('#datapane');
+  if(!DATA){box.innerHTML='<div class="empty"><span class="ico">🗄️</span>数据面加载中…</div>';return;}
+  const pcards=DATA.personal.map(e=>{
+    const hit=HITSET.has(e.entry_id);
+    const mins=(e.minutes_segments||[]).map(m=>
+      `<div class="dp-min">${esc(m.segment_id)} · ${esc(m.text)}</div>`).join('');
+    return `<div class="dpcard ${hit?'hit':''}" data-srcid="${esc(e.entry_id)}">
+      <div class="dp-top"><span class="dptag">${DOMAIN_NAMES[e.domain]||esc(e.domain)}</span>
+        <b>${esc(e.summary)}</b><span class="dpdate">${esc(e.date)}${e.time?' '+esc(e.time):''}</span>
+        ${hit?'<span class="hittag">本次命中</span>':''}</div>
+      <div class="dp-sub">定位：${esc(e.locator)}</div>${mins}</div>`;
+  }).join('');
+  const fcards=DATA.files.map(f=>{
+    const hit=HITSET.has(f.doc_id);
+    const facts=Object.entries(f.facts).map(([k,v])=>esc(k)+'：'+esc(v)).join(' · ');
+    return `<div class="dpcard ${hit?'hit':''}" data-srcid="${esc(f.doc_id)}">
+      <div class="dp-top"><span class="dptag doc">${esc(f.kind)}</span><b>${esc(f.title)}</b>
+        <span class="dpdate">${esc(f.date)}</span>${hit?'<span class="hittag">本次命中</span>':''}</div>
+      <div class="dp-sub">文号：${esc(f.doc_no)}</div><div class="dp-tags">${facts}</div></div>`;
+  }).join('');
+  const kcards=DATA.knowledge.map(k=>{
+    const hit=HITSET.has(k.kb_id);
+    const src=(k.extracted_from||[]).map(esc).join('、');
+    return `<div class="dpcard ${hit?'hit':''}" data-srcid="${esc(k.kb_id)}">
+      <div class="dp-top"><span class="dptag kb">${esc(k.kind)}</span><b>${esc(k.title)}</b>
+        <span class="dpdate">${esc(k.updated)}</span>${hit?'<span class="hittag">本次命中</span>':''}</div>
+      <div class="dp-sub">${esc(k.content)}</div><div class="dp-tags">来源公文：${src}</div></div>`;
+  }).join('');
+  box.innerHTML=
+    `<div class="dp-group"><h3>本轮数据源 · 个人事务域（${DATA.personal.length} 条）</h3>${pcards}</div>`+
+    `<div class="dp-group"><h3>文件库 · 公文（${DATA.files.length} 份）</h3>${fcards}</div>`+
+    `<div class="dp-group"><h3>知识库 · 萃取条目（${DATA.knowledge.length} 条）</h3>${kcards}</div>`+
+    `<p class="why">${esc(DATA.boundary_note||'')}</p>`;
+}
+function updateHits(d){
+  HITSET=computeHits(d);
+  const badge=$('#hitbadge');
+  if(HITSET.size){badge.hidden=false;badge.textContent='命中 '+HITSET.size;}
+  else badge.hidden=true;
+  if(DATA)renderData();
+}
+fetch('/api/meta').then(r=>r.json()).then(m=>{
+  $('#anchor').textContent=m.today_anchor;
+  $('#extractor').textContent='提取器：'+(EXTRACTOR_NAMES[m.extractor]||m.extractor||'未知');
+});
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fillAndAsk(q){
+  $('#q').value=q;ask();
+}
+const STATUS_NAMES={ok:'通过',warn:'注意',degraded:'降级',na:'范围外'};
+function traceNodeHTML(n,extra){
+  const facts=(n.facts||[]).map(f=>`<li>${esc(f)}</li>`).join('');
+  const st=n.id==='VERDICT'?'':`<span class="st ${n.status}">${STATUS_NAMES[n.status]||n.status}</span>`;
+  const idx=n.id==='N0'?'0':(n.id==='VERDICT'?'✓':(n.id.includes('HOP-')?n.id.split('-')[1]:'·'));
+  return `<div class="tnode ${n.status}${extra?' '+extra:''} ${n.id==='VERDICT'?'verdict':''}">
+    <i>${idx}</i><div class="body"><div class="t">${esc(n.title)}${st}</div>${facts?`<ul>${facts}</ul>`:''}</div></div>`;
+}
+function tracePending(preset){
+  const deep=preset==='deep';
+  const nodes=deep?[
+    {id:'N0',title:'模板匹配'},{id:'HOP-1',title:'HOP-1 会议/邮件检索'},
+    {id:'HOP-2',title:'HOP-2 承诺提取'},{id:'HOP-3',title:'HOP-3 待办/消息核对'},
+    {id:'VERDICT',title:'裁决'}]:
+    [{id:'N0',title:'模板匹配'},{id:'H1',title:'单跳规格检索'},{id:'VERDICT',title:'裁决'}];
+  $('#trace').innerHTML='<div class="trace">'+
+    nodes.map((n,i)=>traceNodeHTML({...n,status:'ok',facts:i===0?['执行中…']:[]},i===0?'on running':'')).join('')+
+    '</div>';
+}
+function renderTrace(trace){
+  if(!trace||!Array.isArray(trace.nodes)){tracePending(PRESET);return;}
+  const nodes=trace.nodes;
+  $('#trace').innerHTML='<div class="trace">'+
+    nodes.map(n=>traceNodeHTML(n,'')).join('')+'</div>';
+  const els=[...document.querySelectorAll('#trace .tnode')];
+  els.forEach((el,i)=>setTimeout(()=>el.classList.add('on'),380*i));
+}
+let HISTORY=[];
+function newSession(){
+  HISTORY=[];
+  $('#turn-ind').hidden=true;
+  $('#out').innerHTML='<div class="empty"><span class="ico">🗂️</span>新会话，等待提问…</div>';
+  $('#trace').innerHTML='<div class="empty" style="padding:14px 0;text-align:left"><span class="ico">🧭</span>发起提问后，这里展示 Agent 每一轮调用了什么工具、看到了什么、最终如何裁决。</div>';
+}
+async function ask(){
+  const q=$('#q').value.trim(); if(!q)return;
+  const go=$('#go'); go.disabled=true;
+  $('#out').innerHTML='<div class="empty"><span class="ico">⏳</span>思考中…</div>';
+  tracePending(PRESET);
+  try{
+    const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:q,preset:PRESET,history:HISTORY.slice(-8)})});
+    const d=await r.json();
+    if(!r.ok){$('#out').innerHTML=`<span class="pill err">请求失败</span>
+      <div class="banner err">${esc(d.error||('HTTP '+r.status))}</div>`;return;}
+    if(d.kind==='agent'){
+      HISTORY.push({role:'user',content:q});
+      HISTORY.push({role:'assistant',content:String(d.answer||'')});
+      const ind=$('#turn-ind');
+      ind.hidden=false;
+      ind.textContent='多轮会话 · 第 '+Math.ceil(HISTORY.length/2)+' 轮';
+    }
+    render(d);
+  }catch(e){
+    $('#out').innerHTML=`<span class="pill err">服务不可达</span>
+      <div class="banner err">${esc(String(e))}</div>`;
+  }finally{go.disabled=false;}
+}
+function pill(d){
+  const cls=d.status==='ok'?'ok':(d.status==='degraded'?'degraded':'na');
+  const name=d.status==='ok'?'OK · 完整回答':(d.status==='degraded'?'DEGRADED · 降级可见':'N/A · 范围外');
+  const deep=d.commitments!==undefined;
+  const label=d.status==='ok'&&deep?'OK · 深搜完成':name;
+  return `<span class="pill ${cls}">${label}</span>`;
+}
+function receiptPanel(rc){
+  const spent=rc.spent_tokens??0, cap=rc.cap_tokens??0;
+  const pct=cap>0?Math.min(100,Math.round(spent/cap*100)):0;
+  return `<div class="receipt"><h3>BUDGET RECEIPT · 预算收据（${esc(rc.grade||'composite')}）</h3>
+    <div class="metrics">
+      <div class="metric"><div class="v">${spent}<small> / ${cap||'—'} tokens</small></div>
+        <div class="k">消耗 ${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="metric"><div class="v">${rc.llm_calls??0}<small> 次</small></div><div class="k">提取调用（含重试）</div></div>
+      <div class="metric"><div class="v">${rc.cache_hits??0}<small> 次</small></div><div class="k">查询缓存命中</div></div>
+      <div class="metric"><div class="v">${rc.hops_executed??0}<small> 跳</small></div><div class="k">已执行跳数</div></div>
+    </div></div>`;
+}
+function naBanner(reason){
+  /* 范围外原因通常是「中文说明：{规格登记明细}」的拼接串；
+     截出尾部 {...} 解析成功就渲染成 前缀：可答问法列表，失败原样展示。 */
+  const text=String(reason);
+  const start=text.indexOf("{");
+  if(start>=0){
+    try{
+      const o=JSON.parse(text.slice(start).replace(/'/g,'"'));
+      if(o&&Array.isArray(o.value)){
+        const prefix=text.slice(0,start).replace(/[：:，,、\s]+$/,"");
+        return `<div class="banner na">🚫 ${esc(prefix)}：${o.value.map(esc).join(' · ')}</div>`;
+      }
+    }catch(e){}
+  }
+  return `<div class="banner na">🚫 ${esc(text)}</div>`;
+}
+const SRC_RE=/(NW-\d{4}-\d{3}|DOC-\d{4}-\d{3}|KB-[A-Z]+-\d{3}|CAL-\d+|TODO-\d+)/g;
+function srcRefHTML(id){
+  if(id.startsWith('NW-'))
+    return `<a class="srcref news" href="/news/${id}" target="_blank" rel="noreferrer" title="打开这条资讯原文">${id} ↗</a>`;
+  return `<button class="srcref" data-id="${id}" title="在数据面中定位这条记录">${id}</button>`;
+}
+function collectSrcIds(text){
+  const out=[];
+  (String(text||'').match(SRC_RE)||[]).forEach(id=>{if(!out.includes(id))out.push(id);});
+  return out;
+}
+function richHTML(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')
+    .replace(SRC_RE,m=>srcRefHTML(m));
+}
+function jumpToSource(id){
+  switchTab('data');
+  requestAnimationFrame(()=>{
+    const card=document.querySelector(`[data-srcid="${id}"]`);
+    if(!card)return;
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    card.classList.add('flash');
+    setTimeout(()=>card.classList.remove('flash'),2400);
+  });
+}
+document.getElementById('out').addEventListener('click',e=>{
+  const el=e.target.closest('[data-id]');
+  if(el)jumpToSource(el.dataset.id);
+});
+function agentTraceNodes(d){
+  const nodes=(d.steps||[]).map((s,i)=>({
+    id:'S'+(i+1),title:'轮次 '+(i+1)+' · '+s.tool,status:'ok',
+    facts:[String(s.args||'').slice(0,64),String(s.result||'').slice(0,72)||'（无返回）']}));
+  const done=d.status==='ok';
+  nodes.push({id:'VERDICT',title:'Agent 裁决 · '+(done?'已回答':'未决'),
+              status:done?'ok':'degraded',facts:[]});
+  return nodes;
+}
+function renderAgent(d){
+  renderTrace({nodes:agentTraceNodes(d)});
+  updateHits(d);
+  let html=pill(d);
+  html+='<div class="agent-ans">'+richHTML(d.answer||'（无回答）')+'</div>';
+  const srcIds=collectSrcIds((d.answer||'')+' '+(d.steps||[]).map(s=>s.result||'').join(' '));
+  if(srcIds.length){
+    html+='<div class="src-row"><span class="src-lab">信息来源</span>'+
+      srcIds.map(srcRefHTML).join('')+'</div>';
+  }
+  if(d.steps&&d.steps.length){
+    html+='<div class="asteps">'+d.steps.map((s,i)=>
+      `<div class="astep"><i>${i+1}</i><div class="b"><b>${esc(s.tool)}</b>`+
+      `<code>${esc(s.args||'')}</code><span>${esc(s.result||'（无返回）')}</span></div></div>`).join('')+'</div>';
+  }
+  $('#out').innerHTML=html;
+}
+function render(d){
+  if(d.kind==='agent'){renderAgent(d);return;}
+  renderTrace(d.trace);
+  updateHits(d);
+  let html=pill(d);
+
+  // 深搜负载：承诺追踪 + 预算收据面板
+  if(d.commitments!==undefined){
+    if(d.matched_template)html+=`<span class="meta-tag">模板 <b>${esc(d.matched_template)}</b></span>`;
+    if(d.matched_word)html+=`<span class="meta-tag">命中口径 <b>${esc(d.matched_word)}</b></span>`;
+    if(d.commitments.length){
+      html+='<div class="cmts">'+d.commitments.map(c=>{
+        const miss=(c['现状']||'').startsWith('⚠');
+        return `<div class="cmt ${miss?'miss':'hit'}">
+          <div class="head">${miss?'📌':'📋'} ${esc(c['承诺'])}</div>
+          <div class="line">证据：<b>${esc(c['证据'])}</b></div>
+          <div class="line ${miss?'warn':'ok'}">现状：<b>${esc(c['现状'])}</b></div>
+          ${c.derivation?`<span class="hop">推导 ${esc(c.derivation.hop||'')} · ${esc(c.derivation.kind||'')}</span>`:''}
+        </div>`;}).join('')+'</div>';
+    }else{
+      html+='<div class="empty"><span class="ico">🔎</span>本数据面内没有提取到承诺表达。</div>';
+    }
+    if(d.budget_receipt)html+=receiptPanel(d.budget_receipt);
+    (d.gaps||[]).forEach(g=>html+=`<div class="banner warn">⚠️ ${esc(g)}</div>`);
+    $('#out').innerHTML=html;return;
+  }
+
+  if(d.matched_word)html+=`<span class="meta-tag">命中口径 <b>${esc(d.matched_word)}</b></span>`;
+  if(d.date_from)html+=`<span class="meta-tag">窗口 <b>${esc(d.date_from)} ~ ${esc(d.date_to)}</b></span>`;
+  if(d.items&&d.items.length){
+    html+='<div class="items">'+d.items.map(i=>{
+      const untimed=i['时间']==='未定时';
+      const t=untimed?'未定时':esc(i['时间']);
+      return `<div class="item">
+        <div class="time ${untimed?'untimed':''}">${t}</div>
+        <div style="flex:1"><div class="sum">${esc(i['事项摘要'])}</div>
+          <div class="evi">证据：<i>${esc(i['来源类型'])}</i> · ${esc(i['来源定位'])}</div></div>
+      </div>`;}).join('')+'</div>';
+  }
+  (d.gaps||[]).forEach(g=>html+=`<div class="banner warn">⚠️ ${esc(g)}</div>`);
+  if(d.not_answerable_reason)html+=naBanner(d.not_answerable_reason);
+  if(!html.includes('class="item"')&&!d.not_answerable_reason&&!(d.gaps||[]).length)
+    html+='<div class="empty"><span class="ico">🌤️</span>该时间窗内没有可呈现的事务。</div>';
+  $('#out').innerHTML=html;
+}
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+</script>
+</body>
+</html>

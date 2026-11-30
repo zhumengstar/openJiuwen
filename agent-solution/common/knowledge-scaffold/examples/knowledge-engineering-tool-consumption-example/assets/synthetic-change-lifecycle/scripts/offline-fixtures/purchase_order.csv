@@ -1,0 +1,8 @@
+purchase_id,change_id,supplier_id,material_id,ordered_qty,agreed_unit_price,due_at,status,qualification_status,qualification_valid_to,recorded_at,purpose,purchase_reason
+PO01,EC01,SUP-A,IO-MOD-B,4,152,2026-09-18T08:00:00Z,confirmed,approved,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z,base_design,与期初库存及分批计划共同覆盖升级模块基础需求
+PO02,EC01,SUP-A,CLP-01,4,20,2026-09-18T08:00:00Z,confirmed,approved,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z,base_design,按4台适用产品每台1件采购固定夹
+PO03,EC01,SUP-B,IO-MOD-B,2,149,2026-09-20T08:00:00Z,confirmed,approved,2026-09-19T16:00:00Z,2026-09-12T08:00:00Z,contingency,作为备选供货渠道下单，仍需核验资格是否覆盖交期
+PO04,EC01,SUP-A,IO-MOD-B,2,155,2026-09-22T09:00:00Z,confirmed,approved,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z,base_design,补足基础需求的后续升级模块供应，按订单约定交期跟进
+PO05,EC01,SUP-A,IO-MOD-B,1,160,2026-09-20T08:00:00Z,confirmed,approved,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z,risk_reserve,为入厂检验和装配损伤风险准备1件备用，不预设返工已经发生
+PO06,EC01,SUP-A,CLP-01,2,19,2026-09-22T08:00:00Z,draft,approved,2026-09-30T16:00:00Z,2026-09-12T08:00:00Z,risk_reserve,固定夹备用采购草案，尚未确认，不能计入有效供应
+PO07,EC01,SUP-A,IO-MOD-B,1,158,2026-09-25T08:00:00Z,confirmed,approved,2026-09-30T16:00:00Z,2026-09-22T16:00:00Z,contingency,原订单首批仅到1件且剩余交期未获确认，增加1件备选供应

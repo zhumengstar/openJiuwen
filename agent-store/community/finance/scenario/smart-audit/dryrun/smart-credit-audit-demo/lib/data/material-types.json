@@ -1,0 +1,155 @@
+{
+  "categories": [
+    {
+      "id": "basic_identity",
+      "name": "基础身份类",
+      "description": "验证申请人身份的基础材料",
+      "count": 3
+    },
+    {
+      "id": "repayment_ability",
+      "name": "还款能力类",
+      "description": "证明申请人还款能力的材料",
+      "count": 5
+    },
+    {
+      "id": "credit_history",
+      "name": "信用历史类",
+      "description": "反映申请人信用历史的材料",
+      "count": 1
+    },
+    {
+      "id": "business_application",
+      "name": "业务申请类",
+      "description": "业务申请和授权相关的材料",
+      "count": 2
+    }
+  ],
+  "materials": [
+    {
+      "type": "id_card",
+      "name": "身份证",
+      "category": "基础身份类",
+      "categoryId": "basic_identity",
+      "description": "有效身份证原件及复印件",
+      "sortOrder": 1,
+      "isRequired": true
+    },
+    {
+      "type": "face_verification",
+      "name": "人脸校验",
+      "category": "基础身份类",
+      "categoryId": "basic_identity",
+      "description": "人脸识别校验记录",
+      "sortOrder": 2,
+      "isRequired": true
+    },
+    {
+      "type": "household_register",
+      "name": "户口本",
+      "category": "基础身份类",
+      "categoryId": "basic_identity",
+      "description": "户口本原件及复印件",
+      "sortOrder": 3,
+      "isRequired": false
+    },
+    {
+      "type": "bank_statement",
+      "name": "银行流水",
+      "category": "还款能力类",
+      "categoryId": "repayment_ability",
+      "description": "最近6个月银行流水",
+      "sortOrder": 4,
+      "isRequired": true
+    },
+    {
+      "type": "income_certificate",
+      "name": "收入证明",
+      "category": "还款能力类",
+      "categoryId": "repayment_ability",
+      "description": "工作单位开具的收入证明",
+      "sortOrder": 5,
+      "isRequired": true
+    },
+    {
+      "type": "tax_certificate",
+      "name": "个税完税证明",
+      "category": "还款能力类",
+      "categoryId": "repayment_ability",
+      "description": "最近一年个税完税证明",
+      "sortOrder": 6,
+      "isRequired": false
+    },
+    {
+      "type": "social_security",
+      "name": "社保参保证明",
+      "category": "还款能力类",
+      "categoryId": "repayment_ability",
+      "description": "社保/公积金参保证明",
+      "sortOrder": 7,
+      "isRequired": true
+    },
+    {
+      "type": "property_certificate",
+      "name": "不动产权证书",
+      "category": "还款能力类",
+      "categoryId": "repayment_ability",
+      "description": "房产或其他不动产权证书",
+      "sortOrder": 8,
+      "isRequired": false
+    },
+    {
+      "type": "loan_clearance",
+      "name": "贷款结清证明",
+      "category": "信用历史类",
+      "categoryId": "credit_history",
+      "description": "历史贷款结清证明",
+      "sortOrder": 9,
+      "isRequired": false
+    },
+    {
+      "type": "loan_application",
+      "name": "贷款申请表",
+      "category": "业务申请类",
+      "categoryId": "business_application",
+      "description": "完整填写的贷款申请表",
+      "sortOrder": 10,
+      "isRequired": true
+    },
+    {
+      "type": "authorization_agreement",
+      "name": "授权协议",
+      "category": "业务申请类",
+      "categoryId": "business_application",
+      "description": "信息查询和数据使用授权协议",
+      "sortOrder": 11,
+      "isRequired": true
+    }
+  ],
+  "statuses": [
+    {
+      "id": "uploaded",
+      "name": "已上传",
+      "description": "材料已上传",
+      "color": "blue"
+    },
+    {
+      "id": "completed",
+      "name": "完成",
+      "description": "审核完成",
+      "color": "green"
+    },
+    {
+      "id": "optional",
+      "name": "可选",
+      "description": "可选材料",
+      "color": "gray"
+    },
+    {
+      "id": "conditional",
+      "name": "条件性",
+      "description": "条件性要求",
+      "color": "orange"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# 引用声明：app-risk-suite 技能组合包
+# 指向 workshop 精品真源，本目录不维护副本
+ref_type: skill
+name: app-risk-suite
+source: ../../../../workshop/skills/app-risk-suite
+description: 银行保险AI应用风险分级技能组合包（8个子Skill）
+sub_skills:
+  - name: app-risk-classify
+    description: 五维输入→四级判定+判定过程
+  - name: app-risk-batch-assess
+    description: CSV/Excel批量导入→批量分级→汇总
+  - name: app-risk-report-export
+    description: 应用数据→6工作表Excel监管报表
+  - name: app-risk-control-query
+    description: 风险等级→上线前/后管控要求
+  - name: app-risk-heatmap
+    description: 应用列表→四级分布可视化数据
+  - name: app-risk-case-lookup
+    description: 检索22条行业典型案例对标
+  - name: app-risk-dimension-guide
+    description: 应用描述→推荐五维等级+依据
+  - name: app-risk-gap-analysis
+    description: official vs computed 差异分析
+references:
+  - ../../../../workshop/skills/app-risk-suite/references/dimensions.yaml
+  - ../../../../workshop/skills/app-risk-suite/references/control_matrix.yaml
+  - ../../../../workshop/skills/app-risk-suite/references/known_cases.yaml

@@ -1,0 +1,7 @@
+# ai-coach-product-spec 依赖清单
+# 本技能仅用于保险产品文档入库与结构化生成
+
+# 文档提取
+pdfplumber>=0.10.0
+python-docx>=1.0.0
+python-pptx>=0.6.21

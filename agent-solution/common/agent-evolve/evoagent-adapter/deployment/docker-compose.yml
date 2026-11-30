@@ -1,0 +1,76 @@
+# Docker Compose Specification（Docker Compose v2 / docker-compose 1.27+）
+# 无 version 字段、无 named volumes、无 healthcheck
+# 环境变量从 config/.env 读入: docker compose --env-file config/.env up -d
+# (start.sh 模式下由脚本自动 source config/.env 后 docker run)
+
+services:
+  adapter:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    ports:
+      - "${ADAPTER_PORT:-8900}:8900"
+    # Linux Docker Engine 默认无 host.docker.internal（Docker Desktop 才内置）。
+    # 用 host-gateway 关键字映射到宿主机网关 IP，使容器内可用
+    # http://host.docker.internal:<port> 回调宿主机或其他容器发布到宿主的业务 Agent 端点。
+    # （需 Docker 20.10+，host-gateway 关键字在该版本引入。）
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "skillhub.local:host-gateway"
+    # 全量 .env 注入容器：per-agent 变量（EDP_AGENT_*/OTHER_AGENT_*）等由此流入，
+    # agent_adapter_config.yaml 的 ${VAR:default} 占位在 load_config 期解析。
+    # environment 块中同名变量优先级更高；HOST_* 等宿主路径容器内不读，注入无害。
+    env_file:
+      - config/.env
+    environment:
+      ADAPTER_POLL_INTERVAL: ${ADAPTER_POLL_INTERVAL}
+      ADAPTER_START_FROM: ${ADAPTER_START_FROM}
+      ADAPTER_HOST: ${ADAPTER_HOST:-0.0.0.0}
+      ADAPTER_PORT: ${ADAPTER_PORT:-8900}
+      ADAPTER_OUTPUT_RETENTION_DAYS: ${ADAPTER_OUTPUT_RETENTION_DAYS}
+      ADAPTER_OUTPUT_MAX_FILES: ${ADAPTER_OUTPUT_MAX_FILES}
+      ADAPTER_OUTPUT_MAX_FILE_SIZE: ${ADAPTER_OUTPUT_MAX_FILE_SIZE}
+      ADAPTER_LOG_DIR: /data/logs
+      ADAPTER_SKILLS_ROOT: /data/skills
+      ADAPTER_AGENT_TOKEN: ${ADAPTER_AGENT_TOKEN:-}
+      # ── Agent 轨迹采集（基于 OTel）──
+      # log=读归档日志（默认，零外部依赖）；standard=读 collector 侧 PG+Kafka
+      ADAPTER_TRACE_SOURCE: ${ADAPTER_TRACE_SOURCE:-log}
+      ADAPTER_DB_TYPE: ${ADAPTER_DB_TYPE:-postgres}
+      ADAPTER_PG_HOST: ${ADAPTER_PG_HOST:-postgres}
+      ADAPTER_PG_PORT: ${ADAPTER_PG_PORT:-5432}
+      ADAPTER_PG_DB: ${ADAPTER_PG_DB:-agent_adapter}
+      ADAPTER_PG_USER: ${ADAPTER_PG_USER:-otel_user}
+      ADAPTER_PG_PASSWORD: ${ADAPTER_PG_PASSWORD:-otel_password}
+      ADAPTER_KAFKA_BROKERS: ${ADAPTER_KAFKA_BROKERS:-kafka:9092}
+      ADAPTER_KAFKA_TOPIC: ${ADAPTER_KAFKA_TOPIC:-otlp_traces}
+      ADAPTER_KAFKA_GROUP: ${ADAPTER_KAFKA_GROUP:-agent-adapter}
+      # GET /traces/{conv} 等根 span 的服务端短等待秒数（standard 模式）
+      ADAPTER_TRACE_WAIT_TIMEOUT: ${ADAPTER_TRACE_WAIT_TIMEOUT:-10.0}
+      # ── SkillHub 对接 ──
+      ADAPTER_SKILLHUB_ENABLED: ${ADAPTER_SKILLHUB_ENABLED:-false}
+      ADAPTER_SKILLHUB_BASE_URL: ${ADAPTER_SKILLHUB_BASE_URL:-}
+      ADAPTER_SKILLHUB_AUTH_MODE: ${ADAPTER_SKILLHUB_AUTH_MODE:-system_token}
+      ADAPTER_SKILLHUB_TOKEN: ${ADAPTER_SKILLHUB_TOKEN:-}
+      ADAPTER_SKILLHUB_VERSION_STRATEGY: ${ADAPTER_SKILLHUB_VERSION_STRATEGY:-manual}
+    # standard 模式（ADAPTER_TRACE_SOURCE=standard）需接入 collector 所在的 docker 网络以解析
+    # kafka/postgres 容器别名。启用方式见文件末尾注释块（log 模式无需任何改动）。
+    volumes:
+      - ${HOST_OUTPUT_DIR}:/app/data
+      - ${HOST_CONFIG_FILE:-/opt/agent-adapter/agent_adapter_config.yaml}:/app/agent_adapter_config.yaml
+      - ${HOST_LOG_ROOT}:/data/logs:ro
+      - ${HOST_SKILLS_ROOT}:/data/skills
+      - ${HOST_AGENTS_ROOT:-/opt/agents/runtime}:/data/agents
+    restart: always
+
+# ── standard 模式（轨迹采集读 PG+Kafka）网络接入示例 ──
+# collector（OTel collector + kafka + postgres）由独立 stack 管理，网络预先存在。
+# 切 standard 模式时：在 .env 设 ADAPTER_TRACE_SOURCE=standard，并取消下面两处注释：
+#
+# services:
+#   adapter:
+#     networks:
+#       - openjiuwen-net
+# networks:
+#   openjiuwen-net:
+#     external: true

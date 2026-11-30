@@ -1,0 +1,12 @@
+# 模板资产：研究管道（1030 §二.8 团队模板库的资产形态示例）
+blueprint:
+  id: research-pipeline
+  type: pipeline
+  members:
+    - {id: searcher, instruction: 检索并给出证据清单（每条注明来源）}
+    - {id: verifier, instruction: 逐条核查上游证据的可信度，标记存疑项}
+    - {id: writer, instruction: 基于已核查的证据写分析报告}
+  steps:
+    - {id: search, member: searcher}
+    - {id: verify, member: verifier, skip_if: DEPS_INCONCLUSIVE}
+    - {id: write, member: writer, skip_if: DEPS_INCONCLUSIVE}

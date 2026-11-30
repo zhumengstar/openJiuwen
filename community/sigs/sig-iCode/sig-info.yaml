@@ -1,0 +1,58 @@
+name: iCode
+description: The sig-iCode team is responsible for managing iCode
+mailing_list: NA
+meeting_url: NA
+mature_level: startup
+maintainers:
+- atomgit_id: xinyu-jiuwen
+  name: 张鑫宇
+  orgnization: Huawei & Renmin University of China
+  email: zhangxinyu35@huawei.com & zhangxinyu1995@ruc.edu.cn
+- atomgit_id: zhongykau
+  name: Yuan W
+  orgnization: Huawei
+  email: yuan.wang1@huawei.com
+- atomgit_id: Ox7c13
+  name: 柒才
+  orgnization: Huawei
+  email: liujiaqi101@huawei.com
+- atomgit_id: Kui-Liu
+  name: Kui LIU
+  orgnization: Huawei
+  email: kui.liu@huawei.com
+repositories:
+- repo:
+  - openJiuwen/iCode
+  committers:
+  - atomgit_id: shiruifeng1116
+    name: shiruifeng
+    orgnization: Huawei
+    email: shiruifeng@huawei.com
+  - atomgit_id: lamsaan_yau
+    name: lamsaan_yau
+    orgnization: Huawei
+    email: qiulinshan1@huawei.com
+  - atomgit_id: michaelling
+    name: michaelling
+    orgnization: Huawei
+    email: michael.ling@huawei.com
+  - atomgit_id: cychong
+    name: cychong
+    orgnization: Huawei
+    email: chong.chun.yong@huawei.com
+  - atomgit_id: Rickypan
+    name: ppnn13_
+    orgnization: Huawei
+    email: panruiqi@huawei.com
+  - atomgit_id: zhuyu40102
+    name: zhuyu40102
+    orgnization: Huawei
+    email: zhuyu14@huawei.com
+  - atomgit_id: nanzifan
+    name: gcw_orqx5ub9
+    orgnization: huawei
+    email: nanzifan@huawei.com
+  - atomgit_id: mqh_iCode5127
+    name: mqh_iCode5127
+    orgnization: huawei
+    email: maoqiheng2@huawei.com

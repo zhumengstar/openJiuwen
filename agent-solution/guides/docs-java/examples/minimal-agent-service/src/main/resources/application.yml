@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: notes-agent
+
+server:
+  port: ${AGENT_PORT:18091}
+
+openjiuwen:
+  service:
+    agent-id: notes-agent
+    a2a:
+      streaming: true
+      skills:
+        - id: analyze-text
+          name: analyze-text
+          description: "Analyze text and call a deterministic statistics tool when needed"
+          tags: [react, text]
+
+notes:
+  api-key: ${LLM_API_KEY:}
+  api-base: ${LLM_API_BASE:https://api.openai.com/v1}
+  model-name: ${LLM_MODEL:gpt-4o-mini}

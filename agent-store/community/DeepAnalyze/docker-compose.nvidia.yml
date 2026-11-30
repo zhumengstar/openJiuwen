@@ -1,0 +1,37 @@
+# =============================================================================
+# NVIDIA GPU override for MinerU service.
+#
+# This override makes ALL NVIDIA GPUs visible to the container. The MinerU
+# entrypoint then auto-selects the GPU with the most free VRAM — no hardcoded
+# GPU index, works on any topology (1, 2, 4, 8, N GPUs).
+#
+# GPU selection priority (entrypoint):
+#   1. MINERU_GPU_ID=3       → explicit GPU index
+#   2. CUDA_VISIBLE_DEVICES=3 → inherited CUDA env (direct PyTorch control)
+#   3. Neither set            → auto-detect GPU with most free VRAM
+#
+# Usage (NVIDIA):
+#   docker compose -f docker-compose.dev.yml -f docker-compose.nvidia.yml --profile mineru up mineru -d
+#
+# Explicit GPU:
+#   MINERU_GPU_ID=3 docker compose -f docker-compose.dev.yml -f docker-compose.nvidia.yml --profile mineru up mineru -d
+#
+# Usage (Ascend NPU — no override needed):
+#   MINERU_DEVICE=npu docker compose -f docker-compose.dev.yml --profile mineru up mineru -d
+#
+# Usage (CPU — no override needed):
+#   MINERU_DEVICE=cpu docker compose -f docker-compose.dev.yml --profile mineru up mineru -d
+# =============================================================================
+services:
+  mineru:
+    image: da/mineru:0.7.6-gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              # count: all makes every GPU visible to the container. The
+              # entrypoint restricts actual usage via CUDA_VISIBLE_DEVICES,
+              # so other services on the host are unaffected.
+              count: all
+              capabilities: [gpu]

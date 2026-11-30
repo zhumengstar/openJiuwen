@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+  <title>openJiuwen · 新对话</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注：主对话页（统一入口）
+    - 顶部欢迎语 + 输入框（仿 ojw-platform new-chat）
+    - 输入框下方"最近常用智能体"3 个 chip（评审点 4：新对话下面列出可用智能体）
+    - 用户可 @选择 或 直接说话意图识别 → router 判定 → 跳对应 agent 工作台
+    - URL ?agent=xxx 表示从智能体页"对话"按钮进来，预选该 agent
+  -->
+</head>
+<body>
+  <div class="workbench fade-in">
+    <div id="sidebar" class="panel-left" style="border-right:1px solid var(--sidebar-border);"></div>
+    <div class="resizer"></div>
+
+    <div class="panel-center">
+      <!-- 智能体视图（合并自 agents.html，左栏"智能体"导航 ?view=agents） -->
+      <div id="agentsView" hidden>
+        <div class="page-header">
+          <div>
+            <h2>智能体</h2>
+            <p>浏览和管理你的智能体。每个智能体可对话或直接调用到对应工作台。</p>
+          </div>
+          <button class="btn btn-primary" onclick="alert('原型占位：新建智能体正式版实现')">✚ 新建智能体</button>
+        </div>
+        <div style="max-width:72rem;margin:0 auto;padding:0 2rem;">
+          <div class="text-xs text-muted" style="margin-bottom:0.5rem;">当前角色：<span id="roleHint"></span> · 要切换角色请退出重新登录</div>
+          <input id="agentSearch" class="form-input" placeholder="搜索智能体（名称 / 角色 / 标签 / 描述）…" style="max-width:24rem;" />
+        </div>
+        <div class="agents-grid" id="agentsGrid"></div>
+      </div>
+
+      <div class="welcome-container" id="welcomeContainer">
+        <div class="welcome-header">
+          <h1 id="welcomeTitle">你好，欢迎回来！</h1>
+          <p id="welcomeDesc">欢迎访问岗位智能中枢，一个完全开源的超级智能体。通过意图管理，openJiuwen 帮助你进行投价报告、信贷评估、资产配置等专业工作。</p>
+        </div>
+
+        <!-- 输入框（v0 风格居中聚焦，放最上面——主操作区） -->
+        <div class="welcome-input-wrap">
+          <div class="chat-input-card">
+            <textarea id="msgInput" placeholder="今天我能为你做些什么？" rows="4"></textarea>
+            <div class="input-tools" id="inputTools"></div>
+            <div id="mentionDropdown" class="dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- 角色仪表盘（v0 模板风：可用 agent + 典型任务 + 完整 SOP 入口，放输入框下） -->
+        <div class="welcome-dashboard" id="sopCard"></div>
+
+        <div id="msgList" class="chat-messages" style="margin-top:1.5rem;text-align:left;display:flex;flex-direction:column;gap:0.75rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // 根路径 / 直接访问 index：无登录会话 → 自动跳 login.html
+    if (!getSession()) { location.replace("login.html"); }
+    // 懒创建：加载时不建空 thread，发消息时才建（避免侧栏出现空会话）
+    let thread = getQueryThread() ? getThread(getQueryThread()) : null;
+    const preselectAgent = getQueryAgent();
+
+    // DB 数据加载完成后渲染（ROLES/AGENTS 就绪，避免空数据闪烁）
+    initAppData().then(() => renderPage());
+
+    function renderPage() {
+      // P2：首登（无任何历史任务）文案切换
+      const hasHistory = Object.keys(loadThreads()).length > 0;
+      if (!hasHistory) {
+        document.getElementById("welcomeTitle").textContent = "你好，开始你的第一个任务";
+        document.getElementById("welcomeDesc").textContent = "欢迎访问岗位智能中枢，一个完全开源的超级智能体。openJiuwen 帮助你进行投价报告、信贷评估、资产配置等专业工作，说话或 @ 智能体即可自动进入对应工作台。";
+      }
+
+      document.getElementById("sidebar").innerHTML = renderSidebar("index.html", thread ? thread.id : null);
+      document.getElementById("inputTools").innerHTML = `
+        <span class="text-xs text-muted" style="margin-left:auto;">@ 选择智能体 · Enter 发送 · <span class="kbd">⌘K</span> 命令</span>
+        <button class="btn btn-primary" id="sendBtn" onclick="doSend()">发送</button>
+      `;
+
+      // 视图切换：?view=agents 显智能体列表；默认显 dashboard/welcome
+      const _view = new URLSearchParams(location.search).get("view");
+      if (_view === "agents") {
+        document.getElementById("welcomeContainer").hidden = true;
+        const av = document.getElementById("agentsView");
+        av.hidden = false;
+        document.querySelectorAll(".sidebar .nav-item").forEach((it) => it.classList.toggle("active", it.textContent.trim() === "智能体"));
+        renderAgentsView();
+      } else {
+        document.getElementById("sopCard").innerHTML = renderSOPCard();
+        document.getElementById("msgList").innerHTML = thread ? renderMessages(thread.messages) : "";
+        if (thread) loadThreadMessages(thread.id).then(() => rerender());
+      }
+    }
+    window.renderPage = renderPage;
+
+    // agents 视图搜索框（合并自 agents.html）
+    const _agentSearch = document.getElementById("agentSearch");
+    if (_agentSearch) _agentSearch.addEventListener("input", (e) => renderAgentsView(e.target.value));
+
+    // 评审标注：从智能体页"对话"按钮进来，预选 agent → 输入框预填 @
+    if (preselectAgent && AGENTS[preselectAgent]) {
+      const input = document.getElementById("msgInput");
+      input.value = "@" + AGENTS[preselectAgent].display_name + " ";
+      setTimeout(() => input.focus(), 200);
+    }
+
+    function pickAgent(at) {
+      const input = document.getElementById("msgInput");
+      input.value = "@" + AGENTS[at].display_name + " " + input.value;
+      input.focus();
+      input.dispatchEvent(new Event("input"));
+    }
+    window.pickAgent = pickAgent;
+
+    // doSend（供 sendBtn onclick 调用）
+    function doSend() {
+      const input = document.getElementById("msgInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+      const { override, cleanText } = parseMention(raw);
+      input.value = "";
+      input.style.height = "auto";
+      const dropdown = document.getElementById("mentionDropdown");
+      if (dropdown) dropdown.style.display = "none";
+      onSend(cleanText, override);
+    }
+    window.doSend = doSend;
+
+    function rerender() {
+      document.getElementById("msgList").innerHTML = thread ? renderMessages(thread.messages) : "";
+    }
+
+    // 绑定输入框（用 shared.js 统一的 bindInputBox，跟其他页面一致，避免手写 setupInput 出 bug）
+    bindInputBox(onSend);
+
+    async function onSend(text, override) {
+      if (!thread) thread = createThread(); // 懒创建：首次发消息才建
+      document.getElementById("sidebar").innerHTML = renderSidebar("index.html", thread.id);
+      const result = routeMessage(text, override);
+
+      if (thread.agent_name) {
+        if (override && result.agent_type !== thread.agent_type) {
+          const cur = AGENTS[thread.agent_type];
+          const nxt = AGENTS[result.agent_type];
+          appendMessage(thread.id, "user", text);
+          // 对话流内带一键新建按钮（不把约束甩给用户）
+          const ml = document.getElementById("msgList");
+          ml.innerHTML = renderMessages(thread.messages);
+          const card = document.createElement("div");
+          card.className = "msg assistant";
+          card.innerHTML = `<div class="conflict-card">
+            <div>当前会话是「${cur.display_name}」业务，切换到「${nxt.display_name}」需新建会话。</div>
+            <div class="conflict-actions">
+              <button class="btn btn-primary" onclick="newThreadWithMessage(${JSON.stringify(text)}, '${result.agent_type}')">新建并带入这句话 →</button>
+              <button class="btn" onclick="this.closest('.msg').remove()">取消</button>
+            </div>
+          </div>`;
+          ml.appendChild(card);
+          ml.scrollTop = ml.scrollHeight;
+          return;
+        }
+        // 乐观渲染用户消息 → 流式 Agent 回复 → 流后拉权威消息覆盖
+        appendMessage(thread.id, "user", text);
+        rerender();
+        const ml = document.getElementById("msgList");
+        const bubble = document.createElement("div");
+        bubble.className = "msg assistant";
+        bubble.innerHTML = `<div class="msg-bubble"><span class="text-muted">思考中…</span></div>`;
+        ml.appendChild(bubble);
+        ml.scrollTop = ml.scrollHeight;
+        const bubbleText = bubble.querySelector(".msg-bubble");
+        const sendBtn = document.getElementById("sendBtn");
+        if (sendBtn) sendBtn.disabled = true;
+        await streamChat(
+          thread.id, text, thread.agent_type,
+          (token, fullText) => { bubbleText.textContent = fullText; ml.scrollTop = ml.scrollHeight; },
+          async () => { await refreshThread(thread.id); rerender(); if (sendBtn) sendBtn.disabled = false; },
+          (err) => { bubbleText.textContent = "（回复失败：" + err + "）"; if (sendBtn) sendBtn.disabled = false; }
+        );
+        return;
+      }
+
+      appendMessage(thread.id, "user", text);
+
+      // 角色 SOP 约束：router 命中 agent 不在当前角色池 → 留在聊天页提示
+      if (result.agent_type !== "none" && !isAgentInRole(result.agent_type)) {
+        const role = getCurrentRole();
+        const targetAgent = AGENTS[result.agent_type];
+        appendMessage(thread.id, "assistant", `当前角色「${role.display_name}」不可用「${targetAgent.display_name}」。请切换岗位或选"全角色"查看所有 agent。`, "openJiuwen");
+        rerender();
+        return;
+      }
+
+      if (result.agent_type === "none") {
+        appendMessage(thread.id, "assistant", "我收到你的消息了。如果想使用特定智能体，可以 @投价报告 / @信贷评估 / @资产配置，或点下方对应按钮。", "openJiuwen");
+        rerender();
+        return;
+      }
+
+      rerender();
+      // 评审标注：从消息中提取公司名实体，传给 agent 页准备阶段预填
+      const companyMatch = text.match(/([一-龥]{2,8}(公司|股份|科技|生物|集团))/);
+      const extra = companyMatch ? { company: companyMatch[1] } : {};
+      await switchToWorkbench(result.agent_type, thread.id, extra);
+    }
+
+    // 智能体视图（合并自 agents.html）
+    function renderAgentsView(q) {
+      q = (q || "").trim().toLowerCase();
+      const role = getCurrentRole();
+      const roleAgents = role.id === "admin" ? Object.values(AGENTS) : [...role.agents, ...role.agentsSecondary].map((t) => AGENTS[t]).filter(Boolean);
+      const hint = document.getElementById("roleHint");
+      if (hint) hint.innerHTML = `<strong style="color:var(--foreground);">${role.icon} ${role.display_name}</strong>（${roleAgents.length} 个智能体）`;
+      const list = roleAgents.filter((a) => {
+        if (!q) return true;
+        return a.display_name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)
+          || a.tags.some((t) => t.toLowerCase().includes(q)) || a.short_desc.toLowerCase().includes(q);
+      });
+      const sorted = [...list].sort((a, b) => {
+        const fa = isFavorite(a.agent_type) ? 0 : 1;
+        const fb = isFavorite(b.agent_type) ? 0 : 1;
+        if (fa !== fb) return fa - fb;
+        return (getAgentLastUsed(b.agent_type) || 0) - (getAgentLastUsed(a.agent_type) || 0);
+      });
+      const grid = document.getElementById("agentsGrid");
+      grid.innerHTML = sorted.length
+        ? sorted.map((a, i) => `<div class="stagger-item" style="animation-delay:${i * 30}ms;">${renderAgentCard(a)}</div>`).join("")
+        : `<div class="agent-card stagger-item" style="grid-column:1/-1;align-items:center;text-align:center;padding:3rem;">
+            <div class="empty-illustration">🔍</div>
+            <div class="text-sm">当前角色「${role.display_name}」下未找到匹配的智能体</div>
+            <div class="text-xs text-muted" style="margin-top:0.25rem;">切换「全角色」查看全部，或清除筛选换个关键词</div>
+          </div>`;
+      // 收藏星标点击
+      grid.querySelectorAll(".fav-btn").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.getAttribute("data-fav"));
+          renderAgentsView(document.getElementById("agentSearch")?.value);
+        };
+      });
+    }
+  </script>
+</body>
+</html>

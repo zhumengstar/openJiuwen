@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>业务逻辑说明 - 股票组合风险评估与计量</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #2F5496; --bg-light: #f8f9fa; --border: #dee2e6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif; line-height: 1.85; color: #333; }
+    .wiki-sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .wiki-sidebar .nav-link { padding: 6px 12px; font-size: 14px; color: #555; border-left: 2px solid transparent; border-radius: 0; }
+    .wiki-sidebar .nav-link:hover { color: var(--primary); background: #e8f0fe; }
+    .wiki-sidebar .nav-link.active { color: var(--primary); font-weight: 600; border-left-color: var(--primary); background: #e8f0fe; }
+    .wiki-content h2 { font-size: 24px; font-weight: 700; margin-top: 40px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+    .wiki-content h3 { font-size: 19px; font-weight: 600; margin-top: 28px; color: #444; }
+    .wiki-content h4 { font-size: 16px; font-weight: 600; margin-top: 20px; }
+    .wiki-content p { margin-bottom: 14px; text-align: justify; }
+    .wiki-content ul, .wiki-content ol { margin-bottom: 14px; }
+    .wiki-content li { margin-bottom: 6px; }
+    .wiki-content table { font-size: 14px; margin-bottom: 16px; }
+    .wiki-content .formula { background: #f0f4f8; padding: 14px 20px; border-radius: 6px; margin: 14px 0; font-family: "Courier New", monospace; font-size: 15px; overflow-x: auto; }
+    .wiki-content .highlight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .warn-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .info-box { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 14px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+    .wiki-content .flow-step { display: flex; gap: 14px; margin: 10px 0; align-items: flex-start; }
+    .wiki-content .flow-num { width: 32px; height: 32px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .wiki-content code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+    pre { background: #263238; color: #aed581; padding: 16px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">📊 Stock Risk Assessment</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/">← 返回演示</a>
+      <a class="nav-link active" href="/wiki">📖 业务逻辑说明</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row">
+    <!-- 侧边栏导航 -->
+    <div class="col-md-3">
+      <nav class="wiki-sidebar nav flex-column" id="wiki-nav">
+        <a class="nav-link active" href="#overview">一、项目概述</a>
+        <a class="nav-link" href="#background">二、业务背景</a>
+        <a class="nav-link" href="#data">三、数据获取与模拟</a>
+        <a class="nav-link" href="#portfolio">四、组合构建与权重</a>
+        <a class="nav-link" href="#capm">五、CAPM 回归估计</a>
+        <a class="nav-link" href="#risk">六、风险拆解</a>
+        <a class="nav-link" href="#rolling">七、滚动窗口测算</a>
+        <a class="nav-link" href="#scoring">八、组合量化评分</a>
+        <a class="nav-link" href="#advice">九、智能调仓建议</a>
+        <a class="nav-link" href="#llm">十、大模型智能分析</a>
+        <a class="nav-link" href="#pipeline">十一、完整流程总结</a>
+        <a class="nav-link" href="#extend">十二、扩展方向</a>
+        <a class="nav-link ms-3" href="#extend-ff">12.1 多因子模型</a>
+        <a class="nav-link ms-3" href="#extend-tail">12.2 风险模型升级</a>
+        <a class="nav-link ms-3" href="#extend-opt">12.3 优化器</a>
+        <a class="nav-link ms-3" href="#extend-shap">12.4 SHAP 归因</a>
+        <a class="nav-link ms-3" href="#extend-multi">12.5 多期滚动建模</a>
+        <a class="nav-link ms-3" href="#extend-macro">12.6 宏观因子联动</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-md-9 wiki-content">
+
+<h2 id="overview">一、项目概述</h2>
+
+<p>本工程基于<strong>CAPM（资本资产定价模型）</strong>构建股票组合风险评估工具，将一组持仓（A股/港股/美股股票池）聚合为组合，通过回归估计组合的 <strong>Alpha / Beta / R²</strong> 等因子，进而完成<strong>系统性/非系统性风险拆解</strong>、<strong>100 分制组合评分</strong>、<strong>智能调仓建议</strong>与<strong>大模型深度解读</strong>。</p>
+
+<div class="info-box">
+<strong>核心目标：</strong>提供一套标准化的组合风险计量模板，让投资组合分析人员或风控演示观众，能够从「输入持仓 → 输出风险画像与调仓建议」完整走通量化风险分析链路。
+</div>
+
+<h3>1.1 适用场景</h3>
+<ul>
+  <li><strong>组合风险体检：</strong>评估现有持仓组合的收益来源与风险敞口</li>
+  <li><strong>风格诊断：</strong>判断组合是「市场驱动」还是「个股特质驱动」</li>
+  <li><strong>调仓决策支持：</strong>识别拖累收益的高风险低回报个股并给出减仓/替换建议</li>
+  <li><strong>风险教育演示：</strong>直观展示 CAPM、Beta、风险拆解等金融概念的计算过程</li>
+</ul>
+
+<h3>1.2 工程特点</h3>
+<ul>
+  <li>支持<strong>实盘数据</strong>（第三方公开行情）与<strong>模拟数据</strong>两种模式，无网络也可运行</li>
+  <li>严格遵循量化组合分析的标准流程（数据 → 组合 → 回归 → 拆解 → 评分 → 建议）</li>
+  <li>输出 Alpha/Beta/R²、系统性/非系统性风险占比、100 分评分、五级评级、调仓建议</li>
+  <li>滚动窗口测算识别组合风险敞口的动态变化与风格切换</li>
+  <li>可选大模型（OpenAI 兼容）深度解读，未配置时自动回退规则建议</li>
+  <li>模块化设计：CAPM 回归、风险拆解、滚动窗口、组合构建、评分、调仓、LLM 分析各自独立</li>
+</ul>
+
+<hr>
+
+<h2 id="background">二、业务背景：CAPM 与组合风险</h2>
+
+<h3>2.1 什么是 CAPM</h3>
+<p>CAPM（Capital Asset Pricing Model，资本资产定价模型）是现代投资组合理论的基石，它将资产的预期收益与<strong>系统性风险</strong>（即市场风险）联系起来：</p>
+
+<div class="formula">
+E(R<sub>p</sub>) - R<sub>f</sub> = &alpha; + &beta; &times; ( E(R<sub>m</sub>) - R<sub>f</sub> )
+</div>
+
+<ul>
+  <li><strong>Alpha（α）：</strong>超额收益，衡量组合相对于其风险水平的实际收益与理论预期收益之差，反映选股/择时能力</li>
+  <li><strong>Beta（β）：</strong>系统性风险敞口，衡量组合收益对市场波动的敏感程度</li>
+  <li><strong>R²：</strong>拟合优度，衡量组合收益可被市场收益解释的比例</li>
+</ul>
+
+<h3>2.2 为什么要把风险拆成「系统性」和「非系统性」</h3>
+<p>组合总风险由两部分构成：</p>
+<table class="table table-bordered">
+  <tr><th>风险类型</th><th>来源</th><th>可否分散</th></tr>
+  <tr><td><strong>系统性风险</strong></td><td>宏观经济、利率、政策等市场整体因素</td><td class="text-danger">不可分散（β 决定）</td></tr>
+  <tr><td><strong>非系统性风险</strong></td><td>个股自身经营、行业事件等特质因素</td><td class="text-success">可通过分散化降低</td></tr>
+</table>
+
+<div class="info-box">
+<strong>业务价值：</strong>若组合的非系统性风险占比过高，说明分散化不足，风险主要来自少数个股的「押注」，而非市场波动——这是调仓建议的核心判断依据之一。
+</div>
+
+<hr>
+
+<h2 id="data">三、数据获取与模拟数据</h2>
+
+<h3>3.1 数据源与模式</h3>
+<p>工程提供<strong>两套数据源</strong>，运行时自动选择：</p>
+<table class="table table-bordered">
+  <tr><th>模式</th><th>数据来源</th><th>说明</th></tr>
+  <tr><td><code>realtime</code> / <code>historical</code></td><td>第三方行情公开 API</td><td>实时行情、历史日 K 线、成本价、个股基本面/资金面</td></tr>
+  <tr><td><code>synthetic</code></td><td>算法模拟</td><td>基于 CAPM 因果机制生成收益序列，无网络即可运行</td></tr>
+</table>
+
+<p>后端通过多个接口按需拉取数据：实时行情（<code>/api/stocks/quotes</code>）、历史成本价与 K 线（<code>/api/stocks/cost</code>）、个股多维分析（<code>/api/stocks/analysis</code>）、随机 A 股抽取（<code>/api/stocks/random</code>）。当真实数据不足（如无网络、数据缺失）时，<strong>自动回退到模拟数据</strong>，保证评估流程始终可执行。</p>
+
+<h3>3.2 模拟数据生成算法（CAPM 因果机制）</h3>
+<p>模拟数据不是纯随机，而是按 CAPM 结构生成，确保「高 β 个股随市场波动、含正 α 的个股跑赢基准」等真实统计特征：</p>
+
+<div class="formula">
+r<sub>i</sub> = &alpha;<sub>i</sub> + &beta;<sub>i</sub> &times; r<sub>m</sub> + &epsilon;<sub>i</sub><br><br>
+其中：&beta;<sub>i</sub> ~ U(0.5, 1.5)、&alpha;<sub>i</sub> ~ U(-0.04, 0.04)/252、&epsilon;<sub>i</sub> ~ N(0, &sigma;<sub>idio</sub>)，&sigma;<sub>idio</sub> ~ U(0.15, 0.35)/&radic;252
+</div>
+
+<p>当提供实时行情（<code>quotes_info</code>）时，模拟引擎还会根据当前涨跌幅调整基准收益偏向与波动水平，使模拟数据与当下市场状态更贴近。</p>
+
+<hr>
+
+<h2 id="portfolio">四、组合构建与权重</h2>
+
+<h3>4.1 权重计算</h3>
+<p>持仓输入支持三种格式，后端统一转换为权重向量（自动归一化，使权重之和为 1）：</p>
+<ul>
+  <li><strong>直接权重</strong>：<code>{"weight": 0.1}</code>（前端以百分比输入，后端转为小数）</li>
+  <li><strong>市值</strong>：<code>{"market_value": 12500}</code></li>
+  <li><strong>股数×价格</strong>：<code>{"shares": 1000, "price": 12.5}</code></li>
+</ul>
+
+<h3>4.2 组合收益合成</h3>
+<p>组合日收益率是各持仓个股收益率的加权和：</p>
+
+<div class="formula">
+R<sub>p</sub> = &Sigma; w<sub>i</sub> &times; r<sub>i</sub>　（w<sub>i</sub> 归一化后权重，r<sub>i</sub> 个股日收益率）
+</div>
+
+<h3>4.3 权重合理性校验</h3>
+<p>构建组合时同步校验分散度，输出 HHI 集中度指数与告警：</p>
+<table class="table table-bordered">
+  <tr><th>校验项</th><th>阈值</th><th>告警含义</th></tr>
+  <tr><td>单只最大权重</td><td>&gt; 50%</td><td>个股过度集中</td></tr>
+  <tr><td>HHI 集中度</td><td>&gt; 0.25</td><td>存在集中风险</td></tr>
+  <tr><td>HHI 集中度</td><td>&gt; 0.15</td><td>适度集中</td></tr>
+  <tr><td>标的数量</td><td>&lt; 5 只</td><td>分散度不足</td></tr>
+  <tr><td>标的数量</td><td>&lt; 10 只</td><td>建议增至 10 只以上</td></tr>
+</table>
+
+<div class="formula">HHI = &Sigma; w<sub>i</sub>&sup2;　（0 &le; HHI &le; 1，越接近 1 越集中）</div>
+
+<hr>
+
+<h2 id="capm">五、CAPM 回归估计</h2>
+
+<h3>5.1 回归方程</h3>
+<p>以组合超额收益对基准超额收益做线性回归，估计 Alpha 与 Beta：</p>
+
+<div class="formula">
+R<sub>p</sub> - R<sub>f</sub> = &alpha; + &beta; &times; ( R<sub>m</sub> - R<sub>f</sub> ) + &epsilon;
+</div>
+
+<p>其中 <strong>&alpha; 为日度 Alpha</strong>，年化得到输出结果：</p>
+
+<div class="formula">&alpha;<sub>annual</sub> = &alpha;<sub>daily</sub> &times; 252</div>
+
+<h3>5.2 两种回归方法</h3>
+<table class="table table-bordered">
+  <tr><th>方法</th><th>说明</th><th>适用场景</th></tr>
+  <tr><td><strong>Newey-West HAC</strong>（默认）</td><td>异方差 + 自相关稳健标准误（maxlags=2）</td><td>金融收益率普遍存在异方差与自相关，默认更稳健</td></tr>
+  <tr><td><strong>OLS 普通回归</strong></td><td>经典最小二乘</td><td>假设残差满足经典假设时使用</td></tr>
+</table>
+
+<div class="highlight-box">
+<strong>稳健性设计：</strong>当 HAC 回归失败时会自动回退到普通 OLS（标注为 <code>OLS(fallback)</code>），保证计算不中断。回归至少需要 20 个有效观测值。
+</div>
+
+<h3>5.3 输出指标</h3>
+<ul>
+  <li><strong>α / β</strong>：核心因子，附带 t 统计量与 p 值（显著性检验，默认 5% 水平）</li>
+  <li><strong>R² / 调整 R² / F 统计量</strong>：拟合优度</li>
+  <li><strong>残差标准差（日度/年化）</strong>：用于后续风险拆解</li>
+  <li><strong>Durbin-Watson 统计量</strong>：残差自相关检测</li>
+  <li><strong>β 置信区间</strong>：95% 置信水平，基于 t 分布（自由度 = n - 2）</li>
+</ul>
+
+<h3>5.4 因子解读阈值</h3>
+<p><strong>Beta 解读</strong>（<code>interpret_beta</code>）：</p>
+<table class="table table-bordered">
+  <tr><th>Beta 区间</th><th>解读</th></tr>
+  <tr><td>&lt; 0</td><td>反向（与市场走势相反）</td></tr>
+  <tr><td>0 ~ 0.3</td><td>极低风险</td></tr>
+  <tr><td>0.3 ~ 0.7</td><td>低风险</td></tr>
+  <tr><td>0.7 ~ 0.9</td><td>中低风险</td></tr>
+  <tr><td>0.9 ~ 1.1</td><td>市场同步（风险适中）</td></tr>
+  <tr><td>1.1 ~ 1.5</td><td>中高风险</td></tr>
+  <tr><td>&gt; 1.5</td><td>高风险</td></tr>
+</table>
+
+<p><strong>Alpha 解读</strong>（<code>interpret_alpha</code>，年化）：</p>
+<table class="table table-bordered">
+  <tr><th>Alpha 区间</th><th>解读</th></tr>
+  <tr><td>&gt; 10%</td><td>优秀（选股/择时能力突出）</td></tr>
+  <tr><td>3% ~ 10%</td><td>良好（存在正向选股能力）</td></tr>
+  <tr><td>0 ~ 3%</td><td>一般（超额收益有限）</td></tr>
+  <tr><td>-3% ~ 0</td><td>较弱（跑输被动指数）</td></tr>
+  <tr><td>&lt; -3%</td><td>差（性价比显著低于被动指数）</td></tr>
+</table>
+
+<hr>
+
+<h2 id="risk">六、风险拆解</h2>
+
+<h3>6.1 核心公式</h3>
+<p>在 CAPM 框架下，组合总方差可分解为系统性方差与特质方差：</p>
+
+<div class="formula">
+&sigma;&sup2;<sub>p</sub> = &beta;&sup2; &times; &sigma;&sup2;<sub>m</sub> + &sigma;&sup2;<sub>&epsilon;</sub><br><br>
+系统性风险 = |&beta;| &times; &sigma;<sub>m</sub>（年化）<br>
+非系统性风险 = &sigma;<sub>&epsilon;</sub>（残差标准差，年化）
+</div>
+
+<h3>6.2 占比计算</h3>
+<div class="formula">
+系统性风险占比 = &beta;&sup2;&sigma;&sup2;<sub>m</sub> / &sigma;&sup2;<sub>p</sub><br>
+非系统性风险占比 = &sigma;&sup2;<sub>&epsilon;</sub> / &sigma;&sup2;<sub>p</sub><br>
+两者之和恒为 1
+</div>
+
+<div class="warn-box">
+<strong>边界处理：</strong>当样本中 CAPM 不完全成立（系统性方差超过总方差）时，将非系统性方差置为 0、系统性占比截断为 1，保证比例合法。
+</div>
+
+<h3>6.3 解读规则</h3>
+<ul>
+  <li><strong>系统性占比 &gt; 80%：</strong>组合风险主要由市场驱动，风格偏被动指数跟踪</li>
+  <li><strong>系统性占比 50% ~ 80%：</strong>市场风险与个股特质风险较为均衡</li>
+  <li><strong>系统性占比 &lt; 50%：</strong>风险主要由个股特质驱动，主动管理属性强</li>
+</ul>
+<div class="warn-box"><strong>预警：</strong>当非系统性风险占比 &gt; 50% 时，提示「组合分散度可能不足，建议增加持仓标的或降低单股权重」。</div>
+
+<hr>
+
+<h2 id="rolling">七、滚动窗口测算</h2>
+
+<h3>7.1 为什么要滚动</h3>
+<p>单点回归（一次估计）只能反映整个样本期的平均风险敞口，无法捕捉组合 Beta 随时间的动态变化。滚动窗口在每个交易日上重复估计 CAPM，输出 <strong>α、β、R² 的时序曲线</strong>。</p>
+
+<h3>7.2 实现方式</h3>
+<div class="flow-step"><span class="flow-num">1</span><div>选择窗口大小（默认 60 日，可选 120 / 252 日）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>从第 <code>0.8 &times; window</code> 个交易日开始，逐日向后滑动窗口</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>每个窗口内执行一次 CAPM 回归，记录 α、β、R²、t 统计量、残差波动、系统性占比</div></div>
+
+<h3>7.3 汇总统计与风格切换</h3>
+<p>滚动结果汇总输出 β 的均值/标准差/最大/最小/最新值、趋势（上升/下降）与稳定性：</p>
+<table class="table table-bordered">
+  <tr><th>β 标准差</th><th>稳定性判定</th></tr>
+  <tr><td>&lt; 0.15</td><td class="text-success">稳定</td></tr>
+  <tr><td>0.15 ~ 0.3</td><td class="text-warning">较稳定</td></tr>
+  <tr><td>&gt; 0.3</td><td class="text-danger">不稳定</td></tr>
+</table>
+
+<div class="info-box"><strong>风格切换检测：</strong>当相邻窗口 β 变化超过 0.3 时判定为「风格切换」，输出切换日期、切换前后 β 值及解读（风险偏好上升/下降）。</div>
+
+<hr>
+
+<h2 id="scoring">八、组合量化评分</h2>
+
+<p>将 CAPM 结果转换为<strong> 100 分制</strong>综合评分，从三个维度评估组合质量：</p>
+
+<table class="table table-bordered">
+  <tr><th>维度</th><th>满分</th><th>依据</th></tr>
+  <tr><td>Alpha 超额收益</td><td>50</td><td>年化 Alpha 的水平与显著性</td></tr>
+  <tr><td>Beta 风险适配</td><td>30</td><td>Beta 是否处于合理区间（0.8 ~ 1.2）</td></tr>
+  <tr><td>风险稳定性</td><td>20</td><td>非系统性风险占比是否健康</td></tr>
+</table>
+
+<h3>8.1 Alpha 维度（50 分）</h3>
+<table class="table table-bordered">
+  <tr><th>年化 Alpha</th><th>得分</th></tr>
+  <tr><td>&gt; 0.5%</td><td>50</td></tr>
+  <tr><td>0 ~ 0.5%</td><td>40</td></tr>
+  <tr><td>-0.5% ~ 0</td><td>20</td></tr>
+  <tr><td>&lt; -0.5%</td><td>0</td></tr>
+</table>
+<div class="warn-box"><strong>显著性调整：</strong>若 Alpha 为正但统计不显著，扣 10 分（下限 10 分），提示「超额收益可能来自随机因素」。</div>
+
+<h3>8.2 Beta 维度（30 分）</h3>
+<table class="table table-bordered">
+  <tr><th>Beta 区间</th><th>得分</th><th>解读</th></tr>
+  <tr><td>0.8 ~ 1.2</td><td>30</td><td>市场敞口合理</td></tr>
+  <tr><td>0.5 ~ 0.8 或 1.2 ~ 1.5</td><td>15</td><td>偏防御 / 偏进攻</td></tr>
+  <tr><td>0.3 ~ 0.5 或 1.5 ~ 2.0</td><td>5</td><td>过度防御 / 风险敞口过大</td></tr>
+  <tr><td>其余</td><td>0</td><td>极端风险敞口</td></tr>
+</table>
+
+<h3>8.3 风险稳定性维度（20 分）</h3>
+<table class="table table-bordered">
+  <tr><th>非系统性风险占比</th><th>得分</th></tr>
+  <tr><td>&lt; 30%</td><td>20（风险来源健康）</td></tr>
+  <tr><td>30% ~ 50%</td><td>10（特质风险适中）</td></tr>
+  <tr><td>&gt; 50%</td><td>0（特质风险过高，建议分散化）</td></tr>
+</table>
+
+<h3>8.4 评级</h3>
+<table class="table table-bordered">
+  <tr><th>总分区间</th><th>评级</th><th>说明</th></tr>
+  <tr><td>80 ~ 100</td><td style="color:#28a745">优质组合</td><td>收益稳健、风险可控，构建质量高</td></tr>
+  <tr><td>60 ~ 79</td><td style="color:#fd7e14">合格组合</td><td>风险收益匹配，小幅优化即可提升</td></tr>
+  <tr><td>0 ~ 59</td><td style="color:#dc3545">需优化组合</td><td>风险收益不匹配，建议参考调仓建议优化</td></tr>
+</table>
+
+<hr>
+
+<h2 id="advice">九、智能调仓建议</h2>
+
+<p>调仓建议采用<strong>三步分析法</strong>：先个股逐一诊断，再组合层面诊断，最后综合输出操作建议与三套策略。</p>
+
+<h3>9.1 个股诊断维度</h3>
+<p>对每只持仓执行 CAPM 回归，计算 Alpha、Beta、R²、特质波动、风险贡献占比，并按以下规则标记风险信号：</p>
+<table class="table table-bordered">
+  <tr><th>指标</th><th>诊断规则</th></tr>
+  <tr><td>Alpha</td><td>&gt; 3% 优秀；&gt; 0 一般；&gt; -3% 偏弱；否则「差」并告警</td></tr>
+  <tr><td>Beta</td><td>&gt; 1.5 极高；&gt; 1.2 偏高；0.8~1.2 适中；0.5~0.8 偏低；否则极低</td></tr>
+  <tr><td>特质波动</td><td>&gt; 50% 个股风险极高；&gt; 35% 偏高</td></tr>
+  <tr><td>R²</td><td>&lt; 0.2 与基准严重脱节</td></tr>
+  <tr><td>权重</td><td>&gt; 25% 过度集中；&gt; 15% 偏高</td></tr>
+  <tr><td>风险贡献</td><td>风险贡献占比 &gt; 权重 &times; 1.5，判定「性价比低」</td></tr>
+</table>
+
+<h3>9.2 组合层面场景</h3>
+<ul>
+  <li><strong>高风险低收益：</strong>Alpha 为负且 Beta &gt; 1.2</li>
+  <li><strong>防御过强：</strong>Alpha 为正但 Beta &lt; 0.8</li>
+  <li><strong>集中度风险：</strong>非系统性风险占比 &gt; 50%</li>
+  <li><strong>风格偏离：</strong>个股 R² 均值 &lt; 0.3</li>
+  <li><strong>整体不佳：</strong>综合评分 &lt; 60</li>
+  <li><strong>优质微调：</strong>综合评分 &ge; 80</li>
+</ul>
+
+<h3>9.3 三套优化策略</h3>
+<table class="table table-bordered">
+  <tr><th>策略</th><th>风险偏好</th><th>核心思路</th></tr>
+  <tr><td><strong>保守策略</strong></td><td>低</td><td>降敞口、控单权重、以宽基指数 ETF 为底仓</td></tr>
+  <tr><td><strong>稳健策略</strong></td><td>中</td><td>保留核心仓、优化风险收益比、定期再平衡</td></tr>
+  <tr><td><strong>进取策略</strong></td><td>高</td><td>加仓高确信标的、以期权/期货对冲尾部风险</td></tr>
+</table>
+
+<hr>
+
+<h2 id="llm">十、大模型智能分析</h2>
+
+<h3>10.1 设计思路</h3>
+<p>评估完成后，可将量化指标组装为结构化提示词，调用大模型输出深度解读。采用 <strong>OpenAI 兼容接口</strong>（<code>openai</code> SDK），通过环境变量 <code>MAAS_BASE_URL</code> / <code>MAAS_API_KEY</code> / <code>MAAS_MODEL</code>（兼容 <code>LLM_*</code> 前缀）配置，默认模型通过环境变量配置，可切换任意 OpenAI 兼容端点。</p>
+
+<h3>10.2 优雅降级</h3>
+<div class="flow-step"><span class="flow-num">1</span><div>尝试调用大模型（惰性导入 <code>openai</code>，未安装不报错）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>未配置 Key / 未安装 SDK / 调用异常 → 回退到内置规则建议（<code>build_fallback_suggestions</code>）</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>接口始终返回有效内容，<code>source</code> 字段区分 <code>llm</code> / <code>fallback</code></div></div>
+
+<h3>10.3 输出结构</h3>
+<p>提示词要求大模型输出四个小节的 Markdown 报告：组合表现总评、风险拆解与集中度解读、个股诊断与调仓方向、组合优化与风险管理建议。</p>
+
+<div class="warn-box"><strong>合规声明：</strong>大模型输出仅作为「辅助分析建议」，不替代量化模型口径或投资决策，仅供研究参考。</div>
+
+<hr>
+
+<h2 id="pipeline">十一、完整流程总结</h2>
+
+<div class="flow-step"><span class="flow-num">1</span><div><strong>持仓输入与数据准备</strong>——配置股票代码与权重，拉取实时行情 / 成本价 / K 线，或回退模拟数据</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>组合构建</strong>（portfolio_builder.py）——权重归一化 → 合成组合日收益率 → 权重校验（HHI）</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>CAPM 回归</strong>（capm_calculator.py）——Newey-West HAC / OLS 估计 α、β、R²、DW、置信区间</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div><strong>风险拆解</strong>（risk_decomposer.py）——σ² = β²σ²<sub>m</sub> + σ²<sub>ε</sub>，输出系统性/非系统性风险占比</div></div>
+<div class="flow-step"><span class="flow-num">5</span><div><strong>滚动窗口测算</strong>（rolling_window.py）——60/120 日滚动 CAPM，检测 Beta 风格切换</div></div>
+<div class="flow-step"><span class="flow-num">6</span><div><strong>组合评分</strong>（portfolio_evaluator.py）——Alpha 50 + Beta 30 + 风险稳定 20，输出评级</div></div>
+<div class="flow-step"><span class="flow-num">7</span><div><strong>智能调仓建议</strong>（strategy_advisor.py）——个股诊断 → 组合场景 → 保守/稳健/进取三套策略</div></div>
+<div class="flow-step"><span class="flow-num">8</span><div><strong>大模型智能分析</strong>（llm_analysis.py）——量化指标 → 提示词 → LLM 解读（未配置则规则回退）</div></div>
+<div class="flow-step"><span class="flow-num">9</span><div><strong>报告输出</strong>——前端可视化 + 控制台报告 + Excel / 图表导出</div></div>
+
+<hr>
+
+<h2 id="extend">十二、扩展方向</h2>
+
+<p>当前版本以<strong>单因子 CAPM</strong>为核心、以<strong>100 分评分 + 规则调仓</strong>为输出，构建了一条完整可运行的组合风险计量链路。以下六个方向是通往<strong>机构级多因子风险系统</strong>的进阶路径，每一节给出<strong>原理 → 因子/指标构建 → 数据源 → 实现思路 → 与现有模块衔接</strong>的完整工程逻辑。</p>
+
+<h3 id="extend-ff">12.1 多因子模型（Fama-French 三因子 / 五因子）</h3>
+
+<p>CAPM 只用一个市场因子（MKT）解释收益，无法解释「小市值、低估值、高盈利」等风格溢价。Fama-French 在 CAPM 基础上引入更多<strong>系统性风险因子</strong>，把组合收益分解为多个风险溢价的加权暴露。</p>
+
+<h4>三因子模型（Fama-French, 1993）</h4>
+<div class="formula">
+R<sub>p</sub> - R<sub>f</sub> = &alpha; + &beta;<sub>MKT</sub>&middot;MKT + &beta;<sub>SMB</sub>&middot;SMB + &beta;<sub>HML</sub>&middot;HML + &epsilon;
+</div>
+<table class="table table-bordered">
+  <tr><th>因子</th><th>含义</th><th>构造逻辑</th></tr>
+  <tr><td><strong>MKT</strong></td><td>市场超额收益</td><td>R<sub>m</sub> - R<sub>f</sub>，即 CAPM 的市场因子</td></tr>
+  <tr><td><strong>SMB</strong></td><td>规模因子（Small Minus Big）</td><td>小市值组合收益 − 大市值组合收益，捕捉「小盘股溢价」</td></tr>
+  <tr><td><strong>HML</strong></td><td>价值因子（High Minus Low）</td><td>高账面市值比组合 − 低账面市值比组合，捕捉「价值溢价」</td></tr>
+</table>
+
+<h4>五因子模型（Fama-French, 2015）</h4>
+<div class="formula">
+R<sub>p</sub> - R<sub>f</sub> = &alpha; + &beta;<sub>MKT</sub>&middot;MKT + &beta;<sub>SMB</sub>&middot;SMB + &beta;<sub>HML</sub>&middot;HML + &beta;<sub>RMW</sub>&middot;RMW + &beta;<sub>CMA</sub>&middot;CMA + &epsilon;
+</div>
+<table class="table table-bordered">
+  <tr><th>因子</th><th>含义</th></tr>
+  <tr><td><strong>RMW</strong></td><td>盈利因子（Robust Minus Weak）——高盈利组合减低盈利组合</td></tr>
+  <tr><td><strong>CMA</strong></td><td>投资因子（Conservative Minus Aggressive）——低投资组合减高投资组合</td></tr>
+</table>
+
+<h4>因子构建方法（2×3 分组法）</h4>
+<div class="flow-step"><span class="flow-num">1</span><div>全市场股票按<strong>市值中位数</strong>分为大（B）/ 小（S）两组</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>按目标特征（账面市值比 / 盈利 / 投资）的 <strong>30% / 70% 分位点</strong>分为高（H）/ 中（N）/ 低（L）三组</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>交叉成 2×3 = 6 个组合，构造多空对冲因子：
+<br><code>SMB = (SH+SN+SL)/3 − (BH+BN+BL)/3</code>
+<br><code>HML = (SH+BH)/2 − (SL+BL)/2</code>
+<br>RMW、CMA 同理，仅替换分组变量</div></div>
+
+<h4>数据源与实现思路</h4>
+<ul>
+  <li><strong>因子数据：</strong>需要全市场横截面的市值、账面市值比（可用市净率 PB 的倒数）、盈利、资产增长指标。第三方行情公开接口可提供市值与 PB，但完整 SMB/HML 需全市场月度横截面分组，建议引入 akshare / 量化研究平台 / Tushare，或直接使用金融研究数据库、专业行情源等因子库</li>
+  <li><strong>实现：</strong>新增 <code>factor_model.py</code>，与 <code>capm_calculator.py</code> 平行，输出多因子回归结果</li>
+  <li><strong>衔接：</strong>评分维度从 Alpha/Beta 扩展为「多因子暴露归因」，用 R² 相对 CAPM 的增量衡量新增因子的解释力</li>
+</ul>
+
+<div class="info-box"><strong>关键诊断：</strong>多因子回归后若 Alpha 显著衰减、各因子暴露可解释组合收益，说明组合「收益主要来自风格暴露而非选股能力」——这是比 CAPM 更严格的 Alpha 检验。</div>
+
+<hr>
+
+<h3 id="extend-tail">12.2 风险模型升级（VaR / CVaR / 最大回撤 / 压力测试）</h3>
+
+<p>CAPM 的风险拆解基于<strong>方差（二阶矩）</strong>，对尾部极端损失不敏感。升级方向是引入<strong>尾部风险度量</strong>，刻画「小概率、大损失」情景下的组合脆弱性。</p>
+
+<h4>VaR 与 CVaR</h4>
+<div class="formula">
+VaR<sub>&alpha;</sub> = -q<sub>&alpha;</sub>(R<sub>p</sub>)　　（置信水平 &alpha; 下，收益分布第 &alpha; 分位数的负值）<br><br>
+CVaR<sub>&alpha;</sub> = -E[ R<sub>p</sub> | R<sub>p</sub> &le; -VaR<sub>&alpha;</sub> ]　　（超过 VaR 阈值的尾部平均损失）
+</div>
+<ul>
+  <li><strong>VaR：</strong>回答「有 (1−&alpha;) 的概率损失不超过多少」，常用 &alpha; = 95% / 99%</li>
+  <li><strong>CVaR（又称 Expected Shortfall）：</strong>回答「一旦突破 VaR，平均会亏多少」，能刻画 VaR 无法捕捉的尾部厚度，且满足<strong>一致性风险度量</strong>（次可加性）</li>
+</ul>
+
+<h4>三种计算方法</h4>
+<table class="table table-bordered">
+  <tr><th>方法</th><th>原理</th><th>优缺点</th></tr>
+  <tr><td><strong>历史模拟法</strong>（推荐）</td><td>直接用历史收益率样本的分位数估计 VaR，取低于分位数的样本均值估计 CVaR</td><td>无需分布假设，能保留尖峰厚尾，但依赖历史样本长度</td></tr>
+  <tr><td><strong>参数法</strong></td><td>假设正态分布：VaR = &mu; − z<sub>&alpha;</sub>&middot;&sigma;</td><td>计算简单，但低估金融收益的厚尾</td></tr>
+  <tr><td><strong>蒙特卡洛模拟</strong></td><td>对组合收益分布重采样/模拟生成大量路径后取分位数</td><td>最灵活，可叠加多资产相关结构，计算成本高</td></tr>
+</table>
+
+<h4>最大回撤（MDD）</h4>
+<div class="formula">
+MDD = max<sub>t</sub> [ ( V<sub>peak</sub> − V<sub>t</sub> ) / V<sub>peak</sub> ]
+</div>
+<p>最大回撤刻画「从历史高点回撤的最大幅度」，直接反映投资者的持有体验与心理承受能力，常作为 VaR 的补充。</p>
+
+<h4>压力测试</h4>
+<div class="flow-step"><span class="flow-num">1</span><div>定义历史或假设情景（如金融危机、股灾、利率急升、单日跌停等）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div>计算组合在各情景下的累计损失与回撤</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div>输出「情景 → 损失」对照表，识别最脆弱情景</div></div>
+
+<div class="warn-box"><strong>实现思路：</strong>新增 <code>tail_risk.py</code>，提供 <code>compute_var_cvar()</code>、<code>compute_drawdown()</code>、<code>stress_test()</code>。情景参数从外部配置/数据源读取，<strong>不硬编码</strong>。与 <code>risk_decomposer.py</code> 衔接，评分加入「尾部风险」子项（如 99% CVaR 越低得分越高）。</div>
+
+<hr>
+
+<h3 id="extend-opt">12.3 优化器（均值-方差 / 风险平价）</h3>
+
+<p>现有组合权重依赖<strong>人工配置</strong>。优化器用数学规划自动求解「最优权重」，替代主观配置，是本工程从「分析工具」走向「配置工具」的关键一步。</p>
+
+<h4>均值-方差优化（Markowitz）</h4>
+<div class="formula">
+min<sub>w</sub>　w<sup>T</sup>&Sigma;w − &lambda;&middot;&mu;<sup>T</sup>w<br><br>
+s.t.　&mu;<sup>T</sup>w &ge; r<sub>target</sub>，&nbsp; &Sigma;w<sub>i</sub> = 1，&nbsp; 0 &le; w<sub>i</sub> &le; w<sub>max</sub>
+</div>
+<p>其中 <strong>&Sigma;</strong> 为收益协方差矩阵，<strong>&mu;</strong> 为期望收益向量。在给定目标收益下最小化组合方差（或最大化风险调整收益），输出有效前沿。</p>
+
+<h4>风险平价（Risk Parity）</h4>
+<div class="formula">
+RC<sub>i</sub> = w<sub>i</sub> &middot; &part;&sigma;<sub>p</sub>/&part;w<sub>i</sub> = w<sub>i</sub> &middot; (&Sigma;w)<sub>i</sub> / &sigma;<sub>p</sub><br>
+令 RC<sub>1</sub> = RC<sub>2</sub> = ... = RC<sub>n</sub>，求解 w
+</div>
+<p>风险平价让<strong>每项资产对组合总风险的边际贡献相等</strong>，不依赖收益预期 &mu;，因此对均值估计误差更稳健，是桥水「全天候」策略的核心思想。</p>
+
+<h4>实现思路</h4>
+<ul>
+  <li>新增 <code>optimizer.py</code>，用 <code>scipy.optimize.minimize</code>（SLSQP 约束优化）求解</li>
+  <li>输出：最优权重向量、有效前沿曲线、最优组合的预期收益/波动/夏普比率</li>
+  <li>衔接：作为 <code>portfolio_builder.py</code> 的增强，前端权重面板增加「一键优化」按钮，回填求解结果</li>
+</ul>
+
+<div class="warn-box"><strong>工程陷阱：</strong>均值-方差对 &mu; 与 &Sigma; 的估计误差极度敏感（Markowitz 病态问题，常产生极端权重）。需引入<strong>协方差收缩</strong>（如 Ledoit-Wolf）或贝叶斯先验，并对权重施加上下限与换手率约束。</div>
+
+<hr>
+
+<h3 id="extend-shap">12.4 SHAP 归因（可解释性分析）</h3>
+
+<p>评分与调仓建议当前是「黑盒输出」——用户看到结果却难以理解「为什么得分低」「为什么建议减仓」。SHAP（SHapley Additive exPlanations）把模型预测<strong>分解为每个特征的边际贡献之和</strong>，实现可解释性。</p>
+
+<h4>原理（Shapley 值）</h4>
+<div class="formula">
+&phi;<sub>i</sub> = &Sigma;<sub>S &sube; F\{i}</sub> [ |S|! (|F|−|S|−1)! / |F|! ] &middot; [ f(S &cup; {i}) − f(S) ]
+</div>
+<p>&phi;<sub>i</sub> 表示特征 i 对预测结果的平均边际贡献，具有<strong>可加性</strong>：所有特征贡献之和恰好等于模型预测值与基准值之差。</p>
+
+<h4>在本工程中的两类应用</h4>
+<table class="table table-bordered">
+  <tr><th>对象</th><th>归因目标</th><th>特征</th></tr>
+  <tr><td><strong>评分模型</strong>（portfolio_evaluator）</td><td>解释 100 分评分的高低</td><td>Alpha、Beta、风险稳定三维度的分项得分</td></tr>
+  <tr><td><strong>调仓建议</strong>（strategy_advisor）</td><td>解释「减仓/加仓」结论</td><td>个股 Beta、特质波动、权重、风险贡献占比、R²</td></tr>
+</table>
+
+<h4>实现思路</h4>
+<ul>
+  <li>若评分/建议由<strong>规则函数</strong>生成（当前状态），可直接解析函数结构计算精确 Shapley 值，无需近似、无需训练模型</li>
+  <li>若引入 <strong>ML 模型</strong>（如 XGBoost 预测风险等级），则用 <code>shap</code> 库的 <code>TreeExplainer</code> / <code>KernelExplainer</code> 近似</li>
+  <li>前端以<strong>水平条形图</strong>展示特征贡献（正贡献绿色、负贡献红色），支持点击单个组合查看分解</li>
+</ul>
+
+<div class="info-box"><strong>定位说明：</strong>在规则系统下，SHAP 的价值不是「打开黑盒」而是「透明化归因」——它把「总分 62 分」解释为「Alpha 拖累 −20、Beta 贡献 +12、风险稳定 +0」，让用户一眼看清失分原因。</div>
+
+<hr>
+
+<h3 id="extend-multi">12.5 多期滚动建模（风险敞口稳定性监控）</h3>
+
+<p>现有 <code>rolling_window.py</code> 是<strong>单一频率、单一窗口</strong>的滚动 CAPM。多期滚动在<strong>多个时间尺度</strong>与<strong>多个时间起点</strong>上重复建模，监控风险敞口的时变性与稳定性。</p>
+
+<h4>四个升级维度</h4>
+<div class="flow-step"><span class="flow-num">1</span><div><strong>多尺度滚动：</strong>同时运行 20 / 60 / 120 / 252 日窗口，对比不同尺度下的 β 与风险敞口（短窗灵敏、长窗稳健）</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>结构性突变检验：</strong>对滚动 β 序列做 Chow 检验 / CUSUM 检验，定位 β 发生结构性变化的时点</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>波动率聚集建模：</strong>用 GARCH(1,1) 刻画条件异方差，估计条件波动率序列</div></div>
+<div class="flow-step"><span class="flow-num">4</span><div><strong>风险敞口预警：</strong>当滚动 β 突破历史分位数带（如 90% 置信带）时触发告警</div></div>
+
+<h4>关键公式</h4>
+<div class="formula">
+GARCH(1,1)：&sigma;&sup2;<sub>t</sub> = &omega; + &alpha;&middot;&epsilon;&sup2;<sub>t−1</sub> + &beta;&middot;&sigma;&sup2;<sub>t−1</sub>
+</div>
+<p>Chow 检验：对疑似突变点前后两段分别回归，比较两段残差平方和是否显著下降，判断是否存在结构性变化。</p>
+
+<h4>输出与衔接</h4>
+<ul>
+  <li>多尺度 β 曲线叠加图、突变点标记、条件波动率曲线、风险敞口预警信号</li>
+  <li>升级 <code>rolling_window.py</code>，从「单一窗口」扩展为「多尺度 + 稳定性检验 + GARCH」</li>
+  <li>评分中的「风险稳定性」维度可改为基于 β 时变性与条件波动率，而非单点残差波动</li>
+</ul>
+
+<hr>
+
+<h3 id="extend-macro">12.6 宏观因子联动（经济周期敏感性）</h3>
+
+<p>组合的系统性风险与宏观周期密切相关：利率影响估值折现、汇率影响进出口企业盈利、GDP 影响整体盈利增长。引入宏观因子可把「市场 β」进一步拆解为「利率 β」「汇率 β」等，提升对经济周期的敏感性。</p>
+
+<h4>候选宏观因子</h4>
+<table class="table table-bordered">
+  <tr><th>因子</th><th>代理指标</th><th>传导逻辑</th></tr>
+  <tr><td>利率</td><td>10 年期国债收益率变动</td><td>影响贴现率与估值，利空高估值成长股</td></tr>
+  <tr><td>汇率</td><td>美元兑人民币</td><td>影响进出口企业盈利与外资流向</td></tr>
+  <tr><td>通胀</td><td>CPI / PPI 同比</td><td>影响实际利率与政策取向</td></tr>
+  <tr><td>增长</td><td>GDP 同比、PMI</td><td>影响整体盈利增速与市场风险偏好</td></tr>
+  <tr><td>流动性</td><td>M2 增速、信用利差</td><td>影响资金面与风险溢价</td></tr>
+</table>
+
+<h4>三种建模方法</h4>
+<div class="flow-step"><span class="flow-num">1</span><div><strong>宏观因子暴露回归：</strong>R<sub>p</sub> = &alpha; + &beta;<sub>MKT</sub>&middot;MKT + &Sigma; &beta;<sub>k</sub>&middot;&Delta;Macro<sub>k</sub> + &epsilon;，把宏观因子变动作为额外解释变量</div></div>
+<div class="flow-step"><span class="flow-num">2</span><div><strong>状态切换模型（Regime Switching）：</strong>识别「复苏 / 过热 / 滞胀 / 衰退」四象限，不同状态下组合 β 不同</div></div>
+<div class="flow-step"><span class="flow-num">3</span><div><strong>领先-滞后分析：</strong>分析宏观因子对组合收益的领先期（如 PMI 领先盈利 1~2 个季度）</div></div>
+
+<div class="warn-box"><strong>实现思路：</strong>宏观因子需从公开数据源获取（国家统计局、央行、akshare 宏观数据接口等），<strong>不硬编码</strong>。作为 CAPM / 多因子模型的扩展解释变量，或在评分中加入「宏观敏感度」维度。难点在于宏观数据多为月度低频，需与日度收益对齐并处理发布时滞。</div>
+
+<hr>
+
+<h3>12.7 其他扩展</h3>
+<ul>
+  <li><strong>接入更多数据源：</strong>替换第三方行情接口为 专业行情数据源</li>
+  <li><strong>服务化部署：</strong>以 Flask / FastAPI 提供 RESTful API，支持实时组合风险查询</li>
+</ul>
+
+<hr>
+<p class="text-muted text-center" style="margin:30px 0">Stock Risk Assessment v1.0 · Apache 2.0 License · 仅供研究参考，不构成投资建议</p>
+
+    </div><!-- /wiki-content -->
+  </div><!-- /row -->
+</div>
+
+<script>
+// 侧边栏滚动高亮
+(function() {
+  var nav = document.getElementById('wiki-nav');
+  var links = nav.querySelectorAll('.nav-link');
+  var sections = [];
+  links.forEach(function(a) {
+    var id = a.getAttribute('href').replace('#', '');
+    var el = document.getElementById(id);
+    if (el) sections.push({ id: id, el: el, link: a });
+  });
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 100;
+    var current = sections[0];
+    sections.forEach(function(s) {
+      if (s.el.offsetTop <= scrollY) current = s;
+    });
+    links.forEach(function(a) { a.classList.remove('active'); });
+    if (current) current.link.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

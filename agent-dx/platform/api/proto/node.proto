@@ -1,0 +1,88 @@
+syntax = "proto3";
+package adx.node.v1;
+
+// Adxlet is the only writer. Shared-process deployments implement this
+// contract directly; separate processes use a protected local gRPC endpoint.
+service RelayService {
+  rpc GetBindingState(GetBindingStateRequest) returns (BindingState);
+  rpc BeginBindings(BindingState) returns (BindingState);
+  rpc ReplaceBindings(BindingSnapshot) returns (BindingState);
+  rpc UpdateBinding(UpdateBindingRequest) returns (UpdateBindingResponse);
+  rpc GetEnvironmentActivity(GetEnvironmentActivityRequest) returns (EnvironmentActivityState);
+  rpc WatchActivity(GetBindingStateRequest) returns (stream ProxyActivitySnapshot);
+  rpc SetEnvironmentAdmission(EnvironmentAdmissionRequest) returns (EnvironmentAdmissionResponse);
+}
+message EnvironmentAdmissionRequest {
+  string environment_id = 1; string runtime_id = 2; string proxy_session_id = 3;
+  uint64 activity_revision = 4; bool close = 5;
+  // Explicit draining closes admission even with active streams. Planned
+  // migrations instead close only against an observed idle activity revision.
+  // Existing streams stay connected; await zero activity before retirement.
+  bool drain = 6;
+  // Fence delayed close calls after reopen and after controller reconciliation.
+  uint64 sync_epoch = 7; uint64 admission_revision = 8;
+}
+message EnvironmentAdmissionResponse { bool closed = 1; }
+message GetEnvironmentActivityRequest { string environment_id = 1; string runtime_id = 2; }
+message EnvironmentActivityState { string proxy_session_id = 1; uint64 activity_revision = 2; uint64 active_streams = 3; uint64 sync_epoch = 4; }
+message RuntimeTarget {
+  string runtime_id = 1;
+  string ip = 2;
+}
+message Retired {}
+message GetBindingStateRequest {}
+message BindingState { string proxy_session_id = 1; uint64 sync_epoch = 2; bool ready = 3; string controller_session_id = 4; }
+message BindingSnapshot { string proxy_session_id = 1; uint64 sync_epoch = 2; repeated UpdateBindingRequest bindings = 3; }
+message UpdateBindingRequest {
+  string proxy_session_id = 6;
+  uint64 sync_epoch = 7;
+  string environment_id = 1;
+  // Ordered lexicographically by (ownership_generation, binding_revision).
+  // The generation comes from the durable Environment assignment.
+  uint64 ownership_generation = 2;
+  uint64 binding_revision = 3;
+  oneof binding {
+    RuntimeTarget active = 4;
+    Retired retired = 5;
+    // Still owned, but temporarily unavailable. The identical target may
+    // reactivate at this version; retirement and target conflicts stay fenced.
+    // Version zero is reserved for an owned, never-started assignment.
+    RuntimeTarget suspended = 8;
+  }
+}
+// Success acknowledges the new version and retirement of any replaced execution.
+// Renewing the same generation and target preserves streams and admission state.
+// Identical retries succeed; older versions or conflicting payloads
+// at the same version fail with FAILED_PRECONDITION, except availability changes
+// between Active and Suspended for the identical target. Receiver restart requires
+// authoritative reconciliation before it serves traffic.
+message UpdateBindingResponse {
+  uint64 ownership_generation = 1;
+  uint64 binding_revision = 2;
+}
+
+service NodeActivityService {
+  rpc ReportSnapshot(ActivitySnapshot) returns (ActivityAcknowledgement);
+}
+// A complete snapshot for a registered proxy session. An omitted Environment has
+// zero active streams. The receiver validates the session and discards earlier
+// sequences. This is observation only; Adxlet owns idle/lifecycle policy.
+message ActivitySnapshot {
+  string proxy_session_id = 1;
+  uint64 sequence = 2;
+  repeated EnvironmentActivity environments = 3;
+}
+message EnvironmentActivity {
+  string environment_id = 1;
+  uint64 active_streams = 2;
+}
+message ActivityAcknowledgement { uint64 accepted_sequence = 1; }
+
+// Supervisor-only local endpoint, served on a protected UDS, never on Node TCP.
+service NodeAdminService { rpc Drain(DrainRequest) returns (DrainResponse); }
+message DrainRequest {}
+message DrainResponse { uint64 deleted_environments = 1; }
+
+// Complete activity view, including zero counts and revisions for bursts between updates.
+message ProxyActivitySnapshot { string proxy_session_id = 1; repeated ProxyActivity environments = 2; bool reset = 3; }
+message ProxyActivity { string environment_id = 1; string runtime_id = 2; uint64 revision = 3; uint64 active_streams = 4; bool removed = 5; }

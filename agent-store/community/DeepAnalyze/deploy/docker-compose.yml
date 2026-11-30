@@ -1,0 +1,93 @@
+# DeepAnalyze - Offline/Intranet Deployment
+#
+# Single-command deployment: ./deploy.sh
+# Only need to edit config/default.yaml for your LLM endpoint
+#
+# Port mapping:
+#   Frontend (Web UI):  host 21000 -> nginx 3000
+#   Backend  (API):     internal only (21000, accessed via nginx proxy)
+#   Embedding service:  internal only (11435)
+#   PostgreSQL:         internal only (5432)
+#
+
+services:
+  postgres:
+    image: deepanalyze-pg:offline
+    environment:
+      - POSTGRES_DB=${PG_DATABASE:-deepanalyze}
+      - POSTGRES_USER=${PG_USER:-deepanalyze}
+      - POSTGRES_PASSWORD=${PG_PASSWORD:?PG_PASSWORD must be set}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-deepanalyze} -d ${PG_DATABASE:-deepanalyze}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  embedding:
+    image: deepanalyze-embedding:offline
+    depends_on: []
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11435/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: deepanalyze-backend:offline
+    # No host port — backend is accessed through frontend's nginx proxy
+    volumes:
+      - deepanalyze-data:/app/data
+      - ./config:/app/config:ro
+    environment:
+      - DATA_DIR=/app/data
+      - PORT=21000
+      - MODEL_CONFIG=/app/config/default.yaml
+      - PG_HOST=postgres
+      - PG_PORT=5432
+      - PG_DATABASE=${PG_DATABASE:-deepanalyze}
+      - PG_USER=${PG_USER:-deepanalyze}
+      - PG_PASSWORD=${PG_PASSWORD:?PG_PASSWORD must be set}
+      # Docker service hostnames — enable auto-detection of containerized
+      # modules so module_states transitions to running without the supervisor (#245)
+      - EMBEDDING_HOST=embedding
+      - WHISPER_HOST=whisper
+      - MINERU_HOST=mineru
+      - DA_DEPLOYMENT_MODE=docker-compose
+      - HF_ENDPOINT=
+      # #226: Clear proxy env vars to prevent Docker daemon's proxy config
+      # from routing internal service calls (embedding/whisper/mineru) through
+      # the proxy. DA manages its own proxy via DEEPANALYZE_WEB_PROXY.
+      - HTTP_PROXY=
+      - HTTPS_PROXY=
+      - http_proxy=
+      - https_proxy=
+    depends_on:
+      postgres:
+        condition: service_healthy
+      embedding:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:21000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  frontend:
+    image: deepanalyze-frontend:offline
+    ports:
+      - "${FRONTEND_PORT:-21000}:3000"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  deepanalyze-data:
+  pgdata:

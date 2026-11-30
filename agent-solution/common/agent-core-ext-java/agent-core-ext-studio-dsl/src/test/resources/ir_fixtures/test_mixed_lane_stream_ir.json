@@ -1,0 +1,129 @@
+{
+  "workflowId": "test_mixed_lane_stream_ir",
+  "schemaVersion": "0.6.0",
+  "workflowName": "mixed-lane-stream",
+  "description": "FEAT-031 L5 mixed-lane sentinel golden fixture",
+  "components": [
+    {
+      "id": "fork",
+      "type": "jiuwen.start",
+      "configs": {},
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "id": "left",
+      "type": "jiuwen.message",
+      "configs": {
+        "template": "L"
+      },
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "id": "right",
+      "type": "jiuwen.message",
+      "configs": {
+        "template": "R"
+      },
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "id": "llm",
+      "type": "jiuwen.LLMComponent",
+      "configs": {
+        "stream": true,
+        "model": {
+          "modelName": "m1",
+          "modelType": "openai"
+        }
+      },
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "id": "code",
+      "type": "jiuwen.code",
+      "configs": {
+        "code": "def main(args): return {}"
+      },
+      "inputs": {},
+      "outputs": {}
+    },
+    {
+      "id": "join",
+      "type": "jiuwen.end",
+      "configs": {
+        "isStreamOut": true,
+        "responseTemplate": "{{answer}}"
+      },
+      "inputs": {},
+      "outputs": {}
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "componentId": "fork",
+        "parallelBranchId": "p1"
+      },
+      "target": {
+        "componentId": "left"
+      }
+    },
+    {
+      "source": {
+        "componentId": "fork",
+        "parallelBranchId": "p1"
+      },
+      "target": {
+        "componentId": "right"
+      }
+    },
+    {
+      "source": {
+        "componentId": "left"
+      },
+      "target": {
+        "componentId": "llm"
+      }
+    },
+    {
+      "source": {
+        "componentId": "left"
+      },
+      "target": {
+        "componentId": "code"
+      }
+    },
+    {
+      "source": {
+        "componentId": "llm"
+      },
+      "target": {
+        "componentId": "join",
+        "parallelBranchId": "p1"
+      }
+    },
+    {
+      "source": {
+        "componentId": "code"
+      },
+      "target": {
+        "componentId": "join",
+        "parallelBranchId": "p1"
+      }
+    },
+    {
+      "source": {
+        "componentId": "right"
+      },
+      "target": {
+        "componentId": "join",
+        "parallelBranchId": "p1"
+      }
+    }
+  ],
+  "workflowVersion": "0.6.0"
+}

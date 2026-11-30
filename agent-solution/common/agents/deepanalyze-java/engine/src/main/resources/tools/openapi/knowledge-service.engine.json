@@ -1,0 +1,405 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "知识服务（引擎用工具接口）",
+    "version": "0.1.0",
+    "description": "知识服务对 Java 引擎暴露的工具接口。契约与工具服务平台聚合文档中的同名工具一致：上下文经四个必需请求头显式传入，x-max-duration 为生效上限。"
+  },
+  "paths": {
+    "/v1/tools/reprocess_document": {
+      "post": {
+        "operationId": "reprocess_document",
+        "summary": "触发文档重处理（单文档或整库）",
+        "description": "触发知识库中指定文档的重新处理（重建）。用于文档处理失败、内容不正确、或需要更换处理器重新解析的场景。支持单个文档重建（指定 docId）和批量重建（不指定 docId 则重建整个知识库的所有文档）。force=true 时会清除旧数据并重新走完整处理流程（解析→编译→索引→质量审核）。可以通过 processor 参数指定处理器类型覆盖自动检测。",
+        "tags": [
+          "kb"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XSessionId"
+          },
+          {
+            "$ref": "#/components/parameters/XTenantId"
+          },
+          {
+            "$ref": "#/components/parameters/XKbScope"
+          },
+          {
+            "$ref": "#/components/parameters/XRequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kbId": {
+                    "type": "string",
+                    "description": "知识库 ID"
+                  },
+                  "docId": {
+                    "type": "string",
+                    "description": "要重建的文档 ID。不指定则重建知识库所有文档。"
+                  },
+                  "processor": {
+                    "type": "string",
+                    "enum": [
+                      "mineru",
+                      "mineru-pipeline",
+                      "mineru-hybrid",
+                      "native",
+                      "asr"
+                    ],
+                    "description": "指定处理器类型。不指定则自动检测。mineru=MinerU解析器（PDF/DOCX/PPTX/图片OCR，用配置的缺省后端），mineru-pipeline=MinerU 的 pipeline 后端（版面+OCR 小模型，快），mineru-hybrid=MinerU 的 hybrid 后端（pipeline 与视觉语言模型结合，扫描件、复杂版面更准但更慢，失败自动退回 pipeline），native=原生处理器（纯文本/表格），asr=语音转写"
+                  },
+                  "force": {
+                    "type": "boolean",
+                    "description": "是否强制重建（清除旧数据重新处理）。默认 true。"
+                  }
+                },
+                "required": [
+                  "kbId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "重处理请求已提交",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reprocessed": {
+                      "type": "boolean",
+                      "description": "是否已提交重处理"
+                    },
+                    "docId": {
+                      "type": "string",
+                      "description": "单文档模式时返回该文档 ID"
+                    },
+                    "batch": {
+                      "type": "boolean",
+                      "description": "是否批量模式"
+                    },
+                    "kbId": {
+                      "type": "string",
+                      "description": "批量模式时返回该 KB ID"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "后端返回的状态"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "后端返回的消息"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "499": {
+            "$ref": "#/components/responses/Cancelled"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        },
+        "x-max-duration": {
+          "defaultMs": 120000,
+          "maxMs": 120000
+        },
+        "x-status": "stable",
+        "x-deferred": false,
+        "x-requires-kb-scope": false
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "bad_request",
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "payload_too_large",
+                  "unprocessable",
+                  "rate_limited",
+                  "internal",
+                  "not_implemented",
+                  "upstream_error",
+                  "unavailable",
+                  "timeout",
+                  "cancelled"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "面向调用方的可读说明；不含凭据、内网地址、堆栈。"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "backend": {
+                "type": "string",
+                "description": "责任后端标识，区分平台限流还是外部限流。"
+              },
+              "retryAfterSec": {
+                "type": "integer",
+                "description": "建议退避秒数，与 Retry-After 头同值。"
+              },
+              "orphaned": {
+                "type": "boolean",
+                "description": "仅 504：后端任务可能仍在执行，结果不可回收，重试会产生重复副作用。"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "details": {
+                "description": "结构化补充信息；形状由各工具自定。"
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "XSessionId": {
+        "name": "X-Session-Id",
+        "in": "header",
+        "required": true,
+        "description": "会话标识。文件服务的会话目录、已读记录、执行服务的工作目录都以它为锚。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XTenantId": {
+        "name": "X-Tenant-Id",
+        "in": "header",
+        "required": true,
+        "description": "租户标识。平台透传给数据访问层；租户隔离沿用 DA 现状，平台不自建 RLS（决策 13）。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XKbScope": {
+        "name": "X-Kb-Scope",
+        "in": "header",
+        "required": true,
+        "description": "知识库作用域，逗号分隔的 kbId 列表。必须存在，允许为空串（表示无知识库上下文）。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XRequestId": {
+        "name": "X-Request-Id",
+        "in": "header",
+        "required": true,
+        "description": "请求标识。贯穿结构化日志、链路追踪、审计日志；错误体里原样回显。",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "幂等键。写类接口重放同一键须返回首次结果，不得重复产生副作用。",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "入参不合法，或缺少必需请求头。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权访问。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "状态冲突。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "请求体过大。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "语义上无法处理。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "限流或暂时不可用。必带 Retry-After，禁止塞进 200 正文。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "建议退避秒数，与 retryAfterSec 同值。",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Internal": {
+        "description": "内部错误。message 为固定文案，凭 requestId 查审计日志。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "NotImplemented": {
+        "description": "工具已登记但未实现（x-status: stub）。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "UpstreamError": {
+        "description": "上游后端出错。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "暂不可用。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Timeout": {
+        "description": "执行超时。带 orphaned，后端任务可能仍在跑、结果不可回收。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      },
+      "Cancelled": {
+        "description": "调用方取消。已落审计，不计为服务端故障。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorBody"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "kb",
+      "description": "知识库检索与展开"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+target/
+.flattened-pom.xml
+*.log
+
+# 本地密钥，勿提交
+shell/.env.local.ps1

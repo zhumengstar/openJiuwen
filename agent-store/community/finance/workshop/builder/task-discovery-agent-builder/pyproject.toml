@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openjiuwen-finance-task-discovery-agent-builder"
+version = "0.2.1"
+description = "Reference multi-source retrieval and knowledge-graph demonstration"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11.4,<3.14"
+dependencies = [
+  "openjiuwen-finance-builder-base>=0.1.0,<0.2",
+  "openjiuwen==0.1.19.post3",
+  "fastmcp>=3.2.0,<4",
+  "pydantic>=2.10,<3",
+  "certifi>=2024.7.4",
+  "defusedxml>=0.7.1,<1",
+  "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+retrieval = ["opensearch-py>=3.2,<4"]
+test = ["pytest>=8.3,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["task_discovery_builder*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+task_discovery_builder = ["evaluation/*.json", "query/prompts/*.txt", "webui/data/*.json"]
+
+[tool.pytest.ini_options]
+markers = ["opensearch: requires an explicitly started local OpenSearch service"]

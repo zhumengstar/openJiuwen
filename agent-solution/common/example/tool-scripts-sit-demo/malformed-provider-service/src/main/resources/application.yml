@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: tool-scripts-edpa-malformed-provider-sit
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    a2a:
+      # 卡片 name 只取自 spring.application.name；a2a.agent-name 不受绑定。
+      agent-description: "SIT-only malformed ServiceLoader descriptor host"
+      provider-organization: "Acceptance"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      remote-agents: []
+      skills:
+        - id: "malformed_provider_probe"
+          name: "Malformed Provider Probe"
+          description: "Observe provider discovery isolation"
+          tags: ["sit", "tool-scripts"]
+
+deep-agent:
+  backend:
+    client_provider: ${EDP_AGENT_MODEL_PROVIDER:${LLM_PROVIDER:openai}}
+    api_key: ${EDP_AGENT_MODEL_API_KEY:${LLM_API_KEY:}}
+    api_base: ${EDP_AGENT_MODEL_BASE_URL:${LLM_API_BASE:}}
+    timeout: 120.0
+    max_retries: 1
+    llm_retry_max: 0
+    verify_ssl: ${EDP_AGENT_MODEL_VERIFY_SSL:${LLM_SSL_VERIFY:false}}
+  model:
+    model: ${EDP_AGENT_MODEL_NAME:${LLM_MODEL:deepseek-v4-pro}}
+    thinking:
+      type: disabled
+  scenario-home: ${EDP_AGENT_SCENARIO_HOME:}
+  sandbox:
+    enabled: false
+
+logging:
+  level:
+    com.openjiuwen.edp: DEBUG
+    com.customer.toolscripts: DEBUG

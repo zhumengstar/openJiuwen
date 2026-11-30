@@ -1,0 +1,309 @@
+{
+  "app_state_default": {
+    "agent_card": "AgentCard",
+    "execution_handler": "DefaultRequestHandlerV2",
+    "orchestrator": "ServeOrchestrator",
+    "readiness": "ReadinessView",
+    "request_handler": "UnexposedPushConfigHandler",
+    "runtime_lifecycle_settings": "dict",
+    "task_store": "InMemoryTaskStore"
+  },
+  "app_state_trajectory": {
+    "agent_card": "AgentCard",
+    "execution_handler": "DefaultRequestHandlerV2",
+    "orchestrator": "ServeOrchestrator",
+    "readiness": "ReadinessView",
+    "request_handler": "UnexposedPushConfigHandler",
+    "runtime_lifecycle_settings": "dict",
+    "task_store": "InMemoryTaskStore",
+    "trajectory": "TrajectoryAssembly"
+  },
+  "cards": {
+    "explicit_url": "{\"capabilities\": {\"pushNotifications\": false, \"streaming\": true}, \"defaultInputModes\": [\"text\", \"text/plain\"], \"defaultOutputModes\": [\"text\", \"text/plain\"], \"description\": \"基线装配\", \"name\": \"BaselineAgent\", \"skills\": [{\"description\": \"基线技能\", \"id\": \"s1\", \"inputModes\": [\"text\"], \"name\": \"S1\", \"outputModes\": [\"text\"]}], \"supportedInterfaces\": [{\"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\", \"url\": \"https://cardhost.example.com/a2a/\"}], \"version\": \"1.0.0\"}",
+    "public_url": "{\"capabilities\": {\"pushNotifications\": false, \"streaming\": true}, \"defaultInputModes\": [\"text\", \"text/plain\"], \"defaultOutputModes\": [\"text\", \"text/plain\"], \"description\": \"基线装配\", \"name\": \"BaselineAgent\", \"skills\": [{\"description\": \"基线技能\", \"id\": \"s1\", \"inputModes\": [\"text\"], \"name\": \"S1\", \"outputModes\": [\"text\"]}], \"supportedInterfaces\": [{\"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\", \"url\": \"https://gw.example.com/a2a/\"}], \"version\": \"1.0.0\"}",
+    "request_derived": "{\"capabilities\": {\"pushNotifications\": false, \"streaming\": true}, \"defaultInputModes\": [\"text\", \"text/plain\"], \"defaultOutputModes\": [\"text\", \"text/plain\"], \"description\": \"基线装配\", \"name\": \"BaselineAgent\", \"skills\": [{\"description\": \"基线技能\", \"id\": \"s1\", \"inputModes\": [\"text\"], \"name\": \"S1\", \"outputModes\": [\"text\"]}], \"supportedInterfaces\": [{\"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\", \"url\": \"http://cardhost.example:9911/a2a/\"}], \"version\": \"1.0.0\"}",
+    "static_default": "{\"capabilities\": {\"pushNotifications\": false, \"streaming\": true}, \"defaultInputModes\": [\"text\", \"text/plain\"], \"defaultOutputModes\": [\"text\", \"text/plain\"], \"description\": \"基线装配\", \"name\": \"BaselineAgent\", \"skills\": [{\"description\": \"基线技能\", \"id\": \"s1\", \"inputModes\": [\"text\"], \"name\": \"S1\", \"outputModes\": [\"text\"]}], \"supportedInterfaces\": [{\"protocolBinding\": \"JSONRPC\", \"protocolVersion\": \"1.0\"}], \"version\": \"1.0.0\"}"
+  },
+  "lifespan_context": {
+    "is_partial": true,
+    "keywords": [
+      "drain_grace_s",
+      "handlers",
+      "init_fail_fast",
+      "init_hooks",
+      "readiness",
+      "shutdown_hooks",
+      "streams"
+    ]
+  },
+  "routes": [
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/.well-known/agent-card.json"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/.well-known/agent.json"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "path": "/a2a"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "path": "/a2a/"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/a2a/.well-known/agent-card.json"
+    },
+    {
+      "methods": [
+        "POST"
+      ],
+      "path": "/a2a/push-notifications/callback"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/docs"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/docs/oauth2-redirect"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/openapi.json"
+    },
+    {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "path": "/redoc"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "path": "/v1/current_active_tasks"
+    }
+  ],
+  "signature": {
+    "count": 37,
+    "params": [
+      {
+        "default": null,
+        "kind": "POSITIONAL_OR_KEYWORD",
+        "name": "handler"
+      },
+      {
+        "default": null,
+        "kind": "KEYWORD_ONLY",
+        "name": "name"
+      },
+      {
+        "default": "''",
+        "kind": "KEYWORD_ONLY",
+        "name": "description"
+      },
+      {
+        "default": "''",
+        "kind": "KEYWORD_ONLY",
+        "name": "version"
+      },
+      {
+        "default": "''",
+        "kind": "KEYWORD_ONLY",
+        "name": "url"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "skills"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "config"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "guardrail_audit_sink"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "access"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "task_store"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "readiness"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "card_default_input_modes"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "card_default_output_modes"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "task_observer"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "task_tenant_of"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "request_handler_wrapper"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "push_config_store"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "session_store"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "push_sender"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "push_callback_cache"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "push_callback_authorizer"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "batch_runner"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "trajectory_link"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "redis"
+      },
+      {
+        "default": "False",
+        "kind": "KEYWORD_ONLY",
+        "name": "expose_trajectory_manage"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "trajectory_manage_tenant_of"
+      },
+      {
+        "default": "300.0",
+        "kind": "KEYWORD_ONLY",
+        "name": "execution_wait_s"
+      },
+      {
+        "default": "600.0",
+        "kind": "KEYWORD_ONLY",
+        "name": "consume_wait_s"
+      },
+      {
+        "default": "'/a2a'",
+        "kind": "KEYWORD_ONLY",
+        "name": "mount_path"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "max_message_bytes"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "init_hooks"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "shutdown_hooks"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "init_fail_fast"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "shutdown_timeout_s"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "admission"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "active_task_query"
+      },
+      {
+        "default": "None",
+        "kind": "KEYWORD_ONLY",
+        "name": "response_metadata_provider"
+      }
+    ]
+  },
+  "trajectory_wrapper": {
+    "routes_readable": 9,
+    "state_readable": true,
+    "type": "TraceRootMiddleware"
+  }
+}

@@ -1,0 +1,76 @@
+# EdpTestFixture Mock 数据期望值参考配置.
+#
+# 本文件不是运行时加载的配置，而是 EdpTestFixture 中所有 Mock 数据构建器
+# 期望值的声明式文档。EdpTestFixtureTest 中的断言应与此文件保持一致。
+#
+# 当 fixture 中的硬编码值变更时，同步更新此文件和对应测试断言。
+#
+# @since 2026-09-11
+
+# ===== 装配层 Mock =====
+
+global-config:
+  scenario-home: "scenarios/default"
+
+global-deep-props:
+  backend: null
+  model: null
+
+# ===== 校验层 Mock（完整有效配置）=====
+
+valid-backend:
+  client-provider: "deepseek"
+  api-base: "https://api.deepseek.com"
+  api-key: "test-api-key"
+  # 以下为 EdpaSpringBootConfig.BackendConfig 类默认值（未被 fixture 显式设置）
+  timeout: 120.0
+  max-retries: 5
+  llm-retry-max: 3
+  llm-retry-backoff-base: 1.0
+  verify-ssl: false
+  ssl-cert: null
+  client-id: null
+  headers: {}   # 空 LinkedHashMap
+
+valid-model:
+  model: "deepseek-chat"
+  thinking: null  # 未设置
+
+# ===== 实例配置 Mock =====
+
+instance-config-empty:
+  scenario: null
+  workspace: null
+  max-iterations: 0
+  backend: null
+  model: null
+  has-scenario: false
+  has-workspace: false
+  has-max-iterations: false
+  has-backend: false
+  has-model: false
+
+# ===== 多实例场景 Mock（示例）=====
+
+dual-instances-example:
+  instances:
+    code-assistant:
+      workspace: null        # 未声明 → 装配时推导 workspaces/code-assistant
+      scenario: null
+    data-assistant:
+      workspace: null        # 未声明 → 装配时推导 workspaces/data-assistant
+      scenario: null
+
+dual-instances-with-workspace-example:
+  instances:
+    code-assistant:
+      workspace: "workspaces/code-ws"
+    data-assistant:
+      workspace: "workspaces/data-ws"
+
+dual-instances-with-scenario-example:
+  instances:
+    code-assistant:
+      scenario: "scenarios/code-sc"
+    data-assistant:
+      scenario: "scenarios/data-sc"

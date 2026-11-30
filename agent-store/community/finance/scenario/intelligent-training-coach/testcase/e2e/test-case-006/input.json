@@ -1,0 +1,25 @@
+{
+  "request": {
+    "customer_name": "E2E客户",
+    "stage": "约访",
+    "stage_name": "约访",
+    "stage_history": [
+      {
+        "stage": "约访",
+        "saler": "你好，我是一名保险销售人员。",
+        "customer": "你好",
+        "next_rule": "了解客户需求"
+      }
+    ],
+    "stage_keypoint": [
+      {
+        "关键知识点": "产品类型",
+        "实践示例": "增额终身寿险",
+        "阶段": "约访",
+        "阶段目标": "了解客户需求"
+      }
+    ],
+    "query": "请对当前阶段的对话进行点评"
+  },
+  "conversation_id": "e2e-conv-007"
+}

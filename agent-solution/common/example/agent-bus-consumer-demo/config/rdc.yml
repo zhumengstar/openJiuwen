@@ -1,0 +1,31 @@
+# Shared by caller and callee; keep each module's port and service-id settings.
+# Load with --spring.config.additional-location=file:./config/rdc.yml.
+openjiuwen:
+  service:
+    registry:
+      # FEAT-048 v2 unified registration (bus-consumer's own RegistryV2RegistrationClient):
+      # both runtimes publish their card + instance to the RDC v2 face so the Bus
+      # caller can discover the delegate target (agent discovery precedes every
+      # bus invocation). Registration reuses openjiuwen.service.service-id as the
+      # agentId; the card body is supplied explicitly (card-source: local means
+      # "validate and publish the card configured below"). ${RUNTIME_SERVICE_ID}
+      # and ${SERVER_PORT} resolve per process so the shared file serves both.
+      base-url: ${RDC_BASE_URL:http://127.0.0.1:8092}
+      token: ${RDC_REGISTRY_TOKEN:}
+      tenant-id: ${AGENT_BUS_TENANT:e2e-direct}
+      registration:
+        enabled: true
+        address: 127.0.0.1
+        port: ${SERVER_PORT:18081}
+        card-source: local
+        contract-version: 1.0.0
+        card-json: >-
+          {"name":"${RUNTIME_SERVICE_ID:agent-bus-consumer-callee-demo}","description":"Bus-mode runtime card (deterministic E2E handler)","version":"0.1.2","capabilities":{"streaming":true,"pushNotifications":false,"extendedAgentCard":false,"extensions":[]},"defaultInputModes":["text","text/plain"],"defaultOutputModes":["text","text/plain"],"skills":[{"id":"bus-skill","name":"Bus Target","description":"Deterministic handler for bus E2E","tags":["e2e"],"examples":[],"inputModes":["text"],"outputModes":["text"],"securityRequirements":[]}],"securitySchemes":{},"securityRequirements":[],"supportedInterfaces":[{"protocolBinding":"JSONRPC","url":"http://127.0.0.1:${SERVER_PORT:18081}/a2a","protocolVersion":"1.0"}],"signatures":[],"url":"http://127.0.0.1:${SERVER_PORT:18081}/a2a","preferredTransport":"JSONRPC","additionalInterfaces":[]}
+    bus:
+      consumer:
+        # FEAT-048 v2: the Bus caller discovers runtime instances through the RDC
+        # unified API v2 face with bus-consumer's own client (no registry SPI);
+        # registry-token feeds the Bearer credential and is required when the
+        # caller role is enabled.
+        registry-base-url: ${RDC_BASE_URL:http://127.0.0.1:8092}
+        registry-token: ${RDC_REGISTRY_TOKEN:}

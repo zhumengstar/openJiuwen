@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "consumer.name" . }}-auth
+  labels:
+    {{- include "consumer.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name | quote }}, app.kubernetes.io/component: auth}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/instance: {{ .Release.Name | quote }}, app.kubernetes.io/component: auth, consumer.cce/traffic: open}
+    spec:
+      automountServiceAccountToken: false
+      {{- include "consumer.pullSecrets" . | nindent 6 }}
+      nodeSelector: {{ include "consumer.nodeSelector" (dict "root" . "selector" .Values.sharedAuth.nodeSelector) }}
+      containers:
+        - name: auth-server
+          image: {{ include "consumer.image" (dict "root" . "id" "auth-server") | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{name: auth, containerPort: 5056}]
+          env:
+            {{- include "consumer.authEnv" . | nindent 12 }}
+            - {name: AUTH_SERVER_HOST, value: "0.0.0.0"}
+            - {name: AUTH_SERVER_DATA_DIR, value: /data}
+            - name: AUTH_ENABLE_REGISTRATION
+              value: {{ .Values.sharedAuth.enableRegistration | quote }}
+            - name: AUTH_USER_MAX_COUNT
+              value: {{ .Values.sharedAuth.userMaxCount | quote }}
+            - name: AUTH_ACCESS_TTL_SECONDS
+              value: {{ .Values.sharedAuth.accessTtlSeconds | quote }}
+            - name: AUTH_REFRESH_TTL_SECONDS
+              value: {{ .Values.sharedAuth.refreshTtlSeconds | quote }}
+            - name: AUTH_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: {{ .Values.sharedAuth.bootstrapPasswordSecret | toJson }}
+          startupProbe: {httpGet: {path: /health, port: auth}, periodSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /health, port: auth}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /health, port: auth}, periodSeconds: 30, failureThreshold: 3}
+          volumeMounts: [{name: auth, mountPath: /data}]
+      volumes:
+        - name: auth
+          persistentVolumeClaim: {claimName: {{ .Values.sharedAuth.persistence.existingClaim | quote }}}

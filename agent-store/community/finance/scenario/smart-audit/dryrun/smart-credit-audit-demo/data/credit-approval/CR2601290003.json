@@ -1,0 +1,151 @@
+{
+  "applicationSummary": {
+    "applicationNumber": "CR2601290003",
+    "applicantName": "客户庚",
+    "applicantIdNumber": "000000********0000",
+    "applicationAmount": 500000,
+    "applicationTerm": 36,
+    "loanPurpose": "个人消费（债务整合）",
+    "applicationDate": "2026-07-14"
+  },
+  "ruleJudgment": {
+    "summary": {
+      "ruleSource": "《个人贷款管理办法》",
+      "enabledDate": "2025-03-20",
+      "configuredBy": "业务专家 员工甲",
+      "totalRules": 9,
+      "passedRules": 8,
+      "exceptionRules": 1
+    },
+    "auditPoints": [
+      {
+        "audit_point": "借款人主体资格核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_1_1",
+            "rule_description": "核对身份证姓名、号码与户口本、申请表是否完全一致。",
+            "conclusion": "通过",
+            "reason": "申请人客户庚姓名与身份号码在各凭证中一致。",
+            "reference": ["1. 身份证：姓名「客户庚」，号码「000000********0000」。"],
+            "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+          },
+          {
+            "rule_id": "audit_rule_1_2",
+            "rule_description": "确认申请人为完全民事行为能力人。",
+            "conclusion": "通过",
+            "reason": "申请人1990年6月出生，已年满36周岁。",
+            "reference": ["1. 身份证：出生「1990年6月12日」。"],
+            "legal_basis": "《个人贷款管理办法》第十二条第(一)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "收入水平交叉验证",
+        "rules": [
+          {
+            "rule_id": "audit_rule_2_1",
+            "rule_description": "交叉比对收入证明、流水明细及个税完税证明。",
+            "conclusion": "通过",
+            "reason": "三方数据一致：月薪22,000元、流水每月稳定代发、个税反推相符。",
+            "reference": ["1. 收入证明：月薪22,000元；流水：每月代发22,000元；个税：相符。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(二)项、第十六条。"
+          }
+        ]
+      },
+      {
+        "audit_point": "资产与负债状况核实",
+        "rules": [
+          {
+            "rule_id": "audit_rule_3_1",
+            "rule_description": "核对不动产证与官方查询结果，确权并排查权利限制。",
+            "conclusion": "通过",
+            "reason": "住宅一套权利人客户庚，状态「在册」，无查封。但已设定抵押（见偿债能力异常）。",
+            "reference": ["1. 不动产权证书：住宅98.2㎡，权利人客户庚。"],
+            "legal_basis": "《个人贷款管理办法》第十五条第(五)项。"
+          }
+        ]
+      },
+      {
+        "audit_point": "个人偿债能力计算",
+        "rules": [
+          {
+            "rule_id": "audit_rule_4_1",
+            "rule_description": "以稳定收入作为主要还款来源。",
+            "conclusion": "通过",
+            "reason": "月均稳定收入22,000元。",
+            "reference": ["1. 《资金流水分析表》：月均流入22,000元。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          },
+          {
+            "rule_id": "audit_rule_4_2",
+            "rule_description": "测算月均还款额。",
+            "conclusion": "通过",
+            "reason": "50万元、3年期、按月等额本息，月均还款约15,133元。",
+            "reference": ["1. 《贷款申请表》：申请金额50万元，期限3年。"],
+            "legal_basis": "《个人贷款管理办法》第十条。"
+          }
+        ]
+      }
+    ],
+    "exceptionRules": [
+      {
+        "rule_id": "exception_rule_1",
+        "audit_point": "个人偿债能力计算",
+        "severity": "警告",
+        "rule_description": "计算「月均还款额/月均稳定收入」比率，并综合存量负债评估是否处于安全范围。",
+        "conclusion": "异常：综合偿债比率超过50%警戒线",
+        "reason": "1. 本次贷款月均还款15,133元占月均稳定收入22,000元的68.8%，已超50%警戒线；2. 申请人另有存量房贷月供8,200元，合并后月偿债总额23,333元，占月收入106.1%，严重超过还款能力；3. 不动产已设定存量抵押，再融资风险敞口扩大。",
+        "reference": "1. 月均还款15,133元 ÷ 月收入22,000元 ≈ 68.8%；2. 存量房贷月供8,200元；3. 合并偿债比106.1%。",
+        "legal_basis": "《个人贷款管理办法》第十条，控制借款人每期还款额不超过其还款能力。"
+      }
+    ]
+  },
+  "materialReview": {
+    "reviewer": "录审专员 RFV",
+    "reviewCompletedTime": "2026-07-14 16:10",
+    "totalMaterials": 8,
+    "passedMaterials": 8,
+    "categories": [
+      {
+        "category": "基础身份类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "基础身份类", "materialName": "身份证", "status": "通过", "reviewTime": "2026-07-14 10:05", "reviewer": "RFV", "summary": "信息一致" },
+          { "category": "基础身份类", "materialName": "人脸核验", "status": "通过", "reviewTime": "2026-07-14 10:06", "reviewer": "RFV", "summary": "相似度98.0%" }
+        ]
+      },
+      {
+        "category": "还款能力类",
+        "totalCount": 3,
+        "passedCount": 3,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "还款能力类", "materialName": "银行流水", "status": "通过", "reviewTime": "2026-07-14 11:30", "reviewer": "RFV", "summary": "6页/完整" },
+          { "category": "还款能力类", "materialName": "收入证明", "status": "通过", "reviewTime": "2026-07-14 10:10", "reviewer": "RFV", "summary": "已盖章" },
+          { "category": "还款能力类", "materialName": "个税完税证明", "status": "通过", "reviewTime": "2026-07-14 10:12", "reviewer": "RFV", "summary": "记录完整" }
+        ]
+      },
+      {
+        "category": "信用历史类",
+        "totalCount": 1,
+        "passedCount": 1,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "信用历史类", "materialName": "征信报告", "status": "通过", "reviewTime": "2026-07-14 10:15", "reviewer": "RFV", "summary": "有1笔存量房贷" }
+        ]
+      },
+      {
+        "category": "业务申请类",
+        "totalCount": 2,
+        "passedCount": 2,
+        "reviewer": "RFV",
+        "materials": [
+          { "category": "业务申请类", "materialName": "申请表", "status": "通过", "reviewTime": "2026-07-14 10:18", "reviewer": "RFV", "summary": "签字完整" },
+          { "category": "业务申请类", "materialName": "授权协议", "status": "通过", "reviewTime": "2026-07-14 10:20", "reviewer": "RFV", "summary": "已授权" }
+        ]
+      }
+    ]
+  }
+}

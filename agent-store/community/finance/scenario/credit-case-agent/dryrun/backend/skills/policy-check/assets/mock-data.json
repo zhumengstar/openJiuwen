@@ -1,0 +1,60 @@
+{
+  "policy": {
+    "CS-2026-001": {
+      "industry_policy": "精密装备制造属行内鼓励类投向",
+      "regulatory_penalties": [],
+      "green_finance": "无绿色信贷强制要求",
+      "compliance_flags": [
+        "产能扩张受限行业提示，需关注下游资本开支收缩影响"
+      ]
+    },
+    "CS-2026-002": {
+      "industry_policy": "电子元器件批发属支持类投向",
+      "regulatory_penalties": [],
+      "green_finance": "无绿色信贷强制要求",
+      "compliance_flags": [
+        "跨境电商结算合规提示（外汇管理分类）"
+      ]
+    },
+    "CS-2026-003": {
+      "industry_policy": "五金制品批发属中性投向",
+      "regulatory_penalties": [],
+      "green_finance": "无绿色信贷强制要求",
+      "compliance_flags": []
+    },
+    "CS-2026-004": {
+      "industry_policy": "金属表面处理属'两高一剩'关注类投向",
+      "regulatory_penalties": [
+        {
+          "date": "2026-09-18",
+          "authority": "地方环保局",
+          "reason": "废水排放超标",
+          "amount": 420000,
+          "status": "未结"
+        }
+      ],
+      "green_finance": "环保不达标一票否决风险",
+      "compliance_flags": [
+        "环评批复未通过，触发合同环保合规承诺条款风险"
+      ]
+    }
+  },
+  "news": {
+    "CS-2026-001": [
+      {
+        "date": "2026-09-02",
+        "source": "行业资讯",
+        "title": "精密装备下游资本开支收缩，行业订单同比下滑 12%",
+        "sentiment": "negative"
+      }
+    ],
+    "CS-2026-004": [
+      {
+        "date": "2026-09-18",
+        "source": "地方环保局公示",
+        "title": "佛山宏达金属表面处理因废水排放超标被处罚 42 万元",
+        "sentiment": "negative"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "学情",
+  "primaryKey": "student_id",
+  "outputDir": "wiki/学生",
+  "filenameTemplate": "{{record.name}}",
+  "template": "---\ntype: student\nid: {{record.student_id}}\nclass: [[{{record.class_name}}]]\navg_score: {{record.avg_score}}\n---\n# {{record.name}}\n\n## 薄弱知识点\n{{#each record.weak_points}}\n- [[{{this}}]]\n{{/each}}\n{{#unless record.weak_points.length}}\n- （暂无薄弱知识点）\n{{/unless}}\n\n## 基本信息\n- 学号：{{record.student_id}}\n- 班级：[[{{record.class_name}}]]\n- 平均分：{{record.avg_score}}\n- 趋势：{{record.trend}}\n- 更新时间：{{dateFormat record.updated}}\n",
+  "frontmatter": [
+    "student_id",
+    "class_name",
+    "mastery",
+    "avg_score"
+  ],
+  "conflictStrategy": "overwrite",
+  "incremental": true
+}

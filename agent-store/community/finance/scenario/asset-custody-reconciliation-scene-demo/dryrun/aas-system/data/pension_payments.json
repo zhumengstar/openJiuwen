@@ -1,0 +1,57 @@
+[
+  {
+    "id": "PY001",
+    "plan_id": "PN001",
+    "participant_id": "EMP0001",
+    "participant_name": "客户甲",
+    "type": "pension",
+    "amount": 12500.0,
+    "payment_date": "2026-07-15T09:00:00",
+    "status": "processed",
+    "created_at": "2026-07-14T16:00:00"
+  },
+  {
+    "id": "PY002",
+    "plan_id": "PN001",
+    "participant_id": "EMP0002",
+    "participant_name": "客户乙",
+    "type": "pension",
+    "amount": 15800.0,
+    "payment_date": "2026-07-15T09:00:00",
+    "status": "processed",
+    "created_at": "2026-07-14T16:00:00"
+  },
+  {
+    "id": "PY003",
+    "plan_id": "PN002",
+    "participant_id": "EMP0003",
+    "participant_name": "客户丙",
+    "type": "contribution",
+    "amount": 5000.0,
+    "payment_date": "2026-07-15T10:00:00",
+    "status": "pending",
+    "created_at": "2026-07-15T08:00:00"
+  },
+  {
+    "id": "PY004",
+    "plan_id": "PN002",
+    "participant_id": "EMP0004",
+    "participant_name": "客户丁",
+    "type": "pension",
+    "amount": 18200.0,
+    "payment_date": "2026-07-15T09:00:00",
+    "status": "processed",
+    "created_at": "2026-07-14T16:00:00"
+  },
+  {
+    "id": "PY005",
+    "plan_id": "PN001",
+    "participant_id": "EMP0005",
+    "participant_name": "客户戊",
+    "type": "management_fee",
+    "amount": 50000.0,
+    "payment_date": "2026-07-15T11:00:00",
+    "status": "pending",
+    "created_at": "2026-07-15T09:00:00"
+  }
+]

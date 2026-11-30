@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "0.6.0",
+  "agentId": "order-detail",
+  "agentVersion": "0.6.0",
+  "agentName": "订单详情",
+  "description": "订单详情查询",
+  "configs": {
+    "mode": "Controller",
+    "maxIteration": 20,
+    "sysPromptTemplate": "",
+    "workflows": []
+  }
+}

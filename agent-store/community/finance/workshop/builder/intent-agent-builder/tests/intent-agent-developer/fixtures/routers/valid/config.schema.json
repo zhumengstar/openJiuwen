@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["endpoint", "api_key"],
+  "properties": {
+    "endpoint": {
+      "type": "string",
+      "pattern": "^https://",
+      "minLength": 9
+    },
+    "api_key": {
+      "type": "string",
+      "x-env-placeholder": true
+    },
+    "threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "strategy": {
+          "type": "string",
+          "enum": ["fast", "accurate"],
+          "default": "fast"
+        }
+      }
+    }
+  }
+}

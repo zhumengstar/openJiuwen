@@ -1,0 +1,100 @@
+# EXECD
+
+Build with the root Cargo workspace: `cargo build --locked -p adx-execd --bin adx-execd`.
+
+`adx-execd` serves Environment operations over HTTP: `/healthz`, `/invoke`, command watches, uploads and downloads. Configure `EXECD_HTTP_PORT` (default 50090) and optional `EXECD_HTTP_TOKEN`. Reverse tunnels use HTTP/WebSocket and are enabled with `EXECD_TUNNEL_WS_PORT` and `EXECD_TUNNEL_HTTP_PORT`.
+
+Routine `GET /healthz`, `GET /metrics`, and `GET /control/v1/status` requests
+without an incoming trace context do not create spans. Requests carrying a trace
+context, business operations, and control mutations retain HTTP tracing. See
+[distributed traces](../../../docs/testing/distributed-traces.md).
+
+When `ADX_ENVIRONMENT_ID` is configured, the reverse-tunnel WebSocket handshake
+must carry the same `X-Environment-ID`. A mismatched client is rejected before it
+can replace the active connection. Restore refreshes this identity for the new
+listener generation. Binary file downloads close the HTTP connection after the
+body, matching their response header; chunked tar downloads stay reusable.
+
+PTY sessions send the final output, `exited` status and WebSocket Close in that
+order. Execd reads through the peer's Close reply before releasing TCP, including
+control frames that arrive after the child exits. This prevents unread input from
+resetting TCP and truncating terminal frames through Relay. A peer that does not
+reply is disconnected after a five-second close-handshake deadline. Client-initiated
+Close is acknowledged before the connection ends.
+
+The public Ingress → Relay → EXECD operations are defined in the
+[`data-plane.yaml`](../../api/openapi/data-plane.yaml) OpenAPI contract. Generic
+port forwarding and reverse tunnels carry application-defined protocols and do
+not have fixed ADX request schemas.
+
+`process.wait` reports an expired wait deadline as HTTP 200 with `status=running`
+and `error_code=WAIT_TIMEOUT`; it does not stop the command. `process.kill`
+returns HTTP 200 with `killed=false` for a missing or already exited command.
+An actual signal failure remains an error.
+
+`/commands/watch` replays the current state immediately for each subscription,
+including a repeated subscription to an already completed command. Later state
+changes wake the stream through the command registry notification channel; no
+periodic status scan is needed. Notifications include command identity and state
+version. Clients read the full result from the authoritative registry.
+
+Command status, running flag, exit code/signal, completion time and state version
+come from one immutable observation of the per-command publication state. A child
+finishing while a response is formatted cannot produce `SUCCEEDED` without its
+zero exit code. Publication guards are released before output collection, and
+watch responses copy command references before acquiring a per-command guard so
+they do not retain the process-wide registry lock while waiting on publication.
+The inner exit-state locks are copied and released in separate statements; an
+observer never holds the spawn-error lock while waiting for the exit-code lock.
+If exit state cannot be observed, the response retains command identity and
+explicit error status (`FAILED`, or `error` for PID clients), nullable exit fields,
+`error_code=COMMAND_STATE_UNAVAILABLE`, `retry=same_operation` and `outcome=unknown`.
+This is an observation failure, not evidence that the child exited or succeeded.
+
+Finished command results are retained for `EXECD_COMMAND_RESULT_TTL_SECS`
+(default 3600). After that, an explicit command ID returns `status=EXPIRED`
+instead of `COMMAND_NOT_FOUND`. A repeated `process.start` with that ID returns
+HTTP 410 `COMMAND_EXPIRED` and cannot run the command again while its tombstone
+is retained. Tombstones are bounded by `EXECD_COMMAND_EXPIRED_MAX_RECORDS`
+(default 4096) and `EXECD_COMMAND_EXPIRED_TTL_SECS` (default 3600); after that
+window, EXECD can no longer distinguish the ID from one never submitted.
+
+Adxlet supplies `ADX_ENVIRONMENT_ID`, `ADX_RUNTIME_ID` and `ADX_OWNERSHIP_GENERATION` through sandboxd. When the node configures `runtime_control`, Execd initiates a bidirectional gRPC stream using the node-injected `ADX_RUNTIME_CONTROL_ADDRESS` and execution-scoped `ADX_RUNTIME_CONTROL_TOKEN`. It sends readiness, probe failure and checkpoint state, and receives Status/Prepare/Abort/Finish commands. Otherwise runtime cooperation uses the HTTP listener. Both transports share the same control state machine. See the [stream contract](../../api/proto/runtime-control.md), [HTTP contract](../../api/http/runtime-control.md), and [node configuration](../../../docs/deployment/runtime-control-stream.md).
+
+Checkpoint restore validates the new execution identity, refreshes child environment and HTTP credentials, retires inherited connections, replaces the HTTP listening socket after its previous accept task exits, and rearms tunnel listeners. The HTTP socket is bound afresh so neither its checkpoint-era readiness state nor its pending accept backlog is reused; Node readiness waits for the restored HTTP control endpoint. Missing or stale restored identity leaves the runtime unavailable. Backend handoff uses `/proc/gvisor/checkpoint` or `ADX_CHECKPOINT_HANDOFF_FILE`; the restored environment comes from `/proc/gvisor/spec_environ` or `ADX_ENV_FILE`.
+
+Execd uses the new `adx.runtime.v1` protocol generated by `adx-protocol` for the optional control stream. User operations remain HTTP; checkpoint artifact persistence and Environment lifecycle remain adxlet responsibilities.
+
+Run `cargo test --locked -p adx-execd`. `control_http.rs` starts the real runtime and uses the Adxlet HTTP client with a FIFO handoff fixture. It covers protocol/recovery behavior; it does not execute a real sandboxd checkpoint. The HTTP unit regression also verifies that a restored listener discards pending source connections while accepting fresh connections.
+
+With checkpoint storage configured, Adxlet enables the workload-local
+`POST /checkpoint` Unix HTTP listener at `/tmp/adx/execd.sock`, so non-root initial
+processes can create its directory. Override the directory with
+`execd_env.ADX_EXECD_CONTROL_SOCKET_PATH` (AKernel uses `/run/akernel`); an override
+must be writable by the initial process user. This keeps
+the runtime running and produces a lifecycle-bound local recovery point for
+reload/failover. A success response requires backend handoff and Adxlet's
+persistent result acknowledgement. The optional JSON body
+`{"timeoutSeconds": 120}` bounds the complete operation. An empty body or `{}`
+uses the 600-second default. See the [runtime control contract](../../api/http/runtime-control.md#workload-local-checkpoint).
+
+## Workload probes
+
+Adxlet injects validated `ADX_WORKLOAD_PROBES` configuration for creates
+with an explicit workload process or `inherit_entrypoint`. Execd keeps a one-time
+readiness gate in transient RuntimeStatus `initializing`; first success reports
+`running`, and budget expiry
+reports `failed` with a structured `failure`. Healthcheck starts after readiness
+and reports a sticky failure at its consecutive-failure threshold. Execd does
+not choose restart policy; Adxlet owns cleanup, routes and committed lifecycle.
+See the [public probe contract](../../../gateway/apiserver/docs/environment-lifecycle-api.md#workload-probes-on-image-startup).
+
+Probe execution bypasses user activity/command accounting. Exec checks use the
+managed workload's effective identity, cwd and environment, bounded stdout/stderr,
+and a private process group killed on completion, cancellation or timeout.
+HTTP/TCP use loopback; HTTP accepts only 2xx without redirect handling.
+Pause/restore cancels in-flight checks and rearms readiness and healthcheck.
+An internal phase epoch fences checks across same-identity pause/resume.
+`workload_probes.rs` verifies the production Execd process with Adxlet HTTP
+readiness and health-failure reporting; it does not run sandboxd or a kernel
+checkpoint.

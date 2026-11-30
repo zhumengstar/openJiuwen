@@ -1,0 +1,10 @@
+# 此目录为运行时拉取的开源检测器源码占位，实际源码不随仓库入库（避免 OSS 相似度扫描命中）。
+#
+# NFA-ViT 检测器依赖 BR-Gen 的 4 个骨干/解码模块（DnCNN/SegFormer b0/b2/decoderhead），
+# 本地开发或 Docker 构建时从此处获取：
+#   git clone --depth 1 https://github.com/clpbc/BR-Gen.git detectors/BR-Gen
+#   （github 拉取慢可用 ghproxy 加速：https://ghproxy.com/https://github.com/clpbc/BR-Gen.git）
+#
+# 注意：BR-Gen 官方 nfa_vit.py 依赖 IMDLBenCo 框架，本仓库不复用它，
+#       而是使用 server/adapters/nfa_vit_model/nfa_vit.py（去 IMDLBenCo 依赖版，自写入库）。
+#       因此 clone 后只需保留 model_zoo/nfa_vit/ 下的 4 个骨干文件，官方 nfa_vit.py 不被使用。

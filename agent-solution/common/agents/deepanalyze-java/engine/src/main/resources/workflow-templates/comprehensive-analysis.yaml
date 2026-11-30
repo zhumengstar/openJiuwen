@@ -1,0 +1,14 @@
+# 原版模板「全面分析」(mode=graph，链式) —— 四步串行
+blueprint:
+  id: 全面分析
+  type: pipeline
+  members:
+    - {id: investigator, instruction: 作为初步调查员，快速摸清问题全貌并列出待深挖点}
+    - {id: deep-analyst, instruction: 作为深度分析师，就待深挖点逐项深入分析}
+    - {id: verifier, instruction: 作为验证员，核查分析结论的证据支撑，标记存疑项}
+    - {id: reporter, instruction: 作为报告员，基于已验证结论撰写报告}
+  steps:
+    - {id: investigate, member: investigator}
+    - {id: analyze, member: deep-analyst, skip_if: DEPS_INCONCLUSIVE}
+    - {id: verify, member: verifier, skip_if: DEPS_INCONCLUSIVE}
+    - {id: report, member: reporter, skip_if: DEPS_INCONCLUSIVE}

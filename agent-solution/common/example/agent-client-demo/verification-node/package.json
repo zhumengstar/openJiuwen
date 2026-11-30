@@ -1,0 +1,12 @@
+{
+  "name": "verification-node",
+  "private": true,
+  "type": "module",
+  "description": "TS agent-client Runtime / Gateway 统一联调看板",
+  "engines": { "node": ">=18.0.0" },
+  "scripts": {
+    "start": "node run.mjs",
+    "check": "node run.mjs --cli",
+    "test": "node --test test/board.test.mjs"
+  }
+}

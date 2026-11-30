@@ -1,0 +1,3 @@
+{
+  "code": "df['factor'] = df['close'].pct_change(5)"
+}

@@ -1,0 +1,35 @@
+server:
+  port: 0
+
+openjiuwen:
+  service:
+    agent-id: agent-b
+    handler: agentcore-ext
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    security:
+      enabled: true
+      auth:
+        enabled: true
+    a2a:
+      agent-name: "AgentBAuthflow"
+      agent-description: "Authflow demo worker runtime with role-checked order tools"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      skills:
+        - id: "order_actions"
+          name: "Order Actions"
+          description: "Query or delete orders after entry, tenant and role authorization"
+          tags: ["a2a", "authflow", "orders"]
+          examples: ["DELETE ORDER-123", "QUERY ORDER-123"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+
+logging:
+  level:
+    com.openjiuwen.service.app.orchestrator: WARN
+    com.openjiuwen.example.authflow: INFO

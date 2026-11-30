@@ -1,0 +1,21 @@
+{
+  "id": "testcase-08",
+  "alias": "T8",
+  "category": "multi-transfer",
+  "title": "备选两笔全部确认",
+  "description": "选 plan1，两笔转账均确认 → COLLECTION_SUCCESS",
+  "userId": "U10001",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "plan1",
+    "yes",
+    "yes"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "minTransferCount": 2
+  }
+}

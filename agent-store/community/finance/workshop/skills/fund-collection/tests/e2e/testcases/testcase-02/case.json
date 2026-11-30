@@ -1,0 +1,16 @@
+{
+  "id": "testcase-02",
+  "alias": "T2",
+  "category": "sufficient-balance",
+  "title": "余额充足无需归集",
+  "description": "U10002 理财余额已够，无 HITL，直接 COLLECTION_SUCCESS + Handoff",
+  "userId": "U10002",
+  "amount": 10000,
+  "productId": "PRODUCT_A",
+  "confirmations": [],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "needed": false
+  }
+}

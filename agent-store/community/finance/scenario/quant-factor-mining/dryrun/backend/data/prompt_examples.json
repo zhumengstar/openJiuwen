@@ -1,0 +1,37 @@
+{
+  "examples": [
+    {
+      "id": "builtin_momentum_hs300",
+      "source": "builtin",
+      "category_id": "basic",
+      "category_label": "基础量价",
+      "pool_id": "hs300",
+      "title": "短期价格动量",
+      "requirement": "挖掘沪深300成分股中，基于收盘价短期动量的因子（5日收益率）",
+      "created_at": "2024-01-01 00:00:00",
+      "deletable": false
+    },
+    {
+      "id": "builtin_volatility_zz500",
+      "source": "builtin",
+      "category_id": "style",
+      "category_label": "风格因子",
+      "pool_id": "zz500",
+      "title": "低波动偏好",
+      "requirement": "在中证500中构建基于20日收盘价波动率（标准差）的低波动因子",
+      "created_at": "2024-01-01 00:00:00",
+      "deletable": false
+    },
+    {
+      "id": "builtin_reversal_cyb",
+      "source": "builtin",
+      "category_id": "basic",
+      "category_label": "基础量价",
+      "pool_id": "cyb",
+      "title": "短期反转",
+      "requirement": "在创业板指成分股中，用过去3日累计涨跌幅的负值刻画短期反转因子",
+      "created_at": "2024-01-01 00:00:00",
+      "deletable": false
+    }
+  ]
+}

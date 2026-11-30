@@ -1,0 +1,29 @@
+server:
+  port: ${VERSATILE_AGENT_PORT:18091}
+
+spring:
+  application:
+    name: versatile-agent
+
+openjiuwen:
+  service:
+    agent-id: versatile-agent
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: versatile-step
+          name: versatile-step
+          description: "Execute one step of the remote workflow"
+    versatile:
+      url-template: ${VERSATILE_URL:http://127.0.0.1:31113/v1/<projectId>/agents/<agentId>/conversations/{conversation_id}}
+      timeout: 30s
+      headers-template:
+        Content-Type: application/json
+        accept: text/event-stream
+        stream: "true"
+      forward-header-whitelist:
+        - stream
+        - x-language
+      result-node-name: ${VERSATILE_RESULT_NODE:RESULTNODE}

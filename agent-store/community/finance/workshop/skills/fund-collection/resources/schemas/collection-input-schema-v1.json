@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "title": "资金归集（低码适配版）— 输入",
+  "type": "object",
+  "required": ["intent", "amount", "productId", "channel"],
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "collect_funds",
+        "purchase_wealth",
+        "unsupported",
+        "invalid_amount",
+        "invalid_product",
+        "missing_info"
+      ],
+      "description": "collect_funds 或已齐备的 purchase_wealth 启动归集；不含购买执行"
+    },
+    "userId": {
+      "type": "string",
+      "description": "客户标识"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 100,
+      "maximum": 100000,
+      "description": "目标金额（元），通常为购买所需金额"
+    },
+    "productId": {
+      "type": "string",
+      "description": "货架产品 ID，Handoff 上下文，如 PRODUCT_A"
+    },
+    "productName": {
+      "type": "string",
+      "description": "用户口语产品名"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["mobile_banking", "branch", "rm_assisted"],
+      "default": "mobile_banking"
+    },
+    "conversationId": {
+      "type": "string",
+      "description": "会话 ID，HITL 恢复与槽位累积"
+    }
+  }
+}

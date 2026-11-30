@@ -1,0 +1,342 @@
+{
+  "configs": {
+    "model": {
+      "modelName": "null",
+      "extension": {
+        "safetyBarrier": false
+      },
+      "hyperParameters": {},
+      "modelType": "poc_agentBuilder"
+    }
+  },
+  "components": [
+    {
+      "outputs": {
+        "userFields": {
+          "userid": ""
+        },
+        "systemFields": {
+          "query": "",
+          "sys": {}
+        }
+      },
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "null",
+              "description": "用户ID",
+              "default_value": "",
+              "id": "userid",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "null",
+              "description": "用户ID",
+              "default_value": "",
+              "id": "userid",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "input",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "required": false
+            },
+            {
+              "schema": [
+                {
+                  "schema": {
+                    "schema": [
+                      {
+                        "description": "角色",
+                        "id": "role",
+                        "type": "string"
+                      },
+                      {
+                        "description": "消息内容",
+                        "id": "content",
+                        "type": "string"
+                      }
+                    ],
+                    "id": "",
+                    "type": "object"
+                  },
+                  "description": "会话历史消息",
+                  "id": "conversationHistory",
+                  "type": "array"
+                },
+                {
+                  "description": "当前系统时间",
+                  "id": "currentTime",
+                  "type": "string"
+                },
+                {
+                  "description": "使用该工作流的唯一标识",
+                  "id": "userId",
+                  "type": "string"
+                },
+                {
+                  "description": "工作流对话id",
+                  "id": "conversationId",
+                  "type": "string"
+                },
+                {
+                  "description": "会话轮次",
+                  "id": "dialogueCount",
+                  "type": "integer"
+                }
+              ],
+              "sourceType": "input",
+              "description": "系统变量",
+              "id": "sys",
+              "type": "object",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "input",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "required": false
+            },
+            {
+              "schema": [
+                {
+                  "schema": {
+                    "schema": [
+                      {
+                        "description": "角色",
+                        "id": "role",
+                        "type": "string"
+                      },
+                      {
+                        "description": "消息内容",
+                        "id": "content",
+                        "type": "string"
+                      }
+                    ],
+                    "id": "",
+                    "type": "object"
+                  },
+                  "description": "会话历史消息",
+                  "id": "conversationHistory",
+                  "type": "array"
+                },
+                {
+                  "description": "当前系统时间",
+                  "id": "currentTime",
+                  "type": "string"
+                },
+                {
+                  "description": "使用该工作流的唯一标识",
+                  "id": "userId",
+                  "type": "string"
+                },
+                {
+                  "description": "工作流对话id",
+                  "id": "conversationId",
+                  "type": "string"
+                },
+                {
+                  "description": "会话轮次",
+                  "id": "dialogueCount",
+                  "type": "integer"
+                }
+              ],
+              "sourceType": "input",
+              "description": "系统变量",
+              "id": "sys",
+              "type": "object",
+              "required": true
+            }
+          ]
+        },
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "userid": ""
+        },
+        "systemFields": {
+          "query": "",
+          "sys": {}
+        }
+      },
+      "name": "开始",
+      "id": "node_start",
+      "type": "jiuwen.start"
+    },
+    {
+      "outputs": {
+        "userFields": {},
+        "responseContent": ""
+      },
+      "configs": {
+        "responseMode": "directResponse",
+        "userFields": {
+          "inputs": [
+            {
+              "schema": [
+                {
+                  "description": "返回数量topN",
+                  "id": "total",
+                  "type": "string"
+                },
+                {
+                  "description": "返回信息内容",
+                  "id": "results",
+                  "type": "string"
+                }
+              ],
+              "sourceType": "ref",
+              "description": "最终输出",
+              "id": "result",
+              "type": "object",
+              "value": "${node_1779085477097.userFields.result}",
+              "required": false
+            }
+          ],
+          "outputs": []
+        },
+        "responseTemplate": "{{result}}",
+        "struct_output_template": "{\n  \"answer\": \"{{_NODE_OUTPUT}}\"\n}",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "isStreamOut": true,
+        "enable_history": true,
+        "isStructMessage": false,
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "result": "${node_1779085477097.userFields.result}"
+        }
+      },
+      "name": "结束",
+      "id": "node_end",
+      "type": "jiuwen.end"
+    },
+    {
+      "outputs": {
+        "userFields": {
+          "result": {
+            "total": "",
+            "results": ""
+          }
+        }
+      },
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": true
+            },
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "userid",
+              "type": "string",
+              "value": "${node_start.userFields.userid}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "schema": [
+                {
+                  "description": "返回数量topN",
+                  "id": "total",
+                  "type": "string"
+                },
+                {
+                  "description": "返回信息内容",
+                  "id": "results",
+                  "type": "string"
+                }
+              ],
+              "sourceType": "null",
+              "description": "结果",
+              "id": "result",
+              "type": "object",
+              "required": true
+            }
+          ]
+        },
+        "code": "def main(args):\n    \"\"\"Demo stub: no Elasticsearch. Returns a fixed similar-intent recall canary.\"\"\"\n    query = (args or {}).get(\"query\", \"\")\n    return {\n        \"result\": {\n            \"total\": \"1\",\n            \"results\": [{\"source\": \"intent-similar-stub\", \"canary\": \"SIM_OK\", \"query\": query}],\n        }\n    }\n",
+        "template_version": "",
+        "exec_env": "local",
+        "fg_id": "",
+        "fg_urn": "",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "fg_url": "",
+        "language": "python",
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}",
+          "userid": "${node_start.userFields.userid}"
+        }
+      },
+      "name": "代码",
+      "id": "node_1779085477097",
+      "type": "jiuwen.code"
+    }
+  ],
+  "metadata": {
+    "visibility": "project",
+    "publishedAt": 1789887373606,
+    "type": "task",
+    "userId": "testUser",
+    "projectId": "0",
+    "domainId": "0",
+    "workspaceId": "821ffba2e1a340eda903f3d36302277b",
+    "updatedAt": 1789887359658,
+    "status": "published"
+  },
+  "schemaVersion": "0.6.0",
+  "description": "相似问知识库调用",
+  "workflowName": "intentsimilarplugin",
+  "workflowVersion": "0.6.0",
+  "workflowId": "b50ce817-4700-4deb-adfa-c19e593ed268",
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_1779085477097"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_1779085477097"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ]
+}

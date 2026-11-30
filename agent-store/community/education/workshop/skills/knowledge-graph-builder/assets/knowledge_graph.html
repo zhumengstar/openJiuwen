@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>班级薄弱点知识图谱</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0f1420;color:#e6e6e6}
+  #toolbar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#161c2b;z-index:10}
+  #toolbar h1{font-size:15px;margin:0;font-weight:600}
+  #chart{position:absolute;top:48px;left:0;right:0;bottom:0}
+  .hint{font-size:12px;color:#9aa4b2}
+  #fileInput{color:#9aa4b2}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <h1>班级薄弱点知识图谱</h1>
+  <span class="hint">节点颜色：班级/学生/薄弱点/知识点；连线：包含·拥有·关于</span>
+  <input id="fileInput" type="file" accept=".json" />
+  <span class="hint">若自动加载失败，可手动选择 graph.json</span>
+</div>
+<div id="chart"></div>
+<script>
+const TYPE_COLOR = { class:"#ffd166", student:"#06d6a0", weak_point:"#ef476f", knowledge_point:"#118ab2" };
+const chart = echarts.init(document.getElementById("chart"), "dark");
+chart.showLoading();
+
+function render(graph){
+  chart.hideLoading();
+  if(!graph || !graph.nodes){ chart.setOption({title:{text:"无数据",left:"center",top:"center"}}); return; }
+  const nodes = graph.nodes.map(n=>({
+    id:n.id, name:n.label, category:n.type, value:n.degree||0,
+    symbolSize: (n.type==="knowledge_point"? 18 + (n.degree||0)*6 : 14),
+    itemStyle:{ color: TYPE_COLOR[n.type] || "#888" },
+    props:n.props||{}
+  }));
+  const links = graph.links.map(l=>({ source:l.source, target:l.target, label:{show:false} }));
+  chart.setOption({
+    tooltip:{ formatter:p=> p.dataType==="node"
+      ? `<b>${p.data.name}</b><br/>类型:${p.data.category}<br/>度:${p.data.value}` : "" },
+    legend:{ data:["class","student","weak_point","knowledge_point"], top:8, textStyle:{color:"#ccc"} },
+    series:[{
+      type:"graph", layout:"force", roam:true, draggable:true,
+      categories:Object.keys(TYPE_COLOR).map(k=>({name:k})),
+      data:nodes, links:links,
+      label:{show:true, position:"right", color:"#ddd", fontSize:11},
+      lineStyle:{color:"#5b6b8c", curveness:0.1, opacity:0.7},
+      emphasis:{focus:"adjacency", lineStyle:{width:3}},
+      force:{ repulsion:260, edgeLength:120, gravity:0.08 }
+    }]
+  });
+}
+
+function load(){
+  // 依次尝试：Vault 根目录（../graph.json）、同目录（graph.json）
+  const candidates = ["../graph.json", "graph.json"];
+  const tryNext = i => {
+    if(i >= candidates.length){
+      chart.setOption({title:{text:"请将 graph.json 放在 Vault 根目录（本文件上层），或用右上角按钮选择",left:"center",top:"center",textStyle:{color:"#9aa4b2",fontSize:13}}});
+      return;
+    }
+    fetch(candidates[i]).then(r=>{ if(!r.ok) throw new Error("no file"); return r.json(); })
+      .then(render).catch(()=>tryNext(i+1));
+  };
+  tryNext(0);
+}
+      chart.hideLoading();
+      chart.setOption({title:{text:"请将 graph.json 放在本文件同目录，或用右上角按钮选择",left:"center",top:"center",textStyle:{color:"#9aa4b2",fontSize:14}}});
+    });
+}
+document.getElementById("fileInput").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => { try{ render(JSON.parse(ev.target.result)); }catch(_){ alert("JSON 解析失败"); } };
+  reader.readAsText(f);
+});
+load();
+window.addEventListener("resize", ()=>chart.resize());
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "id": "summer",
+  "name": "EG-SERS Paper Agent",
+  "version": "2.0.3",
+  "updated_at": "2026-11-25T00:00:00Z",
+  "description": "CCF BDCI 2026 科研论文自动生成赛题 summer 队作品。基于 JiuwenSwarm 与 openJiuwen，实现选题调研、登记实验、证据约束写作、有界修订与 PDF 检查。",
+  "author": {
+    "name": "summer",
+    "github": "https://gitcode.com/liujiahong-2026"
+  },
+  "repository": "https://gitcode.com/liujiahong-2026/eg-sers-paper-agent",
+  "license": "Apache License 2.0",
+  "tags": [
+    "research",
+    "paper-generation",
+    "multi-agent",
+    "jiuwenswarm",
+    "openjiuwen",
+    "evidence",
+    "ccf-bdci-2026"
+  ],
+  "category": "research"
+}

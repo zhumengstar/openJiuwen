@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+  <title>登录 · 岗位智能体-金融研调报告</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注：登录页（评审 #1：3 业务角色，不含岗位管理员；admin 走底部链接 → position.html）
+    页面布局：左右分屏（左侧品牌叙事 + 右侧表单卡，复用 shared.css oklch token，不引 Tailwind）
+    行为（原型 mock）：点角色卡 → setRoleNoReload 写 localStorage（不 reload，登录页还没进主应用）；
+      登录/回车 → index.html?username=&role=（沿用参考 login 的 query 约定）
+  -->
+</head>
+<body>
+  <div class="agent-colorbar" data-family="data"></div>
+  <div class="login-split">
+    <!-- 左栏：品牌叙事 -->
+    <div class="login-left">
+      <div class="login-brand">岗位智能体-金融研调报告</div>
+      <div class="login-brand-sub">powered by openJiuwen</div>
+
+      <div class="login-tagline" style="margin-bottom:1rem;">通过意图管理进入对应工作台，对话即业务。一个平台，覆盖投行、信贷、财富三大业务线。</div>
+
+      <!-- 数据指标条（上移到品牌下方，第一屏可见） -->
+      <div class="login-stats">
+        <div class="login-stat"><div class="stat-num">3</div><div class="stat-label">业务智能体</div></div>
+        <div class="login-stat"><div class="stat-num">12</div><div class="stat-label">报告模板</div></div>
+        <div class="login-stat"><div class="stat-num">7+</div><div class="stat-label">技能</div></div>
+        <div class="login-stat"><div class="stat-num">6</div><div class="stat-label">MCP 服务</div></div>
+        <div class="login-stat"><div class="stat-num">5</div><div class="stat-label">工具</div></div>
+      </div>
+
+      <!-- 业务能力卡 -->
+      <div class="login-biz-cards">
+        <div class="login-biz-card">
+          <span class="biz-icon">📄</span>
+          <div>
+            <div class="biz-name">投价报告</div>
+            <div class="biz-desc">一句话生成 · 招股书分析 / 估值 / 盈利预测 / 募投 / 风险提示全流程</div>
+          </div>
+        </div>
+        <div class="login-biz-card">
+          <span class="biz-icon">💰</span>
+          <div>
+            <div class="biz-name">信贷评估</div>
+            <div class="biz-desc">全自动尽调 · 贷前评估 / 贷中审查 / 贷后管理 工作流</div>
+          </div>
+        </div>
+        <div class="login-biz-card">
+          <span class="biz-icon">📊</span>
+          <div>
+            <div class="biz-name">资产配置</div>
+            <div class="biz-desc">对话式搜索 · 组合构建 / 调仓建议 / 回测对比</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 平台能力亮点 -->
+      <div class="login-features">
+        <div class="login-feature"><span class="feat-icon">🎯</span><div><div class="feat-title">意图驱动路由</div><div class="feat-desc">说话或 @ 智能体，自动进入对应工作台</div></div></div>
+        <div class="login-feature"><span class="feat-icon">🧩</span><div><div class="feat-title">Skill / MCP / 工具</div><div class="feat-desc">技能、MCP、工具三层能力可配置可溯源</div></div></div>
+        <div class="login-feature"><span class="feat-icon">📜</span><div><div class="feat-title">全链路溯源</div><div class="feat-desc">每条结论回链原文，招股书 / 征信 / 市场数据</div></div></div>
+        <div class="login-feature"><span class="feat-icon">🔁</span><div><div class="feat-title">共享会话记忆</div><div class="feat-desc">跨工作台共享 thread，业务上下文不丢</div></div></div>
+      </div>
+
+      <!-- 数据指标条已上移到品牌下方 -->
+      <div class="login-footer">
+        <span class="login-version">v0.3 · 原型演示版</span>
+        <span class="login-copy">© 2026 openJiuwen · 开源项目</span>
+      </div>
+    </div>
+
+    <!-- 右栏：表单卡 -->
+    <div class="login-right">
+      <div class="login-card">
+        <h2>欢迎回来</h2>
+        <p class="login-sub">登录岗位智能体平台</p>
+
+        <div class="login-field">
+          <div class="login-field-label">用户名</div>
+          <input type="text" id="username" class="form-input" placeholder="请输入用户名" autocomplete="username" />
+        </div>
+        <div class="login-field">
+          <div class="login-field-label">密码</div>
+          <input type="password" id="password" class="form-input" placeholder="请输入密码（演示版任意输入）" autocomplete="current-password" />
+        </div>
+
+        <div class="login-error" id="errorMsg"></div>
+
+        <button class="btn btn-primary" id="loginBtn" style="width:100%;justify-content:center;padding:0.5rem;">登 录</button>
+
+        <div class="text-xs text-muted" style="margin-top:0.75rem;text-align:center;line-height:1.6;">
+          演示账号：演示信贷（信贷分析师）/ 演示投研（投研分析师）/ 管理员
+        </div>
+      </div>
+      <a href="/" class="login-admin-btn">🛠 管理后台 →</a>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // 登录页：仅输用户名，后端查 sys_user 自动取 role_id（密码占位不校验）
+    async function doLogin() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const err = document.getElementById("errorMsg");
+      if (!username) { err.textContent = "请输入用户名"; document.getElementById("username").focus(); return; }
+      if (!password) { err.textContent = "请输入密码"; document.getElementById("password").focus(); return; }
+      err.textContent = "";
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "登录中…";
+      try {
+        const resp = await fetch((typeof API_BASE !== "undefined" ? API_BASE : "") + "/api/user/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        if (!resp.ok) {
+          const msg = resp.status === 404 ? "用户不存在" : (resp.status === 403 ? "用户已禁用" : "登录失败");
+          err.textContent = msg;
+          btn.disabled = false;
+          btn.textContent = "登 录";
+          document.getElementById("username").focus();
+          return;
+        }
+        const data = await resp.json();
+        // session 存 DB 真实用户信息（id/username/roleId/role），前端数据层据此加载岗位资源
+        setSession({ id: data.id, username: data.username, roleId: data.roleId, role: data.role, ts: Date.now() });
+        location.href = "index.html";
+      } catch (e) {
+        err.textContent = "网络错误：" + (e.message || e);
+        btn.disabled = false;
+        btn.textContent = "登 录";
+      }
+    }
+    window.doLogin = doLogin;
+
+    document.getElementById("loginBtn").onclick = doLogin;
+    document.getElementById("password").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+    document.getElementById("username").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("password").focus(); });
+    // 默认聚焦用户名
+    setTimeout(() => document.getElementById("username").focus(), 100);
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+server:
+  port: ${STUDIO_DSL_BRIDGE_PORT:18310}
+
+spring:
+  application:
+    name: studio-dsl-ir-a2a-bridge-demo
+
+openjiuwen:
+  service:
+    agent-id: studio-dsl-balance-inquiry
+    handler: agentcore
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      agent-name: StudioDslBalanceInquiry
+      agent-description: Studio IR balance-inquiry workflow via FEAT-002 Handler
+      provider-organization: OpenJiuwen
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      skills:
+        - id: balance_inquiry
+          name: Balance inquiry
+          description: Query account balance from Studio IR workflow with real LLM
+          tags: ["studio-dsl", "balance", "feat-031"]
+          examples: ["请帮我查一下账户余额"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+  demo:
+    studio-dsl:
+      smoke-on-startup: ${DEMO_SMOKE:false}
+      smoke-query: ${LLM_QUERY:请帮我查一下账户 6222****8899 的余额}
+      llm:
+        provider: ${LLM_PROVIDER:OpenAI}
+        api-key: ${LLM_API_KEY:}
+        api-base: ${LLM_BASE_URL:https://api.deepseek.com}
+        model-name: ${LLM_MODEL:deepseek-chat}
+
+logging:
+  level:
+    com.openjiuwen.service.app.orchestrator: INFO
+    com.openjiuwen.service.adapters.agentcore: INFO
+    com.openjiuwen.example.studiodsl.a2a: INFO

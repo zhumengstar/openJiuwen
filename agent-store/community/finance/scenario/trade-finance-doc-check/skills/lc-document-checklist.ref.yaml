@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/trade-finance-doc-check/lc-document-checklist
+kind: workshop-skill
+name: lc-document-checklist
+source:
+  path: community/finance/workshop/skills/trade-finance-doc-check/lc-document-checklist

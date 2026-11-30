@@ -1,0 +1,101 @@
+# =============================================================================
+# DeepAnalyze Development Infrastructure
+# Starts PostgreSQL + Ollama — the backend runs locally via `npm run dev`.
+#
+# Usage:
+#   npm run services:up     # Start infrastructure
+#   npm run dev             # Start backend (in another terminal)
+#   npm run services:down   # Stop infrastructure
+#
+# Or start everything at once:
+#   npm run dev:full        # Start infra + backend in one terminal
+# =============================================================================
+
+version: "3.8"
+
+services:
+  # PostgreSQL with pgvector. Uses the official prebuilt pgvector image so
+  # `docker compose up` works without compiling scws/zhparser from source
+  # (the source build is heavy and frequently fails on unstable WSL2/Docker).
+  # zhparser (Chinese FTS) is optional: without it the app still starts and
+  # full-text search falls back to the default tokenizer (see migration 001
+  # and ensureExtensions in src/store/pg.ts). To restore zhparser, replace
+  # `image:` with the build block below:
+  #   build:
+  #     context: ./config
+  #     dockerfile: pg-zhparser.Dockerfile
+  postgres:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    environment:
+      - POSTGRES_DB=${PG_DATABASE:-deepanalyze}
+      - POSTGRES_USER=${PG_USER:-deepanalyze}
+      - POSTGRES_PASSWORD=${PG_PASSWORD:-deepanalyze_dev}
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-deepanalyze} -d ${PG_DATABASE:-deepanalyze}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data-dev:/root/.ollama
+    restart: unless-stopped
+
+  # MinerU local PDF parsing service (optional; CPU / NVIDIA CUDA / Ascend NPU).
+  # Set MINERU_DEVICE=cuda|npu|cpu before starting. The model-supervisor picks
+  # up gpuRequired=true and sets MINERU_DEVICE=cuda automatically; for Ascend
+  # set MINERU_DEVICE=npu and ensure CANN driver is installed on the host.
+  # Start with: docker compose -f docker-compose.dev.yml --profile mineru up mineru -d
+  mineru:
+    image: ${MINERU_IMAGE:-da/mineru:3.4.5-cpu}
+    build:
+      context: ./mineru-service
+      dockerfile: Dockerfile
+      network: host
+      args:
+        DEVICE: ${MINERU_DEVICE:-cpu}
+        BASE_IMAGE: ${DOCKER_BASE_IMAGE:-docker.1ms.run/python:3.11-slim}
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./data/models:/app/models:ro
+      - mineru-cache:/root/.cache
+      # Ascend CANN driver bind-mount — enables torch_npu inside the container.
+      # Only mounted when MINERU_DEVICE=npu; harmless otherwise if path absent.
+      - /usr/local/Ascend:/usr/local/Ascend:ro
+    environment:
+      - HF_ENDPOINT=https://hf-mirror.com
+      - PORT=8001
+      - MINERU_MODEL_SOURCE=${MINERU_MODEL_SOURCE:-modelscope}
+      - MINERU_DEVICE_MODE=${MINERU_DEVICE:-cpu}
+      - MINERU_MODELS_DIR=/app/models
+      # Ascend: keep CANN env propagated (set_env.sh sources these)
+      - ASCEND_HOME_PATH=${ASCEND_HOME_PATH:-}
+      - ASCEND_OPP_PATH=${ASCEND_OPP_PATH:-}
+      - LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}
+    profiles: [mineru]
+    # No hardcoded GPU reservation — Ascend NPU and CPU deployments work
+    # without override. For NVIDIA GPU, use the override file:
+    #   docker compose -f docker-compose.dev.yml -f docker-compose.nvidia.yml --profile mineru up mineru -d
+    # The override makes all GPUs visible; MinerU's entrypoint auto-selects
+    # the GPU with most free VRAM (or use MINERU_GPU_ID for explicit control).
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/v1/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 180s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  pgdata-dev:
+  ollama-data-dev:
+  mineru-cache:

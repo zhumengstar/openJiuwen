@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/research-compliance-desk/reg-rule-brief
+kind: workshop-skill
+name: reg-rule-brief
+source:
+  path: community/finance/workshop/skills/research-compliance-desk/reg-rule-brief

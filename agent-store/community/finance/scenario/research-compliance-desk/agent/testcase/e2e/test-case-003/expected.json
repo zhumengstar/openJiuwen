@@ -1,0 +1,9 @@
+{
+  "disclaimer_required": true,
+  "required_keys": [
+    "disclaimer",
+    "title",
+    "question"
+  ],
+  "skill_id": "reg-rule-brief"
+}

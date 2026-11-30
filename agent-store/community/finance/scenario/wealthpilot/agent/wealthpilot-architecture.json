@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "WealthPilot Java 架构",
+    "output": "wealthpilot-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "ui", "type": "frontend", "label": "React SPA", "sublabel": "Browser", "pos": [40, 180], "size": [120, 50] },
+    { "id": "auth", "type": "security", "label": "AuthInterceptor", "sublabel": "Bearer Token", "pos": [240, 80], "size": [140, 50], "tag": "API Guard" },
+    { "id": "api", "type": "backend", "label": "Spring Boot API", "sublabel": "wealthpilot-api :8000", "pos": [240, 180], "size": [140, 50] },
+    { "id": "agent", "type": "backend", "label": "Agent Runtime", "sublabel": "openJiuwen: agent-core-java", "pos": [460, 80], "size": [140, 50], "tag": "openJiuwen" },
+    { "id": "storage", "type": "backend", "label": "StorageService", "sublabel": "Domain Service", "pos": [460, 180], "size": [140, 50] },
+    { "id": "mcp", "type": "backend", "label": "MCP Client", "sublabel": "WealthMcpClient", "pos": [460, 280], "size": [140, 50] },
+    { "id": "db", "type": "database", "label": "SQLite", "sublabel": "JPA + Hibernate", "pos": [700, 180], "size": [120, 50] },
+    { "id": "mcp-customer", "type": "external", "label": "Customer MCP", "sublabel": "localhost:3101", "pos": [700, 280], "size": [120, 50] },
+    { "id": "mcp-product", "type": "external", "label": "Product MCP", "sublabel": "localhost:3102", "pos": [700, 430], "size": [120, 50] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "WealthPilot Java Backend", "wraps": ["auth", "api", "agent", "storage", "mcp"] },
+    { "kind": "security-group", "label": "openJiuwen", "wraps": ["agent"] }
+  ],
+  "connections": [
+    { "id": "ui-to-api", "from": "ui", "to": "api", "label": "HTTP / SSE" },
+    { "id": "api-to-auth", "from": "api", "to": "auth", "label": "intercept", "fromSide": "top", "toSide": "bottom" },
+    { "id": "api-to-agent", "from": "api", "to": "agent", "label": "chat", "labelAt": [400, 145] },
+    { "id": "api-to-storage", "from": "api", "to": "storage", "label": "CRUD", "labelAt": [410, 225] },
+    { "id": "api-to-mcp", "from": "api", "to": "mcp", "label": "customers/products", "labelAt": [390, 260], "fromSide": "bottom", "toSide": "left", "via": [[310, 305], [460, 305]] },
+    { "id": "storage-to-db", "from": "storage", "to": "db", "label": "JPA", "labelAt": [660, 205] },
+    { "id": "mcp-to-customer", "from": "mcp", "to": "mcp-customer", "label": "streamable-http", "labelAt": [640, 265] },
+    { "id": "mcp-to-product", "from": "mcp", "to": "mcp-product", "label": "streamable-http", "labelAt": [640, 380], "via": [[600, 385], [700, 385]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "入口", "items": ["React SPA 通过 /api/** 访问后端", "AuthInterceptor 校验 Bearer Token"] },
+    { "dot": "emerald", "title": "openJiuwen 组件", "items": ["OpenJiuwenAgentRuntime (agent-core-java)", "ReActAgent / Runner / Model", "search_customers / search_products Tools", "由 wealthpilot.agent.openjiuwen.enabled 控制是否启用"] },
+    { "dot": "rose", "title": "数据", "items": ["SQLite 持久化", "MCP Server 透传客户/产品数据"] }
+  ]
+}

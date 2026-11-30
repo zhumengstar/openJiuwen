@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+  -->
+
+<configuration scan="false">
+
+    <!-- Server-specific logging. The Server is a shaded executable JAR
+         (plain main, not Spring Boot), so this file shadows
+         jiuwenswarm-common's console-only logback.xml. Log directory mirrors
+         com.openjiuwen.swarm.common.Paths: ~/.jiuwenswarm-java/agent/.logs,
+         overridable via JIUWENSWARM_JAVA_DATA_DIR. -->
+    <property name="SWARM_LOG_DIR" value="${JIUWENSWARM_JAVA_DATA_DIR:-${user.home}/.jiuwenswarm-java}/agent/.logs"/>
+
+    <!-- Console appender: human-readable, mirrors Python stream handler. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{40} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Rolling file appender: full server log. Rotation mirrors
+         LoggingSetup conventions: 20MB per file, 20 backups. -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${SWARM_LOG_DIR}/server.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${SWARM_LOG_DIR}/server.log.%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>20</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>20MB</maxFileSize>
+        </triggeringPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{40} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

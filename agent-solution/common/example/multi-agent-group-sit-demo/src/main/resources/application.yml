@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: multi-agent-group-sit-demo
+
+openjiuwen:
+  service:
+    agent-id: multi-agent-group-sit
+    handler: agentcore
+    a2a:
+      streaming: true
+      skills:
+        - id: run_multi_agent_group_sit
+          name: run_multi_agent_group_sit
+          description: Deterministic multi-agent group fixture for FEAT-031 §5 SIT.

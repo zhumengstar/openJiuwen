@@ -1,0 +1,54 @@
+version: 0.1.1
+status: ready-to-tag
+release_tag: finance-intent-agent-builder-v0.1.1
+package:
+  name: openjiuwen-finance-intent-agent-builder
+  version: 0.1.1
+  licence: Apache-2.0
+source:
+  repository: 内部仓库（链接不入库）
+  branch: codex/release-intent-agent-builder-v0.1.1
+  release_commit: pending-annotated-tag
+scope:
+  contract: single-label closed-set intent classification
+  excluded:
+    - OOD/NO_MATCH rejection
+    - multi-host workspace service
+    - cross-machine session data plane
+    - knowledge preparation management
+evidence:
+  release_notes: ../../../../RELEASE_NOTES.md
+  gate_run: 504b1fdf
+  gate_snapshot: 0f8681019978f9e19ab9035d78a8c1fb0e5a183eece23c45b0550e4b377965e4
+privacy:
+  public_data: none
+  controlled_evidence: excluded
+  institution_or_customer_material: excluded
+security:
+  sbom_components: 183
+  vulnerability_scan: temporary-risk-exceptions-accepted
+  accepted_exceptions:
+    decision: maintainer-accepted-temporary-risk
+    accepted_on: '2026-08-31'
+    applies_to: this release only
+    findings: 13
+    dependencies:
+      - aiomysql==0.2.0
+      - fastmcp==2.14.7
+      - starlette==0.46.2
+      - diskcache==5.6.3
+    scope: >-
+      Only the jointly released openjiuwen-finance-builder-base 0.1.0,
+      openjiuwen-finance-scheduling-agent-builder 0.1.0, and Intent Builder
+      0.1.1 packages.
+      The Intent Builder remains limited to its declared single-label
+      closed-set classification scope; it must not enable MCP OAuth Proxy,
+      OpenAPI Provider, or user-controlled MCP/OpenAPI endpoints or
+      configuration.
+    reevaluate: >-
+      Before any subsequent release, dependency upgrade, public deployment,
+      or expansion of the declared runtime capability.
+  blocker: >-
+    No source-release blocker remains after the maintainer's one-release risk
+    acceptance and the passed target-repository CI/CD gates. Publication still
+    requires annotated tags and recording their target commit and artifacts.

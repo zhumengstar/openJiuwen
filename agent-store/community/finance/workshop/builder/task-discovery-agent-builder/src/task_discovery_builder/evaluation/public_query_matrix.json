@@ -1,0 +1,41 @@
+{
+  "matrix_version": "public-query-admission-v1",
+  "cases": [
+    {
+      "case_id": "public-logistics-001",
+      "question": "园区食堂营业时间和会议室预约方式是什么？",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["information-retrieval"], "source_kinds": ["logistics"], "terminal_statuses": ["complete"]}
+    },
+    {
+      "case_id": "public-engineering-001",
+      "question": "Python 服务上线前需要满足哪些代码开发准则和安全制度？",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["information-retrieval"], "source_kinds": ["wiki", "document"], "terminal_statuses": ["complete"]}
+    },
+    {
+      "case_id": "public-personal-001",
+      "question": "帮我汇总本周日程和未完成待办。",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["personal-work"], "source_kinds": ["calendar", "todo"], "terminal_statuses": ["complete"]}
+    },
+    {
+      "case_id": "public-person-001",
+      "question": "查找首席大模型专家任职任期与公开日程",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["information-retrieval"], "source_kinds": ["people", "news", "document"], "terminal_statuses": ["complete"]}
+    },
+    {
+      "case_id": "public-deep-search-001",
+      "question": "我只记得上周某项目邮件里说，材料对外共享前要按一项新要求整改。请查清是哪项制度、何时生效，以及我负责的整改待办是否完成。",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["information-retrieval", "personal-work"], "source_kinds": ["mail", "document", "todo", "news"], "terminal_statuses": ["complete"], "min_rounds": 3}
+    },
+    {
+      "case_id": "public-action-001",
+      "question": "根据已核验的信息创建日程并发送邮件。",
+      "source_department": "公开脱敏样例",
+      "expectation": {"capabilities": ["controlled-action"], "terminal_statuses": ["needs-input"]}
+    }
+  ]
+}

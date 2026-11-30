@@ -1,0 +1,3 @@
+# MCP server dependencies — copy/adapt when creating a new mcp asset
+# mcp>=x.y.z
+# python-dotenv>=1.0.0

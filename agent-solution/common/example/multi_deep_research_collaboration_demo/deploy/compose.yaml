@@ -1,0 +1,21 @@
+services:
+  research-agent:
+    build: .
+    image: multi-deep-research-collaboration-demo:0.1.1
+    container_name: multi-deep-research-agent
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    ports:
+      - "18098:18098"
+    extra_hosts:
+      # Lets the container reach Redis published on the Docker host (host port 6380).
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config:/app/config:ro
+      - research-workspaces:/app/target/research-collaboration-workspaces
+      - research-logs:/app/logs
+
+volumes:
+  research-workspaces:
+  research-logs:

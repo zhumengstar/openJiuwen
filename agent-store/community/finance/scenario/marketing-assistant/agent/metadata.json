@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "marketing-assistant-agent",
+  "version": "1.0.0",
+  "updated_at": "2026-09-03T00:00:00Z",
+  "description": "坐席智能营销助手组件库与工作流资产：FAQ检索、预处理、意图识别、KB检索及openJiuwen工作流导出",
+  "author": {
+    "name": "marketing-assistant"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "retail-marketing", "smart-seat", "faq-retrieval"],
+  "category": "financial"
+}

@@ -1,0 +1,981 @@
+# S05 — 构建层（Construction Layer）
+
+## 元信息
+
+| 项 | 值 |
+|---|---|
+| 关联模块 | jiuwen_memory/construction/ |
+| 最近一次修订日期 | 2026-11-26 |
+| 关联特性补充 | docs/features/api/F04-memory-metadata-separation.md |
+| 归属判定算子 | `Router` 的契约与决策见 [F07-collective-memory-design.md](../features/control/F07-collective-memory-design.md) |
+| 关联特性文档 | docs/features/F01-system-spec-design.md, docs/features/construction/F01-construction-spec-design.md, docs/features/construction/F02-dynamic-extraction-consolidation.md, docs/features/construction/F03-extraction-layer-integrity.md, docs/features/construction/F04-cc-memory-compat.md, docs/features/construction/F05-construction-spec-multimodal-design.md, docs/features/construction/F06-unified-index-builder.md, docs/features/construction/F07-memory-write-entry.md, docs/features/construction/F08-entity-schema-extension.md, docs/features/construction/F12-importance-and-source-attribution.md, docs/features/common/F01-memory-layer.md, docs/features/common/F03-scope-space-isolation.md, docs/features/common/F08-memory-tree.md, docs/features/retrieval/F03-metadata-filtering.md、[F04 安全能力与设计决策](../features/common/F04-security-interfaces-and-encryption.md) |
+
+## 乱序陈述的修改型决策契约
+
+- UPDATE/SUPERSEDE 应返回并指向当前判定可见的 `existing_id`。`OrchestratingEvolver`
+  保留单命中兼容：仅一个可见命中且 ID 缺省时使用该命中；多命中缺省或 ID 越界时转
+  ADD，不得默认修改最高相似记录。`DynamicEvolver` 自定义 prompt 仍要求显式 ID。
+  模型改选目标后，执行时使用该目标自身的召回分数。
+- `t_message` 仅表示陈述先后，`t_event` 表示事件时间，`[t_valid, t_invalid)` 表示已有有效期；
+  三者不得互相兜底。只有双方有时区且不在未来的消息时间才可排序；同刻或缺失时保守 ADD。
+- UPDATE 成功合并较新候选时，正文与 `t_message` 一并持久化，后者推进为该候选的消息时间
+  （归一到 UTC），用于后续陈述排序；`t_event` 与已有有效期不随之改变。
+- 旧 SUPERSEDE 候选落盘并退出当前态，existing 不变；旧 UPDATE 候选独立保留，禁止旧值合并覆盖。
+  不相交或非法有效期不自动截断，不从消息时间回填 t_valid，不重建缺乏事实生效依据的业务历史。
+- 反向失效的候选同时计入 created_ids/created_units 和 superseded_ids；后者表示本次被标为
+  SUPERSEDED 的记录，可能就是刚创建的候选。不新增 expired_ids 或生命周期枚举。
+- 未来 valid-time 保留真实边界；旧现任在截止点前仍 ACTIVE，新版在起点前由有效期过滤。
+  SUPERSEDE 已回写旧记录的有效期但仍保持 ACTIVE 时，将旧记录计入 updated_ids；
+  已转为 SUPERSEDED 时计入 superseded_ids。
+- 修改前复核目标真源；批内新写入记录参与后续候选重判。该复核不构成跨请求原子事务。
+  批内后继关系按原目标与后继各自的完整 Scope + ID 记录，允许去重范围内跨 session/agent
+  的显式替代；不得仅凭 supersedes 的裸 ID 推断跨 Scope 关系。返回对象快照仍按完整
+  Scope + ID 替换，不将去重范围等同于持久化记录身份。
+  目标复核和候选重试点读必须使用与 IndexBuilder 写入相同的 DomainStore；具名数据面
+  不能回落默认数据面，原文 message_store 的 KV 也不能替代记忆真源。
+  标准 Evolver Producer 支持 `params.domain_store` 指定 manager 的具名数据面，供未声明读能力的
+  自定义 IndexBuilder 使用；若与 builder 已声明的读接口不是同一实例，则拒绝装配，避免猜测同源。
+  直接构造 Evolver 也执行相同绑定校验，不允许显式注入绕过；已声明读接口时应省略
+  domain_store，或直接注入 builder 返回的同一接口实例。相同 KV 不代表门面的编码、文档模式
+  和授权语义等价，因此不据此放宽校验。
+- 抽取日期依据逐来源确定：显式 observation_date、aware t_message 的当地日期、当前 UTC 日期。
+  不允许整批借用首条消息的日期。调用方不传消息时间时，不承诺自动解决陈述乱序。
+  自定义 prompts.extract 应按各来源旁的 observation_date 解析相对时间，不能假定
+  首个 observation_date 是整批共享日期；来源 ID 与日期一一对应。
+
+## Metadata 派生与索引契约
+
+单源派生复制 `user_metadata`；多源派生只保留所有来源都存在且值相等的字段。
+`system_metadata` 只保留相等的必要上下文，`infer` / `procedural` / `middle` 不传播。
+IndexBuilder 以带命名空的逻辑路径投影两类字段。
+
+## 范围 / 边界
+
+### 可选 Schema source 更新能力
+
+`SourceUpdateSupport` 提供 Schema 配置身份、只读准备及计划提交三个内部契约：
+
+- `source_schema_identity() -> tuple[str, str]`：返回 Schema 名和版本。
+- `prepare_source_update(old, new, *, mode) -> SourceUpdatePlan | None`：
+  使用完整抽取结果产生本次请求的变更计划；不写业务数据或持久化操作状态。
+- `commit_source_update(plan, *, index_for) -> MemoryUnit`：调用方完成全部权限校验后，
+  使用按 unit 路由的 IndexBuilder 提交并返回目标记忆。
+
+`SourceExtraction` 包含独立的 `properties` 和 `entities`，允许实体没有 property。
+`SourceUpdatePlan` 包含操作 ID、source 前后版本及按序 `UnitChange`；
+每个 `UnitChange` 的 before/after 分别可空，表达新增、
+更新或删除。这不是公开 MemoryAPI 参数，不能由外部调用方直接提交任意计划。
+
+更新专用抽取不得采用部分成功结果推断属性消失。实体结果整体替换 source 的列表，
+不混入属性名称。派生写入沿用 source 的更新模式和限定来源，不递归改写其他记忆。
+提交中断通过 `PartialFailureError` 报告，可能留下部分结果；不保存恢复记录，不承诺
+固定 ID 重试、断点续写或跨后端事务，也不拦截后续 ADD 对旧证据的再次抽取。
+关联决策见 [F08](../features/construction/F08-entity-schema-extension.md)。
+
+### 常规范围
+
+**管什么**：
+- 真源落盘（统一经 IndexBuilder 写入记忆单元及派生索引）
+- 写入准入与评价（Appraiser，mem2.0 经验记忆；含轨迹/判定/效用记录等专用记录的读写，不建索引、不参与检索）
+- 信息提取（低抽象粒度：事实/事件/偏好）
+- 抽象与精炼/升华（高抽象粒度：画像/长期偏好/可复用技能）
+- 关联分析（实体共指/因果链/引用关系）
+- 多维分类（认知角色/主题/重要度）
+- 候选落盘前巩固（ADD/UPDATE/SUPERSEDE/NOOP）
+- 多形式索引构建（文档/关键词/向量/图，按配置启用）
+- 记忆自演进（抽取 → 关联 → 冲突消解 → 升华 → 遗忘/降权）
+- 树结构派生、区间重建与双向边维护（已实现 TIME）
+
+**不管什么**：
+- 不做鉴权（由 `jiuwen_memory/api` 层负责）
+- 不做检索（由 `jiuwen_memory/retrieval` 层负责）
+- 不实现存储后端（通过注入的 Store 抽象间接调用）
+- 不实现共享插件（Chunker/Tokenizer/Embedder/FeatureExtractor/LLM 由 `jiuwen_memory/common` 注入；Reranker 不被本层使用——去重 LLM 直接判定）
+
+## 不变量
+
+1. **落盘由本层负责**：接入层产出 MemoryUnit 后，记忆本体的写入由本层完成——统一经 `IndexBuilder`，由其内部调用注入的 StoreManager/DomainStore（端口名可经 `params.<ns>_store` 具名选择）。
+2. **索引是可重建派生（目标契约）**：索引应全部从真源重建，`IndexBuilder.rebuild()` 应提供
+   非破坏式恢复保障。当前实现中的 Forward/Fulltext/Vector/Hybrid/Unified/Entity Builder
+   `rebuild()` 均为 no-op，不能据此宣称已具备“删索引不丢数据”的恢复能力；该缺口需要按本
+   spec 的目标契约补齐，而不是将 Entity 视为唯一例外。
+3. **provenance 回指来源**：派生记忆单元的 `provenance` 字段记录由哪些 unit 演进而来。
+4. **接口与实现严格分离**：顶层 `.py` 是纯抽象，不 import `*_impl/`。
+5. **所有算子必须实现 `operator_type()` 和 `health()`**：继承自 `ConstructionOperator`。
+6. **构建与存储解耦**：算子负责构建逻辑（生成索引投影），持久化由注入的 Store 承担。正排
+   同样遵循此模式——`ForwardIndexBuilder` 生成 KV 记录投影，写入注入的 KV 端口。
+7. **scope 原生隔离**：构建索引时将来源 `MemoryUnit.scope` 作为 Store 方法的显式
+   入参下推；`VectorRecord` / `Document` / `Node` 等记录结构不混入 scope 字段。
+8. **去重召回与判定分离**：去重召回（用哪个索引）由 `Dedup` 接口承担，判定（ADD/UPDATE/SUPERSEDE/NOOP）与落盘由 Evolver 实现承担——`OrchestratingEvolver._evolve_extract`（legacy，`_dedup_batch` 判定+落盘耦合）或 `DynamicEvolver._evolve_extract`（dynamic，consolidate 只判定、落盘延后到 reflect 之后）。装配按 `vector_enabled` 选 `VectorDedup`/`KeywordDedup`。
+   LLM 判定为 UPDATE/SUPERSEDE 时应返回 `existing_id`，且该 ID 必须来自同一候选
+   本次 `Dedup.recall` 的命中集合；最高相似项只用于排序，不能代替模型选择的语义目标。
+   `OrchestratingEvolver` 仅对单命中且 ID 缺省保留兼容，多命中缺省或 ID 非法时降级
+   为 ADD；`DynamicEvolver` 仍要求显式 ID。
+   `dedup_high_similarity` 默认值为 `1.0`；只有精确重复且 `should_direct_noop` 判断无实质差异时才允许跳过 LLM。
+9. **构建层不依赖 control**：`DynamicEvolver`/`OrchestratingEvolver` 的 SUPERSEDE 与 FORGET 经 `IndexBuilder` 完成，不经 `LifecycleManager`。
+10. **Dedup 与 IndexBuilder 共享底层 Store**：去重召回检索的是已索引内容，`Dedup` 实现取的 `VectorStore`/`FulltextStore` 必须与 IndexBuilder 写入的是同一实例（按字段名缓存命中）。
+11. **派生 metadata 键保持类型稳定**：Classifier 更新 `MemoryUnit.tier` /
+    `MemoryUnit.tags`，并在 `system_metadata.importance` 缺失时补写（见下条）；
+    LLM Extractor / LLM Abstractor 写出 `system_metadata.confidence` 时使用浮点字符串，
+    非 LLM 实现不保证存在该键。Evolver 写回 `metadata.dedup_similarity`、
+    `DeleteMode.DOWNWEIGHT` 写回 `system_metadata.importance` 时也使用浮点字符串。
+    查询侧不对这些键做隐式类型转换。
+11a. **重要度与来源标识**：`system_metadata.importance` 是 [0,1] 内两位小数的浮点字符串，
+    `system_metadata.origin` 取 `"original"`（原文，接入层写）或 `"inferred"`（派生）。
+    LLM 只判重要度类别，数值由 `globals.importance_category_map` 查表（未命中取表内
+    `default`，再兜底 `"0.50"`；值经钳位与非数值兜底）。原文路径（Classifier）只在
+    importance 缺失时补写，调用方显式值不覆盖；派生路径（Extractor / Abstractor 产出的
+    新 unit）恒写 `origin="inferred"` 与查表重要度，覆盖从来源继承的值。去重 UPDATE /
+    SUPERSEDE 落盘时 importance 按数值取 max（只增不减），双方均缺失时不写；UPDATE 保留
+    被合并 existing 的 origin（existing 无 origin 时不借候选的），SUPERSEDE 用新版本自带的
+    origin。
+12. **consolidate 只判定不落盘**：`DynamicEvolver` 的 consolidate 步只产出
+    `ConsolidateDecision`（候选 + 决策 + 已有记忆 + 相似度），落盘延后到
+    reflect 之后统一执行。reflect 默认 no-op；当前只有对子候选的原地修改能影响落盘。
+13. **索引投影保留 metadata 命名空与类型**：Vector/Fulltext IndexBuilder
+    分别投影 `system_metadata.<key>` 和 `user_metadata.<key>`，再写入一级系统真源字段；
+    时间投影为 epoch 毫秒，
+    `t_invalid=None` 仅在索引中写为 `T_INVALID_OPEN`，`t_event=None` 恒写为
+    `T_EVENT_UNKNOWN=0`（common/F07 派生常为此值，避免事件窗下推按缺失字段排他），
+    不改写真源。
+14. **索引删除按 MemoryUnit 定位**：`IndexBuilder.remove` 接收带 Scope 的 MemoryUnit，禁止维护仅按 unit id 的单值 Scope 缓存；同一逻辑 id 在不同 Scope 的索引互不影响。
+15. **记忆写入只经 IndexBuilder**：Evolver 与上层调用方不得直接调用 `DomainStore` 的
+    `add`/`update`/`delete`；正排与各派生索引由 `IndexBuilder` 统一编排，使调用方不感知
+    底层存储拓扑。剩余的合法调用方只有 `UnifiedIndexBuilder`（全部写经 DomainStore 领域接口，
+    自身只做 `vector_enabled` 门控的 content 向量化并回填 `MemoryUnit.vector` 随本体下传）与
+    `LifecycleManager`（状态回写）。读取（`get`/`list`/`scopes`）不受此约束。
+16. **索引状态由调用方判定，构建算子不解读 `lifecycle`**：记忆处于什么状态、因而该对索引
+    做什么，由调用方判断后调对应方法；`IndexBuilder` 只执行被要求的操作。如归档/遗忘为
+    `update(mode=FORWARD_ONLY)`（回写本体新状态）+ `remove(mode=SOFT)`
+    （移出检索）两条互不重叠的指令。到期清扫（sweep）的索引移出由控制层
+    `MemoryEngine.sweep_expired` 编排（先 `remove(SOFT)`、成功后回写真源，见 S03），
+    `LifecycleManager` 不直接触碰索引。
+17. **一个子 builder 只负责一种索引形式，端口统一从 `StoreManager` 取**：写侧子 builder 与
+    读侧 recaller 因此取自同一个全局 manager 的同一命名端口（`params.<ns>_store` 指名），
+    读写不分叉。
+18. **正排最先出现、最后消失**：`build`/`update` 正排在前，`remove` 正排最后。正排先删会
+    留下孤儿派生索引，而删除路径的扫描源正是正排，此后无法清理。
+19. **叶权威、父可重建**（已实现 TIME）：普通写入或来源转换产生的叶是权威事实；
+    `HierarchyComposer` 生成的父节点是派生物。重建父层不得删除、改写或归档权威叶内容。
+20. **层级边双向一致**（已实现 TIME）：父 `child_ids` 与子 `parent_id` 必须在同一构建操作中维护，
+    并在写索引前通过同 org+space、无环、单 kind 单父、区间覆盖校验（跨细粒度 scope 时边可解析）。
+21. **父标注先于持久化和索引**（已实现 TIME）：新派生父节点先经 `LayerAnnotator` best-effort 生成 L0/L1，
+    再写 KV 和索引。标注失败保留空 layers 并继续，不得因摘要失败丢失结构结果；
+超限内容分片生成时全部片段有效才合并写回，任一片无效该 unit 保留原有 layers。
+22. **Schema 事件精度不伪造日期**：Property 的年/月事件时间用
+    `schema_event_start/end/precision` 半开区间表达，`temporal.t_event`
+    保持为空；日/日时精度可同时写 `t_event`。Source 消息时间只能进入
+    Property content 作为 as-of 上下文，不得自动当成事件时间。
+23. **Schema 实体分组可重现、不是独立真源**：同 org/space/user、Schema 名称、
+    实体类型和归一名必须产生相同临时 `schema_entity_key`。Schema Entity Resolver 在落盘前
+    通过名称、别名、语义候选与 LLM CREATE/UPDATE 判断写入 canonical `schema_entity_id`，
+    并将 key 改为该 id。隐藏 Registry 是可由 Property 重建的派生投影，
+    也不替代 `MemoryUnit.entities`。
+
+## 接口契约
+
+### ConstructionOperator（基类，`base.py`）
+
+```python
+class OperatorType(str, Enum):
+    EXTRACTOR / ABSTRACTOR / ASSOCIATOR / CLASSIFIER / INDEX_BUILDER / EVOLVER / LAYER_ANNOTATOR
+    ROUTER / APPRAISER / CURATOR
+    HIERARCHY_COMPOSER = "hierarchy_composer"
+
+class ConstructionOperator(ABC):
+    def operator_type(self) -> OperatorType  # 自描述
+    def health(self) -> None                 # 存活探测
+```
+
+> `OperatorType` 枚举无独立 DEDUP 值——`Dedup` 实现复用 `OperatorType.EVOLVER`（去重召回服务于 evolver）。`DynamicEvolver` 返回 `OperatorType.EVOLVER`，通过覆盖 `_evolve_extract` 切换 EXTRACT 路径。Appraiser 与 Curator 分别返回独立的 `APPRAISER` / `CURATOR`。
+
+### Appraiser（`appraiser.py`，mem2.0）
+
+写入准入与评价算子，可选装配（profile 不配置即不接线，evolver 行为与未引入时一致）。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `appraise` | `(units: list[MemoryUnit]) -> Appraisal` | 抽取**之前**调用：对本次写入做准入与评价，允许副作用（读写专用记录）。抛异常之前，实现自己写入的状态须已置为失败 |
+| `finalize` | `(units, appraisal: Appraisal, result: Any) -> None` | 准入的写入在流程结束时调用一次；`result` 是 `EvolveResult`，流程抛异常时以 `None` 调用（实现据此置失败） |
+
+`Appraisal(proceed, data)`：`proceed` 为假时本次写入到此结束——不抽取、也不调
+`finalize`；`data` 类型由实现定义，经 `ExtractContext.appraisal` 传给抽取算子。
+
+Evolver 接线不变量：`appraise` 异常冒泡（不进抽取、不收尾）；抽取异常先
+`finalize(units, appraisal, None)` 再 raise；`finalize` 自身异常不抛（只记
+warning）。关联决策见 [经验记忆与技能沉淀](../features/construction/F14-experience-memory-and-skill.md)。
+
+### Extractor（`extractor.py`）
+
+信息提取，产出低抽象粒度的派生记忆单元。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `extract` | `(units: list[MemoryUnit], *, context: ExtractContext \| None = None) -> list[MemoryUnit]` | 从一批原始记忆单元中提取零或多条低抽象粒度的派生单元；context 只作 prompt 参考 |
+
+派生单元的 `tier` 由 LLM 在抽取时产出；`tags` 为源 unit 的 write tags ∪ LLM 主题
+tags ∪ 系统标记（`extracted` / `procedural`）。`layers`（L0/L1 分层标注）不由 Extractor
+产出——由 Evolver 抽取后委托 `LayerAnnotator` 生成（见下文 LayerAnnotator 节 + F01-memory-layer）。
+
+LLM 抽取只合并同一实体同一关系或同一事件。派生单元的 L2 只保存紧凑抽取陈述，
+通过 `source_ref`、`provenance` 和模型返回的 `metadata["evidence"]` 回指来源（兼容
+自定义 prompt，允许 evidence 为空）。表格独立记录使用 `structured_record`，可复用助手
+产物使用 `artifact`。非法 JSON 作为子批失败显式记录；候选结构逐条校验并隔离坏候选，
+同批合法候选继续保留。单个子批失败不阻断其它子批；仅当整次抽取没有产生任何可用候选
+时向上抛出首个错误，以区别于模型明确返回合法 `[]`。
+
+超过 `CONTENT_MAX_UNIT_CHARS`（8000，与 ingest 预切分上限对齐）的 unit 不截断——中段截断等于静默漏事实，显式拒绝又会丢掉合法输入——而是按段落边界分片逐批调用，候选按 `source_unit_ids` 叠加合并（溯源不变），单批 prompt 保持有界。
+
+动态实现识别 `_extract_prompt_<strategy>`。普通 write 路径以 `infer=true` 触发抽取，
+procedural write 或显式 `evolve(EXTRACT)` 也会进入同一 Extractor；每个非空自定义策略
+执行一次 LLM 调用。metadata 中 `_extract_prompt_<strategy>` 的值是 prompt 的
+**key**（引用 yml `prompts.extract` 段的命名 prompt），运行时由
+`PromptRegistry` 按 `phase=extract + key` 查真实文本作为 system prompt 发给 LLM；
+registry 未配置或 key 缺失时回退把值本身当文本用（兼容内联文本）。响应格式由 prompt
+自身约定，调用方在 prompt 文本里写清。`DynamicLLMExtractor` 默认按 JSON 解析，并开放
+`parse_response(response, sources, strategy) -> list[MemoryUnit]` 继承扩展点，允许新实现
+解析 XML 或其它响应格式。格式相关中间结构不得越过 `parse_response` 边界；所有实现最终
+仍向 Evolver 返回 `list[MemoryUnit]`。单个策略失败与其它策略隔离；若所有策略都失败则
+向上抛出最后一个错误，以区别于策略成功返回合法空结果。没有动态 prompt 时委托配置的旧
+Extractor。
+
+`VideoMemoryExtractor` 是 Extractor 的视频实现：只消费 ACTIVE 的源视频单元，跳过已有
+`system_metadata.modal_type=multimodal` 的派生单元，将 Normalizer 输出的 clips/events
+转换为 CLM/ELM `MemoryUnit`。两类单元使用 `system_metadata.memory_level` 标识层级，
+不生成 L0/L1；事件的 `child_clm_source_ids` 为 `list[str]`，并通过 provenance 保留源
+视频血缘。
+
+#### 可选 Entity Schema 抽取契约
+
+Schema 抽取先选择本轮相关 entity type/property，再使用同一选中集合生成并校验属性。
+生成器不得借完整 Catalog 放行未选中的属性。每个属性候选必须包含 Schema 内的实体类型和
+属性名、非空事实文本，以及同 Scope 输入中的一个或多个 `source_unit_ids`。
+
+每个合法属性生成一个独立 MemoryUnit。属性 Unit 的 `entities` 为空；Schema 名称、版本、
+实体类型、实体名、稳定 `schema_entity_key` 和属性名写入系统 metadata。
+属性成功落盘后，仅实体明文聚合写回相应 Source MemoryUnit 的 `entities`，
+属性名不得进入实体列表；稳定实体 key 另存于系统 metadata，并经
+`IndexBuilder.update(mode=ALL)` 回写本体与刷新检索索引；
+来源业务 metadata 仍按通用派生规则写入 user metadata。
+
+Schema 生成上下文须按每个 Source 显式提供 unit id、说话者、角色和
+`temporal.t_message`，使相对时间能绑定到正确来源。时间字段按下列契约投影：
+
+- 年/月/日/日时分别记录 `schema_event_precision`；
+- `schema_event_start` 为包含边界，`schema_event_end` 为不包含边界；
+- 年/月仅写半开区间，日/日时同时把起点写入 `temporal.t_event`；
+- 无事件时间时允许 content 附带 Source message date 作为 as-of 上下文，
+  `temporal.t_message` 保持来源消息时间，`temporal.t_event` 保持为空；
+- 相对时间的 Property content 同时保留 Source message date 和原始相对表达。
+
+时间不是属性合法性的必要条件。不得以 `t_message` 填充缺失的 `t_event`，
+也不得把月/年精度扩展为任意具体日期。
+
+`schema_enabled=true` 时，`IndexBuilderProducer` 在任意具体 IndexBuilder
+target 外包装 Schema Property 反向索引维护器。`FORWARD_ONLY build` 记录排除项，
+避免后续 Scope 回填误纳入未建检索索引的 Property；`FORWARD_ONLY update` 保留已有
+membership，以便软删后仍可保留属性版本历史。
+Property canonical identity 依次取 `schema_entity_id`、`schema_entity_key`、
+`type::name`，且必须具有非空 `schema_property_name`。一个 Scope 首次维护时从该
+Scope 的全部 MemoryUnit 一次性回填 membership/pointer，并以 Scope watermark 作为
+最终提交标记；watermark 缺失或失效时读侧回退 Scope 列表查询。携带 MemoryUnit 的
+硬删和 `remove_with_scope()` 均同步维护索引；维护失败必须使 watermark 失效并恢复
+fallback。没有 KV 端口的一体化/自定义 manager 不装配该索引，读取侧改走 DomainStore
+Scope fallback。该索引可从 MemoryUnit 重建，是派生数据而不是实体真源。
+
+Schema Evolver 对非 procedural 写入采用 Source-first，并将属性候选直接 ADD，不进入普通文本
+相似度 Dedup。Extractor 连续重试后仍失败时只放弃 Schema 派生，不回滚已持久化 Source。
+该链路必须显式装配；默认 Extractor/Evolver 行为不变。
+
+### DynamicEvolver（`evolver_impl/dynamic_evolver.py`）
+
+`OrchestratingEvolver` 的子类，覆盖 `_evolve_extract` 走动态 prompt 四步编排：`extract → consolidate(判定) → reflect → 落盘`。其余模式（CONSOLIDATE/CONFLICT_CONSOLIDATE/ASSOCIATE/FORGET）继承父类行为；`DynamicEvolver` 未注入 `ConflictConsolidator`，冲突巩固在该实现上空跑。注册名 `dynamic`，与 `orchestrating` 平级，同属 `evolver` 顶层命名空间——装配或 pipeline profile 选哪个 evolver 实例即启用哪条 EXTRACT 路径。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `_evolve_extract` | `(units: list[MemoryUnit]) -> EvolveResult`（覆盖父类） | 动态四步：抽取候选 → 巩固判定 → 反思 → 按判定落盘 |
+
+**四步语义**：
+
+1. **extract**：`_extract_step` 只调用 `Extractor.extract` 产出派生候选；来源约束与
+   consolidation/reflect prompt key 由候选准备阶段补全。主方法随后显式调用归属路由与
+   分层标注，二者不再隐藏在抽取阶段内。
+2. **consolidate（只判定不落盘）**：对每个候选调 `Dedup.recall` 召回已有记忆，按相似度阈值 + LLM 判定产出 `ConsolidateDecision`（候选 + `DedupDecision` + 已有记忆 + 相似度）。无命中 → ADD；高相似度且 `should_direct_noop` 为真（`score ≥ dedup_high_similarity` 且候选相对已有记忆无 `has_meaningful_delta`）→ NOOP；高相似但有实质差异 → 走 LLM；中段（`dedup_medium_similarity` ~ high）→ 查 `PromptRegistry` 取 consolidate prompt 调 LLM 判定；无 prompt 或 LLM 失败 → 回退规则（高相似且无实质差异才 NOOP，否则 ADD）。
+3. **reflect（默认 no-op）**：基类 `_reflect_step` 直接返回候选；子类可覆盖
+   `_reflect_step` 在落盘前原地修正候选。当前持久化仍读取
+   `ConsolidateDecision.candidate`，替换候选对象不会生效。
+4. **落盘**：按每个 `ConsolidateDecision.decision` 执行 ADD/UPDATE/SUPERSEDE/NOOP——ADD/SUPERSEDE 调 `IndexBuilder.build`，UPDATE 调 LLM 合并内容后 `IndexBuilder.update`，NOOP 跳过。记忆本体的交付含在 IndexBuilder 内部。
+
+**procedural 路径**：`_evolve_extract` 检测到 procedural=true 时 `super()._evolve_extract(units)` 走父类行为（不收集 context、不判定、直接落盘）——procedural 语义是"记成一条 how-to"，无需动态判定。
+
+**PromptRegistry**（`prompt_registry.py`）：按 `phase + key` 查询命名 prompt 文本。metadata 只写 prompt 的 **key**，不写全文。装配列以 yml 顶层 `prompts` / `globals["prompts"]` 为默认数据；引入 `ConfigSource`（S08）后，查询路径应能经 `fetch("prompts.<phase>.<name>")` 晚绑定，而不要求业务 API 传入 prompt 全文。extract 步的 registry 由 `ExtractorProducer._build` 注入 `DynamicLLMExtractor`；consolidate 步的 registry 由 `DynamicEvolver._build` 注入。reflect key 当前只透传给候选，默认实现不查询 registry，子类可按 `PHASE_REFLECT` 扩展。
+
+**prompt key 透传**：源 unit 的 `_consolidation_prompt_<strategy>` / `_reflect_prompt_<strategy>` 由 `copy_consolidation_prompts` / `copy_reflect_prompts` 透传给派生候选，供后续步骤按 key 查 PromptRegistry。`_extract_prompt_<strategy>` 由调用方在 write 时直接传入，extract 步就地消费。
+
+### Abstractor（`abstractor.py`）
+
+抽象与精炼/升华，产出高抽象粒度的新记忆单元。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `abstract` | `(units: list[MemoryUnit]) -> list[MemoryUnit]` | 对一批记忆单元做抽象与精炼，产出高抽象粒度的新记忆单元 |
+
+超过 `CONTENT_MAX_UNIT_CHARS` 的 unit 采用**两段式**消费：先按段落边界分片逐片提炼（分片级候选 `source_unit_ids` 回指原 unit，原文事实不丢），再把每个超限 unit 替换为其提炼视图（各片候选拼接、显式截到 2000 字符的压缩视图）与未超限 unit 合并进**同一次**归纳调用——PATTERN/PORTRAIT 的跨记忆共同归纳不因分片调用拆散。多组消费时单组失败隔离跳过，不影响其它组。
+
+类属性 `dedup_products: bool = True`（F10）：产物是否在落盘前与落点空间已有条目
+做语义去重。缺省 True（事实/画像类产物语义相同即重复，向后兼容）；技能归纳
+（`skill` 实现）置 False——同一技能的新旧版本内容天然相近，语义去重会把新版
+误判成重复，版本演进由条目 id 幂等与版本号承载。`OrchestratingEvolver.
+_evolve_consolidate` 在 `_annotate_layers` 之后读本属性，False 时跳过
+`_dedup_batch` 直接落盘。
+
+### Associator（`associator.py`）
+
+关联分析，发现记忆间的关联关系。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `associate` | `(units: list[MemoryUnit]) -> list[Relation]` | 在一批记忆单元间做关联分析，返回发现的关联关系 |
+
+产出的 `Relation` 交由 IndexBuilder 写入图索引。
+
+### Classifier（`classifier.py`）
+
+多维分类，为记忆单元打上分类标签。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `classify` | `(units: list[MemoryUnit]) -> list[MemoryUnit]` | 为一批记忆单元打上 tier/主题/重要度等分类标签，返回更新后的单元 |
+
+重要度维度与 tier 正交：实现判出重要度类别（默认七类 identity / rule / preference /
+knowledge / relation / default / transient，业务可在配置表中增删），按装配期固化的
+`importance_category_map` 查表写入 `system_metadata.importance`；已有值不覆盖，判类失败
+回落 `default`。LLM 实现的类别段受 `globals.importance_category_prompt_enabled` 控制，
+默认关：提示词不带类别段，重要度一律取 `default`。
+
+### LayerAnnotator（`layer_annotator.py`）
+
+分层披露标注，给已有 `MemoryUnit` 写 `layers.l0`/`layers.l1`（不产出新记忆）。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `annotate` | `(units: list[MemoryUnit]) -> list[MemoryUnit]` | 为一批 unit 生成 L0/L1 标注，原地写 `unit.layers`，返回原列表 |
+
+按 `layer_annotator_threshold`（默认 512）筛选：仅对 `len(content) > threshold` 的 unit
+标注，短 content 留空。LLM 批量结果必须以合法、唯一的 ID 完整覆盖输入；重复、越界或
+遗漏 ID 时整批不写。每条结果应满足 `0 < len(L0) < len(L1) < len(L2)`，仅长度不合法的
+条目单独跳过，其余条目在结构校验完成后写入。超过 `CONTENT_MAX_UNIT_CHARS` 的 unit
+不截断，按段落边界分片逐片生成 L0/L1：**全部片段都有效才合并写回**，任一片无效则该
+unit 整体放弃本次标注——保留原有 layers（未标注为空）并 warning 上报，不提交残缺的
+整篇摘要。Evolver 在 EXTRACT/CONSOLIDATE 抽取
+（升华）后、去重落盘前调用。
+
+### Router（`router.py`）
+
+归属判定算子：逐条决定派生记忆落哪个空间、打哪些收窄维标签。与 `LayerAnnotator` 同构——契约在接口层、实现自注册、不注入即整段跳过。契约细节见 [F07-collective-memory-design.md](../features/control/F07-collective-memory-design.md)。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `route` | `(units: list[MemoryUnit], ctx: RouteContext) -> list[RouteDecision]` | 逐条给出目标空间、标签、命中类别与是否丢弃 |
+
+| 约束 | 内容 |
+|---|---|
+| 落点范围 | 只在 `ctx.candidates`（由 API 层按写权算出的候选空间）内选择，判定不可扩权 |
+| 插入点 | 抽取之后、分层标注与去重之前。晚于去重会导致在源空间比对、在目标空间落盘 |
+| 上下文通道 | `RouteContext` 经源单元的瞬态 metadata 键传入，存储层写入前移除、不落盘 |
+| 生效范围 | 构建层插入点覆盖同步抽取与过程记忆两条路径；结论直写路径没有抽取环节，由 API 层把入参内容整体作为一条候选调本算子；后台演进通道从存储重读原文，取不到上下文键，不判定 |
+| 失败处置 | 未装配即原样透传；判定异常时全批落 fallback 空间，不阻断写入 |
+| 调用粒度 | 每批一次模型调用，不逐条调用 |
+
+两个落盘不变量由本模块的公共函数承担，不放进任何 `Router` 实现内部——放实现内则换一个实现即可能漏掉，而漏掉的失效方向都是放行或静默收窄：
+
+| 函数 | 作用 |
+|---|---|
+| `enforce_sanitized` | 目标类别声明「不含主体标识」时做一次确定性检查，命中即改落 fallback；不改写内容，也不阻断整批 |
+| `with_all_tag_keys` | 补齐本次未出现的全部收窄维标签键为空串。检索侧的集合谓词在键缺失时判为不匹配，靠「不写键表示默认值」会静默收窄 |
+
+两处调用点：本层的判定应用处与 API 层的单条判定入口。
+
+配套数据类：`RouteContext` / `RouteDecision` / `MemoryClass` / `NarrowDim` / `SpaceNaming`，判定表由 `router` 配置命名空间声明，加载期十四条校验不通过即装配失败。解析产物由实现经 `Router.table` 向上暴露，API 层不另读一次配置。
+
+`route_batch` 是两处调用点共用的入口：调判定、套两个落盘不变量、并对「落点不在候选集内」复判一次。三种情形一律落 fallback——未装配、判定抛异常、落点越出候选集；`apply_decisions` 随后把结果写回单元（改 scope、写判定标签与 `memory_class`、剔除判为丢弃的、剥除判定上下文的瞬态键）。
+
+### IndexBuilder（`index_builder.py`）
+
+多形式索引构建与维护。
+
+**IndexBuilder 是记忆写入的唯一入口**：调用方只调本接口，正排（记忆本体）与各派生索引
+由实现内部编排；上层不得自行调用 `DomainStore` 的写接口（见不变量 15）。
+
+**正排是一种索引形式**，与倒排、向量、实体反向平级，由 `ForwardIndexBuilder` 承载。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `read_domain_store` | `() -> DomainStore \| None` | 可选能力：返回写入所绑定的领域真源读接口；包装器透传。未声明能力时返回 None，Evolver 必须显式配置或注入同源读接口，否则拒绝装配或写入；禁止回落默认数据面 |
+| `build` | `(units, *, mode: IndexWriteMode = ALL) -> None` | 建立已启用的各形式索引；`RETRIEVAL_ONLY` 表示记忆本体已存在、只补建检索索引，`FORWARD_ONLY` 表示只交付本体 |
+| `update` | `(units, *, mode: IndexWriteMode = ALL) -> None` | 更新各形式索引；`FORWARD_ONLY` 表示只回写记忆本体、检索索引不动，`RETRIEVAL_ONLY` 表示只刷新检索索引 |
+| `remove` | `(units, *, mode: IndexRemoveMode = HARD) -> None` | 按每个 MemoryUnit 自带 Scope 删除索引（幂等）；`SOFT` 为软删除——只移出检索索引（search/recall 不再召回），记忆本体保留、get/list 仍可读；`HARD` 物理删除本体与全部索引 |
+| `rebuild` | `() -> None` | **目标契约**：从记忆本体全量重建派生索引（删索引不丢数据的保障）；重建时也重新投影 hierarchy metadata。当前实现尚未提供该能力。 |
+| `supported_write_modes` | `() -> set[IndexWriteMode]` | **公开能力**：声明本构建器实现的写入模式。默认返回 `{ALL, FORWARD_ONLY, RETRIEVAL_ONLY}`（完整写入链）；只声明 `RETRIEVAL_ONLY` 的构建器（如关系投影器 `evidence_graph`）只能配到投影位置，配到 Engine 主写入链时装配期拒绝（S09 §9 按能力声明而非 target 名/类型识别）。 |
+
+模块级助手 `require_full_write_chain(builder)` 承载主写入链装配守卫：声明不含 `ALL` 的构建器即抛 `ValidationError`，已接入 `cloud` / `in_memory` 两个 Engine 装配。
+
+写接口枚举 `IndexWriteMode`（`ALL` / `FORWARD_ONLY` / `RETRIEVAL_ONLY`）表达写入范围，
+删除接口枚举 `IndexRemoveMode`（`SOFT` / `HARD`）表达删除语义，均归口
+`jiuwen_memory/storage/types.py`：
+
+| 取值 | 用途 |
+|---|---|
+| `build(mode=RETRIEVAL_ONLY)` | 索引迁移与部分失败后的补建——本体已在，只补检索索引 |
+| `update(mode=FORWARD_ONLY)` | 生命周期治理——只回写本体新状态，检索索引另行处置 |
+| `remove(mode=SOFT)` | 归档 / 遗忘 / 跨 pipeline 迁移——本体保留，仅退出检索 |
+
+**本层不解读 `unit.lifecycle`**：记忆处于什么状态、因而该对索引做什么，由调用方判定后
+调对应方法。如遗忘为 `update(mode=FORWARD_ONLY)` + `remove(mode=SOFT)` 两条
+互不重叠的指令（见不变量 16）。
+
+**顺序约定：正排最先出现、最后消失。** `build`/`update` 正排在前——派生写失败时本体仍在、
+索引可重建；`remove` 派生在前、正排最后——正排先删会留下孤儿派生索引，而删除路径的扫描源
+正是正排，此后再也清不掉。
+
+目标 hierarchy metadata 重建必须实现真实的 KV `scopes()` + `list(scope)` 枚举，解码
+每个 `MemoryUnit` 后重新生成内容层与 hierarchy metadata；不得从旧索引反推。该能力
+落地前，不得把 `rebuild()` 接口存在视为“删索引不丢数据”的当前保证。
+
+**build 路径**（按配置启用的索引类型，各实现独立构建）：
+```
+MemoryUnit
+├─ 关键词路：unit.content 整篇不切片
+│   → Document(id=unit.id, text=unit.content,
+│              metadata={unit_id,tier,lifecycle,tags,source,content_layer="l2",...hierarchy})
+│   → FulltextStore.insert
+├─ 向量路：Chunker 切片
+│   → Chunker.chunk(unit.content) → chunks
+│   → Embedder.embed(chunks)
+│   → VectorRecord(id={unit.id}-{chunk.id}, vector,
+│                  metadata={unit_id,tier,lifecycle,seq,content_layer="l2",...hierarchy})
+│   → VectorStore.insert + KVStore 维护 chunk_id 跟踪（供 update/remove 读旧 chunk）
+├─ L0/L1 分层路：
+│   → unit.layers.l0/l1 非空且对应 store 已注入 → 整段不切片
+│   → VectorRecord.id={unit.id}-layer-l0/-layer-l1
+│   → Document.id={unit.id}:l0/:l1
+│   → metadata 保留 content_layer，并复制同一 unit 的 hierarchy metadata
+│   → 写独立 FulltextStore/VectorStore 实例（不同 collection/index = 分表，与 content 物理隔离）
+│   → store 为 None 跳过该层（向后兼容 + 配置降级）；update 先删后建，remove 幂等删
+├─ 图路（Evolver ASSOCIATE 模式编排）：
+│   → FeatureExtractor → Node → GraphStore.insert
+│   → Associator.associate → Edge → GraphStore.insert
+├─ 实体反向索引路（EntityIndexBuilder，`entity_enabled=true` 时启用）：
+│   → EntityIndexAdmissionPolicy.decide（SEMANTIC/CORE/EPISODIC 准入，WORKING/ARCHIVAL 跳过）
+│   → 消费 unit.entities 明文构造 EntityMention（type 统一 PROPER；为空跳过该 unit，无 spaCy 兜底）
+│   → EntityNormalizer.normalize + hash_entity_text（sha256，精确匹配 key）
+│   → EntityLinkService 两级归并：hash 精确命中 → LINK；未命中 → INSERT 新实体（不做向量归并）
+│   → EntityStore.execute_operations（bulk，per-item 粒度，partial failure 不抛）
+│   → update 走「unlink 旧链接 + link 新内容」；SUPERSEDED（仅 lifecycle 变）不 unlink（保留 as_of 回溯）
+│   → 失败全程 try/except 吞异常，不中断 build 主链路（增强层，坏了不拖累主流程）
+├─ HybridIndexBuilder：纯编排，组合 forward / fulltext / vector / entity 四个子 builder
+│   （默认实现；entity 子 builder 在 entity_linker=None 时跳过）
+└─ 统一存储直写路：由 DomainStore 实现按自身能力建立索引时，实现退化为按 Scope 转发
+```
+
+> 注：文档索引（path → unit_id 映射）与 FusionStore 融合索引不属于本文已固化的构建接口契约，属设计预留。
+> L0/L1 分层索引的召回接入未落地（为披露层预留），详见 F01。
+
+`layers_index_enabled` 默认 `true`；对应 L0/L1 store 未配置时仅跳过该层。L0/L1/L2
+记录均以 `unit_id` 指向同一真源 unit。记录到 unit 的折叠由单路 recaller 完成；
+不同 recaller 的结果再由融合阶段按 `unit_id` 累加贡献，IndexBuilder 不负责召回聚合。
+
+目标 hierarchy metadata 的精确键、空值和区间表示由
+[S06-storage.md](S06-storage.md) 单点定义。IndexBuilder 必须把同一 unit 的结构
+metadata 一致投影到已启用的 L0/L1/L2 索引记录；索引是派生物，必须可从 KV 中的
+`MemoryUnit` 重建。
+
+### HierarchyComposer（已实现的显式与增量 TIME 构建）
+
+与 Extractor / Abstractor 并列，消费备齐的 MemoryUnit，经 IndexBuilder 持久化，
+不自行查库、鉴权或调度。控制层 evolve_v2(HIERARCHY) 通过 Evolver 委托本算子。
+
+```python
+@dataclass(frozen=True)
+class HierarchyComposeProfile:
+    kind: HierarchyKind
+    leaf_role: HierarchyRole
+    parent_roles: tuple[HierarchyRole, ...]
+    stage_options: dict[str, dict[str, str]] = field(default_factory=dict)
+
+@dataclass
+class HierarchyComposeOptions:
+    kind: HierarchyKind
+    leaf_role: HierarchyRole
+    parent_roles: list[HierarchyRole]
+    tree_home_scope: Scope
+    span_start: datetime | None = None
+    span_end: datetime | None = None
+    metadata: dict[str, str] = field(default_factory=dict)
+
+@dataclass
+class HierarchyComposeRequest:
+    leaves: list[MemoryUnit]
+    options: HierarchyComposeOptions
+    existing_parents: list[MemoryUnit] = field(default_factory=list)
+    incremental: HierarchyIncrementalContext | None = None
+
+@dataclass
+class HierarchyRepair:
+    unit_id: str
+    issue: str
+    expected_parent_id: str = ""
+    observed_parent_id: str = ""
+
+@dataclass
+class HierarchyComposeResult:
+    created_parent_ids: list[str] = field(default_factory=list)
+    updated_child_ids: list[str] = field(default_factory=list)
+    replaced_parent_ids: list[str] = field(default_factory=list)
+    repair_required: list[HierarchyRepair] = field(default_factory=list)
+    complete: bool = True
+    deferred_child_count: int = 0
+    pending_before: datetime | None = None
+```
+
+`HierarchyComposer.build(request)` 为首次构建，拒绝旧父边；
+`replace_in_span(request)` 要求有界 span，允许新叶与旧树完整输入共同构建。
+显式 Evolver 使用 replace_in_span；完整复用由 Job 在调用算子前判断，
+不存在 replace_existing 字段。空候选由 Job 返回空操作，不发送给严格 Composer。
+
+当前只支持 TIME：Snapshot→TimeSpan→Scene→Event 的非空父层前缀。
+profile 按 kind 唯一配置，stage_options 只接受 TimeSpanMerger、SceneSegmenter、
+EventBuilder。时间以 hierarchy 区间比较，naive 按 UTC、aware 按实际瞬间；
+原始叶的 temporal、正文、来源、生命周期不变，仅更新 hierarchy。
+
+父驻留 tree_home_scope；叶允许位于其覆盖的更细 Scope，org/space 必须精确相同。
+所有结构节点以完整 Scope + id 定位。重建备齐相交旧根的整棵子树，包含区间外子叶；
+先构造副本并验证，再按新父本体从根向下→叶父边→旧父归档断边→检索索引刷新写入。
+旧父本体保留 ARCHIVED，旧索引软删除。无事务回滚保证；失败返回真实完成项及
+repair_required，调用方须报告 FAILED。当前没有自动修复或事务恢复执行器。
+
+逐层分组、完整事实和摘要契约见本文末尾交付部分。单层增量通过内部上下文驱动，
+后台注册、候选扫描与逐层增量已接入，调度契约见 S03；ensure、多 kind 构建和自动修复尚未实现。
+
+内部增量准备段（Evolver 请求校验与 Composer 分组、摘要、候选树验证）尚未调用持久化时，
+异常以 HierarchyPreparationError（ValidationError 子类）保留原原因并向上传递。
+该信号仅证明当前层未写入，不否认此前已完成的下层。显式建树保留原异常类型。
+持久化调用必须在准备段之外：部分写入按 complete/repair_required 报告，未分类的
+插件异常不声明无写入；控制层据此保守处理。模型摘要已有的摘录回退策略保持不变。
+
+### Evolver（`evolver.py`）
+
+记忆自演进。OrchestratingEvolver、DynamicEvolver、SchemaOrchestratingEvolver
+保留各自普通抽取行为；HIERARCHY 共用父类分流，仅调用可选 HierarchyComposer。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `evolve` | `(units: list[MemoryUnit] | EvolveRequest, mode: EvolveMode | None = None) -> EvolveResult` | 对一批记忆单元执行指定阶段的演进，返回变更结果 |
+
+#### 阶段编排契约
+
+EXTRACT 的每次调用持有独立 `ExtractState`（sources / procedural / appraisal /
+context / candidates），不得在共享 Evolver 实例上保存请求状态。阶段函数在实例内可覆盖，
+调用方仍选择预先配置的完整 Evolver，不通过请求参数任意拼接阶段。
+
+| 阶段 | 输入与输出 | 约束 |
+|---|---|---|
+| 准入评价 | sources → 可选 Appraisal | 异常与 proceed=False 不进入后续阶段、不收尾 |
+| 上下文准备 | 本次 ExtractState → context | procedural 跳过；评价存在而 context 为空时创建空壳 |
+| 抽取 | sources + context → candidates | 只产候选，不隐藏路由、标注或写入 |
+| 候选准备 | sources + candidates → 补全后的候选 | 非 procedural 的 Snapshot 继承校验先于路由与写入；dynamic 另传反思 prompt |
+| 路由、分层 | candidates → 目标空间候选及 L0/L1 | 路由在目标空间去重之前执行 |
+| legacy 判定与写入 | candidates → EvolveResult | 保留原批量判定与有序应用的耦合，不改变写入顺序 |
+| dynamic 判定、反思、写入 | candidates → decisions → 原地反思 → EvolveResult | 判定不写入，反思后执行决策；沿用原候选对象契约 |
+| 收尾 | sources + appraisal + result/None | 正常空结果亦收尾；阶段 Exception 先以 None 收尾再抛出原异常；收尾自身错误只记录 |
+
+procedural 仅沿用评价、抽取、候选准备、路由、分层与直接写入；不维护原文、不收集上下文、
+不继承 Snapshot、不去重，也不传播 dynamic 反思 prompt。未配置 Appraiser 时评价和收尾均跳过；
+不增加抽取器必须配置评价算子的强制装配规则。
+
+CONSOLIDATE 按“可选整理 → 归纳 → 产物准备 → 分层 → 按产物契约直写/去重写入”执行。
+Curator 已装配且返回空时，本轮不调用 Abstractor；未配置 Curator 时保持原直接归纳行为。
+EXPERIENCE_CONSOLIDATE 在任何整理副作用前验证输入全部为 `memory_type=experience`、
+且已装配 Curator；按完整 Scope 分组，存在未成功处理的有效经验 ID 或最新修订为有害的新归因事件时执行同一组阶段。
+默认任务候选包含该空间全部有效经验，因此新增触发时旧经验也参与整理；显式候选约束仍被尊重，
+不在构建层扩大候选或选择其他 profile。首次无进度记录时执行一轮。
+进度仅在整理、归纳及落盘正常完成后写入同一 message_store 的
+`/experience/consolidation/progress`，保存版本、已处理输入/本轮产物 ID、有害归因事件键与成功时间。
+整理开始后并发写入的条目和归因事件不在本轮快照，不会被误确认；合并产物不会再次触发新增门控。
+失败/部分失败不推进进度；待处理作者清除标记豁免新增门控，不能等待新经验才执行。
+普通 CONSOLIDATE 及其他 mode 保持原行为，周期注册间隔不在本次变更范围。
+相关决策见 [Evolver 阶段编排](../features/construction/F15-staged-evolver.md)。
+
+**EvolveMode**：
+- `EXTRACT` — 信息提取
+- `ASSOCIATE` — 关联分析
+- `CONSOLIDATE` — 冲突消解（近重复融合/矛盾标记失效）
+- `EXPERIENCE_CONSOLIDATE` — 专用经验整理与技能归纳，仅接受经验条目且要求 Curator
+- `CONFLICT_CONSOLIDATE` — Schema 属性记忆的簇内冲突巩固（需注入 `ConflictConsolidator`，未注入空跑）
+- `FORGET` — 遗忘/降权（过期/低价值记忆归档）
+- `HIERARCHY` — 显式创建或重建父节点及双向包含边
+
+```python
+@dataclass
+class EvolveRequest:
+    units: list[MemoryUnit]
+    mode: EvolveMode
+    metadata: dict[str, str] = field(default_factory=dict)
+    hierarchy_options: HierarchyComposeOptions | None = None
+    hierarchy_incremental: HierarchyIncrementalContext | None = None
+```
+
+`metadata` 承载 correlation id、触发来源等请求级透传信息，不写回 unit 核心字段。
+仅 `HIERARCHY` 接受 `hierarchy_options`，且必须提供 kind、leaf_role、parent_roles 与
+tree_home_scope 与 TIME 所需 span；其他 mode 提供该 options 或 incremental 时拒绝。继续兼容
+`evolve(units, mode)` 作为兼容入口，其语义等价于构造不带 metadata/options 的请求；
+该入口不能触发 HIERARCHY。
+
+**EvolveResult**：
+
+```python
+@dataclass
+class EvolveResult:
+    created_ids: list[str] = field(default_factory=list)
+    updated_ids: list[str] = field(default_factory=list)
+    superseded_ids: list[str] = field(default_factory=list)
+    forgotten_ids: list[str] = field(default_factory=list)
+    created_units: list[MemoryUnit] = field(default_factory=list)
+    hierarchy_result: HierarchyComposeResult | None = None
+```
+
+`hierarchy_result` 只在 HIERARCHY 模式返回结构结果与修复报告，其他 mode 为 `None`。
+
+### LLM 调用尝试策略
+
+Construction 层的 LLM 实现统一使用 `max_attempts` 与 `retry_backoff_ms`：
+
+- `max_attempts` 表示本次逻辑调用允许的 **LLM 总调用次数**，必须是大于等于 `1`
+  的整数；`1` 表示只调用一次，不重试。默认值为 `3`。
+- `retry_backoff_ms` 表示两次调用之间的指数退避初始值，必须是不小于 `0` 的整数，
+  默认值为 `1000`。
+- 适用配置键分别为 `extractor_max_attempts`、`abstractor_max_attempts`、
+  `associator_max_attempts`、`classifier_max_attempts`、`layer_annotator_max_attempts`
+  和 `router_max_attempts`；对应退避键为各自的 `*_retry_backoff`，Router 使用
+  `router_retry_backoff`。技能归纳（`skill` Abstractor）用独立的
+  `skill_max_attempts`（F10）。
+- `max_attempts` 非法时在算子构造期抛出 `ValidationError`，不得等到第一次 LLM
+  调用时才失败；最后一次调用失败时原始异常向上抛出。
+- 重试循环统一收敛在 `construction/llm_retry.py::call_llm_with_retry`，各算子一律委托
+  之，不再各自维护循环。**超时是确定性失败，不重试**：超时判别只认 LLM 契约的统一超时
+  类型（`common.errors.LLMTimeoutError` 或内建 `TimeoutError` 子类），由各 LLM Adapter
+  把自家 SDK 超时异常转换后抛出（见 S07「LLM」小节）；构建层不得依赖具体 SDK 异常类名
+  （S09 §9 抽象边界）——超时叠加重试会把单次超时放大为 N×timeout。
+
+这与 common 层的 `llm_max_retries` 不同：后者表示 SDK 在一次出站请求中的自动重试次数，
+因此 `N` 次 SDK 重试最多产生 `N + 1` 次底层请求。Construction 层不再读取
+`retry_max_retries` 或各组件的 `*_retry_max` 旧键；装配期发现旧键时直接抛出
+`ValidationError` 并提示对应的新键名，避免升级后静默回落默认值。
+
+各模式对 hierarchy 的行为：
+
+| 路径/模式 | hierarchy 契约 |
+|---|---|
+| 普通 `write` | 默认空；调用方提供经校验的叶字段时可保留 kind/role/span，但不得写父或子边 |
+| `EXTRACT` | 既有节点不变；新派生节点默认空，`provenance` 来源不自动成为父 |
+| `ASSOCIATE` | hierarchy 不变；关系只写 GraphStore，不写 `parent_id` |
+| `CONSOLIDATE` | 既有节点不变；新合成节点默认空，需单独建树 |
+| `EXPERIENCE_CONSOLIDATE` | 复用整理归纳的 hierarchy 契约，不隐式建树 |
+| `CONFLICT_CONSOLIDATE` | 既有节点不变；新产物由簇内代表单元复制，不新建父节点 |
+| `FORGET` | 不改其他节点 kind/role/span；断开直接父边和全部直接子边，不级联删除父或任何子孙 |
+| `HIERARCHY` | 委托 HierarchyComposer 创建/替换父节点并一致回写直接子边 |
+
+- `created_units: list[MemoryUnit]` — 落盘产物本身。判定改写派生单元的 scope 后，调用方按原 scope 回读真源会落空，只有回传实际落盘的对象才取得到。新增与版本替换两条分支都回填；引擎的 `write` 优先取该字段，为空时才回落按 id 回读，以兼容不回填它的第三方 `Evolver` 实现。
+
+### Dedup（`dedup.py`）
+
+去重召回，由 Evolver 实现（`OrchestratingEvolver._dedup_batch` / `DynamicEvolver._consolidate_step`）及 infer 上下文收集调用。召回 + 阈值过滤 + 加载 + 聚合取 max 全在实现内完成；判定与落盘动作归调用方（evolver）。
+
+LLM 的修改型判定（UPDATE/SUPERSEDE）必须绑定具体已有单元：判定结果同时携带
+`existing_id`，执行层按该 ID 在当前候选的召回命中中解析目标和对应相似度。
+`OrchestratingEvolver` 仅对单命中且 ID 缺省使用该唯一命中；多命中缺省、非法或不属于
+该候选命中集合的 ID 一律降级为 ADD，不得回退到最高相似项执行修改。
+`DynamicEvolver` 的修改型判定仍要求显式 ID。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `recall` | `(candidate: MemoryUnit) -> list[tuple[MemoryUnit, float]]` | 对候选召回已有相似记忆，返回 (unit, score) 列表（按 score 降序）；已完成过滤自身、过滤非 ACTIVE、按 unit 聚合取 max、按 min_similarity 过滤低分。空列表 → 调用方判 ADD |
+
+**score 量纲 0~1**：向量路=cosine，倒排路=词重叠率，阈值统一复用。
+
+**内置实现**（缺省装配按 `vector_enabled` 选 vector / keyword）：
+- `VectorDedup`（`vector`）— Embedder → VectorStore.search，cosine；record_id 为 `{unit_id}-{chunk_id}` 需解析
+- `KeywordDedup`（`keyword`）— FulltextStore.search，词重叠率；Document.id = unit.id 恒等无需解析
+- `ShadowDedup`（`shadow`）— 显式配置使用文档 shadow 召回，保持相同候选召回契约
+
+**降级契约**：实现内部任何异常（Embedder/Store 失败）都吞掉并返回空列表——去重是尽力而为，不可阻断演进。
+
+### Curator（`curator.py`，mem2.0）
+
+周期整理算子，可选装配（orchestrating/dynamic 实例参数 `curator` 声明引用名，或使用
+`curator` 命名空间的 `default` 实例；两者皆无即不接线，普通 CONSOLIDATE 直接升华，
+现有行为不变）。经验专用 EXPERIENCE_CONSOLIDATE 明确要求装配 Curator。
+
+| 方法 | 签名 | 语义 |
+|------|------|------|
+| `curate` | `(units: list[MemoryUnit]) -> list[MemoryUnit]` | CONSOLIDATE 升华**之前**调用：整理本轮读入的条目，返回参与后续归纳的条目；失败轮返回空列表（本轮不归纳） |
+| `curate_with_status` | `(units: list[MemoryUnit]) -> CurateOutcome` | 经验专用 mode 使用显式 succeeded；区分成功后全部退休与失败。旧插件默认包装 curate，空结果保守视为未成功；内置经验算子明确报告部分失败 |
+
+接线不变量：`curate` 异常冒泡（不进升华）；返回集是「参与归纳」的条目，非
+经验类型的条目不得混入。整理器筛选有效经验并按实际 `org + space` 分组，
+不要求预先列举空间；范围仍受任务候选、空间授权及逐桶检查约束。
+技能生成由 `globals.experience.skill` 控制（默认 false），`skill_release` 为
+manual / auto，`repro_unit` 为 auto / user / trajectory；auto 逐实际空间运行时解析。
+旧版 `curated_spaces` 仅兼容逐空间技能与计数策略覆盖，不再限制整理范围。运行摘要条目
+`memory_type=experience` + `EPISODIC` + 标签 `run-summary`，只写本体不建索引，
+编辑者用 `list` 按 `memory_type` 与标签列出。
+
+整理流程与失败隔离的分层语义（第 0/1 步失败本轮中止；第 2-6、8 步失败记
+运行摘要跳过；簇级失败只跳过该簇）、按作者清除协议（space 删除回调写
+`/experience/erased-authors/{摘要}` 标记 → 下一轮聚合之前删该作者事件、退休「只剩
+该作者复现」的条目、删标记；统计随聚合全量重算）的决策与取舍见
+[经验记忆与技能沉淀](../features/construction/F14-experience-memory-and-skill.md)。按作者清除的
+登记回调由装配注入 `SpaceLifecycleService`（S03），密钥与评价算子的
+`author_key` 同值。
+
+## 数据结构
+
+### MemoryUnit（`common/type_def/memory.py`）
+
+| 字段 | 类型 | 语义 |
+|------|------|------|
+| `id` | str | Scope 内唯一 id |
+| `scope` | Scope | 归属 scope |
+| `tier` | MemoryTier | 认知角色（working/core/episodic/semantic/procedural/archival） |
+| `segments` | list[Segment] | 内容段列表（多段内容投影，每段含 content+assets+source） |
+| `source_ref` | str | 来源引用（RawPayload id / 会话 id 等，可溯源） |
+| `temporal` | Temporal | 时间：t_event / t_ingest / t_valid / t_invalid / t_message |
+| `provenance` | list[str] | 演进血缘（多→一）：由哪些 unit 抽取/升华/合并而来 |
+| `supersedes` | str | 版本链（一→一）：本版取代的上一版 id（空=首版） |
+| `tags` | list[str] | 标签（检索前置过滤用） |
+| `system_metadata` / `user_metadata` | dict[str, MetadataValueType] | 系统/用户双命名空间元数据（保留 JSON 标量原生类型）；Schema Property 可用系统字段承载实体分组键与事件精度/区间 |
+| `lifecycle` | LifecycleState | 生命周期状态 |
+| `entities` | list[str] | L2 记忆里由大模型抽取得到的实体文本（明文）。entity linker 建反向索引时只消费本字段构造 `EntityMention`，为空时直接跳过该 unit（已砍 spaCy 兜底，无回退抽取，见 [F06](../features/retrieval/F06-entity-recall-channel.md)）。默认空，向后兼容 |
+| `vectors` | list[ChunkVector] | content 的 chunk 级向量投影：构建期由 IndexBuilder 在 `vector_enabled` 时按 VectorIndexBuilder 同管线（Chunker 切片 → 共享 Embedder 逐 chunk embed）填充，`id`/`seq` 与 Chunk 对齐，随本体经 `DomainStore.add/update` 下传；一体化数据面实现消费它自建 chunk 级向量索引（record id 沿用 `{unit_id}-{chunk_id}`），CompositeDomainStore 仅随本体持久化。空列表表示未向量化；codec 加字段兼容演进，`_v` 不升（见 F06-unified-index-builder） |
+
+构建层直接消费 S07 定义的 `HierarchyRef` 和层级枚举。TIME 父节点复用既有
+segments、layers、tier 和 metadata 槽位，结构边只写 hierarchy；`content/assets/source`
+仍是基于 segments 的只读合并视图。精确类型与默认值见 [S07-common.md](S07-common.md)。
+
+### Relation（`common/type_def/feature.py`）
+
+| 字段 | 类型 | 语义 |
+|------|------|------|
+| `source_id` | str | 关联起点（记忆单元/实体 id） |
+| `target_id` | str | 关联终点（记忆单元/实体 id） |
+| `relation` | str | 关系类型（caused_by / refers_to / corefers ...） |
+| `score` | float | 关联置信度 |
+| `metadata` | dict[str, Any] | 附加信息 |
+
+### Segment（`common/type_def/memory.py`）
+
+| 字段 | 类型 | 语义 |
+|------|------|------|
+| `content` | str | 文本内容（索引与检索的对象） |
+| `assets` | list[str] | 本段原模态资产引用（图像/音频原件等） |
+| `source` | Modality | 本段来源模态 |
+
+`MemoryUnit.content` 是所有段 `content` 以换行连接的只读合并视图。
+
+## 实现注册机制
+
+```
+jiuwen_memory/construction/<算子>_impl/
+    __init__.py             # 重导出实现类
+    <impl_class_snake>.py   # 具体实现 + 尾部 @XxxProducer.register("name")
+```
+
+各 Producer：`ExtractorProducer` / `AbstractorProducer` / `AssociatorProducer` / `ClassifierProducer` / `IndexBuilderProducer` / `DedupProducer` / `EvolverProducer`；`RouterProducer`（可选装配，首版只有模型实现）；`AppraiserProducer` / `CuratorProducer`（mem2.0，可选装配）。
+注册由 `construction.bootstrap.register_constructors` 统一触发。
+
+> 当前有哪些实现、文件职责、行为铁律归 [`jiuwen_memory/construction/AGENTS.md`](../../jiuwen_memory/construction/AGENTS.md)，本 spec 只列契约。
+
+## 与其它 spec 的关系
+
+| 关联 spec | 关系 |
+|-----------|------|
+| S01-ingest_access | 本层接收接入层产出的 MemoryUnit 做落盘+索引 |
+| S03-control | Engine.write 路径调用本层 IndexBuilder.build，Engine.evolve 路径调用本层 Evolver |
+| S04-retrieval | 检索层消费本层构建的内容索引、Schema 时间投影和 Entity → Property 反向索引 |
+| S06-storage | 本层通过注入的 Store 抽象做真源与索引持久化 |
+| S07-common | 本层消费 Chunker/Tokenizer/Embedder/FeatureExtractor/LLM/Reranker 共享插件 |
+| S08-config | Prompt 文本与模型晚绑定经 ConfigSource；业务入参只传 prompt key |
+| F07-collective-memory | `Router` 是本层承担的归属判定算子；判定表配置、生效范围与失败方向由该规约定义 |
+| architecture.md §4/§6/§8 | 分层记忆结构 / 多形式索引 / 记忆自演进 |
+
+## 同步 infer 的 Snapshot 继承
+
+Orchestrating/Dynamic Evolver 在抽取后、归属路由前，仅为明确 infer=true 的 TIME/Snapshot
+来源传递叶身份。匹配要求完整 Scope 相同，优先唯一 source_ref，无法解析时完整解析
+provenance。涉及参与继承的来源时必须唯一；明确全部来自非参与来源的候选允许多源，
+保持普通抽取行为。缺失、无法解析或跨 Scope 的来源引用仍拒绝，不能猜测是否参与继承。
+先验证整批候选再赋值，
+避免引用失败留下半批结构。独立 Extractor、procedural、Schema 与普通后台 EXTRACT
+不自动获得该继承语义。KeywordExtractor 清除 deepcopy 带出的结构，防止沿用来源父子边。
+
+继承只复制 kind/role/span 和 ACTIVE 状态，不复制边、ordinal、tree_memory 或修改 temporal。
+对于未挂树的 TIME/Snapshot，缺失时间端点保留 None，不在继承或去重时自动补齐。
+写入缺时提示的容忍不改变默认结构校验；显式和自动建树已在候选层跳过未挂树缺时叶，再严格校验树。
+去重 ADD 保持一条候选；NOOP 不修改已有节点；UPDATE 用新叶区间替换，不做区间并集，
+缺少新提示则保留旧结构；SUPERSEDE 保留原版本替换规则。UPDATE/SUPERSEDE 涉及已挂树
+节点或其他树角色时，在正文合并和存储写入前拒绝，避免产生未经维护的父摘要/边。
+这些检查不构成批量事务；它们保护当前决策涉及的记忆，之前成功的独立决策不会回滚。
+
+
+## TIME 分组与逐层事实摘要
+
+`HierarchyComposeOptions` 指定 kind、叶角色、非空父角色前缀、tree_home_scope，
+以及可选成对区间和新父 metadata。仅实现 TIME/Snapshot，父链为
+TimeSpan→Scene→Event 的非空前缀；调用方原始叶不被分组与摘要过程修改。
+
+`HierarchyComposeProfile` 固定树形与三个阶段选项。TimeSpan 的 gap_seconds 表示
+整组累计区间跨度，等于阈值不切分；单个超长叶保持原子性。Scene 可设最大跨度，
+Event 不设时间跨度窗口。会话、上下文、结束信号、语义判据按各层配置执行。
+
+每层先生成结构与摘要，再进行上一层分组。完整事实独立于摘要逐层传播，
+结构摘录数量/长度上限仅约束回退正文。摘要失败保留结构摘录，父 L0/L1 标注失败
+保留空层；模型缺依赖属于配置错误。时间比较统一使用 common 的 UTC 解释规则。
+
+
+### 显式构建持久化契约
+
+`HierarchyComposer.build(request)` 拒绝已有父边；`replace_in_span(request)` 要求
+有界时间范围和相交旧根的全部父层、叶节点。两者返回 HierarchyComposeResult，
+包含 created_parent_ids/updated_child_ids/replaced_parent_ids/repair_required/complete。
+新父与子边写入前严格校验，正文与来源不通过树构建修改。部分失败不保证回滚，
+调用方不得将 complete=False 或非空 repair_required 当作完整成功。
+
+
+### TIME 单层增量构建与封口
+
+内部增量上下文可携带 `write_admission: Callable[[Scope], None] | None`。
+周期任务必须从 API 注入该回调，Composer 不实现授权或接收身份；直接内部纯构建请求
+仍可不带回调。准备完成后，先对实际父/子目标 Scope 执行准入检查；随后每批
+IndexBuilder 真源及索引写入前再次检查。准备阶段拒绝以 HierarchyPreparationError
+报告本层未写入；写入期间拒绝按现有部分失败协议返回完成项和 repair_required。
+不承诺空间状态改变与底层写入间的原子性，已发生的部分写入不能宣称回滚。
+
+`HierarchyComposeRequest.incremental` 是可选的内部 `HierarchyIncrementalContext`，
+包含 `settle_at`（本轮时间）、`ready_before`（下层待定最早起点）与
+`supporting_units`（输入根的完整后代）。只允许 profile 中相邻的一层，输入根不得已挂父。
+`build` 处理增量；`replace_in_span` 拒绝增量上下文。既有显式请求语义保持。
+
+非尾组按已形成的边界尝试封口；尾组要求本轮时间减组最大结束时间严格大于
+`settle_seconds`。TimeSpan/Scene 未配置静默时回退至各自分组跨度，Event 默认三天。
+待提交组不能越过下层待定起点，也不能与后续待定组重叠，只提交安全连续前缀。
+未封口组不生成摘要、不写父节点。静默不改变显式分组结果。
+
+新增 `HierarchyComposeResult.deferred_child_count` 和 `pending_before` 表达等待数量
+与最早待定时间。已挂下层子树保持正文、披露层与直接子边，仅为本轮输入根补父边；
+完整证据与双向引用必须校验通过，部分写入仍返回 repair_required。
+
+
+Evolver 的可选能力 `hierarchy_profile(kind) -> HierarchyComposeProfile | None` 返回其
+绑定 Composer 的配置快照；默认 None，不为自动任务构造另一套模型依赖。
+`EvolveRequest.hierarchy_incremental` 仅供内部周期任务使用：非空时以相邻单层请求
+委托 Composer.build；为空时沿用显式 replace_in_span。Dynamic/Schema Evolver 继承该
+委托路径，原 `evolve(units, mode)`、显式分组和重建行为保持。
+
+
+## 证据关系构建与冲突消解
+
+`Associator.configure_relations(catalog)` 是可选能力，默认报不支持；支持者接受构建与检索共用的启动关系目录。模型产出候选不因置信度高自动成为验证事实，缺原文依据或端点无效的候选不生成关系。
+
+`ConflictResolver` 继承 ConstructionOperator，类型 CONFLICT_RESOLVER，Producer 命名空间 conflict_resolver；resolve(memory_a, memory_b, edge, context) 返回 Resolution(decision, reason, candidate)，不直接修改正文。策略链对 advisory 保留差异，对证据不全和多方冲突升级复核；人工裁决优先于自动结果。
+
+关系真源仍是通过既有写入链落盘的 MemoryUnit。证据图 IndexBuilder 只接已提交记录的 RETRIEVAL_ONLY 投影，拒绝代写正文；按命名空间内确定 ID 幂等重建。修订/撤回先作用于真源，再更新图，查询必须回查，详见 [S11](S11-cross-agent-continuity.md)。
+
+### 文档模式的技能文件输出
+
+配置 `skill_files` 的文档构建器将通过自动试用检查的技能交给宿主技能库，
+只创建新的 `SKILL.md`；后续记忆条目更新、删除和索引重建不管理该文件。
+该装配下，技能归纳丢弃未通过自动试用检查的产物。
+
+### IndexBuilder 写入模式声明
+
+IndexBuilder 须以公开能力 `supported_write_modes() -> frozenset[IndexWriteMode]` 声明其支持的写入模式；默认实现返回全部模式。只声明 `RETRIEVAL_ONLY` 的构建器（如证据图投影）是部分能力，装配器在把构建器放到主写入链（需要写入本体与索引）的位置时检查该声明，不满足即启动失败。判断只依据能力声明，不按 target 名、模块路径或具体类型识别（S09 §9）。依赖外部图存储的构建器须由装配方注入已解析的 GraphStore 对象，不在构建器内部另行解析同名依赖。
+
+### 投影依赖与自动遗忘保留
+
+`IndexBuilder.projection_graph()` 默认返回 None，关系投影器返回所用 GraphStore；装配器只通过该公开声明核对实例，不读取私有字段。`Evolver.configure_retention(guard)` 注入证据保留检查，`retains(unit)` 为 true 时自动 FORGET 不得删除；未配置默认 false。关系真源和接续原始事件不得交给常规抽取、巩固或遗忘改写。
+
+### 条件更新写入链
+
+`IndexBuilder.supports_conditional_update` 默认 false；`update_if_unchanged(unit, expected_digest)`
+先通过后端 CAS 提交真源，再刷新本实现承载的检索投影。false 表示未写入；异常可能发生于
+真源已提交后的投影阶段，调用方必须核对冻结的前后摘要，不能据此创建第二条记忆。
+恢复可对匹配更新后摘要的同一内容再次条件更新以修复投影；不重新调用抽取或巩固模型。
+Schema 装饰器未声明此能力时继续拒绝，不绕过其派生写入契约。
+
+## 隐私保护的构建边界
+
+启用时，任何 IndexBuilder target 在正文/索引写入前统一复检段正文、L0/L1、实体、标签、
+业务元数据和事实文本。组合构建器的同一对象只由外层保护一次，新增对象仍需保护；
+ALL/FORWARD_ONLY/RETRIEVAL_ONLY 与 HARD/SOFT 原有语义保留。
+索引包装层不提前提交或删除清单，私有关联由 KV 真源写入/删除边界维护；构建成功后
+只同步指纹匹配的已提交修订号。索引失败不撤销幸存真源的私有状态，部分成功批次逐条
+保留对应版本；`remove_with_scope` 等仅移除投影的操作不撤销关联。
+派生、分层标注和去重可使用本次原文，统一在索引投影前保护；图节点/关系的直接写入
+也在持久化边界保护。原始等级不得因线索被替换而自动下降。Schema 辅助实体注册表
+在 KV 和向量/全文索引生成前保存不可还原的安全投影，正式 Source/Property 保留可逆保护。
+合法占位符保持幂等，未知/过期/无来源或格式损坏的占位符拒绝，不能回落原文。
+内容型 prompt 的完整分批保留原子占位符及长度上限；判定型 prompt 的头尾截断把跨界引用
+完整移入省略区，不把半个引用送入后续模型。小于单个引用的分批上限明确拒绝。
+受控路由只重绑定已授权目标的密文引用；同组织范围及关联校验见 S10。
+
+## 文档事实与团队结论算子
+
+| 注册名 | 契约 |
+|---|---|
+| extractor.document_fact | 复用 AgentLlmExtractor，要求候选 project_fact 为布尔值；项目事实只取来源项目，缺少项目则丢弃 |
+| extractor.team_llm | 从带角色的瞬态来源抽取群体记忆，并按条目选择本次允许的落点，见 [Team 来源抽取](#team-来源抽取) |
+| dedup.project_team | 复用 ShadowDedup 相似度算法；普通记忆排除 team_memory，团队候选限定同项目、同团队 |
+| classifier.team_document | 给原文设 memory_class=team_memory；可通过 base_classifier 委托既有分类器保留 tier/tags/importance 行为 |
+
+以上是 Producer 的 target 注册名；具体实例名由配置决定。算子不根据 source_app 或
+memory_scene 选择业务策略，调用方通过 profile 选择实例。通用 agent_llm、shadow
+不包含 Team 策略。团队结论的 infer=false 路径保持分类后直接落盘，不增加抽取和去重。
+应用标签校验在 Provider；数据格式、路径与 Scope 约束仍由内核和存储保证。
+
+## 批量抽取与批量建索引（F10）
+
+两个能力均为**非抽象、默认不支持**的契约，避免要求仓库外实现重写：
+
+| 组件 | 声明 | 原语 | 默认行为 |
+| --- | --- | --- | --- |
+| `Evolver` | `supports_grouped_extract() -> bool` | `evolve_grouped(units) -> GroupedExtractResult` | 声明 `False`；原语抛 `UnsupportedCapabilityError("grouped_extract", ...)` |
+| `IndexBuilder` | `supports_grouped_build() -> bool` | `build_grouped(units) -> list[UnitCommitStatus]` | 声明 `False`；原语抛 `UnsupportedCapabilityError("grouped_build", ...)` |
+
+`GroupedExtractResult` 携带 `EvolveResult` 与 `sources: dict[str, list[str]]`
+（派生 unit id → 来源 unit id）。来源缺失的派生 unit 由编排层整批共享并记
+`shared_attribution` 降级信号；抽取在落盘前失败抛 `ExtractNotCommittedError`
+（可安全重放），落盘后失败不包装（重放可能重复，按未知处理）。
+
+`UnitCommitState` 三态：`COMMITTED` / `FAILED` / `UNKNOWN`。`UNKNOWN` 表示
+「写入已发出但结果未知」，调用方不得假定未提交；后续条目在首个失败后为 `FAILED`。
+`COMMITTED` 只表示正排（真源）已确认提交，检索索引仍可能附带 `error`——即
+`COMMITTED + error` 表示部分成功，不能当完整成功。
+
+回执对齐：unit id 只在 Scope 内唯一，消费方不得按裸 `unit_id` 建表。必须使用
+`align_unit_receipts` 的「位置 + `(scope, unit_id)`」结果：数量一致且位置 id 匹配时按位置；
+数量不符时只采信一一对应的 id；同一 id 多候选或返回多份回执（无论顺序）一律 `UNKNOWN`。
+索引维护、错误归属、隐私修订刷新与入库记账都按对齐后的位置执行。
+
+`build_grouped` 抛错（取消除外）时，调用方无法确认哪些 unit 已落盘：一律按 `UNKNOWN`
+返回（`WriteIncompleteError` + `recover_then_retry`），不得当普通失败或自动重放；原始异常
+经消息与 `__cause__` 保留供诊断。隐私包装器只为 `COMMITTED` 条目刷新修订号；刷新失败
+保留该条 `COMMITTED`、生成单条复合错误（原错误挂 `__cause__`），后续条目继续。
+
+
+## Team 来源抽取
+
+Team 具名抽取器实现同一 `Extractor` 契约。输入为本轮瞬态来源单元，`ExtractContext`
+可携带宿主已授权的落点集合。模型在一次响应中逐条返回正文、原文证据和落点。
+同一来源可产生多个独立条目，每条引用支持自身及其适用条件的最短原文片段。
+抽取器校验证据属于引用的来源、落点在允许集合中。通常将真人引文作为用户事实正文。已校验的卡片选项须引用完整的字面答复，正文由选项与问题确定性生成。
+有授权项目时，同一模型响应可返回项目工作进展，只有落点为 `project` 的 `daily` 候选可进入项目日记。缺失有效来源角色的输入由抽取器拒绝。源片段不随派生条目写入。

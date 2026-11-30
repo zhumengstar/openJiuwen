@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>贸易融资单据审单助手</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="layout-tfd">
+  <aside class="docs">
+    <header>
+      <h1>贸融审单</h1>
+      <p id="healthMeta"></p>
+    </header>
+    <div id="dropZone" class="dropzone">
+      <strong>投放单据材料</strong>
+      <span>信用证条款 / 提单 / 发票等，支持批量</span>
+    </div>
+    <button type="button" class="pick" id="btnAttach">选择文件</button>
+    <input id="fileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.pdf,.docx,.log" />
+    <div id="attachBar" class="attach-bar" hidden></div>
+    <h3>审单清单技能</h3>
+    <ul id="skillList"></ul>
+    <h3>示例</h3>
+    <button type="button" class="ex" data-q="信用证要求发票、提单、保单；当前只提交了发票和提单，请核对清单。">单据清单核对</button>
+    <button type="button" class="ex" data-q="信用证要求提单注明 Freight Prepaid，单据显示 Collect，请提示不符点。">不符点提示</button>
+  </aside>
+  <main class="chat">
+    <div class="chat-title">审单对话 · trade-finance-doc-check</div>
+    <div id="messages" class="messages"></div>
+    <div class="ask">
+      <textarea id="input" rows="2" placeholder="补充审单问题…"></textarea>
+      <button type="button" id="btnSend">提交审单</button>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+server:
+  # Spring 原生支持 SERVER_PORT 环境变量覆盖（relaxed binding）；此处显式写出便于容器/运维环境覆盖
+  port: ${SERVER_PORT:8000}
+  tomcat:
+    accesslog:
+      # 请求级访问日志（Tomcat valve 直写文件，独立于 logback——SDK 若接管 root logger 也不受影响）。
+      # 默认关；容器/排障期设 WEALTHPILOT_ACCESS_LOG=true。目录相对 CWD，容器注入绝对路径 /app/logs。
+      # %D=请求耗时ms（SSE 长流会显示分钟级大值，属正常）。
+      enabled: ${WEALTHPILOT_ACCESS_LOG:false}
+      directory: ${WEALTHPILOT_LOG_DIR:logs}
+      pattern: '%h %l %u %t "%r" %s %b %D'
+      max-days: 14
+
+spring:
+  application:
+    name: wealthpilot
+  datasource:
+    url: jdbc:sqlite:${wealthpilot.db-path}
+    driver-class-name: org.sqlite.JDBC
+    username: ""
+    password: ""
+    hikari:
+      maximum-pool-size: 5
+      # SQLite 并发治理（每连接生效）：WAL 读写并发 + busy 等待 5s + NORMAL 同步。
+      # 注意：不用 connection-init-sql 多条 PRAGMA 串——sqlite-jdbc 的 Statement.execute
+      # 只执行串中第一条语句（SqlitePragmaInitTest 实证），后续 PRAGMA 会被静默丢弃；
+      # 驱动级 data-source-properties 经 SQLiteConfig 在每条连接创建时逐个应用，等效可靠。
+      data-source-properties:
+        journal_mode: WAL
+        busy_timeout: 5000
+        synchronous: NORMAL
+  jpa:
+    open-in-view: false
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  mvc:
+    async:
+      # SSE 长流不设 MVC 层超时（由 SseEmitter 自身超时管理：chat 600s / impression 75s）
+      request-timeout: -1
+
+wealthpilot:
+  api-token: ${WEALTHPILOT_API_TOKEN:}
+  db-path: ${WEALTHPILOT_DB_PATH:data/wealthpilot-java.db}
+  # 前端 dist 目录，可空：为空时不注册静态资源、SPA fallback 返回 404
+  frontend-dist-path: ${WEALTHPILOT_FRONTEND_DIST:}
+  llm:
+    # 与 Python 共用同一 env（.env 里带 /compatible 后缀，那是 Anthropic 协议路由）。
+    # 网关协议 spike 实证（2026-09-07）：本网关根路径 {root}/chat/completions 返回 OpenAI
+    # 格式（choices/message），/compatible 前缀路由返回 Anthropic 格式（content[]/stop_reason，
+    # SDK OpenAiCompatibleModelClient 解析 choices 必失败）；故 ModelFactory.normalizeBaseUrl
+    # 会剥掉尾部 /compatible 段——Java 侧无需改 env，与 Python drop-in 共存同一 .env。
+    base-url: ${WEALTHPILOT_LLM_BASE_URL:}
+    token: ${WEALTHPILOT_LLM_TOKEN:}
+    model: ${WEALTHPILOT_LLM_MODEL:__YOUR_MODEL_ID__}
+    impression-model: ${WEALTHPILOT_LLM_IMPRESSION_MODEL:__YOUR_MODEL_ID__}
+    thinking-budget: ${WEALTHPILOT_LLM_THINKING_BUDGET:1024}
+    max-tokens: ${WEALTHPILOT_LLM_MAX_TOKENS:8192}
+    timeout-seconds: ${WEALTHPILOT_LLM_TIMEOUT_SECONDS:120}
+    max-retries: ${WEALTHPILOT_LLM_MAX_RETRIES:1}
+    # thinking 开关 extraFields JSON 模板。内置默认模板见 WealthpilotProperties.Llm 字段默认值
+    #（网关协议 spike 实证 2026-09-07，volceapi OpenAI 路由）：
+    #   thinking-extra-fields    {"thinking":{"type":"enabled","budget_tokens":"{budget}"}} → 200
+    #   no-thinking-extra-fields {"reasoning_effort":"low"} → 200 首字 ~1.7s
+    #     （网关所有模型"始终思考"，{"thinking":{"type":"disabled"}} → 400 code 1210，
+    #      提示"请使用 low、high 或 max"，OpenAI 风格 reasoning_effort=low 即低思考档位）
+    # 三点注意：
+    #   1) 占位符为单花括号 {budget}——写成 ${budget} 会被 Spring 当属性占位符解析导致启动失败；
+    #   2) JSON 默认值不能内联进 ${VAR:default}（花括号会让占位符提前截断），
+    #      故此处空默认 + Java 字段默认兜底，env 设置后非空即覆盖；
+    #   3) 键名调整只改默认值（Java 字段或 env），ModelFactory 代码与键名无关。
+    thinking-extra-fields: ${WEALTHPILOT_LLM_THINKING_EXTRA_FIELDS:}
+    no-thinking-extra-fields: ${WEALTHPILOT_LLM_NO_THINKING_EXTRA_FIELDS:}
+  agent:
+    # 技能目录：仓库根 skills/（相对启动 CWD 解析；start-backend.sh 会注入绝对路径，
+    # 直接 mvn spring-boot:run 时需 WEALTHPILOT_SKILLS_DIR=../skills 覆盖）
+    skills-dir: ${WEALTHPILOT_SKILLS_DIR:skills}
+    max-iterations: ${WEALTHPILOT_AGENT_MAX_ITERATIONS:12}
+    # L1 多轮历史注入策略 auto|always|never（Phase 3 spike 后固化）
+    history-injection: ${WEALTHPILOT_AGENT_HISTORY_INJECTION:auto}
+    agent-cache-max-size: ${WEALTHPILOT_AGENT_CACHE_MAX_SIZE:200}
+    agent-cache-idle-hours: ${WEALTHPILOT_AGENT_CACHE_IDLE_HOURS:2}
+    # chat SSE 超时（秒）：模型长思考单轮可达分钟级，600s 会误杀长任务（默认 60 分钟）
+    chat-stream-timeout-seconds: ${WEALTHPILOT_AGENT_CHAT_STREAM_TIMEOUT_SECONDS:3600}
+  mcp:
+    customer-url: ${MCP_CUSTOMER_URL:http://localhost:3101/mcp}
+    product-url: ${MCP_PRODUCT_URL:http://localhost:3102/mcp}
+  cors:
+    # 全部键提供 env 覆盖入口。列表值用逗号分隔标量（Spring StringToCollectionConverter
+    # 自动按逗号切成 List<String>），避免 YAML 序列无法被单个 env 变量覆盖。
+    # 对齐 Python main.py CORSMiddleware：origins/methods/headers 全放开，methods 含 PATCH。
+    allowed-origins: ${WEALTHPILOT_CORS_ALLOWED_ORIGINS:*}
+    allowed-methods: ${WEALTHPILOT_CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
+    allowed-headers: ${WEALTHPILOT_CORS_ALLOWED_HEADERS:*}
+    allow-credentials: ${WEALTHPILOT_CORS_ALLOW_CREDENTIALS:false}
+    max-age: ${WEALTHPILOT_CORS_MAX_AGE:3600}
+
+logging:
+  # 文件日志（env 控制：WEALTHPILOT_LOG_FILE 设为绝对路径即落盘滚动；空=仅控制台——
+  # 容器里由 supervisord 捕获 stdout 兜底，文件路径注入见 deploy/Dockerfile）。
+  file:
+    name: ${WEALTHPILOT_LOG_FILE:}
+  logback:
+    rollingpolicy:
+      max-file-size: 50MB
+      max-history: 14
+      total-size-cap: 1GB
+  level:
+    com.wealthpilot: INFO
+    org.springframework.web: INFO
+    # OpenJiuwen Agent/MCP SDK 默认压到 WARN：正常运行不需要其 INFO 噪声。
+    # spike/排障期可临时改 DEBUG（或 env LOGGING_LEVEL_COM_OPENJIUWEN=DEBUG）观察
+    # 模型请求体、MCP 帧、rail 拦截等 wire 级细节，验证完请改回 WARN。
+    com.openjiuwen: ${LOGGING_LEVEL_COM_OPENJIUWEN:WARN}

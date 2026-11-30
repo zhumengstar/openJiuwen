@@ -1,0 +1,8 @@
+id: corporate-credit-agent-profile-provider
+name: 对公信贷多智能体 Profile 扩展
+description: 为 JiuwenSwarm 提供对公信贷审批的 direct / room_participant / room_host 三类 Profile。
+provider_id: corporate-credit
+required_profiles:
+  - direct
+  - room_participant
+  - room_host

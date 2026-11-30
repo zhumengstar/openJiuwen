@@ -1,0 +1,11 @@
+# Use the same discovery profile in all three processes.
+openjiuwen:
+  service:
+    a2a:
+      registry:
+        tenant-id: ${RDC_TENANT_ID:travel-demo-dynamic}
+        discovery:
+          enabled: true
+        registration:
+          enabled: false
+      remote-agents: []

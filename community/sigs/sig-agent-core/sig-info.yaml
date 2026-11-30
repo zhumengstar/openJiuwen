@@ -1,0 +1,63 @@
+name: sig-agent-core
+description: The sig-agent-core team is responsible for manage agent-core
+mailing_list: NA
+meeting_url: NA
+mature_level: startup
+maintainers:
+- atomgit_id: xinyu-jiuwen
+  name: 张鑫宇
+  orgnization: Huawei & Renmin University of China
+  email: zhangxinyu35@huawei.com & zhangxinyu1995@ruc.edu.cn
+- atomgit_id: seanzhang_cn
+  name: zhangxiang
+  orgnization: Huawei
+  email: zhangxiang144@huawei.com
+repositories:
+- repo:
+  - openJiuwen/agent-core
+  committers:
+  - atomgit_id: yangzequ
+    name: yangzequ
+    orgnization: Huawei
+    email: yangzequ1@huawei.com
+  - atomgit_id: iamcandiceguo
+    name: guoqian
+    orgnization: Huawei
+    email: guoqian14@huawei.com
+  - atomgit_id: alan_cheng
+    name: chengshuo
+    orgnization: Huawei
+    email: chengshuo@huawei.com
+  - atomgit_id: deyang
+    name: lideyang
+    orgnization: Huawei
+    email: lideyang2@huawei.com
+  - atomgit_id: zepinzhang
+    name: zhangzepin
+    orgnization: Huawei
+    email: zhangzepin@huawei.com
+  - atomgit_id: xiaowenzihwl
+    name: hewenli
+    orgnization: Huawei
+    email: hewenli1@huawei.com
+  - atomgit_id: chenmaxqian
+    name: chenqianqian
+    orgnization: Huawei
+    email: chen.qianqian@huawei.com
+  - atomgit_id: cyz95
+    name: 曹玉哲
+    orgnization: Huawei
+    email: smile.caoyuzhe@huawei.com
+  - atomgit_id: gcw_xJSJ32Ge
+    name: wuweizhi
+    orgnization: Huawei
+    email: weizhi.wu@huawei.com
+  - atomgit_id: douran
+    name: douran
+    orgnization: Huawei
+    email: douran1@huawei.com
+  - atomgit_id: zhangyaomaggie
+    name: zhangyao
+    orgnization: Huawei
+    email: zhangyao128@huawei.com
+

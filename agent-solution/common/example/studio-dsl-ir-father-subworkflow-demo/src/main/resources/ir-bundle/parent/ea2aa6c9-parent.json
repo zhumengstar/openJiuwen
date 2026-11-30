@@ -1,0 +1,641 @@
+{
+  "configs": {
+    "model": {
+      "modelName": "null",
+      "extension": {
+        "safetyBarrier": false
+      },
+      "hyperParameters": {},
+      "modelType": "poc_agentBuilder"
+    }
+  },
+  "components": [
+    {
+      "outputs": {
+        "userFields": {
+          "userid": ""
+        },
+        "systemFields": {
+          "query": "",
+          "sys": {}
+        }
+      },
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "null",
+              "description": "用户名",
+              "default_value": "",
+              "id": "userid",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "null",
+              "description": "用户名",
+              "default_value": "",
+              "id": "userid",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "input",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "required": true
+            },
+            {
+              "schema": [
+                {
+                  "schema": {
+                    "schema": [
+                      {
+                        "description": "角色",
+                        "id": "role",
+                        "type": "string"
+                      },
+                      {
+                        "description": "消息内容",
+                        "id": "content",
+                        "type": "string"
+                      }
+                    ],
+                    "id": "",
+                    "type": "object"
+                  },
+                  "description": "会话历史消息",
+                  "id": "conversationHistory",
+                  "type": "array"
+                },
+                {
+                  "description": "当前系统时间",
+                  "id": "currentTime",
+                  "type": "string"
+                },
+                {
+                  "description": "使用该工作流的唯一标识",
+                  "id": "userId",
+                  "type": "string"
+                },
+                {
+                  "description": "工作流对话id",
+                  "id": "conversationId",
+                  "type": "string"
+                },
+                {
+                  "description": "会话轮次",
+                  "id": "dialogueCount",
+                  "type": "integer"
+                }
+              ],
+              "sourceType": "input",
+              "description": "系统变量",
+              "id": "sys",
+              "type": "object",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "input",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "required": true
+            },
+            {
+              "schema": [
+                {
+                  "schema": {
+                    "schema": [
+                      {
+                        "description": "角色",
+                        "id": "role",
+                        "type": "string"
+                      },
+                      {
+                        "description": "消息内容",
+                        "id": "content",
+                        "type": "string"
+                      }
+                    ],
+                    "id": "",
+                    "type": "object"
+                  },
+                  "description": "会话历史消息",
+                  "id": "conversationHistory",
+                  "type": "array"
+                },
+                {
+                  "description": "当前系统时间",
+                  "id": "currentTime",
+                  "type": "string"
+                },
+                {
+                  "description": "使用该工作流的唯一标识",
+                  "id": "userId",
+                  "type": "string"
+                },
+                {
+                  "description": "工作流对话id",
+                  "id": "conversationId",
+                  "type": "string"
+                },
+                {
+                  "description": "会话轮次",
+                  "id": "dialogueCount",
+                  "type": "integer"
+                }
+              ],
+              "sourceType": "input",
+              "description": "系统变量",
+              "id": "sys",
+              "type": "object",
+              "required": true
+            }
+          ]
+        },
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "userid": ""
+        },
+        "systemFields": {
+          "query": "",
+          "sys": {}
+        }
+      },
+      "name": "开始",
+      "id": "node_start",
+      "type": "jiuwen.start"
+    },
+    {
+      "outputs": {
+        "userFields": {
+          "result": ""
+        }
+      },
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "null",
+              "description": "规则引擎结果",
+              "id": "result",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "code": "def main(args):\n    return {\"result\": \"EMERGENCY_STUB_OK\"}\n",
+        "template_version": "",
+        "exec_env": "local",
+        "fg_id": "",
+        "fg_urn": "",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "fg_url": "",
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}"
+        }
+      },
+      "name": "2.1 应急规则引擎",
+      "id": "node_1779087375574",
+      "type": "jiuwen.code"
+    },
+    {
+      "configs": {
+        "userFields": {},
+        "systemFields": {},
+        "branches": [
+          {
+            "boolExpression": "(${node_1779087375574.userFields.result} == 'Null')",
+            "id": "node_1779717229548-if"
+          },
+          {
+            "id": "default"
+          }
+        ],
+        "ioLogLevel": "INFO"
+      },
+      "name": "2.2 应急规则结果判断",
+      "id": "node_1779717229548",
+      "type": "jiuwen.branch"
+    },
+    {
+      "outputs": {
+        "userFields": {},
+        "responseContent": ""
+      },
+      "configs": {
+        "reference": {
+          "path": "workflow/ir/bd67022c-27e1-429b-a72c-15b167fc47cc/bd67022c-27e1-429b-a72c-15b167fc47cc_1789887419967.json",
+          "id": "bd67022c-27e1-429b-a72c-15b167fc47cc"
+        },
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "用户ID",
+              "id": "userid",
+              "type": "string",
+              "value": "${node_start.userFields.userid}",
+              "required": true
+            }
+          ],
+          "outputs": []
+        },
+        "preDefineFields": {
+          "outputs": [
+            {
+              "id": "responseContent",
+              "type": "string"
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "value": "${node_1779087925337.userFields.instruct_query}",
+              "required": false
+            }
+          ],
+          "outputs": []
+        },
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "userid": "${node_start.userFields.userid}"
+        },
+        "systemFields": {
+          "query": "${node_1779087925337.userFields.instruct_query}"
+        }
+      },
+      "name": "1.2.1 意图描述召回",
+      "id": "node_1779088108912",
+      "type": "jiuwen.workflowComposite"
+    },
+    {
+      "outputs": {
+        "userFields": {},
+        "responseContent": ""
+      },
+      "configs": {
+        "reference": {
+          "path": "workflow/ir/b50ce817-4700-4deb-adfa-c19e593ed268/b50ce817-4700-4deb-adfa-c19e593ed268_1789887373571.json",
+          "id": "b50ce817-4700-4deb-adfa-c19e593ed268"
+        },
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "用户ID",
+              "id": "userid",
+              "type": "string",
+              "value": "${node_start.userFields.userid}",
+              "required": true
+            }
+          ],
+          "outputs": []
+        },
+        "preDefineFields": {
+          "outputs": [
+            {
+              "id": "responseContent",
+              "type": "string"
+            }
+          ]
+        },
+        "systemFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "value": "${node_1779087925337.userFields.instruct_query}",
+              "required": false
+            }
+          ],
+          "outputs": []
+        },
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "userid": "${node_start.userFields.userid}"
+        },
+        "systemFields": {
+          "query": "${node_1779087925337.userFields.instruct_query}"
+        }
+      },
+      "name": "1.2.2 相似问召回",
+      "id": "node_1779088111739",
+      "type": "jiuwen.workflowComposite"
+    },
+    {
+      "outputs": {
+        "userFields": {},
+        "responseContent": ""
+      },
+      "configs": {
+        "responseMode": "directResponse",
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "最终输出",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": false
+            },
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "intentRecall",
+              "type": "string",
+              "value": "${node_llm.userFields.raw_output}",
+              "required": true
+            }
+          ],
+          "outputs": []
+        },
+        "responseTemplate": "{\n\"您提出的原始问题\": {{query}}​,\n\"仲裁模型识别的意图\": {{intentRecall}}​\n}",
+        "struct_output_template": "{\n  \"answer\": \"{{_NODE_OUTPUT}}\"\n}",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "isStreamOut": true,
+        "enable_history": true,
+        "isStructMessage": false,
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}",
+          "intentRecall": "${node_llm.userFields.raw_output}"
+        }
+      },
+      "name": "结束",
+      "id": "node_end",
+      "type": "jiuwen.end"
+    },
+    {
+      "outputs": {
+        "userFields": {
+          "instruct_query": ""
+        }
+      },
+      "configs": {
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": true
+            },
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "history",
+              "type": "string",
+              "value": "${node_start.systemFields.sys.conversationHistory[0].content}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "null",
+              "description": "组装的提示词",
+              "id": "instruct_query",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        "code": "def main(args: dict) -> dict:\n    only_last_query = \"\"\n    final_third_query = \"\"\n    instruct_query = \"\"\n    \n    try:\n        query = args.get(\"query\", \"\").strip()\n        conversation_history = args.get(\"history\", [])\n        \n        # 提取所有 content 字段\n        history_lines = []\n        if isinstance(conversation_history, list):\n            for item in conversation_history:\n                if isinstance(item, dict) and \"content\" in item:\n                    history_lines.append(item[\"content\"])\n        \n        # 添加当前查询\n        if query:\n            history_lines.append(query)\n        \n        # 提取最后一轮\n        only_last_query = history_lines[-1] if history_lines else \"\"\n        \n        # 取最后三轮作为历史\n        final_third_query_history = history_lines[-5:-1] if len(history_lines) >= 5 else history_lines[:-1] if history_lines else []\n        history_str = '\\n'.join(final_third_query_history)\n        \n        # 构造输出\n        if history_str:\n            final_third_query = f\"用户对话历史记录：({history_str})\\n用户最后一轮对话：({only_last_query})\"\n        else:\n            final_third_query = f\"用户最后一轮对话：({only_last_query})\"\n        \n        instruction = \"你是银行智能导航助手，基于用户多轮对话历史，识别用户最后一轮对话意图，检索最相关的功能项\"\n        instruct_query = f\"Instruct: {instruction}\\nQuery: {final_third_query}\\n\"\n        \n    except Exception as e:\n        print(f\"Error: {str(e)}\")\n        pass\n    \n    ret = {\n        \"only_last_query\": only_last_query,\n        \"final_third_query\": final_third_query,\n        \"instruct_query\": instruct_query\n    }\n    return ret",
+        "template_version": "",
+        "exec_env": "sandbox",
+        "fg_id": "",
+        "fg_urn": "",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "fg_url": "",
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "query": "${node_start.systemFields.query}",
+          "history": "${node_start.systemFields.sys.conversationHistory[0].content}"
+        }
+      },
+      "name": "1.1 Embedding提示词组装",
+      "id": "node_1779087925337",
+      "type": "jiuwen.code"
+    },
+    {
+      "outputs": {
+        "userFields": {
+          "raw_output": ""
+        }
+      },
+      "configs": {
+        "vision": [],
+        "userFields": {
+          "inputs": [
+            {
+              "sourceType": "ref",
+              "description": "用户输入",
+              "id": "query",
+              "type": "string",
+              "value": "${node_start.systemFields.query}",
+              "required": false
+            },
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "intent_desc",
+              "type": "string",
+              "value": "${node_1779088108912.responseContent}",
+              "required": true
+            },
+            {
+              "sourceType": "ref",
+              "description": "",
+              "id": "intent_similar",
+              "type": "string",
+              "value": "${node_1779088111739.responseContent}",
+              "required": true
+            }
+          ],
+          "outputs": [
+            {
+              "sourceType": "null",
+              "description": "该节点原始输出",
+              "id": "raw_output",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        "memory": {
+          "enable": false
+        },
+        "stream": false,
+        "deployMode": "workflow",
+        "systemFields": {
+          "inputs": [],
+          "outputs": []
+        },
+        "enableHistory": false,
+        "templateContent": [
+          {
+            "content": "##角色设定\n你是一个金融领域手机银行意图分类仲裁模型，需综合多路召回结果进行最终决策。\n\n**处理逻辑：**\n1.**多路召回规则**\n- 当前有**两路**召回，其中第一路是“意图描述”，第二路是“相似问”\n- 如果用户对话明确和手机银行业务无关，则直接返回意图不明。\n- 两路原则：两路召回意图名称不一致，若用户对话和相似问路召回的相似问高度匹配，则选择相似问路的意图名称作为最终结果返回。\n- 直接返回意图名称的结果，无需过多解释\n\n2. **第一路召回结果：意图描述召回**\n- 意图描述召回结果，会返回Top的意图名称以及意图描述\n\n3. **第二路召回结果：相似问召回**\n- 相似问召回结果，会返回Top相似问及对应的意图名称\n\n\n4. **冲突裁决规约**\n- 当相似问路结果与意图描述路结果指向不同意图时，粒度最小化原则优先级最高：\n  **粒度最小化原则**：若意图A的功能范围完全包含意图B的功能范围，则意图B为更细粒度意图。当用户的query明确表达了更细粒度意图的特征要素（如明确指定了账户类型、交易类型等限定条件），则必须判定为更细粒度意图，即使相似问路的分数更高。\n\n5.**输出要求**\n- 最终分类结果需明确意图名称\n- 若无法确定意图，需返回意图不明",
+            "role": "system"
+          },
+          {
+            "content": "以下是意图描述召回结果（TopK意图描述）：\n{{intent_desc}}​\n\n以下是相似问召回结果（TopK相似问）：\n{{intent_similar}}​\n\n用户对话：\n{{query}}​\n\n",
+            "role": "user"
+          }
+        ],
+        "responseFormat": {
+          "type": "text"
+        },
+        "model": {
+          "modelName": "1788a9e4-c729-40db-8dd8-7cc20b3e6b7d",
+          "extension": {
+            "safetyBarrier": false,
+            "deploymentId": "1788a9e4-c729-40db-8dd8-7cc20b3e6b7d",
+            "authId": "efc1d837-4f79-4e3a-8d03-62f23d87f73b"
+          },
+          "hyperParameters": {
+            "top_p": 0.7,
+            "frequency_penalty": 0,
+            "max_tokens": 2048,
+            "temperature": 0
+          },
+          "modelType": "LLM"
+        },
+        "historySize": 0,
+        "ioLogLevel": "INFO"
+      },
+      "inputs": {
+        "userFields": {
+          "intent_similar": "${node_1779088111739.responseContent}",
+          "query": "${node_start.systemFields.query}",
+          "intent_desc": "${node_1779088108912.responseContent}"
+        }
+      },
+      "name": "1.3 仲裁大模型",
+      "id": "node_llm",
+      "type": "jiuwen.LLMComponent"
+    }
+  ],
+  "metadata": {
+    "visibility": "project",
+    "publishedAt": null,
+    "type": "chat",
+    "userId": "testUser",
+    "projectId": "0",
+    "domainId": "0",
+    "workspaceId": "821ffba2e1a340eda903f3d36302277b",
+    "updatedAt": 1789887459734,
+    "status": "draft",
+    "demoNote": "Emergency code/branch nodes exist but are not on main connections; demo main path does not invoke them. Child ES replaced by stubs."
+  },
+  "schemaVersion": "0.6.0",
+  "description": "意图识别实操演练",
+  "workflowName": "intentdemo_test1",
+  "workflowVersion": "0.6.0",
+  "workflowId": "ea2aa6c9-45d2-4d50-b8df-1ad5eb2bc436",
+  "connections": [
+    {
+      "source": {
+        "componentId": "node_1779088111739"
+      },
+      "target": {
+        "componentId": "node_llm",
+        "parallelBranchId": "rtxhjifizhmuhmzt"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_1779088108912"
+      },
+      "target": {
+        "componentId": "node_llm",
+        "parallelBranchId": "rtxhjifizhmuhmzt"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_start"
+      },
+      "target": {
+        "componentId": "node_1779087925337"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_1779087925337",
+        "parallelBranchId": "rtxhjifizhmuhmzt"
+      },
+      "target": {
+        "componentId": "node_1779088111739"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_1779087925337",
+        "parallelBranchId": "rtxhjifizhmuhmzt"
+      },
+      "target": {
+        "componentId": "node_1779088108912"
+      }
+    },
+    {
+      "source": {
+        "componentId": "node_llm"
+      },
+      "target": {
+        "componentId": "node_end"
+      }
+    }
+  ]
+}

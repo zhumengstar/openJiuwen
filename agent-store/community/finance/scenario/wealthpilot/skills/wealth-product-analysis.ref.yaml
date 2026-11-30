@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/wealthpilot/wealth-product-analysis
+kind: workshop-skill
+name: wealth-product-analysis
+source:
+  path: community/finance/workshop/skills/wealthpilot/wealth-product-analysis

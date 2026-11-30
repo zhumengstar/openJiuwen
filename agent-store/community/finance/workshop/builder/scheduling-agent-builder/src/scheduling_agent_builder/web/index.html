@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scheduling Agent Builder 构建控制台">
+  <title>Scheduling Agent Builder</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">九</span>
+        <div><strong>Scheduling</strong><small>Agent Builder</small></div>
+      </div>
+
+      <button class="new-build" id="new-build" type="button"><span>＋</span> 新建构建</button>
+
+      <div class="side-label">最近构建</div>
+      <nav class="build-list" id="build-list" aria-label="最近构建">
+        <p class="empty-side">还没有构建记录</p>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-row"><span class="health-dot" id="health-dot"></span><span id="health-text">正在检查服务</span></div>
+        <p>Builder WebUI · L1</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">BUILD WORKSPACE</p>
+          <h1>构建一个适配后的日程 Agent</h1>
+        </div>
+        <div class="top-actions">
+          <span class="privacy-badge">本地配置 · 路径隔离</span>
+          <a class="doc-link" href="/docs" target="_blank" rel="noreferrer">API 文档 ↗</a>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <section class="builder-pane" id="builder-pane">
+          <div class="intro-card">
+            <div class="intro-icon">⌁</div>
+            <div>
+              <h2>描述服务，交给编排器完成适配</h2>
+              <p>填写 Knowledge 与 Schedule 服务契约。Built-in Solution 和输出目录由后端可信配置管理，不会暴露到浏览器。</p>
+            </div>
+          </div>
+
+          <form id="build-form">
+            <section class="form-card">
+              <div class="section-heading">
+                <span class="step">01</span>
+                <div><h2>构建目标</h2><p>说明这次适配希望解决什么问题</p></div>
+              </div>
+              <label class="field full">
+                <span>目标描述</span>
+                <textarea id="build-goal" rows="3" maxlength="1000" required>适配个人与团队日程管理服务，保留身份隔离、写操作确认和协作讨论能力。</textarea>
+              </label>
+            </section>
+
+            <section class="form-card">
+              <div class="section-heading">
+                <span class="step">02</span>
+                <div><h2>Knowledge Service</h2><p>关系知识检索与身份范围契约</p></div>
+                <span class="contract-chip">READ ONLY</span>
+              </div>
+              <div class="field-grid">
+                <label class="field full"><span>Base URL</span><input id="knowledge-url" type="url" value="http://127.0.0.1:18081" required></label>
+                <label class="field"><span>Schema Ref</span><input id="knowledge-schema" value="scheduling-knowledge/v1" required></label>
+                <label class="field"><span>Scope Keys <em>逗号分隔</em></span><input id="scope-keys" value="principal_id, tenant_id" required></label>
+                <label class="field full"><span>Capabilities <em>逗号分隔</em></span><input id="knowledge-capabilities" value="search, profile"></label>
+              </div>
+            </section>
+
+            <section class="form-card">
+              <div class="section-heading">
+                <span class="step">03</span>
+                <div><h2>Schedule System</h2><p>日程服务与标准工具契约</p></div>
+                <span class="contract-chip green">5 OPERATIONS</span>
+              </div>
+              <div class="field-grid">
+                <label class="field full"><span>Base URL</span><input id="schedule-url" type="url" value="http://127.0.0.1:18080" required></label>
+                <label class="field"><span>Contract Mode</span>
+                  <select id="contract-mode"><option value="STANDARD">Standard</option><option value="ADAPTER_REQUIRED">Adapter Required</option></select>
+                </label>
+                <label class="field"><span>Adapter Factory</span><input id="adapter-factory" placeholder="package.module:create_adapter" disabled></label>
+              </div>
+              <div class="operation-row" aria-label="标准操作">
+                <span>query</span><span>get</span><span>create</span><span>update</span><span>delete</span>
+              </div>
+            </section>
+
+            <section class="form-card">
+              <div class="section-heading">
+                <span class="step">04</span>
+                <div><h2>管理规则与构建选项</h2><p>规则逐行填写；产物为 AgentServer 可加载扩展</p></div>
+              </div>
+              <label class="field full"><span>Business Rules <em>每行一条</em></span><textarea id="business-rules" rows="4">所有写操作必须获得用户明确确认。
+跨团队时间冲突优先请求协作讨论。</textarea></label>
+              <fieldset class="choice-group">
+                <legend>允许 Developer 修改</legend>
+                <label><input type="checkbox" name="editable" value="configuration" checked> Configuration</label>
+                <label><input type="checkbox" name="editable" value="adapter" checked> Adapter</label>
+                <label><input type="checkbox" name="editable" value="skills" checked> Skills</label>
+                <label><input type="checkbox" name="editable" value="prompt"> Prompt</label>
+              </fieldset>
+              <div class="toggle-grid">
+                <label class="toggle-card"><input id="unit-test" type="checkbox"><span class="toggle-ui"></span><span><strong>运行单元测试</strong><small>除 compile 外执行 UNIT_TEST</small></span></label>
+                <label class="toggle-card"><input id="verify-services" type="checkbox"><span class="toggle-ui"></span><span><strong>探测服务连通性</strong><small>构建前访问两个 /health</small></span></label>
+                <div class="toggle-card"><span class="toggle-ui"></span><span><strong>生成 Swarm 扩展包</strong><small>不启动进程，由 AgentServer 安装加载</small></span></div>
+              </div>
+            </section>
+
+            <section class="form-card">
+              <div class="section-heading">
+                <span class="step">05</span>
+                <div><h2>Evaluation 目标与优化循环</h2><p>由使用者定义验收门槛和循环预算，Builder 不预设 95%</p></div>
+                <span class="contract-chip green">USER CONTROLLED</span>
+              </div>
+              <div class="field-grid">
+                <label class="field"><span>目标准确率 <em>0–1</em></span><input id="acceptance-threshold" type="number" min="0" max="1" step="0.01" value="0.80" required></label>
+                <label class="field"><span>测试集规模 <em>1–200</em></span><input id="evaluation-case-count" type="number" min="1" max="200" step="1" value="60" required></label>
+                <label class="field"><span>最大评测轮数 <em>1–20</em></span><input id="max-evaluation-rounds" type="number" min="1" max="20" step="1" value="5" required></label>
+                <label class="field"><span>修正预算 <em>0–20</em></span><input id="correction-budget" type="number" min="0" max="20" step="1" value="4" required></label>
+              </div>
+              <fieldset class="choice-group scenario-group">
+                <legend>评测场景</legend>
+                <label><input type="checkbox" name="evaluation-scenario" value="query" checked> Query</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="get" checked> Get</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="create" checked> Create</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="update" checked> Update</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="delete" checked> Delete</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="multiturn" checked> Multiturn</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="ambiguity" checked> Ambiguity</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="knowledge" checked> Knowledge</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="identity-isolation" checked> Identity isolation</label>
+                <label><input type="checkbox" name="evaluation-scenario" value="collaboration" checked> Collaboration</label>
+              </fieldset>
+              <p class="field-note">每轮使用固定数据生成种子；未达门槛时，仅根据 Evaluation 证据进入受控修正。身份隔离、环境清理和技术完整性属于不可降低的内置安全门禁。</p>
+            </section>
+
+            <div class="form-error" id="form-error" role="alert" hidden></div>
+            <div class="submit-bar">
+              <div><strong>准备提交给 Orchestrator</strong><span>Developer 不会被浏览器直接调用</span></div>
+              <button class="submit-button" id="submit-button" type="submit"><span>开始构建</span><b>→</b></button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="result-pane" id="result-pane">
+          <div class="result-empty" id="result-empty">
+            <div class="orbit"><span></span><b>⌁</b></div>
+            <h2>等待一次构建</h2>
+            <p>提交后，这里会展示真实的 Orchestrator 状态、校验和交付产物。</p>
+          </div>
+          <div id="result-content" hidden>
+            <div class="result-header">
+              <div><p class="eyebrow">BUILD RESULT</p><h2 id="result-title">构建执行中</h2></div>
+              <span class="status-pill" id="result-status">QUEUED</span>
+            </div>
+            <div class="session-meta"><span>Web Session</span><code id="web-session-id">—</code></div>
+            <div class="session-meta"><span>Builder Task / Session</span><code id="builder-session-id">等待创建</code></div>
+
+            <ol class="progress-rail" id="progress-rail">
+              <li class="active"><i>1</i><span><strong>输入已接收</strong><small>Web Build Session</small></span></li>
+              <li><i>2</i><span><strong>生成数据</strong><small>Data Factory</small></span></li>
+              <li><i>3</i><span><strong>适配方案</strong><small>Developer</small></span></li>
+              <li><i>4</i><span><strong>候选运行</strong><small>Candidate Runtime</small></span></li>
+              <li><i>5</i><span><strong>评测验收</strong><small>Evaluation</small></span></li>
+            </ol>
+
+            <section class="result-section" id="next-action-card">
+              <p class="mini-label">NEXT ACTION</p>
+              <h3 id="next-action">正在等待编排结果</h3>
+              <p id="result-summary">构建在后台运行；关闭此页面不会取消任务。</p>
+            </section>
+
+            <section class="result-section" id="validation-section" hidden>
+              <div class="result-section-title"><h3>校验</h3><span id="validation-count"></span></div>
+              <div id="validation-list" class="result-list"></div>
+            </section>
+
+            <section class="result-section" id="finding-section" hidden>
+              <div class="result-section-title"><h3>需要处理</h3></div>
+              <div id="finding-list" class="result-list"></div>
+            </section>
+
+            <section class="result-section" id="evaluation-section" hidden>
+              <div class="result-section-title"><h3>Evaluation 指标</h3><span id="evaluation-target"></span></div>
+              <div id="evaluation-list" class="result-list"></div>
+            </section>
+
+            <section class="result-section" id="change-section" hidden>
+              <div class="result-section-title"><h3>变更摘要</h3></div>
+              <div id="change-list" class="result-list"></div>
+            </section>
+
+            <section class="result-section" id="artifact-section" hidden>
+              <div class="result-section-title"><h3>交付产物</h3><span>只读</span></div>
+              <div id="artifact-list" class="artifact-list"></div>
+            </section>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

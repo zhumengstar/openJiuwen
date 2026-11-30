@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#dcd7fb">
+  <title>手机银行智能助手</title>
+  <link rel="stylesheet" href="/styles.css?v=hitl-ix-66">
+</head>
+<body>
+  <div class="workspace-shell">
+    <aside class="conversation-sidebar" id="conversationSidebar" aria-label="会话列表">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">银</div>
+        <div class="brand-copy">
+          <strong>手机银行智能助手</strong>
+          <span>L1 / L2 Agent 调试台</span>
+        </div>
+        <button class="icon-button sidebar-close" id="sidebarClose" type="button" title="关闭会话列表" aria-label="关闭会话列表">×</button>
+      </div>
+
+      <button class="primary-command" id="newConversation" type="button">
+        <span class="command-icon" aria-hidden="true">＋</span>
+        <span>新建会话</span>
+      </button>
+
+      <div class="sidebar-section-label">最近会话</div>
+      <nav class="conversation-list" id="conversationList" aria-label="最近会话"></nav>
+
+      <div class="sidebar-footer">
+        <div class="service-state" id="serviceState">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>正在连接</strong>
+            <span>服务状态</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-scrim" id="mobileScrim"></div>
+
+    <main class="chat-workspace">
+      <header class="workspace-header">
+        <div class="header-leading">
+          <button class="icon-button mobile-only" id="sidebarOpen" type="button" title="会话列表" aria-label="打开会话列表">≡</button>
+          <div class="header-title">
+            <h1 id="conversationTitle">新会话</h1>
+            <div class="header-id-row">
+              <button class="conversation-id" id="conversationId" type="button" title="复制会话 ID"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="header-mode-badge" id="requestState">就绪</span>
+          <button class="icon-button" id="resetConversation" type="button" title="重置当前会话" aria-label="重置当前会话">↻</button>
+          <button class="icon-button evidence-toggle" id="evidenceToggle" type="button" title="调用链" aria-label="打开调用链">▤</button>
+        </div>
+      </header>
+
+      <div id="copilotChatRoot" class="copilot-chat-root" aria-live="polite" aria-busy="true">
+        <div class="copilot-boot" role="status">
+          <div class="copilot-boot-spinner" aria-hidden="true"></div>
+          <p>对话组件加载中…</p>
+        </div>
+      </div>
+      <section id="demoCasePanel" class="demo-case-panel" aria-label="试用用例"></section>
+      <nav class="mba-phone-tabs" aria-label="应用导航">
+        <button class="mba-phone-tabs__ai" id="phoneAssistant" type="button" aria-label="智能助手" aria-current="page"><span>Ai</span></button>
+        <button class="mba-phone-tabs__item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>首页</span>
+        </button>
+        <button class="mba-phone-tabs__item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>信用卡</span>
+        </button>
+        <button class="mba-phone-tabs__item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 11h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>财富</span>
+        </button>
+        <button class="mba-phone-tabs__item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>生活</span>
+        </button>
+        <button class="mba-phone-tabs__item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 19c1.2-2.4 3.2-3.5 6-3.5S16.8 16.6 18 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>我的</span>
+        </button>
+      </nav>
+    </main>
+
+    <aside class="evidence-panel" id="evidencePanel" aria-label="调用链">
+      <div class="panel-header">
+        <div>
+          <h2>调用链</h2>
+          <span id="evidenceStatus">暂无执行</span>
+        </div>
+        <button class="icon-button evidence-close" id="evidenceClose" type="button" title="关闭调用链" aria-label="关闭调用链">×</button>
+      </div>
+      <div class="run-summary" id="runSummary"></div>
+      <div class="working-memory-block" id="workingMemoryBlock">
+        <div class="panel-section-title">工作记忆</div>
+        <div class="working-memory-content" id="workingMemoryContent"></div>
+      </div>
+      <div class="panel-section-title">树形调用链</div>
+      <div class="evidence-list" id="evidenceList"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js?v=hitl-ix-66" defer></script>
+</body>
+</html>

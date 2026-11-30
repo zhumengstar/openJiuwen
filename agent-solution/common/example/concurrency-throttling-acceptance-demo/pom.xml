@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.7</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.openjiuwen.example</groupId>
+    <artifactId>concurrency-throttling-acceptance-demo</artifactId>
+    <version>0.1.2</version>
+    <packaging>pom</packaging>
+
+    <name>concurrency-throttling-acceptance-demo</name>
+    <description>
+        DFX-002 运行时任务级并发与限流 —— 自包含黑盒验收 example。
+        单服务 SUT（concurrency-agent-runtime）激活任务级准入控制与 per-Task Agent 实例管理，
+        acceptance-tests 模块以并发 driver 对 DFX-002 契约（准入 503 / 额度生命周期 /
+        活跃任务查询 / 执行隔离 / 线程安全）做黑盒验证。
+        注意：DFX-002 实现代码尚未合入，本 demo 采用「渐进激活」设计，见 README §7/§8。
+    </description>
+
+    <modules>
+        <module>concurrency-demo-common</module>
+        <module>concurrency-agent-runtime</module>
+        <module>acceptance-tests</module>
+    </modules>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <java.version>17</java.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <!--
+          版本口径（对齐 agent-runtime-acceptance/docs/compatibility.md 及 solution 仓三方件版本统一）：
+          · agent-core-java 0.1.15（DeepAgent 基础）
+          · agent-runtime-java 系列 artifact 0.1.2（含 DFX-002 并发控制 spec）
+          · agent-runtime-ext-java 0.1.1（含 DFX-002 并发控制实现：TaskAdmissionControl / currentInputRequiredTasks 等）
+          DFX-002 已合入，版本已对齐 solution 仓统一口径（core 0.1.15 / runtime 0.1.2 / SB 4.0.7）。
+        -->
+        <agent-core-java.version>0.1.16</agent-core-java.version>
+        <agent-runtime-java.version>0.1.3</agent-runtime-java.version>
+        <agent-runtime-ext-java.version>0.1.2</agent-runtime-ext-java.version>
+        <protobuf.version>4.33.2</protobuf.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.openjiuwen.example</groupId>
+                <artifactId>concurrency-demo-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen.example</groupId>
+                <artifactId>concurrency-agent-runtime</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

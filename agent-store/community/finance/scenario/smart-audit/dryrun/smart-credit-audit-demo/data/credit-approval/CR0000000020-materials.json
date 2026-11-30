@@ -1,0 +1,74 @@
+{
+  "totalMaterials": 8,
+  "completedMaterials": 8,
+  "categories": [
+    {
+      "categoryName": "基础身份类",
+      "items": [
+        {
+          "materialType": "id_card",
+          "materialName": "身份证",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        },
+        {
+          "materialType": "household_register",
+          "materialName": "户口本",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        }
+      ]
+    },
+    {
+      "categoryName": "还款能力类",
+      "items": [
+        {
+          "materialType": "bank_statement",
+          "materialName": "银行流水",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        },
+        {
+          "materialType": "income_certificate",
+          "materialName": "收入证明",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        },
+        {
+          "materialType": "tax_certificate",
+          "materialName": "个税证明",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        },
+        {
+          "materialType": "property_certificate",
+          "materialName": "不动产证",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        }
+      ]
+    },
+    {
+      "categoryName": "信用历史类",
+      "items": [
+        {
+          "materialType": "loan_clearance",
+          "materialName": "贷款结清证明",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        }
+      ]
+    },
+    {
+      "categoryName": "业务申请类",
+      "items": [
+        {
+          "materialType": "loan_application",
+          "materialName": "贷款申请表",
+          "status": "completed",
+          "reviewedBy": "RFV"
+        }
+      ]
+    }
+  ]
+}

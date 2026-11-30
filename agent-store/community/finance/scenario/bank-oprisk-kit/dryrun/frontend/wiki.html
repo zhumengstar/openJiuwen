@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bank-oprisk-kit · 方法论 Wiki</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { background: #f8f9fa; }
+    .sidebar { position: sticky; top: 1rem; }
+    h2 { border-bottom: 2px solid #dee2e6; padding-bottom: .4rem; margin-top: 2.5rem; }
+    .formula { background: #eef2f7; padding: .6rem 1rem; border-left: 4px solid #0d6efd; font-family: Consolas, monospace; border-radius: 4px; margin: .5rem 0; }
+    .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: .8rem 1rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<div class="container-xl py-4">
+  <div class="row">
+    <!-- 目录 -->
+    <div class="col-lg-3">
+      <nav class="sidebar">
+        <div class="card">
+          <div class="card-header fw-bold">📖 目录</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="#overview">1. 操作风险概述</a>
+            <a class="list-group-item list-group-item-action" href="#framework">2. 监管框架</a>
+            <a class="list-group-item list-group-item-action" href="#tools">3. 四大工具</a>
+            <a class="list-group-item list-group-item-action" href="#bia">4. 基本指标法（BIA）</a>
+            <a class="list-group-item list-group-item-action" href="#tsa">5. 新标准法（TSA）</a>
+            <a class="list-group-item list-group-item-action" href="#experimental">6. 实验扩展及边界</a>
+            <a class="list-group-item list-group-item-action" href="#compliance">7. 合规声明</a>
+          </div>
+        </div>
+        <a href="/" class="btn btn-outline-primary btn-sm mt-2 w-100">← 返回演示</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-lg-9">
+      <h1 class="mb-3">bank-oprisk-kit · 操作风险计量方法论</h1>
+      <div class="note mb-4">本文档面向学习、研究、演示，全部公式为<b>教学简化口径</b>，不构成任何银行生产合规依据。</div>
+
+      <h2 id="overview">1. 操作风险概述</h2>
+      <p>操作风险（Operational Risk）指由不完善或有问题的内部程序、人员、系统或外部事件导致损失的风险。依据金监总局《银行保险机构操作风险管理办法》，操作风险损失事件分为 7 类：</p>
+      <ul>
+        <li>内部欺诈 / 外部欺诈</li>
+        <li>就业制度和工作场所安全</li>
+        <li>客户、产品和业务活动</li>
+        <li>实物资产损坏</li>
+        <li>业务中断和系统故障</li>
+        <li>执行、交割和流程管理</li>
+      </ul>
+      <p>同时按业务条线划分（8 条）：公司金融、交易和销售、零售银行、商业银行、支付和结算、代理服务、资产管理、零售经纪。</p>
+
+      <h2 id="framework">2. 监管框架</h2>
+      <p>本工具对齐国内监管框架《商业银行资本管理办法》，实现<b>基本指标法（BIA）</b>与<b>新标准法（TSA / SMA）</b>两种监管资本计量方法，以及四大风险识别工具。</p>
+      <div class="note"><b>重要边界：</b>本工具<b>只实现国内监管框架</b>，不实现旧 AMA 高级计量法（巴塞尔 II 已被替代的高级计量法）。</div>
+
+      <h2 id="tools">3. 四大工具</h2>
+      <h4 class="mt-3">3.1 损失数据收集（LDC）</h4>
+      <p>收集、清洗并汇总历史操作风险损失事件，按业务条线 / 事件类型聚合损失金额、频率与严重度（均值 / 中位数 / 99.9% 分位），并计算净损失（损失 − 追回）。</p>
+      <h4 class="mt-3">3.2 风险与控制自评估（RCSA）</h4>
+      <p>各业务单元对「固有风险」与「控制有效性」自评估，计算残余风险：</p>
+      <div class="formula">残余风险分值 = 固有风险等级 × 控制保留系数<br>残余风险等级 = ceil(残余风险分值)，clamp 到 [1,5]</div>
+      <p>控制有效性 1~5 对应保留系数 0.90 / 0.75 / 0.60 / 0.45 / 0.30（控制越强，保留比例越低）。</p>
+      <h4 class="mt-3">3.3 关键风险指标（KRI）</h4>
+      <p>监控关键风险指标是否突破阈值，三态判定：正常 / 预警 / 超限。支持 <code>direction=higher</code>（越高越危险）与 <code>direction=lower</code>（越低越危险）。</p>
+      <h4 class="mt-3">3.4 情景分析（Scenario Analysis）</h4>
+      <p>对「低频高损」极端情景做蒙特卡洛模拟，估计损失分布：</p>
+      <div class="formula">总损失 S = Σ<sub>i=1..N</sub> X<sub>i</sub>，N ~ Poisson(λ)，X<sub>i</sub> ~ LogNormal(μ, σ)<br>EL = E[S]，UL = VaR<sub>99.9%</sub> − EL</div>
+      <p class="small text-muted">教学简化：情景间假设相互独立，未考虑相关性调整。</p>
+
+      <h2 id="bia">4. 基本指标法（BIA）</h2>
+      <p>以近三年毛收入为基础，最简监管资本计量：</p>
+      <div class="formula">K<sub>BIA</sub> = avg( max(GI<sub>i</sub>, 0) ) × α，α = 15%</div>
+      <p>仅计入正毛收入年份，若三年均为负则资本为 0。</p>
+
+      <h2 id="tsa">5. 新标准法（TSA / SMA）</h2>
+      <p>操作风险资本 ORC 由业务指标分量（BIC）与内部损失乘数（ILM）构成：</p>
+      <div class="formula">ORC = BIC × ILM</div>
+      <p><b>业务指标 BI = ILDC + SC + FC</b>（本工具采用教学简化口径）：</p>
+      <div class="formula">
+        ILDC = min(|II|, 2.25%·|IĪ|) + min(|FD|, 2.25%·|FD̄|) + 其他营业收入<br>
+        SC = 3% · max(|手续费及佣金净收入|, 1.5%·|手续费̄|)<br>
+        FC = 12% · (|交易账簿净损益| + |银行账簿净损益|)
+      </div>
+      <p>其中 II=利息净收入、FD=分红净收入，̄ 表示近三年均值（绝对值）。</p>
+      <p><b>BIC</b>：按 BI 分档的边际税率（人民币示意分档 12% / 15% / 18%，<b>非监管阈值</b>）。</p>
+      <p><b>ILM</b>（内部损失乘数）：</p>
+      <div class="formula">ILM = ln( e − 1 + (LC / BIC)<sup>0.8</sup> )，LC = 15 × 平均年度损失</div>
+      <div class="note"><b>教学简化：</b>LC 用 15 倍（演示），人民币分档为示意，非监管阈值。生产合规请以监管正式文件为准。</div>
+
+      <h2 id="experimental">6. 实验扩展及边界</h2>
+      <p>提供两类<b>实验性扩展</b>方法（<b>不属于监管资本计量</b>）：</p>
+      <ul>
+        <li><b>Logistic 回归评分</b>：以业务条线 / 事件类型 one-hot 为特征，预测损失事件成为「重大损失」的概率（numpy 梯度下降实现）。</li>
+        <li><b>异常损失检测</b>：z-score / IQR 两种方法识别异常损失事件。</li>
+      </ul>
+      <div class="note"><b>明确边界：</b>Logistic 回归 / 评分模型<b>不能替代监管资本计量</b>，仅供学习研究演示。</div>
+
+      <h2 id="compliance">7. 合规声明</h2>
+      <div class="note">
+        <b>本工具（bank-oprisk-kit）的合规边界：</b>
+        <ol class="mb-0 mt-2">
+          <li>全部使用<b>模拟数据集</b>，不接入真实生产数据；</li>
+          <li><b>不可直接用于银行生产合规</b>；</li>
+          <li>只做国内监管框架，不实现旧 AMA 高级计量法；</li>
+          <li>面向<b>学习、研究、演示</b>；</li>
+          <li>Logistic 回归 / 评分模型明确说明<b>不能替代监管资本计量</b>；</li>
+          <li>代码库<b>不包含任何真实金融机构敏感数据</b>。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "request": {
+    "message": "你好",
+    "customer": "E2E测试客户",
+    "stage": "约访",
+    "diag_history": [],
+    "Keypoint": "[]",
+    "knowledge_id": "0"
+  },
+  "conversation_id": "e2e-conv-005"
+}

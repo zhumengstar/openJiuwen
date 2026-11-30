@@ -1,0 +1,46 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.cache/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# 日志与运行时产物
+logs/
+proxy-logs/
+*.log
+
+# 敏感配置（含真实凭证，不入仓库）
+.env
+backend/.env
+
+# 数据集备份
+dataset/backup_*/
+
+# systemd 服务文件（含本机绝对路径）
+systemd/
+
+# 编辑器临时文件
+*.bak
+*.swp
+*~
+
+# SSL 私钥/证书（敏感，不入仓库）
+ssl/*.key
+ssl/*.crt
+
+# 构建产物
+*.tar
+*.tar.gz
+*.zip
+
+# IDE 工作区文件
+.idea/
+
+# 部署本地配置（含真实 IP / Token，不入仓库）
+deploy/.env
+deploy/default.conf.generated
+deploy/bank-frontend.js.generated

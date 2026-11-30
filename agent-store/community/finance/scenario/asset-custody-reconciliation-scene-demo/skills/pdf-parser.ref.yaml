@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/pdf-parser
+kind: workshop-skill
+name: pdf-parser
+source:
+  path: community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/pdf-parser

@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/broker-suitability-desk/dual-record-checklist
+kind: workshop-skill
+name: dual-record-checklist
+source:
+  path: community/finance/workshop/skills/broker-suitability-desk/dual-record-checklist

@@ -1,0 +1,90 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "empty": "No data",
+    "yes": "Yes",
+    "no": "No",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "detail": "Detail",
+    "view": "View",
+    "actions": "Actions",
+    "all": "All",
+    "reload": "Reload",
+    "retry": "Retry"
+  },
+  "brand": {
+    "title": "{{productName}}",
+    "sub": "Observability"
+  },
+  "nav": {
+    "observability": "Observability"
+  },
+  "observability": {
+    "tabs": {
+      "auditLog": "Audit Log"
+    },
+    "placeholderHint": "Content of this tab is to be determined.",
+    "audit": {
+      "filterTitle": "Filters",
+      "allResults": "All",
+      "ua": "Normal (UA)",
+      "evt": "Abnormal (EVT)",
+      "copyJson": "Copy attributes JSON",
+      "copied": "Copied",
+      "copyFailed": "Copy failed — select manually",
+      "showNoise": "Show OTel noise labels",
+      "col": {
+        "time": "Time",
+        "summary": "Summary",
+        "user": "User",
+        "trace": "Trace"
+      },
+      "sections": {
+        "summary": "Summary",
+        "header": "Header fields",
+        "content": "Content fields",
+        "extension": "Extensions"
+      },
+      "fields": {
+        "event_type": "Event type",
+        "schema_version": "Schema version",
+        "timestamp": "Timestamp",
+        "level": "Level",
+        "data_center": "Data center",
+        "system_code": "System code",
+        "node": "Node",
+        "trace_id": "Trace ID",
+        "txn_seq": "Txn seq",
+        "pid": "PID",
+        "tid": "TID",
+        "caller": "Caller",
+        "UID": "UID",
+        "CUSTID": "CUSTID",
+        "SRCIP": "Source IP",
+        "DSTIP": "Dest IP",
+        "COST": "Cost (ms)",
+        "UA": "UA text",
+        "EVT": "EVT text",
+        "MSG": "Message",
+        "RSPCD": "Response code",
+        "SUBMDL": "Submodule",
+        "PROC": "Procedure",
+        "SVRNAM": "Service name",
+        "ACTION": "Action",
+        "SANDBOXID": "Sandbox ID",
+        "RESULT": "Result",
+        "agent_pod": "Agent Pod",
+        "method": "Method"
+      }
+    }
+  }
+}

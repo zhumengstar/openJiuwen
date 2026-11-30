@@ -1,0 +1,47 @@
+version: 0.1.0
+status: frozen
+frozen_at: 2026-08-05
+
+source:
+  repository: openJiuwen/agent-store
+  branch: finance
+  initial_delivery:
+    pull_request: 504
+    merge_commit: 03db0ba33cda70ac5b37377db4debe0fe5231173
+  version_correction:
+    pull_request: 526
+    version_commit: b86870c919ef59765803d9bd440d71baa815b278
+    loopback_fix_commit: 181aaeef
+    head_commit: 181aaeef
+    merge_commit: a9a8368b2df2be714d5ffc40264d361c7ec2ebbc
+  documentation_archive:
+    pull_request: 533
+    merge_commit: pending
+    depends_on: 526
+  tag: pending
+  planned_tag: finance-intent-agent-builder-v0.1.0
+
+release_notes: ../../../../RELEASE_NOTES.md
+architecture_snapshot: ./architecture-snapshot.md
+
+components:
+  intent_ingestion: 0.1.0
+  data_factory: 0.1.0
+  intent_agent_developer: 0.1.0
+  intent_agent_orchestrator: planned
+  evaluation_agent: planned
+
+verification:
+  release_e2e:
+    result: 328 passed, 1 skipped, 17 deselected
+    report: ./reports/release-validation.md
+  final_local_regression:
+    result: 337 passed, 15 skipped
+    ruff: passed
+    compileall: passed
+
+known_gaps:
+  - remote model and embedding tests requiring external credentials
+  - Linux and macOS release validation
+  - container, multi-instance, capacity, and P95 validation
+  - dependency license and vulnerability release review

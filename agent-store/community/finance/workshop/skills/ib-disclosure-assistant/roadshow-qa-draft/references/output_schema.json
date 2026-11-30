@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "topic",
+    "qa_count"
+  ],
+  "properties": {
+    "topic": {
+      "type": "string"
+    },
+    "qa_count": {
+      "type": "integer"
+    },
+    "qa_bank": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

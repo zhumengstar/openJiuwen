@@ -1,0 +1,10 @@
+# Use the same discovery profile in all three processes.
+openjiuwen:
+  service:
+    a2a:
+      registry:
+        tenant-id: ${RDC_TENANT_ID:travel-demo-mixed-hotel-static}
+        discovery:
+          enabled: false
+        registration:
+          enabled: false

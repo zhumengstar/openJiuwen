@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRC 产品介绍手册 · Finance Report Creator</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#dee0e3;
+    --blue:#3370ff; --bluebg:#e8f0ff; --green:#00b42a; --greenbg:#e8ffea;
+    --orange:#ff7d00; --orangebg:#fff3e8; --red:#f53f3f; --redbg:#ffece8;
+    --purple:#722ed1; --purplebg:#f5e8ff; --gray:#86909c; --graybg:#f2f3f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);
+    color:var(--ink);line-height:1.78;padding:24px;max-width:1080px;margin:0 auto}
+  h1{font-size:26px;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;color:var(--sub);font-size:13px;margin-bottom:26px}
+  h2{font-size:19px;margin:34px 0 12px;padding:8px 14px;border-radius:6px;
+    background:var(--bluebg);color:var(--blue);border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:20px 0 8px}
+  h4{font-size:14.5px;margin:14px 0 6px;color:var(--sub)}
+  p{margin:9px 0}
+  ul,ol{margin:6px 0 6px 24px}
+  li{margin:5px 0}
+  code{background:var(--graybg);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;background:#fff;
+    border-radius:8px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--graybg);font-weight:600}
+
+  .hero{background:linear-gradient(135deg,#3370ff,#5b8cff);color:#fff;border-radius:14px;
+    padding:26px 30px;margin:18px 0;text-align:center}
+  .hero .big{font-size:19px;font-weight:700;line-height:1.65}
+  .hero .small{font-size:13px;opacity:.92;margin-top:10px}
+
+  .kw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+  .kw div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;
+    text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .kw b{display:block;color:var(--blue);font-size:15px;margin-bottom:5px}
+  .kw span{font-size:12.5px;color:var(--sub);line-height:1.6}
+
+  .ring{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .ring div{border-radius:10px;padding:14px;color:#fff}
+  .r1{background:linear-gradient(135deg,#3370ff,#5b8cff)}
+  .r2{background:linear-gradient(135deg,#00b42a,#23c343)}
+  .r3{background:linear-gradient(135deg,#722ed1,#9254de)}
+  .r4{background:linear-gradient(135deg,#ff7d00,#ffa940)}
+  .ring h4{color:#fff;margin:0 0 4px;font-size:15px}
+  .ring .what{font-size:12px;opacity:.88;margin-bottom:7px}
+  .ring ul{margin-left:16px;font-size:12.5px;opacity:.96}
+  .ring li{margin:3px 0}
+
+  .paradigm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .pc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);border-top:3px solid var(--blue)}
+  .pc:nth-child(2){border-top-color:var(--green)}
+  .pc:nth-child(3){border-top-color:var(--purple)}
+  .pc:nth-child(4){border-top-color:var(--orange)}
+  .pc h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
+  .pc .q{font-size:12.5px;color:var(--sub);font-style:italic;margin-bottom:8px}
+  .pc p{font-size:13.5px;margin:6px 0}
+
+  .layers{display:grid;gap:8px;margin:14px 0}
+  .layer{border-radius:10px;padding:14px 18px;border:1.5px solid}
+  .la{background:var(--bluebg);border-color:var(--blue)}
+  .lb{background:var(--greenbg);border-color:var(--green)}
+  .lc{background:var(--graybg);border-color:var(--gray)}
+  .layer b{display:block;margin-bottom:5px;font-size:15px}
+  .layer .role{font-size:13px;color:var(--sub);margin-bottom:6px}
+  .layer .items{font-size:12.5px}
+
+  .note{background:var(--orangebg);border-left:4px solid var(--orange);padding:11px 15px;
+    margin:12px 0;border-radius:0 6px 6px 0;font-size:13.5px}
+  .note.ok{background:var(--greenbg);border-color:var(--green)}
+  .note.info{background:var(--bluebg);border-color:var(--blue)}
+
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin:2px 4px 2px 0}
+  .t-blue{background:var(--bluebg);color:var(--blue)}
+  .t-green{background:var(--greenbg);color:var(--green)}
+  .t-orange{background:var(--orangebg);color:var(--orange)}
+  .t-purple{background:var(--purplebg);color:var(--purple)}
+  .t-gray{background:var(--graybg);color:var(--gray)}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--sub);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>FRC 产品介绍手册</h1>
+<div class="sub">Finance Report Creator · 金融专业报告生成与核验工具</div>
+
+<div class="hero">
+  <div class="big">把岗位要求转成可生产、可核验的报告交付</div>
+  <div class="small">FRC 不是替代岗位判断，而是把岗位标准、业务资料、报告结构和复核动作连接起来——让专业报告成为可被接着使用的交付物，而不只是被读完的文本。</div>
+</div>
+
+<p style="text-align:center;font-size:13px;color:var(--sub);margin-bottom:14px">怎么读这份手册：<b>决策层</b>重点看一、二、三、九、十；<b>业务负责人</b>重点看三、四、六、七；<b>技术评估</b>重点看五、八</p>
+
+<div class="kw">
+  <div><b>岗位适配</b><span>不同岗位的规范与规则各自沉淀，报告按各自任务与验收标准组织</span></div>
+  <div><b>过程可信</b><span>取数保留来源，检查、修订与确认全程留痕</span></div>
+  <div><b>结果可核验</b><span>关键判断能回查依据，发现问题后可定位并处理</span></div>
+  <div><b>经验复用</b><span>经验自动提炼为可执行规则，减少手工整理与配置，下一次报告直接复用</span></div>
+</div>
+
+<h2>一、FRC 是什么？</h2>
+
+<p>FRC 是专业报告生成工具，核心是报告智能体配置化开发能力：用户按业务场景匹配报告类型、自行扩展并生成对应报告类型的报告智能体，再通过智能体调用输出匹配的专业报告。</p>
+
+<h2>二、FRC 交付什么：四样东西，不是一个正文</h2>
+
+<p>交付一份正文还不够。FRC 的目标是同时交付：</p>
+<table>
+  <tr><th>交付物</th><th>内容</th><th>解决什么</th></tr>
+  <tr><td><b>专业报告</b></td><td>按岗位规范组织的结构化正文，图文对应、跨章口径一致</td><td>报告本身可用</td></tr>
+  <tr><td><b>来源与核验记录</b></td><td>关键数据的出处、检查结论、修订记录</td><td>依据可回查</td></tr>
+  <tr><td><b>待核事项</b></td><td>资料缺失、来源冲突、需人工裁定的问题清单</td><td>问题不隐藏、不猜测</td></tr>
+  <tr><td><b>可复用报告资产</b></td><td>模板、写作规则（Skill）、评测样本</td><td>下一次更快</td></tr>
+</table>
+
+<h2>三、报告范围说明</h2>
+
+<p>本次开源仓发布的工具，已在以下专业报告类型中完成验证：</p>
+<table>
+  <tr><th>报告类型</th><th>业态</th><th>用途</th></tr>
+  <tr><td>信贷分析报告</td><td>银行信贷</td><td>授信前对企业资信与还款能力的分析</td></tr>
+  <tr><td>投资价值分析报告（IVR）</td><td>投资研究</td><td>对投资标的的价值与风险评估</td></tr>
+  <tr><td>增强尽调报告（EDD）</td><td>合规尽调</td><td>高风险客户的增强尽职调查与留痕</td></tr>
+  <tr><td>报告评级</td><td>通用</td><td>对任一报告按岗位标准评分</td></tr>
+</table>
+<div class="note">深度搜索是写作的辅助检索能力，不单独产出报告。</div>
+
+<h2>四、特性列表</h2>
+
+<p>以下能力按使用顺序排列：从发起写作、取材核验到交付运维。每项一句话，展开内容见对应章节。</p>
+<table>
+  <tr><th>特性</th><th>一句话</th></tr>
+  <tr><td><b>对话式报告创作</b></td><td>自然语言发起需求，流式呈现成稿过程，写作中可插话，断线自动恢复现场</td></tr>
+  <tr><td><b>双写作模式与智能编排</b></td><td>模板写作与自由写作并存；章节并行、断点续写、修订粒度三档自选（详见「五、核心闭环」）</td></tr>
+  <tr><td><b>多源取材与知识接入</b></td><td>知识库 / 数据库 / API / 网页四类来源统一接入，白名单收口、冲突仲裁留痕（详见「五、核心闭环」）</td></tr>
+  <tr><td><b>全链质量检查</b></td><td>三层质检层层把关，修正后自动复检，致命缺陷限次自愈、超限转人工（详见 7.1）</td></tr>
+  <tr><td><b>质量评级与改进闭环</b></td><td>六维评分度量质量，依据逐条透明，评分建议驱动定向重写（详见 7.2）</td></tr>
+  <tr><td><b>引用溯源与可解释性</b></td><td>正文角标直达证据原文，结论形成过程可按时间回放（详见 7.3）</td></tr>
+  <tr><td><b>成稿交付与导出</b></td><td>在线报告纸面即写即看，Word / PDF / Markdown 一键导出</td></tr>
+  <tr><td><b>报告智能体开发</b></td><td>三步创建向导 + 可视化编排，新报告类型低门槛上线（详见「八、业务规则」）</td></tr>
+  <tr><td><b>平台管理与运维保障</b></td><td>运营统计、模型与知识库管理、健康探活与自动回滚</td></tr>
+</table>
+
+<h2>五、核心闭环：取 · 写 · 验 · 留</h2>
+
+<p>四个字不是四份独立功能清单，而是<b>一次专业交付的连续过程</b>——四步走完一圈，再进入下一轮写作。</p>
+
+<div class="ring">
+  <div class="r1">
+    <h4>取</h4>
+    <div class="what">资料与口径</div>
+    <ul>
+      <li>知识库 / 数据库 / API / 网页四类来源</li>
+      <li>取数必带来源与信任度</li>
+      <li>信源白名单收口</li>
+      <li>多源冲突强制仲裁</li>
+    </ul>
+  </div>
+  <div class="r2">
+    <h4>写</h4>
+    <div class="what">报告与出处</div>
+    <ul>
+      <li>章节规则 + 栏位约束</li>
+      <li>岗位规则承载专业判断</li>
+      <li>片段精修 / 整章重写</li>
+      <li>中断后断点续写</li>
+    </ul>
+  </div>
+  <div class="r3">
+    <h4>验</h4>
+    <div class="what">核验结论</div>
+    <ul>
+      <li>三层质检定位问题层级</li>
+      <li>六维评分对账依据</li>
+      <li>语句级溯源回查原文</li>
+      <li>修订后复检复评</li>
+    </ul>
+  </div>
+  <div class="r4">
+    <h4>留</h4>
+    <div class="what">下一轮起点</div>
+    <ul>
+      <li>模板与规则沉淀</li>
+      <li>评测样本积累</li>
+      <li>反馈归因与版本确认</li>
+      <li>回归验证后择优复用</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note"><b>三个交接物值得记住：</b>资料与口径、报告与出处、核验结论。交接物缺一个，循环就可能只有形式。</div>
+
+<h2>六、四项核心设计</h2>
+
+<p>FRC 处理专业报告的四类根本问题，对应四项设计。它们不是四个独立产品，而是同一个交付过程中的分工。</p>
+
+<div class="paradigm">
+  <div class="pc">
+    <h4>① 报告 Harness（运行治理）</h4>
+    <div class="q">报告写完为什么仍然难复核？</div>
+    <p>把岗位要求放进<b>全过程</b>：先识别缺项，定向补证，有限修正后复检；仍缺材料就交给人工，而不是让模型自行宣布合格。</p>
+    <p>用三个 Agent 分工——统一入口与交付、任务协调与循环判定、章节写作与验收——并始终受<b>限次、预算、超时、人工接管</b>约束。</p>
+  </div>
+  <div class="pc">
+    <h4>② 专业 SDK</h4>
+    <div class="q">每种报告是否都要重复建设检索、质检和评分？</div>
+    <p>把检索、解析、溯源、质检、评分、可解释性做成<b>共享原子能力</b>，不同报告场景按需组合，业务规则分别配置。</p>
+    <p>机制层统一，场景层各配——新报告类型不必重写引擎。</p>
+  </div>
+  <div class="pc">
+    <h4>③ 规则自动生成（Skill）</h4>
+    <div class="q">业务提出新规则为什么总要等开发翻译？</div>
+    <p>把专家的一句经验判断，追问成有<b>期间、阈值、口径和例外</b>的具体要求，形成指引与规则草案，校验、试跑、确认后成为资产。</p>
+    <p>规则内容与运行机制分离：机制在平台，规则在场景。</p>
+  </div>
+  <div class="pc">
+    <h4>④ 智能体自优化</h4>
+    <div class="q">这一次纠正的问题，下次为什么还会再犯？</div>
+    <p>把反馈归因、候选更新、新旧回测和确认复用连起来。一次修好不保证下一次不犯。</p>
+    <p>记录留痕已落地；更新与回测按方案推进。<b>个案意见不能直接升级成全局规则</b>。</p>
+  </div>
+</div>
+
+<div class="note ok"><b>四项设计服务三个结果：</b>本次交付<b>可治理</b>，专业能力<b>可复用</b>，后续报告有证据地<b>持续改进</b>。</div>
+
+<div class="note info"><b>技术概念对照（给技术读者，业务读者可跳过）</b>：Skill 是平台内可执行的写作规则资产，Harness 是报告运行治理机制，DAG 是章节依赖的编排模型，ReAct 是智能体调用工具的循环方式——这些是 IT 工程概念，不是金融岗位术语。</div>
+
+<h3>约束四类不确定性</h3>
+<p>专业报告生成中有四类不确定性，FRC 分别给出边界：</p>
+<table>
+  <tr><th>不确定性</th><th>约束方式</th></tr>
+  <tr><td><b>结构</b>：章节是否齐全、顺序是否正确</td><td>章节规则为据，程序组织大纲与提交，缺章不能悄悄交付</td></tr>
+  <tr><td><b>事实</b>：数据是否有据、来源是否冲突</td><td>检索结果落库、引用回链；缺少材料就声明不足，不让系统悄悄选一个</td></tr>
+  <tr><td><b>质量</b>：内容是否达标</td><td>章节与全文检查发现问题后定向补写，修复达上限即交人工</td></tr>
+  <tr><td><b>成本</b>：会不会失控</td><td>轮次、模型用量、时长三道预算共同约束</td></tr>
+</table>
+<p>设计原则是<b>把失控变成可观察、可判定的信号</b>：模型负责内容，代码负责边界；报告需要继续写、补材料还是停止，都应留下可复核的原因。</p>
+
+<h2>七、质量与可信</h2>
+
+<h3>7.1 三层质检：问题出在哪一层</h3>
+<table>
+  <tr><th>层级</th><th>检查什么</th><th>典型问题</th></tr>
+  <tr><td><b>章级</b></td><td>本章是否满足岗位规则（Skill）要求（栏位规则：日期 / 枚举 / 必填 / 一致性）</td><td>该章缺少规定小节、字段为空、取值超出允许范围</td></tr>
+  <tr><td><b>报告级</b></td><td>跨章数字与口径是否一致</td><td>经营章与财务章营收口径不一致</td></tr>
+  <tr><td><b>语义级</b></td><td>固定规则之外的问题（模型裁判通读全文）</td><td>结论套模板、论证不成立</td></tr>
+</table>
+<p>一次触发产生<b>同批次的分级清单</b>，每条意见标明层级和严重程度。业务人员逐条确认后再执行修订；<b>修订保留原值、新值和原因</b>，完成后复检并复评，让问题能够闭环收敛。</p>
+
+<h3>7.2 六维评分：分数与优化建议对应</h3>
+<p>评分根据报告类型和岗位标准配置六个维度：</p>
+<p>
+  <span class="tag t-blue">合规遵从</span>
+  <span class="tag t-blue">数据溯源</span>
+  <span class="tag t-blue">逻辑闭环</span>
+  <span class="tag t-blue">内容完整</span>
+  <span class="tag t-blue">章节编排</span>
+  <span class="tag t-blue">观点独立</span>
+</p>
+<ul>
+  <li><b>规则检查</b>负责确定性事实，<b>模型裁判</b>负责需要读全文作出的判断</li>
+  <li>每个维度<b>多轮评估并披露分歧</b>，不掩盖不同判断</li>
+  <li>评分意见<b>定位到章节和栏位</b>，扣分同时给出依据</li>
+  <li>人工确认后执行分级修订，再通过复检和复评检查问题是否解决、报告质量是否改善</li>
+</ul>
+<div class="note info">评分卡是评分能力的<b>规则资产</b>：机制在平台，标准按报告类型和岗位配置，支持样例提取与人工建卡两条路径。</div>
+
+<h3>7.3 溯源与可解释性</h3>
+<p>两者回答不同问题：<b>溯源</b>回答「数据从哪里来」，<b>可解释性</b>回答「内容为什么这样生成」。</p>
+<ul>
+  <li>知识库、数据库、API、网页四类来源都在工具执行边界登记</li>
+  <li>写作后<b>反查</b>，并通过完整性门禁检查漏标</li>
+  <li>统一事件账记录<b>执行动作、引用锚点与判断依据</b></li>
+  <li>用户既能从正文回到来源，也能核验规则命中和判断理由，<b>按时间顺序回放整个过程</b></li>
+</ul>
+
+<h2>八、业务规则（Skill）：把岗位判断写成有依据、有边界的规则</h2>
+
+<p>「请确保数据准确」不是规则。举一个来自投资价值分析报告盈利预测规则的例子：</p>
+<table>
+  <tr><th>场景</th><th>Skill 怎么写</th></tr>
+  <tr><td>招股书写 10 亿，网页写 12 亿，报告按谁写？</td><td>公司自身财务数据<b>以招股书口径为准</b>，不能拿其他层级资料随意替换；配套字段要求标注来源</td></tr>
+  <tr><td>行业增长 20%，公司是否也增长 20%？</td><td>不能直接推出，<b>还需要产能或市场份额等第二个依据</b></td></tr>
+  <tr><td>历史峰值 30%，预测 45% 合理吗？</td><td>必须<b>解释驱动因素</b>，并结合行业区间检查合理性</td></tr>
+</table>
+<p>FRC 的差异是：把<b>判断依据、方法与例外</b>写清，再与结构字段配套。字段覆盖检查不能替代对原文业务规则的完整验证。</p>
+
+<h3>Skill 生成：连接专家经验与运行时</h3>
+<ol>
+  <li><b>从样例起步</b>：给一份合格样例 + 数据来源 + 写作要点，系统提炼指引与规则草案</li>
+  <li><b>展示待确认项</b>：明确哪些内容来自样例、哪些是补充要求，把歧义摆出来</li>
+  <li><b>专家确认</b>：简单场景由此收口；复杂场景进入引导问答，补齐口径、规则与例外</li>
+  <li><b>配套生成</b>：生成 Skill 与配套规则文件，检查结构</li>
+  <li><b>试跑校验</b>：用真实资料试跑，看要求是否在实际报告里被保留下来</li>
+  <li><b>确认入库</b>：明确适用范围与版本</li>
+</ol>
+
+<h2>九、系统架构</h2>
+
+<div class="layers">
+  <div class="layer la">
+    <b>L3 · 金融报告解决方案</b>
+    <div class="role">把平台能力组织为可直接交付的金融报告产品</div>
+    <div class="items">报告类型矩阵 · 对话与写作体验 · 质量与可信 · 业务规则沉淀 · 管理后台 · 三端界面</div>
+  </div>
+  <div class="layer lb">
+    <b>L2 · 平台公共层</b>
+    <div class="role">把基座抽象为金融场景统一的机制与数据/能力入口</div>
+    <div class="items">能力接入 · 写作运行引擎 · 中枢编排 · 平台治理 · 数据与知识接入</div>
+  </div>
+  <div class="layer lc">
+    <b>L1 · 基座（openJiuwen 开源生态）</b>
+    <div class="role">提供智能体运行与协作的通用能力，作为上游开源依赖固定版本</div>
+    <div class="items">智能体执行 · 工具 / 模型调用 · 图编排 · 状态管理与恢复</div>
+  </div>
+</div>
+
+<p>依赖方向 <b>L3 → L2 → L1 → 基础设施</b> 单向。基础设施（数据库 / 对象存储 / 检索 / 外部工作流平台 / 公网信源 / 模型服务）由外部提供，FRC 只做对接不做建设。能力视角的「四层能力 + 通用底座」划分见主 README 方案架构一节。</p>
+
+<h2>十、合作与落地</h2>
+
+<h3>四方分工</h3>
+<table>
+  <tr><th>角色</th><th>提供什么</th></tr>
+  <tr><td>开源生态</td><td>共性运行底座与生态连接</td></tr>
+  <tr><td>FRC 团队</td><td>报告能力与资产规范</td></tr>
+  <tr><td>金融伙伴</td><td>场景适配、系统接入及服务</td></tr>
+  <tr><td>客户</td><td>授权数据、业务标准，并完成效果验收</td></tr>
+</table>
+<p><b>客户保有岗位资产，伙伴按需提供适配、集成和运营服务。</b>商业价值来自可验收的业务交付，而不是卖一个生成按钮。</p>
+<p>客户反馈可以沉淀为共建的 Skill、评测集和连接器，但<b>私有规则和数据的归属需要明确</b>。</p>
+
+<h3>推进方式</h3>
+<ol>
+  <li><b>单点试点</b>：选一个真实岗位，选定报告类型，准备授权材料，约定人工基线</li>
+  <li><b>联合复核</b>：由业务和技术联合复核，形成可复现的证据</li>
+  <li><b>判断有效性</b>：哪些能力已经有效、哪些还需补齐</li>
+  <li><b>复制与扩大</b>：复制岗位资产、扩大场景</li>
+  <li><b>持续运营</b>：用自动化回归维持质量与可用性</li>
+</ol>
+
+<h3>试点验收看四件事</h3>
+<ul>
+  <li><b>口径能否适配</b>——岗位规范是否被正确承载</li>
+  <li><b>规则能否命中</b>——质检是否真正触发了该触发的检查</li>
+  <li><b>证据是否覆盖</b>——关键判断是否都有来源</li>
+  <li><b>问题能否定位处理</b>——复核意见能否落到具体片段或章节</li>
+</ul>
+
+<h3>用真实数据验证，不用承诺替代证据</h3>
+<p>FRC 不先承诺节省百分之多少，而是用<b>补证次数、核查时间、修改范围、真实采纳情况</b>来验证价值。试点的价值不只在于得到一份报告，而在于形成可复现的证据，判断下一批岗位扩展需要多少投入。</p>
+
+<footer>
+  FRC · Finance Report Creator —— 产品介绍手册<br>
+  岗位要求沉淀为 Skill，生产过程可控可追溯，用质量、效率与成本共同验收。
+</footer>
+
+</body>
+</html>

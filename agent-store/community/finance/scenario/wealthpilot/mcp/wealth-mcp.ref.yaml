@@ -1,0 +1,5 @@
+# 运行时由场景脚本启动：community/finance/workshop/mcp/wealth-mcp
+kind: workshop-mcp
+name: wealth-mcp
+source:
+  path: community/finance/workshop/mcp/wealth-mcp

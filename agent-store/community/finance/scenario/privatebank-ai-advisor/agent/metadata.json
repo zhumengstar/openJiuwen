@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "id": "privatebank-ai-advisor-agent",
+  "version": "0.1.0",
+  "updated_at": "2026-11-01T00:00:00Z",
+  "description": "私银AI决策协同智能体：FastAPI + openJiuwen DeepAgent 编排 1 主 9 子 14 Skills，覆盖客户画像与适当性、持仓穿透、资本市场假设、战略资产配置、另类资产估值、流动性压力、产品资格映射、合规预检与投委会证据报告",
+  "author": {
+    "name": "ethan_wangyi",
+    "github": "https://gitcode.com/ethan_wangyi"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "private-banking", "wealth-management", "multi-agent", "deepagent"],
+  "category": "financial"
+}

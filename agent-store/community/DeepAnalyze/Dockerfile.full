@@ -1,0 +1,32 @@
+# =============================================================================
+# DeepAnalyze - Full Image (~3GB)
+# =============================================================================
+# Inherits from base image and adds all ML dependencies:
+# torch (CPU), sentence-transformers, onnxruntime, and whisper.
+# Use this for deployments that need local model inference.
+#
+# Build order:
+#   1. docker build -f Dockerfile.base -t da:base .
+#   2. docker build -f Dockerfile.full -t da:full .
+# Modified by 钟河东 — 下架 Docling 与 VLM sidecar 依赖
+# =============================================================================
+
+FROM da:base
+
+# Install ML dependencies in stages for better caching
+# Stage 1: torch CPU-only (avoids pulling 2GB+ CUDA libs)
+RUN pip3 install --no-cache-dir --break-system-packages \
+      torch torchvision \
+      --index-url https://download.pytorch.org/whl/cpu
+
+# Stage 2: Document processing + OCR + ASR
+RUN pip3 install --no-cache-dir --break-system-packages \
+      opencv-python-headless \
+      sentence-transformers \
+      onnxruntime \
+      openai-whisper && \
+    rm -rf /root/.cache/pip
+
+# Optional: pre-download embedding model weights at build time
+# Uncomment to bake weights into the image (~2GB larger but no runtime download)
+# RUN python3 -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')"

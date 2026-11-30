@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "customer-profile-agent",
+  "version": "2.6.0",
+  "updated_at": "2026-11-01T00:00:00Z",
+  "description": "银行客户画像与经营助手 Agent：以 Evidence/Claim/State 权威链组织客户画像、时间线、关系图谱、行动闭环、NBA 依据与效果漏斗",
+  "author": {
+    "name": "customer-profile-2"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "customer-profile", "retail-banking", "wealth-management"],
+  "category": "financial"
+}

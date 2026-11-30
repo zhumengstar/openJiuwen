@@ -1,0 +1,1 @@
+write rejected: artifact contains fields outside the task signature; submit only the required fields. Check the task statement for the exact field list. If you have received this message before, do not repeat or quote it back; re-check the task statement and adjust only the fields.

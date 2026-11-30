@@ -1,0 +1,136 @@
+# 主体风险评估 - Logistic 回归建模引擎配置
+# 所有参数均可通过环境变量或API参数覆盖
+
+# ---------- 模拟数据配置 ----------
+simulator:
+  n_samples: 5000                # 样本数量
+  risk_ratio: 0.15               # 正样本（风险主体）比例，风控常见不平衡
+  seed: 42                       # 随机种子，保证可复现
+  feature_groups:
+    financial:                   # 财务类特征
+      - asset_liability_ratio    # 资产负债率
+      - current_ratio            # 流动比率
+      - net_profit_growth        # 净利润增速
+      - cashflow_coverage        # 现金流覆盖率
+    debt:                        # 债务类特征
+      - short_term_debt          # 短期债务规模
+      - interest_bearing_debt_ratio  # 有息负债占比
+      - external_guarantee       # 对外担保余额
+    operation:                   # 经营 & 舆情特征
+      - revenue_volatility       # 营收波动率
+      - negative_announcements   # 负面公告数量
+      - equity_pledge_ratio      # 股权质押比例
+
+# ---------- 特征工程配置 ----------
+feature_engineering:
+  missing_threshold: 0.5         # 缺失率超过此值的特征剔除
+  binning:
+    method: quantile             # 分箱方法: quantile / uniform / kmeans
+    max_bins: 10                 # 最大分箱数
+    min_bin_pct: 0.05            # 每箱最小样本比例
+  iv_threshold: 0.02             # IV值阈值，低于此值的特征剔除
+  vif_threshold: 10.0            # VIF阈值，超过此值剔除（多重共线性）
+  woe:
+    min_obs_per_bin: 50          # 每箱最少观测数
+    handle_missing: separate     # 缺失值处理: separate / drop / mode
+
+# ---------- 数据集划分配置 ----------
+data_split:
+  method: temporal               # 划分方法: temporal(时序) / random
+  train_ratio: 0.7               # 训练集比例
+  validation_ratio: 0.15         # 验证集比例
+  test_ratio: 0.15               # 测试集比例
+  shuffle: false                 # 时序划分不shuffle
+  stratify: true                 # 保持正负样本比例
+
+# ---------- 逻辑回归配置 ----------
+logistic_regression:
+  penalty: l1                    # 正则化类型: l1 / l2 / elasticnet
+  C: 1.0                         # 正则化强度的倒数
+  solver: saga                   # 优化算法: saga / liblinear
+  max_iter: 1000                 # 最大迭代次数
+  class_weight: balanced         # 类别权重: balanced / None
+  fit_intercept: true            # 是否拟合截距项
+  # statsmodels 统计检验
+  statsmodels:
+    enabled: true                # 是否输出统计显著性检验
+    significance_level: 0.05     # 显著性水平
+
+# ---------- 概率校准配置 ----------
+calibration:
+  method: platt                  # 校准方法: platt / isotonic / none
+  cv: 5                          # 交叉验证折数
+  evaluation_set: validation     # 校准用数据集: validation / test
+
+# ---------- 模型评估配置 ----------
+evaluation:
+  metrics:
+    - auc                        # ROC AUC
+    - ks                          # KS 统计量
+    - precision                   # 精确率
+    - recall                      # 召回率
+    - f1                          # F1 分数
+    - confusion_matrix            # 混淆矩阵
+    - psi                         # 群体稳定性指数
+  psi:
+    bins: 10                      # PSI 分箱数
+    benchmark: train              # 基准分布: train
+  roc_curve:
+    enabled: true
+    show_thresholds: true
+
+# ---------- 风险评分配置 ----------
+scoring:
+  base_score: 600                # 基准分
+  base_odds: 50                  # 基准 odds（好样本:坏样本）
+  pdo: 50                        # Points to Double Odds（odds翻倍时分数的变化量）
+  score_min: 300                 # 最低分
+  score_max: 900                 # 最高分
+  # 风险等级划分
+  risk_levels:
+    - name: 极低风险
+      score_range: [750, 900]
+      color: "#4CAF50"
+    - name: 低风险
+      score_range: [650, 749]
+      color: "#8BC34A"
+    - name: 中风险
+      score_range: [550, 649]
+      color: "#FFC107"
+    - name: 高风险
+      score_range: [450, 549]
+      color: "#FF9800"
+    - name: 极高风险
+      score_range: [300, 449]
+      color: "#F44336"
+
+# ---------- 阈值优化配置 ----------
+threshold_optimization:
+  method: optimal_ks             # 优化方法: optimal_ks / cost_sensitive / f1_max
+  # 代价敏感参数（当 method=cost_sensitive 时生效）
+  cost_sensitive:
+    false_positive_cost: 1       # 假阳性代价（误拒好客户）
+    false_negative_cost: 5       # 假阴性代价（漏过坏客户）
+
+# ---------- 可视化配置 ----------
+visualization:
+  figsize: [12, 6]               # 默认图表尺寸
+  dpi: 150                        # 分辨率
+  style: seaborn                  # 样式: seaborn / default
+  save_format: png                # 保存格式
+  charts:
+    - roc_curve                   # ROC 曲线
+    - ks_curve                    # KS 曲线
+    - risk_distribution           # 风险概率分布
+    - risk_level_pie              # 风险等级饼图
+    - woe_bins                    # WOE 分箱图
+    - score_distribution          # 评分分布
+    - confusion_matrix_heatmap    # 混淆矩阵热力图
+    - coefficient_bar             # 特征系数柱状图
+
+# ---------- 输出配置 ----------
+output:
+  export_csv: true               # 导出 CSV
+  export_report: true            # 导出评估报告
+  export_model: true             # 导出模型文件
+  output_dir: output             # 输出目录

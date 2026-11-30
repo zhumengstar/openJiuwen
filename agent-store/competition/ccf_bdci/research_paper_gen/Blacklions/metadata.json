@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "id": "blacklions-research-swarm",
+  "version": "0.1.0",
+  "updated_at": "2026-11-24T10:15:38Z",
+  "description": "基于 openJiuwen / JiuwenSwarm 的科研论文 Agent，集成九阶段科研编排、实验工件血缘、BudgetMem、可验证写作与资源报告。",
+  "author": {
+    "name": "Blacklions",
+    "url": "https://gitcode.com/gcw_KAuIMAW8"
+  },
+  "tags": [
+    "research",
+    "multi-agent",
+    "paper-generation",
+    "experiment-integrity"
+  ],
+  "category": "research",
+  "name": "Jiuwen Research Swarm",
+  "repository": "https://gitcode.com/gcw_KAuIMAW8/blacklions-research-swarm",
+  "license": "Apache-2.0"
+}

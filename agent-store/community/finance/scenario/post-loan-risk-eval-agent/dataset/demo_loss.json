@@ -1,0 +1,113 @@
+{
+  "_说明": "Demo5 损失：触发Layer1一票否决（V1历史冻结+V3企业失信），直接终止判高风险。展示硬止损流程。",
+  "name": "示例资源开发有限公司",
+  "credit_code": "000000********0000",
+  "industry_code": "F",
+  "business_status": "存续",
+  "ownership": "民营中小",
+  "establish_date": "2016-02-28",
+  "company_age": 10,
+  "region_code": "000000",
+  "region_name": "示例市",
+
+  "lawsuits": [{"case": "大额借款纠纷", "amount": 50000000}, {"case": "担保追偿", "amount": 20000000}],
+  "executed_records": [{"case": "执行案1", "amount": 30000000}, {"case": "执行案2", "amount": 15000000}],
+  "asset_frozen": true,
+  "frozen_amount": 80000000,
+  "frozen_ratio": 0.45,
+  "history_frozen_records": [{"date": "2025-03-10", "amount": 50000000, "status": "已冻结"}],
+
+  "is_dishonest": true,
+  "key_person_dishonest": true,
+  "important_shareholder_credit_flaw": true,
+
+  "business_abnormal": "停工未恢复",
+
+  "tax_credit_rating": "D",
+  "is_owing_tax": true,
+  "owing_tax_amount": 12000000,
+
+  "public_opinion": "严重负面：失信被执行，资金链断裂，停产",
+
+  "debt_asset_ratio": 0.92,
+  "dscr": 0.4,
+  "current_ratio": 0.4,
+  "interest_coverage": 0.5,
+  "working_capital": -200000000,
+  "total_assets": 400000000,
+  "short_term_debt": 350000000,
+  "operating_cf": -80000000,
+  "net_income": -50000000,
+
+  "coverage_ratio": 0.6,
+  "initial_value": 150000000,
+  "current_value": 90000000,
+  "value_decline": 0.4,
+  "collateral_type": "普通不动产",
+
+  "guarantee_type": "纯信用",
+  "guarantor_rating": "B",
+  "guarantor_dishonest": true,
+  "related_guarantee_ratio": 0.6,
+
+  "controlling_person": "控制人B",
+  "equity_pledge_ratio": 0.85,
+  "controlling_person_missing": false,
+  "related_companies": ["关联公司E", "关联公司F", "关联公司G"],
+
+  "industry_category": "限制",
+  "industry_cycle": "收缩",
+  "prosperity_index": 30,
+  "industry_npl_ratio": 0.04,
+  "industry_revenue_decline": 0.15,
+  "policy_financing_restriction": true,
+  "benchmark_deviation": 0.45,
+
+  "region_category": "高债务",
+  "gov_debt_ratio": 3.2,
+  "real_estate_npl_ratio": 0.045,
+  "dishonest_growth_rate": 0.28,
+  "population_trend": "大幅流出",
+
+  "five_level_class": "次级",
+  "loan_balance": 180000000,
+  "credit_limit": 200000000,
+  "credit_utilization_ratio": 0.9,
+
+  "overdue_count_6m": 4,
+  "max_overdue_days": 120,
+  "consecutive_normal_months": 1,
+
+  "current_rating": "B",
+  "rating_history": ["BBB", "BB", "B"],
+  "rating_downgrade": true,
+  "rating_consecutive_downgrade": 2,
+
+  "deposit_decline_rate": 0.45,
+  "monthly_revenue_decline": 0.35,
+  "tax_payment_decline": 0.4,
+  "financial_asset_balance": 8000000,
+  "financial_asset_declining": true,
+
+  "interbank_total_amount": 150000000,
+  "interbank_institution_count": 6,
+  "interbank_new_institutions": 2,
+  "legal_rep_related_financing": 80000000,
+
+  "personal_overdue_5y": 6,
+  "current_principal_overdue": true,
+  "current_interest_overdue": true,
+  "credit_card_cashout": true,
+  "credit_card_utilization": 0.95,
+
+  "short_term_debt_amount": 350000000,
+  "short_term_debt_ratio": 0.8,
+  "working_capital_ratio": -0.5,
+
+  "building_asset_newness": 0.4,
+  "is_construction_industry": false,
+
+  "bank_total_financing": 180000000,
+  "bank_credit_used": 180000000,
+  "bank_credit_total": 200000000
+}

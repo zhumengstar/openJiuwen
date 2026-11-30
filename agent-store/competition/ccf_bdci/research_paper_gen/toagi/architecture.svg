@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="950" viewBox="0 0 1180 950" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6b82"/>
+    </marker>
+    <style>
+      .band-title{font-size:15px;font-weight:700;fill:#1f2d3d}
+      .box{stroke-width:1.4}
+      .t{font-size:13px;fill:#1f2d3d}
+      .ts{font-size:11.5px;fill:#4a5a70}
+      .tw{font-size:13px;fill:#ffffff;font-weight:700}
+      .tw2{font-size:11.5px;fill:#e8f0fb}
+      .note{font-size:11.5px;fill:#5b6b82}
+      .arrow{stroke:#5b6b82;stroke-width:1.6;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="950" fill="#ffffff"/>
+  <text x="30" y="34" font-size="20" font-weight="700" fill="#12263f">Helix：组织化自演进的论文生成系统（toagi · CCF BDCI 2026 赛题 1167）</text>
+  <text x="30" y="58" class="note">在 openJiuwen / JiuwenSwarm 之上构建「执行—观察—进化」三环组织，用 fail-closed 机械门控决定论文能否提交</text>
+
+  <!-- 1 输入 -->
+  <text x="30" y="96" class="band-title">① 输入与约束</text>
+  <rect x="30" y="106" width="250" height="86" rx="8" fill="#eef4ff" stroke="#7aa2e3" class="box"/>
+  <text x="46" y="130" class="t">任务书：选题 / 方向 / 预算</text>
+  <text x="46" y="152" class="ts">budget_plan.json（无批准 ⇒ 拒绝开跑）</text>
+  <text x="46" y="172" class="ts">线注册表 runs/lines.json（5 条线）</text>
+
+  <rect x="310" y="106" width="250" height="86" rx="8" fill="#eef4ff" stroke="#7aa2e3" class="box"/>
+  <text x="326" y="130" class="t">底座：JiuwenSwarm（openJiuwen）</text>
+  <text x="326" y="152" class="ts">团队会话 / skill 生态 / rail 扩展点</text>
+  <text x="326" y="172" class="ts">本队 9 个补丁 + 1 个 agent-core 补丁</text>
+
+  <rect x="590" y="106" width="270" height="86" rx="8" fill="#fff8e8" stroke="#e3b25b" class="box"/>
+  <text x="606" y="130" class="t">唯一外部依赖：统一 LLM</text>
+  <text x="606" y="152" class="ts">所有调用经本地计量关口</text>
+  <text x="606" y="172" class="ts">budget_proxy 127.0.0.1:18099</text>
+
+  <rect x="890" y="106" width="260" height="86" rx="8" fill="#eef7ee" stroke="#6aa86a" class="box"/>
+  <text x="906" y="130" class="t">产物编译：LaTeX（tectonic）</text>
+  <text x="906" y="152" class="ts">ICLR 模板 → paper.pdf</text>
+  <text x="906" y="172" class="ts">宏包按需获取，无 GPU / 无本地模型</text>
+
+  <!-- 2 组织三环 -->
+  <text x="30" y="238" class="band-title">② 组织：内环三环 + 外环超级监督者</text>
+  <rect x="30" y="248" width="360" height="150" rx="10" fill="#1f4e8c" class="box" stroke="#1f4e8c"/>
+  <text x="48" y="274" class="tw">Worker（执行）</text>
+  <text x="48" y="298" class="tw2">JiuwenSwarm 团队会话 + 12 个契约 skill</text>
+  <text x="48" y="320" class="tw2">检索 → 实验 → 写作，产出中间件</text>
+  <text x="48" y="342" class="tw2">产物：草稿 / 分析读数 / 实验记录</text>
+
+  <rect x="410" y="248" width="360" height="150" rx="10" fill="#276b57" class="box" stroke="#276b57"/>
+  <text x="428" y="274" class="tw">Supervisor（观察判定）</text>
+  <text x="428" y="298" class="tw2">organization/supervisor.py</text>
+  <text x="428" y="320" class="tw2">三层信号观察 + 评审式判定</text>
+  <text x="428" y="342" class="tw2">产出裁定件（runs/meta/decisions/）</text>
+
+  <rect x="790" y="248" width="360" height="150" rx="10" fill="#6b3f8c" class="box" stroke="#6b3f8c"/>
+  <text x="808" y="274" class="tw">Upgrader（机制迭代）</text>
+  <text x="808" y="298" class="tw2">organization/upgrader.py</text>
+  <text x="808" y="320" class="tw2">改流程与护栏，不改提示词</text>
+  <text x="808" y="342" class="tw2">升级队列驱动，机制缺陷自发现</text>
+
+  <rect x="30" y="412" width="1120" height="52" rx="8" fill="#f3f0fa" stroke="#8a7ac0" class="box"/>
+  <text x="46" y="436" class="t">外环 · 超级监督者：审批 / 配额 / 线际进化评审</text>
+  <text x="470" y="436" class="ts">org_guard 托管 supervisor（巡检 · 恢复 · 停滞检测 · 熔断）</text>
+  <text x="880" y="436" class="ts">事件流 append-only 耦合五条线</text>
+
+  <!-- 3 能力与护栏 -->
+  <text x="30" y="502" class="band-title">③ 能力层与治理护栏（硬约束，fail-closed）</text>
+  <rect x="30" y="512" width="540" height="120" rx="8" fill="#eef4ff" stroke="#7aa2e3" class="box"/>
+  <text x="46" y="536" class="t">paper-gen-skill（12 个契约 skill）</text>
+  <text x="46" y="558" class="ts">worker-task · gate-eval · review-consume · review-wait · meta-supervisor …</text>
+  <text x="46" y="580" class="ts">把「生成—评审—修订—门控—提交」定义成可复用的契约面</text>
+  <text x="46" y="604" class="ts">组织 30 个模块 · 161 个脚本（编排 / 门控 / 编译 / 计量 / 审计）</text>
+
+  <rect x="590" y="512" width="560" height="120" rx="8" fill="#fdeeee" stroke="#c98a8a" class="box"/>
+  <text x="606" y="536" class="t">rails（4 个护栏）</text>
+  <text x="606" y="558" class="ts">self-check：数值声明 / 引用完整性 / 结构判据</text>
+  <text x="606" y="580" class="ts">budget-guard：无批准或额度不足 ⇒ 拒绝开跑</text>
+  <text x="606" y="602" class="ts">token-meter：逐请求计量与归因　state-digest：状态摘要绑定</text>
+
+  <!-- 4 门控链 -->
+  <text x="30" y="672" class="band-title">④ 提交前门控链（结果按稿件 sha256 绑定，改版即作废）</text>
+  <g font-size="12.5" fill="#1f2d3d">
+    <rect x="30" y="686" width="196" height="58" rx="6" fill="#fff3d6" stroke="#d9a94a" class="box"/>
+    <text x="44" y="708">形状门</text><text x="44" y="728" class="ts">结构 / 篇幅 / 引用</text>
+
+    <rect x="256" y="686" width="196" height="58" rx="6" fill="#fff3d6" stroke="#d9a94a" class="box"/>
+    <text x="270" y="708">内容门</text><text x="270" y="728" class="ts">评审意见逐条对照</text>
+
+    <rect x="482" y="686" width="196" height="58" rx="6" fill="#fff3d6" stroke="#d9a94a" class="box"/>
+    <text x="496" y="708">提交前门</text><text x="496" y="728" class="ts">基线分数 / 回归 / 页数</text>
+
+    <rect x="708" y="686" width="196" height="58" rx="6" fill="#fff3d6" stroke="#d9a94a" class="box"/>
+    <text x="722" y="708">判定件</text><text x="722" y="728" class="ts">decision=submit</text>
+
+    <rect x="934" y="686" width="216" height="58" rx="6" fill="#e8f3ff" stroke="#5b8fd9" class="box"/>
+    <text x="948" y="708">提交 / 评测</text><text x="948" y="728" class="ts">论文 → Agentic Reviewer</text>
+  </g>
+  <path d="M226 715 H252" class="arrow"/><path d="M452 715 H478" class="arrow"/>
+  <path d="M678 715 H704" class="arrow"/><path d="M904 715 H930" class="arrow"/>
+  <text x="30" y="772" class="note">任一门为红 ⇒ 不得提交；内容门的 open 项需人工署名授权（runs/meta/decisions/）</text>
+
+  <!-- 5 证据与产出 -->
+  <text x="30" y="806" class="band-title">⑤ 产物与证据链（可回查）</text>
+  <rect x="30" y="816" width="360" height="76" rx="8" fill="#eef7ee" stroke="#6aa86a" class="box"/>
+  <text x="46" y="840" class="t">论文：paper.pdf（ICLR 模板）</text>
+  <text x="46" y="862" class="ts">复现稿 6.4 / 10；初赛最终稿 7.1 / 10</text>
+  <text x="46" y="882" class="ts">主稿 6be4e5be…　附稿 a7f03422…</text>
+
+  <rect x="410" y="816" width="360" height="76" rx="8" fill="#f7f7f9" stroke="#9aa4b2" class="box"/>
+  <text x="426" y="840" class="t">证据：事件流 / 判定 / 账本</text>
+  <text x="426" y="862" class="ts">runs/line-*/events/*.jsonl（append-only）</text>
+  <text x="426" y="882" class="ts">proxy_usage.jsonl（每请求一行，可归因）</text>
+
+  <rect x="790" y="816" width="360" height="76" rx="8" fill="#f7f7f9" stroke="#9aa4b2" class="box"/>
+  <text x="806" y="840" class="t">资源与复现</text>
+  <text x="806" y="862" class="ts">resource_report.md：token / 时长 / 算力</text>
+  <text x="806" y="882" class="ts">代码：gitcode.com/hzwjy/helix</text>
+</svg>

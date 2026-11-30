@@ -1,0 +1,44 @@
+{
+  "room_id": "room009",
+  "message_count": 2,
+  "required_fields": [
+    "institution_name"
+  ],
+  "advertisement": {
+    "ad_success": 1,
+    "merged_context": {
+      "issuer_name": "示例城市投资集团有限公司",
+      "issue_code": "25示例C5,25示例C6",
+      "credit_rating": "示例评级AAA/-",
+      "issue_scale": "不超13.8亿",
+      "issue_date": "2026-03-26",
+      "bookrunner": "示例证券"
+    },
+    "items": [
+      {
+        "corpus_id": 0,
+        "success": true,
+        "parse_result": {
+          "issuer_name": "示例城市投资集团有限公司",
+          "issue_code": "25示例C5,25示例C6",
+          "credit_rating": "示例评级AAA/-",
+          "issue_scale": "不超13.8亿",
+          "issue_date": "2026-03-26",
+          "bookrunner": "示例证券"
+        }
+      }
+    ]
+  },
+  "quote_count": 1,
+  "match_mode": "unordered",
+  "quotes": [
+    {
+      "speaker_name": "T54",
+      "tranche_name": "25示例C5",
+      "bid_rate": 2.52,
+      "bid_quantity": 2000.0,
+      "volume_raw": "2k",
+      "status": "new"
+    }
+  ]
+}

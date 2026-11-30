@@ -1,0 +1,28 @@
+/target
+/examples/rust_integration/target
+**/*.rs.bk
+Cargo.lock
+
+# Python / maturin
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+*.so
+*.pyd
+*.dll
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+*.html
+
+# Local working notes (not tracked)
+.workbuddy/
+docs/zh/pr3-review.md
+docs/zh/pr3-comment.md
+AGENTS.md

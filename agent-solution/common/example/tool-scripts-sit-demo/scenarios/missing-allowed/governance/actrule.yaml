@@ -1,0 +1,7 @@
+actrule:
+  max_subtasks: 4
+  max_steps: 6
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - tscript_tail

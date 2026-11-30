@@ -1,0 +1,86 @@
+# DA 权限护栏资产（FEAT-040 范式：翻译 -> 合并取严 -> 快照 -> 安装）。
+# 形状：core PermissionEngine 消费面（enabled / tools.<name> / defaults.*）。
+# 级别取值：allow（放行）/ ask（需确认）/ deny（拒绝）。
+# 默认姿态 fail-closed：未显式列名的工具一律需确认（defaults.* = ask），
+# 只读工具显式放行；具体工具名与工具团队的工具元数据总表（tools/tool-metadata.yaml）对账维护
+# （对账锁：ActruleMetadataConsistencyTest——级别须与 risk-level 列一致）。
+# bash 治理裁定（2026-10-05）：执行后端与 org core 现状一致（本地执行）；
+# 恒上架；默认不放行每次 ask；沙箱部署（sysOperation 在场）可经部署侧
+# actrule 覆盖改 allow（FEAT-040 合并取严范式内）。
+enabled: true
+defaults:
+  "*": ask
+tools:
+  # 文件与命令执行
+  read_file: allow
+  grep: allow
+  glob: allow
+  list_files: allow
+  sleep: allow
+  notebook_read: allow
+  tool_create: ask
+  bash: ask
+  powershell: ask
+  write_file: ask
+  edit_file: ask
+  delete_file: deny
+  # 输出与推送（内容/列表只读放行，文件发布 ask）
+  push_content: ask    # 10-21：只有 type=file 真正弹确认，其余类型由 DaPermissionHost 直接放行
+  push_file: ask
+  list_pushed_content: allow
+  # 编排与运行时六件（本谱系 metadata risk-level=allow 对账）
+  workflow_run: allow
+  delegate_task: allow
+  task_tool: allow
+  task_output: allow
+  send_message: allow
+  subagent_transcript: allow
+  workflow_status: allow
+  # 知识库与检索（工具组服务，只读）
+  kb_search: allow    # 服务化工具（DaServiceTools 以原名挂载）——工具团队元数据总表对账项
+  expand: allow
+  doc_grep: allow
+  timeline_build: allow    # 知识库域结构化工具（时间线/图谱，只读）
+  graph_build: allow
+  wiki_browse: allow
+  run_sql: allow    # 平台强制只读（SELECT/WITH + 只读事务）
+  reprocess_document: ask    # 重新入队解析，耗时且覆盖已有产物
+  # 联网与外部数据（工具组服务，只读查询）
+  web_search: allow
+  web_fetch: allow
+  pdf_read: allow
+  wikipedia: allow
+  scholar_search: allow
+  pubchem_query: allow
+  archive_org_lookup: allow
+  image_analysis: allow
+  # 调度（工具组服务）
+  cron_list: allow
+  cron_create: ask    # 登记后会按时起 Agent 任务
+  cron_delete: ask
+  # 外部数据库（工具组服务）
+  db_connect: ask    # 以模型给出的凭据连接外部库
+  db_query: ask    # 支持 mode=write
+  structured_output: allow    # 校验回显件（无副作用）
+  # 技能体系（检索只读放行；管理/安装 ask）
+  skill_search: allow
+  list_skills: allow
+  skill_invoke: allow
+  skill_create: ask
+  skill_update: ask
+  skill_delete: ask
+  skill_hub_search: allow
+  skill_hub_install: ask
+  # 工具发现与装载（core ProgressiveToolRail 的两个 meta 工具，承接原版 tool_discover；progressive-tool 打开时挂载）
+  search_tools: allow
+  load_tools: allow
+  # 用户交互（提问只读；应答经 compat /answer 回路）
+  ask_user: allow
+  # 任务规划（core TaskPlanningRail 自动挂载；承接原版 agent_todo）
+  todo_create: allow
+  todo_list: allow
+  todo_get: allow
+  todo_modify: allow
+  # 框架机制：reload_original_context_messages 承接原版 context_expand；原版 finish 不是工具（模型直接作答即结束）
+  reload_original_context_messages: allow    # core 压缩取回（compression.enable-reload 打开时挂载）
+  # 编排与运行时六件在 B2 谱系登记（其 metadata/actrule 各自对账）

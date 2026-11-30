@@ -1,0 +1,21 @@
+{
+  "id": "testcase-05",
+  "alias": "T5",
+  "category": "multi-transfer",
+  "title": "客户丙两笔归集",
+  "description": "U10003 目标 5000，推荐方案需两笔转账全部确认后成功",
+  "userId": "U10003",
+  "amount": 5000,
+  "productId": "PRODUCT_A",
+  "confirmations": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+  ],
+  "expect": {
+    "resultStatus": "COLLECTION_SUCCESS",
+    "handoff": true,
+    "minTransferCount": 2
+  }
+}

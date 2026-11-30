@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>证券经纪适当性工作台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="layout-retail">
+  <header class="top">
+    <strong>证券经纪适当性工作台</strong>
+    <span id="healthMeta"></span>
+  </header>
+  <div class="skill-scroll" id="skillPills"></div>
+  <div class="suggest">
+    <button type="button" data-q="客户风险等级 C1，拟购买 R4 产品，请做适当性闸门判断。">C1×R4 闸门</button>
+    <button type="button" data-q="客户两融维持担保比例跌破 130%，请给出风险提示话术要点。">两融维保</button>
+  </div>
+  <div id="messages" class="messages"></div>
+  <footer class="dockbar">
+    <div id="attachBar" class="attach-bar" hidden></div>
+    <div class="im-box">
+      <button type="button" class="icon" id="btnAttach" title="附件">＋</button>
+      <input id="fileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.pdf,.docx,.log" />
+      <input id="input" type="text" placeholder="输入客户情况或话术需求…" />
+      <button type="button" class="go" id="btnSend">↑</button>
+    </div>
+  </footer>
+  <ul id="skillList" class="sr-only"></ul>
+  <script src="/static/app.js"></script>
+</body>
+</html>

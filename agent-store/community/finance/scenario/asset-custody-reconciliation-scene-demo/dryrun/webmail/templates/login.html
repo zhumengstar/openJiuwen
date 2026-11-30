@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>示例邮箱 企业邮箱 - 登录</title>
+  <link rel="stylesheet" href="/static/mail.css?v=20260721b" />
+  <style>
+    /* 关键样式内联，避免 Chrome 缓存导致登录页未套样式 */
+    html, body { height: 100%; margin: 0; }
+    body.cm-login-body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      background: #f0f3f7;
+    }
+    .cm-login-page {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+    .cm-login-banner {
+      flex: 1.15;
+      background: linear-gradient(145deg, #0b4f8a 0%, #1a6fb5 55%, #3d9be8 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cm-login-banner::after {
+      content: "";
+      position: absolute;
+      right: -80px; bottom: -80px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .cm-banner-logo {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 36px;
+    }
+    .cm-banner-mark {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: rgba(255,255,255,.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800;
+    }
+    .cm-banner-name { font-size: 28px; font-weight: 700; letter-spacing: .5px; }
+    .cm-banner-slogan { font-size: 20px; font-weight: 600; line-height: 1.5; margin: 0 0 12px; }
+    .cm-banner-desc { font-size: 13px; opacity: .88; line-height: 1.7; max-width: 420px; }
+    .cm-login-panel {
+      width: 440px;
+      max-width: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 44px;
+      box-shadow: -8px 0 24px rgba(15, 79, 134, .06);
+    }
+    .cm-panel-title {
+      font-size: 22px; font-weight: 700; color: #0f4f86; margin: 0 0 8px;
+    }
+    .cm-panel-sub { color: #8a939e; font-size: 13px; margin-bottom: 28px; }
+    .cm-login-form label {
+      display: block; margin: 0 0 6px; color: #555; font-size: 13px;
+    }
+    .cm-login-form .field { margin-bottom: 16px; }
+    .cm-login-form input {
+      display: block;
+      width: 100%;
+      height: 40px;
+      border: 1px solid #c5d0db;
+      border-radius: 4px;
+      padding: 0 12px;
+      background: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .cm-login-form input:focus {
+      outline: none;
+      border-color: #1a6fb5;
+      box-shadow: 0 0 0 2px rgba(26,111,181,.15);
+    }
+    .cm-btn-login {
+      display: block;
+      width: 100%;
+      height: 42px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #2b86d1, #1a6fb5);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cm-btn-login:hover { filter: brightness(1.05); }
+    .cm-alert {
+      background: #fff1f0; border: 1px solid #ffccc7; color: #cf1322;
+      padding: 10px 12px; border-radius: 4px; margin-bottom: 14px; font-size: 12px;
+    }
+    .cm-login-hint {
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid #eef2f6;
+      color: #8a939e; font-size: 12px; line-height: 1.7;
+    }
+    .cm-login-hint b { color: #555; }
+    .cm-panel-foot {
+      margin-top: 28px; color: #b0b8c2; font-size: 12px; text-align: center;
+    }
+    @media (max-width: 860px) {
+      .cm-login-banner { display: none; }
+      .cm-login-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body class="cm-login-body">
+  <div class="cm-login-page">
+    <section class="cm-login-banner">
+      <div class="cm-banner-logo">
+        <div class="cm-banner-mark">C</div>
+        <div class="cm-banner-name">示例邮箱</div>
+      </div>
+      <p class="cm-banner-slogan">安全、高效的企业邮箱</p>
+      <p class="cm-banner-desc">
+        托管对账演示环境。登录后进入 Webmail：收件箱、已发送、未读标记，
+        查看券商对账单邮件与附件。
+      </p>
+    </section>
+
+    <section class="cm-login-panel">
+      <h1 class="cm-panel-title">邮箱登录</h1>
+      <div class="cm-panel-sub">请输入经办账号进入 示例邮箱 Webmail</div>
+
+      {% if error %}<div class="cm-alert">{{ error }}</div>{% endif %}
+
+      <form method="post" action="/login" class="cm-login-form" autocomplete="on">
+        <div class="field">
+          <label for="username">用户名 / 邮箱</label>
+          <input id="username" name="username" type="text"
+                 placeholder="例如 User-01" autofocus required />
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password"
+                 placeholder="请输入密码" />
+        </div>
+        <button class="cm-btn-login" type="submit">登 录</button>
+      </form>
+
+      <div class="cm-login-hint">
+        演示账号：<b>User-01</b> … <b>User-19</b><br />
+        密码：<b>demo123456</b>（演示密码，非真实凭证）<br />
+        支持 示例邮箱 API 接口访问。
+      </div>
+      <div class="cm-panel-foot">示例邮箱 Webmail MOCK · 示例项目</div>
+    </section>
+  </div>
+</body>
+</html>

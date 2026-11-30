@@ -1,0 +1,101 @@
+{
+  "accountFlow": {
+    "CS-2026-001": {
+      "period": "2025-07 ~ 2026-06",
+      "periodStart": "2025-07",
+      "periodEnd": "2026-06",
+      "monthCount": 12,
+      "relatedPartyRatio": 0.1533,
+      "inflow_total": 398000000,
+      "outflow_total": 402000000,
+      "related_party_transfer": 61000000,
+      "top_counterparty_share": 0.29,
+      "cash_balance_end": 5800000,
+      "rapid_round_trips": [
+        {
+          "month": "2026-03",
+          "inflow": 46000000,
+          "outflow_within_days": 3,
+          "outflow": 45300000,
+          "counterparty": "东莞市骏业贸易（上下游图谱无对应关系，贸易背景待核）",
+          "note": "单日转入 4600 万、3 日内转出 4530 万，未取得对应购销合同/物流单据，贸易背景待核"
+        },
+        {
+          "month": "2026-05",
+          "inflow": 28000000,
+          "outflow_within_days": 2,
+          "outflow": 27600000,
+          "counterparty": "东莞市骏业贸易（上下游图谱无对应关系，贸易背景待核）",
+          "note": "集中转入 2800 万、2 日内转出 2760 万，贸易背景待核（疑过渡账户，需单据核实）"
+        }
+      ],
+      "flags": [
+        "关联方大额往来频繁",
+        "期末现金对短债覆盖不足",
+        "快进快出：两笔大额资金短期集中转入后随即转出（合计 7400 万），对手方与上下游图谱无对应关系，贸易背景待核（需购销合同/发票/物流单据核实）"
+      ]
+    },
+    "CS-2026-002": {
+      "period": "2025-07 ~ 2026-06",
+      "periodStart": "2025-07",
+      "periodEnd": "2026-06",
+      "monthCount": 12,
+      "relatedPartyRatio": 0.0851,
+      "inflow_total": 101000000,
+      "outflow_total": 100200000,
+      "related_party_transfer": 8600000,
+      "top_counterparty_share": 0.46,
+      "cash_balance_end": 2600000,
+      "flags": [
+        "平台回款归集率 62% 低于合同承诺 80%"
+      ]
+    },
+    "CS-2026-003": {
+      "period": "2025-07 ~ 2026-06",
+      "periodStart": "2025-07",
+      "periodEnd": "2026-06",
+      "monthCount": 12,
+      "relatedPartyRatio": 0.0272,
+      "inflow_total": 44100000,
+      "outflow_total": 43800000,
+      "related_party_transfer": 1200000,
+      "top_counterparty_share": 0.21,
+      "cash_balance_end": 1800000,
+      "flags": [
+        "经营性现金流为正但规模小"
+      ]
+    },
+    "CS-2026-004": {
+      "period": "2025-07 ~ 2026-06",
+      "periodStart": "2025-07",
+      "periodEnd": "2026-06",
+      "monthCount": 12,
+      "relatedPartyRatio": 0.27,
+      "inflow_total": 96300000,
+      "outflow_total": 99100000,
+      "related_party_transfer": 26000000,
+      "top_counterparty_share": 0.26,
+      "cash_balance_end": 900000,
+      "flags": [
+        "实控人个人卡收付货款",
+        "下游回款账期由 60 天延至 105 天"
+      ]
+    }
+  },
+  "fieldVisits": {
+    "CS-2026-001": [
+      {
+        "date": "2026-09-10",
+        "visitor": "客户经理-RM-001",
+        "observation": "厂区产能利用率约六成，成品库存高于上次走访，表示下游回款放缓。"
+      }
+    ],
+    "CS-2026-004": [
+      {
+        "date": "2026-10-08",
+        "visitor": "客户经理-RM-004",
+        "observation": "两条生产线停产一条，成品堆场占用率高；财务负责人确认下游回款账期由 60 天延至 105 天。"
+      }
+    ]
+  }
+}

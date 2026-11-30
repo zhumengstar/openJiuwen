@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>研报合规审阅台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="layout-editorial">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Research Compliance</p>
+      <h1>研报合规审阅台</h1>
+    </div>
+    <div id="healthMeta" class="status"></div>
+  </header>
+  <div class="ribbon" id="skillPills"></div>
+  <div class="quick-row">
+    <button type="button" class="chip-q" data-q="请扫描以下研报段落是否有合规风险：建议投资者买入，保证一年收益不低于10%。">禁语扫描</button>
+    <button type="button" class="chip-q" data-q="审阅这条对外投资公告是否缺要素：公司拟对外投资设立子公司，金额待定。">公告要素</button>
+  </div>
+  <main class="stage">
+    <div id="messages" class="messages"></div>
+    <div class="composer-stack">
+      <div id="attachBar" class="attach-bar" hidden></div>
+      <textarea id="input" rows="3" placeholder="粘贴研报/公告段落，或先添加材料后提问…"></textarea>
+      <div class="toolbar">
+        <button type="button" class="linkish" id="btnAttach">＋ 添加材料</button>
+        <input id="fileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.pdf,.docx,.log" />
+        <button type="button" class="primary" id="btnSend">开始审阅</button>
+      </div>
+    </div>
+  </main>
+  <ul id="skillList" class="sr-only"></ul>
+  <script src="/static/app.js"></script>
+</body>
+</html>

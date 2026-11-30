@@ -1,0 +1,12 @@
+{
+  "id": "handoff-success",
+  "description": "COLLECTION_SUCCESS 时 Handoff 字段示例",
+  "handoffState": {
+    "userId": "U10001",
+    "productId": "PRODUCT_A",
+    "targetAmount": "10000.00元",
+    "collectionSuccess": true,
+    "finalWealthBalance": "10000.00元",
+    "conversationId": "2026071212000000000000000000"
+  }
+}

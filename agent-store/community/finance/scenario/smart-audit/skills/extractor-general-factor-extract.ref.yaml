@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/smart-audit/extractor-general-factor-extract
+kind: workshop-skill
+name: extractor-general-factor-extract
+source:
+  path: community/finance/workshop/skills/smart-audit/extractor-general-factor-extract

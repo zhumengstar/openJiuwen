@@ -1,0 +1,5 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "MISSING_SPI_MUST_NOT_EMIT"
+    tool_end: "MISSING_SPI_MUST_NOT_EMIT"
+

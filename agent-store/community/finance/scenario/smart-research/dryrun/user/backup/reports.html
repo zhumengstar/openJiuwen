@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🤖</text></svg>" />
+  <title>投价报告 · openJiuwen</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注：对照通用 SaaS 交互模式（示例平台A / 示例平台B / 示例平台C / 示例平台D / 示例平台E）4 项优化
+    ① 扁平 stage-tabs → Stepper（顺序漏斗，显示进度，锁未来步）
+    ② 3 阶段统一三栏布局：聊天面板始终在右（配置时也能问 agent，连续性）
+    ③ 写作中加 Phase 流水线（分阶段并行生成各章节）
+    ④ 加面包屑（投价报告 / 示例生物医药公司 / 当前步骤）
+    参考通用三栏工作台布局与分阶段生成流程（示例平台A / 示例平台B）。
+  -->
+</head>
+<body>
+  <div id="mismatchWrap"></div>
+  <div class="agent-colorbar" data-family="invest"></div>
+  <div id="intentBannerWrap"></div>
+  <div class="workbench fade-in">
+    <div id="sidebar" class="panel-left" style="border-right:1px solid var(--sidebar-border);"></div>
+    <div class="resizer"></div>
+
+    <div class="panel-center">
+      <!-- 顶栏：面包屑 + agent 标识 -->
+      <div class="workbench-header" style="flex-direction:column;align-items:stretch;gap:0;padding:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.625rem 1.5rem;">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span class="agent-badge" data-family="invest"><span class="agent-dot" style="background:var(--invest)"></span>投价报告</span>
+            <span style="font-weight:600;" id="companyLabel">示例生物医药公司</span>
+            <span style="color:var(--muted-foreground);opacity:0.6;">/</span>
+            <span id="crumbStage" style="font-size:0.8rem;color:var(--muted-foreground);">信源准备</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <a href="index.html" id="backToChat" class="btn" style="text-decoration:none;" onclick="event.preventDefault();returnToChat(thread && thread.id)">← 聊天</a>
+            <button class="btn" onclick="openCmdk()" title="命令面板"><span class="kbd">⌘K</span></button>
+            <button class="btn">⬇ 导出</button>
+          </div>
+        </div>
+        <!-- Stepper（替代扁平 tabs） -->
+        <div class="stepper" id="stepper">
+          <div class="step current" data-stage="setup" onclick="goStage('setup')">
+            <span class="step-marker">1</span><span>信源准备</span>
+          </div>
+          <div class="step-connector" id="conn1"></div>
+          <div class="step locked" data-stage="brief" onclick="goStage('brief')">
+            <span class="step-marker">2</span><span>写作配置</span>
+          </div>
+          <div class="step-connector" id="conn2"></div>
+          <div class="step locked" data-stage="write" onclick="goStage('write')">
+            <span class="step-marker">3</span><span>生成报告</span>
+          </div>
+          <span class="step-progress-text" id="stepProgress"></span>
+        </div>
+      </div>
+
+      <!-- 三栏主体（聊天始终在右，连续性） -->
+      <div style="flex:1;display:flex;overflow:hidden;">
+        <!-- 左+中：阶段内容 -->
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;">
+
+          <!-- ============ 阶段1：信源准备 ============ -->
+          <div class="workbench-body" id="stageSetup">
+            <div style="max-width:56rem;margin:0 auto;">
+              <div style="margin-bottom:1rem;">
+                <div class="font-medium text-sm">信源管理</div>
+                <div class="text-xs text-muted">准备招股书、可信网站、数据源；解析完成后进入下一步</div>
+              </div>
+
+              <div id="sourceTabs" style="display:flex;gap:0.25rem;border-bottom:1px solid var(--border);margin-bottom:1rem;">
+                <button class="btn source-tab active" data-tab="docs">📄 文档解析</button>
+                <button class="btn source-tab" data-tab="api">🔌 API 配置</button>
+                <button class="btn source-tab" data-tab="web">🌐 可信网站</button>
+                <button class="btn source-tab" data-tab="skills">⚙ 技能配置</button>
+              </div>
+              <div id="tabContent"></div>
+            </div>
+          </div>
+
+          <!-- ============ 阶段2：写作配置 ============ -->
+          <div class="workbench-body" id="stageBrief" style="display:none;">
+            <div style="max-width:42rem;margin:0 auto;">
+              <div class="font-medium text-sm" style="margin-bottom:0.25rem;">写作确认</div>
+              <div class="text-xs text-muted" style="margin-bottom:1.25rem;">确认章节、分析方法与写作模式，然后启动生成</div>
+
+              <!-- 信源就绪状态 -->
+              <div style="margin-bottom:1.25rem;">
+                <div class="font-medium text-sm" style="margin-bottom:0.5rem;">信源就绪 <span class="text-xs font-normal text-muted">已就绪 2 项 · 待补充 4 类</span></div>
+                <div style="display:flex;flex-direction:column;gap:0.375rem;">
+                  <div class="setup-section" style="padding:0.5rem 0.875rem;margin:0;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;"><span style="color:oklch(0.5 0.14 145);">✓</span><span class="text-sm">核心文件</span></div>
+                    <span class="text-xs" style="color:oklch(0.45 0.14 145);font-weight:500;">1/1</span>
+                  </div>
+                  <div class="setup-section" style="padding:0.5rem 0.875rem;margin:0;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;"><span style="color:oklch(0.5 0.14 145);">✓</span><span class="text-sm">媒体/资讯</span></div>
+                    <span class="text-xs" style="color:oklch(0.45 0.14 145);font-weight:500;">3/3</span>
+                  </div>
+                </div>
+                <div class="text-xs" style="color:oklch(0.55 0.15 60);margin-top:0.375rem;">待补充 4 类：竞对公司、机构/数据平台、行业协会、海外监管 ▾</div>
+              </div>
+
+              <!-- 章节计划 -->
+              <div class="setup-section" style="margin-bottom:0.75rem;">
+                <div class="font-medium text-sm" style="margin-bottom:0.5rem;">章节计划 <span class="text-xs font-normal text-muted">7/7 章</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.375rem;">
+                  <span class="skill-pill">CH4 行业</span><span class="skill-pill">CH5 公司</span><span class="skill-pill">CH6 募投</span><span class="skill-pill">CH2 盈利</span><span class="skill-pill">CH3 估值</span><span class="skill-pill">CH7 风险</span><span class="skill-pill">CH1 结论</span>
+                </div>
+              </div>
+
+              <!-- 分析方法 -->
+              <div class="setup-section" style="margin-bottom:0.75rem;">
+                <div class="font-medium text-sm" style="margin-bottom:0.5rem;">分析方法</div>
+                <div class="text-xs text-muted" style="margin-bottom:0.25rem;">估值方法</div>
+                <div style="display:flex;gap:0.375rem;flex-wrap:wrap;margin-bottom:0.625rem;">
+                  <button class="btn" style="border-color:var(--ring);background:var(--accent);">DCF 现金流折现</button>
+                  <button class="btn">可比公司估值</button><button class="btn">混合估值</button>
+                </div>
+                <div class="text-xs text-muted" style="margin-bottom:0.25rem;">行业分析框架</div>
+                <div style="display:flex;gap:0.375rem;flex-wrap:wrap;">
+                  <button class="btn" style="border-color:var(--ring);background:var(--accent);">波特五力</button><button class="btn">PEST</button><button class="btn">波特五力 + PEST</button>
+                </div>
+              </div>
+
+              <!-- 写作模式 -->
+              <div class="setup-section" style="margin-bottom:0.75rem;">
+                <div class="font-medium text-sm" style="margin-bottom:0.5rem;">写作模式</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                  <button class="btn" style="border-color:var(--ring);background:var(--accent);text-align:left;height:auto;flex-direction:column;align-items:flex-start;">
+                    <div class="font-medium text-sm">自动生成</div><div class="text-xs text-muted">一口气写完，无需介入</div>
+                  </button>
+                  <button class="btn" style="text-align:left;height:auto;flex-direction:column;align-items:flex-start;">
+                    <div class="font-medium text-sm">逐章审核</div><div class="text-xs text-muted">每章暂停，审核后继续</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 章节技能配置表 -->
+              <div class="setup-section" style="margin-bottom:0.75rem;">
+                <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                  <span class="text-sm text-muted">报告模板：</span>
+                  <select class="form-input" style="width:auto;"><option>investment-value-default</option></select>
+                  <button class="btn" style="margin-left:auto;">✎ 编辑技能配置</button>
+                </div>
+                <table class="skill-table">
+                  <thead><tr><th>章节</th><th>绑定技能</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>CH4</strong> 行业分析</td><td><span class="skill-pill">ivr-chapter-industry</span></td></tr>
+                    <tr><td><strong>CH5</strong> 公司分析</td><td><span class="skill-pill">ivr-chapter-company</span></td></tr>
+                    <tr><td><strong>CH6</strong> 募投项目</td><td><span class="skill-pill">ivr-chapter-fundraising</span></td></tr>
+                    <tr><td><strong>CH2</strong> 盈利预测</td><td><span class="skill-pill">ivr-chapter-earnings</span> <span class="skill-pill">ivr-base</span></td></tr>
+                    <tr><td><strong>CH3</strong> 估值分析</td><td><span class="skill-pill">ivr-chapter-valuation</span> <span class="skill-pill">ivr-base</span></td></tr>
+                    <tr><td><strong>CH7</strong> 风险提示</td><td><span class="skill-pill">ivr-chapter-risk</span></td></tr>
+                    <tr><td><strong>CH1</strong> 结论</td><td><span class="skill-pill">ivr-chapter-conclusion</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ 阶段3：生成报告 ============ -->
+          <div class="workbench-body" id="stageWrite" style="display:none;flex-direction:column;padding:0;">
+            <div style="flex:1;overflow:auto;padding:1.25rem 1.5rem;">
+              <div style="display:flex;gap:0.375rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+                <span class="chapter-status done">CH4 ✓</span><span class="chapter-status done">CH5 ✓</span>
+                <span class="chapter-status writing">CH6 生成中</span>
+                <span class="chapter-status pending">CH2</span><span class="chapter-status pending">CH3</span>
+                <span class="chapter-status pending">CH7</span><span class="chapter-status pending">CH1</span>
+              </div>
+              <div id="chapterList"></div>
+            </div>
+            <!-- Phase 流水线（带 connector 的水平轨迹，与 stepper 视觉统一） -->
+            <div class="phase-pipeline">
+              <div class="phase-chip done"><span class="phase-tag">P1 并行</span>行业→公司</div><div class="phase-connector done"></div>
+              <div class="phase-chip done"><span class="phase-tag">P2</span>募投</div><div class="phase-connector done"></div>
+              <div class="phase-chip active"><span class="phase-dot"></span><span class="phase-tag">P3 并行</span>盈利→估值</div><div class="phase-connector"></div>
+              <div class="phase-chip pending"><span class="phase-tag">P4</span>风险</div><div class="phase-connector"></div>
+              <div class="phase-chip pending"><span class="phase-tag">P5</span>结论</div>
+            </div>
+          </div>
+
+          <!-- 底部 sticky action bar（随阶段切换） -->
+          <div id="actionBar" style="border-top:1px solid var(--border);padding:0.625rem 1.5rem;display:flex;align-items:center;justify-content:space-between;background:var(--muted);flex-shrink:0;">
+            <div class="text-xs text-muted" id="actionHint">PDF 解析就绪</div>
+            <div style="display:flex;gap:0.5rem;" id="actionButtons"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer"></div>
+
+    <!-- 右：对话栏（评审 #4：对话强制常驻主 Tab，溯源/COT 可选 toggle overlay 垂直叠加） -->
+    <div class="panel-right" style="border-left:1px solid var(--border);">
+      <div class="chat-panel">
+        <!-- tab 视觉分层：对话=实心主 Tab（常驻不可关），溯源/COT=开关按钮 -->
+        <div class="panel-tabs" style="position:relative;justify-content:space-between;">
+          <div class="panel-tab active main" data-ptab="chat">对话</div>
+          <div style="display:flex;gap:0.375rem;align-items:center;padding-right:0.25rem;">
+            <div class="panel-tab toggle" data-ptab="sources" onclick="toggleOverlay('sources')">溯源<span class="panel-tab-badge">3</span></div>
+            <div class="panel-tab toggle" data-ptab="cot" onclick="toggleOverlay('cot')">COT<span class="panel-tab-badge">5</span></div>
+          </div>
+        </div>
+        <!-- 对话常驻层（toggle overlay 开启时压缩到 55%，关闭时全高） -->
+        <div class="chat-split" id="chatLayer">
+          <div class="chat-messages" id="msgList"></div>
+          <div id="inputBoxWrap"></div>
+        </div>
+        <!-- 溯源 overlay（评审 #5：调 renderSourcesPanel 通用组件） -->
+        <div class="panel-overlay" id="sourcesLayer" hidden>
+          <div class="panel-overlay-head">
+            <span>溯源 · 当前章节 CH6 募投项目</span>
+            <button class="panel-overlay-close" onclick="closeOverlay('sources')" title="收起溯源">✕</button>
+          </div>
+          <div class="panel-overlay-body" id="sourcesPanel"></div>
+        </div>
+        <!-- COT overlay（评审 #6：保留可选 toggle，待细化） -->
+        <div class="panel-overlay" id="cotLayer" hidden>
+          <div class="panel-overlay-head">
+            <span>COT · CH6 募投项目 思维链</span>
+            <button class="panel-overlay-close" onclick="closeOverlay('cot')" title="收起 COT">✕</button>
+          </div>
+          <div class="panel-overlay-body">
+            <div class="cot-step done"><div class="cot-marker">✓</div><div class="cot-content"><div class="cot-action">检索募投项目信息</div><div class="cot-detail">ivr_fetch_section(ch6) → 招股书 P88 + 可行性报告，命中 3 段</div></div></div>
+            <div class="cot-step done"><div class="cot-marker">✓</div><div class="cot-content"><div class="cot-action">提取关键财务指标</div><div class="cot-detail">募资 8.5 亿 · IRR 18.2% · 回收期 4.5 年 · 达产营收 12 亿</div></div></div>
+            <div class="cot-step done"><div class="cot-marker">✓</div><div class="cot-content"><div class="cot-action">行业产能对比</div><div class="cot-detail">2024 产能利用率 72%，2026 新增 1500 万支，供给压力可控</div></div></div>
+            <div class="cot-step active"><div class="cot-marker">·</div><div class="cot-content"><div class="cot-action">生成章节内容</div><div class="cot-detail">正在撰写"募投项目"章节，融合财务 + 产能分析…</div></div></div>
+            <div class="cot-step"><div class="cot-marker">5</div><div class="cot-content"><div class="cot-action">质检</div><div class="cot-detail">待执行：引用密度 · 数据一致性 · 风险提示</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // session 校验：未登录直接访问 URL → 跳 login（防止绕过登录）
+    if (!getSession()) { location.replace("login.html"); }
+    const EXPECTED = "ivr";
+    const threadId = getQueryThread();
+    let thread = threadId ? getThread(threadId) : null;
+    if (!thread) { thread = createThread(); thread.agent_name = "platform-lead"; thread.agent_type = "ivr"; upsertThread(thread); }
+    const mismatch = checkMismatch(EXPECTED, thread.id);
+    if (mismatch) document.getElementById("mismatchWrap").innerHTML = renderMismatchBanner(mismatch);
+    // P1：投价也加意图条，三工作台连续性表达一致
+    document.getElementById("intentBannerWrap").innerHTML = renderIntentBanner(thread, getQueryAgent());
+    document.getElementById("sidebar").innerHTML = renderSidebar("reports.html", thread.id);
+    const preCompany = getQueryCompany();
+    if (preCompany) document.getElementById("companyLabel").textContent = preCompany;
+
+    // ── 阶段1 Tab 内容（真实 ProjectSetupView 4 Tab）──
+    const tabContents = {
+      docs: `<div class="text-xs text-muted" style="margin-bottom:0.5rem;">已上传 1 个 PDF · 上传后自动触发解析与 RAG 入库</div>
+        <div class="setup-section" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.625rem;">
+            <div><div class="text-sm font-medium">示例生物医药公司_招股说明书.pdf</div>
+            <div class="text-xs text-muted" style="margin-top:0.25rem;">8,420 KB · 解析完成 · 已入库 · 100%</div></div>
+            <div style="display:flex;gap:0.25rem;"><button class="btn">重新解析</button><button class="btn">🗑</button></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
+            <div><div class="text-xs text-muted" style="display:flex;justify-content:space-between;"><span>分批复核</span><span>100%</span></div><div style="height:4px;background:var(--muted);border-radius:2px;margin-top:2px;"><div style="height:100%;width:100%;background:var(--primary);border-radius:2px;"></div></div></div>
+            <div><div class="text-xs text-muted" style="display:flex;justify-content:space-between;"><span>统一切分</span><span>100%</span></div><div style="height:4px;background:var(--muted);border-radius:2px;margin-top:2px;"><div style="height:100%;width:100%;background:var(--primary);border-radius:2px;"></div></div></div>
+            <div><div class="text-xs text-muted" style="display:flex;justify-content:space-between;"><span>RAG 入库</span><span>100%</span></div><div style="height:4px;background:var(--muted);border-radius:2px;margin-top:2px;"><div style="height:100%;width:100%;background:var(--primary);border-radius:2px;"></div></div></div>
+          </div>
+        </div><button class="btn btn-primary" style="margin-top:0.5rem;">⬆ 上传 PDF</button>`,
+      api: `<div class="text-xs text-muted" style="margin-bottom:0.5rem;">MCP 服务 — 2/3 已启用</div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="text-sm font-medium">nova-knowledge <span class="tag">SSE</span></div><div class="text-xs text-muted">投研知识库检索</div></div>
+          <span class="text-xs" style="color:oklch(0.45 0.14 145);background:oklch(0.92 0.05 145);padding:0.125rem 0.5rem;border-radius:9999px;">已连接</span>
+        </div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="text-sm font-medium">filesystem <span class="tag">SSE</span></div><div class="text-xs text-muted">文件系统访问</div></div>
+          <span class="text-xs" style="color:oklch(0.45 0.14 145);background:oklch(0.92 0.05 145);padding:0.125rem 0.5rem;border-radius:9999px;">已连接</span>
+        </div>
+        <div class="setup-section" style="margin:0;display:flex;justify-content:space-between;align-items:center;opacity:0.6;">
+          <div><div class="text-sm font-medium">github <span class="tag">SSE</span></div><div class="text-xs text-muted">GitHub 检索</div></div>
+          <span class="text-xs text-muted">未启用</span>
+        </div><button class="btn" style="margin-top:0.5rem;">+ 添加 MCP</button>`,
+      web: `<div class="text-xs text-muted" style="margin-bottom:0.5rem;">联网检索仅访问可信域名</div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;"><div><div class="text-sm font-medium">示例财经数据平台A</div><div class="text-xs text-muted">example.com</div></div><button class="btn">🗑</button></div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;"><div><div class="text-sm font-medium">示例证券交易所A</div><div class="text-xs text-muted">example-exchange-a.example.com</div></div><button class="btn">🗑</button></div>
+        <div class="setup-section" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div><div class="text-sm font-medium">政府网站</div><div class="text-xs text-muted">gov.cn</div></div><button class="btn">🗑</button></div>
+        <button class="btn" style="margin-top:0.5rem;">+ 添加网站</button>`,
+      skills: `<div class="text-xs text-muted" style="margin-bottom:0.5rem;">已启用技能 · 项目级覆盖优先于全局</div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:0.5rem;"><span>🌐</span><div><div class="text-sm font-medium">网络搜索</div><div class="text-xs text-muted">搜索互联网获取最新信息</div></div></div><label><input type="checkbox" checked /></label></div>
+        <div class="setup-section" style="margin:0;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:0.5rem;"><span>📄</span><div><div class="text-sm font-medium">文档生成</div><div class="text-xs text-muted">生成 Word/PDF 报告</div></div></div><label><input type="checkbox" checked /></label></div>
+        <div class="setup-section" style="margin:0;display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:0.5rem;"><span>🗄</span><div><div class="text-sm font-medium">数据分析</div><div class="text-xs text-muted">分析财务和市场数据</div></div></div><label><input type="checkbox" checked /></label></div>`,
+    };
+    function renderTab(tab) { document.getElementById("tabContent").innerHTML = tabContents[tab]; }
+    renderTab("docs");
+    document.querySelectorAll(".source-tab").forEach((btn) => { btn.onclick = () => { document.querySelectorAll(".source-tab").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); renderTab(btn.getAttribute("data-tab")); }; });
+
+    // 章节列表（阶段3）
+    const chapters = [
+      { id: "ch4", label: "行业分析", status: "done", summary: "行业规模 2024 年达 1.2 万亿，CAGR 18%…" },
+      { id: "ch5", label: "公司分析", status: "done", summary: "公司市占率 12%，技术壁垒显著…" },
+      { id: "ch6", label: "募投项目", status: "writing", summary: "拟募资 8.5 亿，用于产能扩建 + 研发…" },
+      { id: "ch2", label: "盈利预测", status: "pending", summary: "" },
+      { id: "ch3", label: "估值分析", status: "pending", summary: "" },
+      { id: "ch7", label: "风险提示", status: "pending", summary: "" },
+      { id: "ch1", label: "结论", status: "pending", summary: "" },
+    ];
+    document.getElementById("chapterList").innerHTML = chapters.map((c) => `
+      <div class="chapter-card">
+        <div class="chapter-card-header">
+          <div style="display:flex;align-items:center;gap:0.5rem;"><span class="text-xs text-muted" style="font-family:monospace;">${c.id}</span><span class="font-medium">${c.label}</span></div>
+          <span class="chapter-status ${c.status}">${c.status === "done" ? "已完成" : c.status === "writing" ? "生成中" : "待生成"}</span>
+        </div>
+        <div class="text-sm text-muted">${c.summary || "—"}</div>
+      </div>`).join("");
+
+    // B：返回聊天带 thread
+    document.getElementById("backToChat").href = `index.html?thread=${thread.id}`;
+    // 评审二轮：跳转后 3 秒内可撤销返回聊天页
+    if (getQueryThread() && thread.agent_type) renderUndoBanner(thread, thread.agent_type);
+    // 聊天（始终在右）+ D：先 skeleton 骨架屏，300ms 后填历史消息
+    document.getElementById("msgList").innerHTML = renderSkeleton(3);
+    document.getElementById("inputBoxWrap").innerHTML = renderInputBox({ placeholder: "问 agent 任何问题…", showAgentChips: false });
+    function rerender() {
+      const ml = document.getElementById("msgList");
+      // A：对话流末尾 inline 工具调用卡片（按 chapter 关联，当前 ch6 写作阶段；ch3 failed 单独标注所属章节）
+      const toolCalls = `
+        <div class="text-xs text-muted" style="margin:0.5rem 0 0.25rem;font-weight:600;">CH6 募投项目 · 执行轨迹</div>
+        <div class="tool-call done" onclick="this.classList.toggle('open')">
+          <div class="tool-call-header"><span class="tool-call-icon">✓</span><span class="tool-call-name">ivr_fetch_section</span><span class="tool-call-summary">ch6 → 命中 3 段</span><span class="tool-call-chev">▾</span></div>
+          <div class="tool-call-body"><pre>参数: { chapter: "ch6", need_img: true }
+结果: 招股书 P88, 募投可行性报告, 行业产能分析</pre></div>
+        </div>
+        <div class="tool-call running" onclick="this.classList.toggle('open')">
+          <div class="tool-call-header"><span class="tool-call-icon">⚙</span><span class="tool-call-name">write_chapter</span><span class="tool-call-summary">ch6 生成中，融合财务 + 产能…</span><span class="tool-call-chev">▾</span></div>
+          <div class="tool-call-body"><pre>参数: { chapter: "ch6", style: "formal" }
+状态: 生成中…</pre></div>
+        </div>
+        <div class="text-xs text-muted" style="margin:0.75rem 0 0.25rem;font-weight:600;">CH3 估值分析 · 待处理</div>
+        <div class="tool-call failed" onclick="this.classList.toggle('open')">
+          <div class="tool-call-header"><span class="tool-call-icon">✕</span><span class="tool-call-name">extract_metrics</span><span class="tool-call-summary">ch3 估值参数缺失，重试</span><span class="tool-call-chev">▾</span></div>
+          <div class="tool-call-body"><pre>错误: 2024 年报未解析（等待 RAG 入库）
+重试: 第 2 次</pre></div>
+        </div>`;
+      ml.innerHTML = renderMessages(thread.messages) + toolCalls;
+      ml.scrollTop = ml.scrollHeight;
+    }
+    // 已有会话加载完整消息历史；新建会话直接渲染（空）
+    if (getQueryThread()) loadThreadMessages(thread.id).then(() => rerender());
+    else rerender();
+    bindInputBox(onSend);
+    function onSend(text, override) {
+      if (override && override !== EXPECTED) { const nxt = AGENTS[override]; appendMessage(thread.id, "user", text); appendMessage(thread.id, "assistant", `这是投价报告工作台。要切换到「${nxt.display_name}」请新建会话或点侧边栏。`, "system"); rerender(); return; }
+      appendMessage(thread.id, "user", text);
+      rerender();
+      const ml = document.getElementById("msgList");
+      const bubble = document.createElement("div");
+      bubble.className = "msg assistant";
+      bubble.innerHTML = `<div class="msg-bubble"><span class="text-muted">思考中…</span></div>`;
+      ml.appendChild(bubble);
+      ml.scrollTop = ml.scrollHeight;
+      const bubbleText = bubble.querySelector(".msg-bubble");
+      streamChat(
+        thread.id, text, thread.agent_type,
+        (token, fullText) => { bubbleText.textContent = fullText; ml.scrollTop = ml.scrollHeight; },
+        async () => { await refreshThread(thread.id); rerender(); },
+        (err) => { bubbleText.textContent = "（回复失败：" + err + "）"; }
+      );
+    }
+
+    // ── Stepper 控制（顺序漏斗，锁未来步；点4：阶段持久化到 thread，重开恢复）──
+    const STAGES = ["setup", "brief", "write"];
+    const CRUMB = { setup: "信源准备", brief: "写作配置", write: "生成报告" };
+    // 优先 URL ?stage=（从侧栏"修改配置/继续写作"进来），其次 thread.stage，默认 setup
+    const qStage = new URLSearchParams(location.search).get("stage");
+    let currentStage = qStage && STAGES.includes(qStage) ? qStage : (thread.stage && STAGES.includes(thread.stage) ? thread.stage : "setup");
+    let maxUnlocked = STAGES.indexOf(currentStage); // 已解锁到的 stage index（恢复时同步）
+
+    function renderStepper() {
+      const curIdx = STAGES.indexOf(currentStage);
+      STAGES.forEach((s, i) => {
+        const el = document.querySelector(`.step[data-stage="${s}"]`);
+        el.classList.remove("current", "done", "locked");
+        if (i < curIdx) el.classList.add("done");
+        else if (i === curIdx) el.classList.add("current");
+        else if (i > maxUnlocked) el.classList.add("locked");
+        // marker 内容：done 显示 ✓，否则数字
+        const marker = el.querySelector(".step-marker");
+        marker.textContent = i < curIdx ? "✓" : (i + 1);
+      });
+      document.getElementById("conn1").classList.toggle("done", curIdx >= 1);
+      document.getElementById("conn2").classList.toggle("done", curIdx >= 2);
+      document.getElementById("crumbStage").textContent = CRUMB[currentStage];
+      document.getElementById("stepProgress").textContent = `${curIdx + 1}/3 步`;
+    }
+
+    function renderActionBar() {
+      const hint = document.getElementById("actionHint");
+      const btns = document.getElementById("actionButtons");
+      if (currentStage === "setup") { hint.textContent = "PDF 解析就绪，可进入写作配置"; btns.innerHTML = `<button class="btn btn-primary" onclick="goStage('brief', true)">下一步 ▶</button>`; }
+      else if (currentStage === "brief") { hint.textContent = "确认配置后启动生成"; btns.innerHTML = `<button class="btn" onclick="goStage('setup')">◀ 上一步</button><button class="btn btn-primary" onclick="goStage('write', true)">确认并开始写作 ▶</button>`; }
+      else { hint.textContent = "报告生成中 · 6/7 章已完成"; btns.innerHTML = `<button class="btn" onclick="goStage('brief')">◀ 返回配置</button><button class="btn btn-primary">⬇ 导出报告</button>`; }
+    }
+
+    function goStage(stage, force = false) {
+      const idx = STAGES.indexOf(stage);
+      // 锁未来步：仅 stepper 跳跃点击受约束（force=false）；底部"下一步/确认"按钮显式前进，force=true 跳过锁
+      if (!force && idx > maxUnlocked) return;
+      currentStage = stage;
+      if (idx > maxUnlocked) maxUnlocked = idx; // 前进时推进解锁
+      // 点4：阶段持久化到 thread，重开恢复
+      thread.stage = stage;
+      upsertThread(thread);
+      STAGES.forEach((s) => { const el = document.getElementById("stage" + s.charAt(0).toUpperCase() + s.slice(1)); if (el) el.style.display = (s === stage ? (s === "write" ? "flex" : "block") : "none"); });
+      renderStepper();
+      renderActionBar();
+      if (stage === "write") setTimeout(() => document.getElementById("msgInput")?.focus(), 200);
+    }
+    // 暴露给 onclick
+    window.goStage = goStage;
+
+    // 点4：恢复到上次阶段（初始化显示对应 stage 内容）
+    STAGES.forEach((s) => { const el = document.getElementById("stage" + s.charAt(0).toUpperCase() + s.slice(1)); if (el) el.style.display = (s === currentStage ? (s === "write" ? "flex" : "block") : "none"); });
+
+    renderStepper();
+    renderActionBar();
+
+    // ── 右侧面板：对话强制常驻，溯源/COT 用 toggleOverlay（评审 #4）；溯源调通用 renderSourcesPanel（评审 #5）──
+    // 对话 tab 是 main 常驻，无 onclick；溯源/COT tab 走 inline onclick=toggleOverlay()，叠在对话下方
+    document.getElementById("sourcesPanel").innerHTML = renderSourcesPanel(thread, { chapter: "CH6 募投项目" });
+  </script>
+</body>
+</html>

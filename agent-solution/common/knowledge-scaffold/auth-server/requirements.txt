@@ -1,0 +1,4 @@
+Flask>=3.0,<4
+Authlib>=1.6.12,<2
+cryptography>=50.0.0,<51
+python-dotenv>=1.2.2,<2

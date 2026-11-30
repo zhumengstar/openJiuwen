@@ -1,0 +1,9 @@
+{
+  "request": {
+    "index": 0,
+    "utterance": "您好，我是您的专属保险顾问",
+    "classification": "goodcase",
+    "reason": "开场白礼貌专业",
+    "stage": "约访"
+  }
+}

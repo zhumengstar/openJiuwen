@@ -1,0 +1,2116 @@
+use super::{Durability, OperationResult, Services};
+use adx_core::{
+    Assignment, EnvironmentRecord, EnvironmentSpec, EnvironmentState, Error, Event, LifecycleKind,
+    Result,
+};
+use std::{collections::BTreeSet, sync::Arc, time::Instant};
+use tokio::sync::{mpsc, oneshot};
+use tokio::time::timeout;
+
+mod authority;
+mod events;
+mod lifecycle;
+pub(super) use authority::{AuthorityCheck, AuthorityResult};
+mod monitor;
+mod observation;
+mod run_timer;
+mod snapshots;
+mod submission;
+use submission::{RestoreKey, Submissions};
+mod workload_checkpoint;
+use super::checkpoint::{PauseRequest, ResumeRequest};
+
+pub(super) type CheckpointReferences = BTreeSet<(String, String)>;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum AuthorityComparison {
+    Published,
+    Unpublished,
+    Unstarted,
+    StaleCatalog,
+    RetiredByAuthority,
+}
+
+// A live claim can precede its create RPC. Startup recovery deliberately does
+// not use this exemption: an old process may have started an uncommitted runtime.
+pub(super) fn unstarted(record: &EnvironmentRecord) -> bool {
+    record.state == EnvironmentState::Pending
+        && record.revision == 0
+        && adx_core::runtime_revision(
+            &record.spec.id,
+            record.assignment.generation,
+            &record.runtime.id,
+        ) == Some(0)
+        && record.runtime.ip.is_none()
+        && record.checkpoint.is_none()
+        && record.snapshot_source.is_none()
+        && record.execution_artifacts.is_empty()
+        && record.last_operation.is_none()
+        && record.failure.is_none()
+        && record.restart_attempts == 0
+        && !record.restart_pending
+}
+
+pub(super) fn protects_execution(record: &EnvironmentRecord, runtime_id: &str) -> bool {
+    // A failed Restore can publish Paused while retaining its attempted ID.
+    // Identity alone does not authorize an execution that materializes later.
+    record.runtime.id == runtime_id
+        && !matches!(
+            record.state,
+            EnvironmentState::Paused | EnvironmentState::Failed | EnvironmentState::Deleted
+        )
+}
+
+enum Command {
+    RunControl(oneshot::Sender<Result<adx_core::environment_control::EnvironmentControlRecord>>),
+    RunTimeout(
+        u64,
+        bool,
+        oneshot::Sender<Result<adx_core::environment_control::EnvironmentControlRecord>>,
+    ),
+    Snapshot(
+        super::checkpoint::SnapshotRequest,
+        oneshot::Sender<Result<super::checkpoint::SnapshotResult>>,
+    ),
+    Pause(PauseRequest),
+    Resume(ResumeRequest),
+    EnsureRunning(String, Option<u64>),
+    Network {
+        policy: Option<adx_core::execution::NetworkPolicy>,
+        operation_id: String,
+        expected_revision: u64,
+    },
+    Reload {
+        operation_id: String,
+        expected_revision: u64,
+    },
+    Recover(ResumeRequest),
+    Create(Option<tokio::time::Instant>),
+    Clone(
+        Box<adx_core::snapshots::Snapshot>,
+        Option<tokio::time::Instant>,
+    ),
+    Delete,
+    DeleteAt(u64),
+    CollectFailed(u64),
+    Sync,
+    Fence(oneshot::Sender<Result<()>>),
+    PrepareRecovery(
+        Vec<adx_core::CheckpointArtifact>,
+        oneshot::Sender<Result<bool>>,
+    ),
+    CheckAuthority(
+        Box<AuthorityCheck>,
+        oneshot::Sender<Result<AuthorityResult>>,
+    ),
+    ReapOrphan(crate::RuntimeObservation, oneshot::Sender<Result<()>>),
+    Expire(u64, oneshot::Sender<Result<Option<OperationResult>>>),
+    Tick(oneshot::Sender<Result<Option<OperationResult>>>),
+    RuntimeEvent(
+        adx_core::runtime::RuntimeIdentity,
+        oneshot::Sender<Result<()>>,
+    ),
+}
+
+impl Command {
+    fn is_restore_barrier(&self) -> bool {
+        // Explicit lifecycle changes separate restore demand. Periodic
+        // reconciliation stays ordered without splitting an active restore.
+        matches!(
+            self,
+            Self::Pause(_)
+                | Self::Reload { .. }
+                | Self::Create(_)
+                | Self::Clone(_, _)
+                | Self::DeleteAt(_)
+                | Self::CollectFailed(_)
+        )
+    }
+}
+
+type Reply = oneshot::Sender<Result<OperationResult>>;
+struct Envelope {
+    command: Command,
+    reply: Reply,
+    trace: Option<adx_observability::trace::Trace>,
+}
+impl Envelope {
+    fn new(command: Command, reply: Reply) -> Self {
+        let trace = (!matches!(
+            command,
+            Command::Tick(_)
+                | Command::Expire(_, _)
+                | Command::CheckAuthority(_, _)
+                | Command::ReapOrphan(_, _)
+        ))
+        .then(|| adx_observability::trace::Trace::child("environment.queue"));
+        Self {
+            command,
+            reply,
+            trace,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct EnvironmentHandle {
+    tx: mpsc::Sender<Envelope>,
+    delete_tx: mpsc::Sender<Envelope>,
+    submissions: Arc<Submissions>,
+    demand: Arc<std::sync::atomic::AtomicU64>,
+    current: tokio::sync::watch::Receiver<(EnvironmentRecord, Option<Durability>)>,
+    cleanup_pending: Arc<std::sync::atomic::AtomicBool>,
+    metrics_registration: crate::metrics::Registration,
+}
+
+impl EnvironmentHandle {
+    pub(crate) fn record_usage(
+        &self,
+        metrics: &crate::metrics::Metrics,
+        record: &EnvironmentRecord,
+        usage: crate::metrics::RuntimeUsage,
+    ) {
+        metrics.record(
+            &self.metrics_registration,
+            &record.runtime.id,
+            record.assignment.generation,
+            usage,
+        );
+    }
+    pub(crate) fn view(&self) -> (EnvironmentRecord, Option<Durability>) {
+        self.current.borrow().clone()
+    }
+    pub(crate) fn retained_runtime_id(&self) -> Option<String> {
+        let view = self.current.borrow();
+        let record = &view.0;
+        (record.resources_held
+            || self
+                .cleanup_pending
+                .load(std::sync::atomic::Ordering::Acquire)
+            || matches!(
+                record.state,
+                EnvironmentState::Starting | EnvironmentState::Resuming | EnvironmentState::Pausing
+            ))
+        .then(|| record.runtime.id.clone())
+    }
+
+    pub async fn snapshot(
+        &self,
+        request: super::checkpoint::SnapshotRequest,
+    ) -> Result<super::checkpoint::SnapshotResult> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::Snapshot(request, tx), unused).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+
+    async fn enqueue(&self, command: Command, reply: Reply) -> Result<()> {
+        let restore_barrier = command.is_restore_barrier();
+        let envelope = Envelope::new(command, reply);
+        self.submissions
+            .enqueue(&self.tx, envelope, restore_barrier)
+            .await
+    }
+
+    async fn send(&self, command: Command) -> Result<OperationResult> {
+        let (tx, rx) = oneshot::channel();
+        self.enqueue(command, tx).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub async fn pause(&self, request: PauseRequest) -> Result<OperationResult> {
+        self.send(Command::Pause(request)).await
+    }
+    pub async fn resume(&self, request: ResumeRequest) -> Result<OperationResult> {
+        self.submissions
+            .restore(
+                &self.tx,
+                RestoreKey::Resume(request.clone()),
+                Command::Resume(request),
+            )
+            .await
+    }
+    pub async fn ensure_running(&self, operation_id: String) -> Result<OperationResult> {
+        self.ensure_running_with_timeout(operation_id, None).await
+    }
+    /// Configure only a newly resumed run; a Running replay never stages a later override.
+    pub async fn ensure_running_with_timeout(
+        &self,
+        operation_id: String,
+        run_timeout_seconds: Option<u64>,
+    ) -> Result<OperationResult> {
+        self.demand
+            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        self.submissions
+            .restore(
+                &self.tx,
+                RestoreKey::Ensure,
+                Command::EnsureRunning(operation_id, run_timeout_seconds),
+            )
+            .await
+    }
+    pub async fn update_network_policy(
+        &self,
+        policy: Option<adx_core::execution::NetworkPolicy>,
+        operation_id: String,
+        expected_revision: u64,
+    ) -> Result<OperationResult> {
+        self.send(Command::Network {
+            policy,
+            operation_id,
+            expected_revision,
+        })
+        .await
+    }
+    pub async fn reload(
+        &self,
+        operation_id: String,
+        expected_revision: u64,
+    ) -> Result<OperationResult> {
+        self.send(Command::Reload {
+            operation_id,
+            expected_revision,
+        })
+        .await
+    }
+    pub(crate) async fn recover(&self, request: ResumeRequest) -> Result<OperationResult> {
+        self.submissions
+            .restore(
+                &self.tx,
+                RestoreKey::Recover(request.operation_id.clone()),
+                Command::Recover(request),
+            )
+            .await
+    }
+    pub async fn create_from_snapshot(
+        &self,
+        snapshot: adx_core::snapshots::Snapshot,
+    ) -> Result<OperationResult> {
+        self.send(Command::Clone(Box::new(snapshot), None)).await
+    }
+    pub async fn create(&self) -> Result<OperationResult> {
+        self.send(Command::Create(None)).await
+    }
+    pub async fn create_with_deadline(
+        &self,
+        deadline: tokio::time::Instant,
+    ) -> Result<OperationResult> {
+        self.send(Command::Create(Some(deadline))).await
+    }
+    pub(crate) async fn create_from_snapshot_with_deadline(
+        &self,
+        snapshot: adx_core::snapshots::Snapshot,
+        deadline: tokio::time::Instant,
+    ) -> Result<OperationResult> {
+        self.send(Command::Clone(Box::new(snapshot), Some(deadline)))
+            .await
+    }
+    /// Read the current owner timer estimate; returns NotFound without a run policy
+    /// and Unavailable if the owner controller has stopped.
+    pub async fn run_control(
+        &self,
+    ) -> Result<adx_core::environment_control::EnvironmentControlRecord> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::RunControl(tx), unused).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    /// Update in the serial owner queue. Running Connect only extends; a paused
+    /// update supplies one next-run duration. Expired or terminal runs conflict.
+    pub async fn update_run_timeout(
+        &self,
+        seconds: u64,
+        extend_only: bool,
+    ) -> Result<adx_core::environment_control::EnvironmentControlRecord> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::RunTimeout(seconds, extend_only, tx), unused)
+            .await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub async fn delete(&self) -> Result<OperationResult> {
+        self.submissions.delete(&self.delete_tx).await
+    }
+    /// Revision-fenced cleanup must not delete a later replacement execution.
+    pub async fn delete_at_revision(&self, expected_revision: u64) -> Result<OperationResult> {
+        self.send(Command::DeleteAt(expected_revision)).await
+    }
+    /// GC must not delete an execution that moved on after the candidate was read.
+    pub async fn collect_failed(&self, expected_revision: u64) -> Result<OperationResult> {
+        self.send(Command::CollectFailed(expected_revision)).await
+    }
+    pub(crate) async fn prepare_recovery(
+        &self,
+        inputs: Vec<adx_core::CheckpointArtifact>,
+    ) -> Result<bool> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::PrepareRecovery(inputs, tx), unused)
+            .await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub(crate) async fn fence(&self) -> Result<()> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::Fence(tx), unused).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    /// Compare and clean as one serial operation, with no lifecycle command in between.
+    pub(crate) async fn check_authority(&self, check: AuthorityCheck) -> Result<AuthorityResult> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::CheckAuthority(Box::new(check), tx), unused)
+            .await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub(crate) async fn reap_orphan(&self, runtime: crate::RuntimeObservation) -> Result<()> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::ReapOrphan(runtime, tx), unused)
+            .await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub(crate) fn same_controller(&self, other: &Self) -> bool {
+        self.tx.same_channel(&other.tx)
+    }
+    pub async fn expire_checkpoint(&self, now: u64) -> Result<Option<OperationResult>> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::Expire(now, tx), unused).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub(crate) async fn observe_runtime(
+        &self,
+        identity: adx_core::runtime::RuntimeIdentity,
+    ) -> Result<()> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::RuntimeEvent(identity, tx), unused)
+            .await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+
+    pub async fn tick(&self) -> Result<Option<OperationResult>> {
+        let (tx, rx) = oneshot::channel();
+        let (unused, _) = oneshot::channel();
+        self.enqueue(Command::Tick(tx), unused).await?;
+        rx.await
+            .map_err(|_| Error::Unavailable("environment controller stopped".into()))?
+    }
+    pub async fn sync(&self) -> Result<OperationResult> {
+        self.send(Command::Sync).await
+    }
+}
+
+pub(crate) fn spawn(
+    spec: EnvironmentSpec,
+    assignment: Assignment,
+    services: Arc<Services>,
+    held: bool,
+) -> EnvironmentHandle {
+    let runtime_id = adx_core::runtime_id(&spec.id, assignment.generation);
+    spawn_restored(
+        EnvironmentRecord {
+            observation: None,
+            execution_artifacts: vec![],
+            snapshot_source: None,
+            failure: None,
+            restart_attempts: 0,
+            restart_pending: false,
+            spec,
+            assignment,
+            runtime: adx_core::Runtime {
+                id: runtime_id,
+                ip: None,
+            },
+            state: EnvironmentState::Pending,
+            revision: 0,
+            resources_held: held,
+            checkpoint: None,
+            last_operation: None,
+        },
+        services,
+    )
+}
+
+pub(crate) fn spawn_restored(
+    record: EnvironmentRecord,
+    services: Arc<Services>,
+) -> EnvironmentHandle {
+    spawn_controller(record, services, None, false, None)
+}
+
+pub(crate) fn spawn_journaled(
+    result: crate::journal::JournaledResult,
+    services: Arc<Services>,
+) -> EnvironmentHandle {
+    spawn_controller(
+        result.record.clone(),
+        services,
+        Some(Durability::Journaled),
+        true,
+        Some(result),
+    )
+}
+
+pub(crate) fn spawn_comparison(
+    record: EnvironmentRecord,
+    services: Arc<Services>,
+) -> EnvironmentHandle {
+    // The registry exposes the handle before its authority command is queued.
+    // Only that command may open lifecycle admission for an adopted execution.
+    spawn_controller(record, services, None, true, None)
+}
+
+/// Retain explicit deletion/replay for an already published, released terminal record.
+pub(crate) fn spawn_terminal(
+    record: EnvironmentRecord,
+    services: Arc<Services>,
+) -> EnvironmentHandle {
+    spawn_controller(record, services, Some(Durability::Published), true, None)
+}
+
+fn spawn_controller(
+    record: EnvironmentRecord,
+    services: Arc<Services>,
+    durability: Option<Durability>,
+    authority_fenced: bool,
+    pending: Option<crate::journal::JournaledResult>,
+) -> EnvironmentHandle {
+    let (stopped_runtime_ids, obsolete_checkpoints) = pending
+        .map(|pending| (pending.stopped_runtime_ids, pending.cleanup_artifacts))
+        .unwrap_or_default();
+    let (tx, mut rx) = mpsc::channel::<Envelope>(32);
+    let (delete_tx, mut delete_rx) = mpsc::channel::<Envelope>(1);
+    let submissions = Arc::new(Submissions::new());
+    let (observed, current) = tokio::sync::watch::channel((record.clone(), durability));
+    let demand = Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let cleanup_pending = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let metrics_registration = services.metrics.register(&record.spec.id);
+    let mut controller = Controller {
+        submissions: submissions.clone(),
+        run_timer: None,
+        timer_sequence: 0,
+        next_run_timeout: None,
+        capture_preparation: None,
+        snapshot_publication: None,
+        intent_retry: None,
+        recovery_files: None,
+        execution_files: vec![],
+        protection_pending: vec![],
+        held: record.resources_held,
+        record,
+        services,
+        durability,
+        retired: false,
+        authority_fenced,
+        recovery_pending: false,
+        obsolete_checkpoints,
+        idle: None,
+        restart_after: None,
+        health_failures: 0,
+        events: events::LifecycleEvents::default(),
+        observed,
+        metrics_registration: metrics_registration.clone(),
+        cleanup_pending: cleanup_pending.clone(),
+        demand: demand.clone(),
+        observed_demand: 0,
+        auto_pause_guard: None,
+        create_deadline: None,
+        stopped_runtime_ids,
+    };
+    controller.publish_view();
+    tokio::spawn(async move {
+        let mut observers = events::Observers::default();
+        let mut commands_open = true;
+        let mut deletes_open = true;
+        loop {
+            if !commands_open && !deletes_open {
+                break;
+            }
+            controller.publish_view();
+            observers.refresh(&mut controller);
+            controller.reconcile_run_timer();
+            let run_deadline = controller.run_deadline();
+            let deadline = controller.lifecycle_deadline();
+            let record = controller.record.clone();
+            let routes = controller.services.routes.clone();
+            let proxy_stamp = controller.proxy_stamp();
+            let running = record.state == EnvironmentState::Running
+                && !controller.authority_fenced
+                && !controller.retired;
+            enum Wake {
+                Command(Option<Envelope>),
+                Delete(Option<Envelope>),
+                Control(Option<adx_core::runtime::RuntimeStatus>),
+                Exit(Result<adx_core::RuntimeFailure>),
+                Proxy(Result<(String, u64, u64)>),
+                /// A pressure observation round reported High pressure.
+                Pressure,
+                Deadline,
+                RunDeadline,
+            }
+            let ordinary = async {
+                tokio::select! {
+                    biased;
+                    _ = async {
+                        match run_deadline {
+                            Some(deadline) => tokio::time::sleep_until(deadline).await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::RunDeadline,
+                    command = rx.recv(), if commands_open => Wake::Command(command),
+                    status = async {
+                        if !running { return std::future::pending().await; }
+                        let Some(changes) = observers.control.as_mut() else {
+                            return std::future::pending().await;
+                        };
+                        if !observers.initial && changes.changed().await.is_err() {
+                            return None;
+                        }
+                        changes.borrow_and_update().clone()
+                    } => Wake::Control(status),
+                    result = async {
+                        if !running { return std::future::pending().await; }
+                        match observers.exit.as_mut() {
+                            Some(wait) => wait.await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::Exit(result),
+                    proxy = async {
+                        if !running || record.spec.lifecycle.idle_timeout_seconds == 0 {
+                            return std::future::pending().await;
+                        }
+                        routes.activity_changed(&record, proxy_stamp).await
+                    } => Wake::Proxy(proxy),
+                    _ = async {
+                        // Subscribe wide, act narrow: every environment wakes on
+                        // a High round; the board verdict decides inside the
+                        // handler, so future scope changes touch one place.
+                        let Some(signal) = observers.pressure_signal.as_mut() else {
+                            return std::future::pending().await;
+                        };
+                        if signal.changed().await.is_err() {
+                            std::future::pending::<()>().await
+                        }
+                    } => Wake::Pressure,
+                    _ = async {
+                        match deadline {
+                            Some(deadline) => tokio::time::sleep_until(deadline).await,
+                            None => std::future::pending().await,
+                        }
+                    } => Wake::Deadline,
+                }
+            };
+            let wake = tokio::select! {
+                biased;
+                command = delete_rx.recv(), if deletes_open => Wake::Delete(command),
+                wake = ordinary => wake,
+            };
+            let envelope = match wake {
+                Wake::Command(None) => {
+                    commands_open = false;
+                    continue;
+                }
+                Wake::Delete(None) => {
+                    deletes_open = false;
+                    continue;
+                }
+                Wake::Command(Some(command)) | Wake::Delete(Some(command)) => command,
+                Wake::Control(status) => {
+                    observers.initial = false;
+                    if observers
+                        .control
+                        .as_ref()
+                        .is_some_and(|changes| changes.has_changed().is_err())
+                    {
+                        observers.control = None;
+                    }
+                    let result = controller.control_observed(status).await;
+                    controller.trace_observation_error("runtime.control", &result);
+                    if let Err(error) = result {
+                        controller.retry_lifecycle();
+                        adx_observability::warn!(%error, "runtime control event incomplete");
+                    }
+                    continue;
+                }
+                Wake::Exit(result) => {
+                    observers.exit = None;
+                    let result = controller.backend_exited(result).await;
+                    controller.trace_observation_error("runtime.exit", &result);
+                    if let Err(error) = result {
+                        controller.retry_lifecycle();
+                        adx_observability::warn!(%error, "runtime exit observation incomplete");
+                    }
+                    continue;
+                }
+                Wake::Proxy(status) => {
+                    controller.proxy_observed(status);
+                    continue;
+                }
+                Wake::Pressure => {
+                    // The bell only wakes; the board read and the verdict
+                    // happen inside consider_pressure_pause. A failure warns
+                    // without backoff: the budget slot is spent and the next
+                    // High round naturally re-evaluates. A failed reopen
+                    // arms the retrying admission recovery, so a stranded
+                    // quiesced route also converges after the pressure
+                    // subsides.
+                    let result = controller.consider_pressure_pause().await;
+                    controller.trace_observation_error("pressure.pause", &result);
+                    if let Err(error) = result {
+                        adx_observability::warn!(%error, "pressure pause incomplete");
+                    }
+                    continue;
+                }
+                Wake::RunDeadline => {
+                    let result = Box::pin(controller.run_timeout_due()).await;
+                    controller.trace_observation_error("run.timeout", &result);
+                    observers.arm_exit(&controller);
+                    continue;
+                }
+                Wake::Deadline => {
+                    let result = controller.lifecycle_due().await;
+                    controller.trace_observation_error("lifecycle.deadline", &result);
+                    if let Err(error) = result {
+                        controller.retry_lifecycle();
+                        adx_observability::warn!(%error, "lifecycle deadline incomplete");
+                    }
+                    observers.arm_exit(&controller);
+                    continue;
+                }
+            };
+            let Envelope {
+                command,
+                reply,
+                trace,
+            } = envelope;
+            let trace = match &command {
+                Command::CheckAuthority(check, _) => controller.authority_trace(check),
+                _ => trace,
+            };
+            if let Some(trace) = &trace {
+                trace.attribute("environment.id", controller.record.spec.id.clone());
+            }
+            let reconciliation = matches!(&command, Command::CheckAuthority(_, _));
+            let environment_id = controller.record.spec.id.clone();
+            let retry_count = controller.record.restart_attempts.to_string();
+            // Keep the large command future out of the actor's tracing wrappers.
+            // Commands still execute serially within this task.
+            let dispatch = Box::pin(controller.dispatch(command, reply));
+            if let Some(trace) = trace {
+                let work = trace.scope(|| {
+                    adx_observability::trace::with_current_context(async {
+                        let execute = adx_observability::trace::Trace::child("environment.execute");
+                        execute.attribute("environment.id", environment_id.clone());
+                        execute.attribute("restart.count", retry_count.clone());
+                        execute.run(dispatch).await;
+                    })
+                });
+                if reconciliation {
+                    trace.run(work).await;
+                } else {
+                    // Queue time ends at dispatch. The captured context keeps
+                    // execution linked even after the queue span has ended.
+                    drop(trace);
+                    work.await;
+                }
+            } else {
+                // Observation is passive. State-changing work below creates its
+                // own lifecycle spans only when that work actually occurs.
+                dispatch.await;
+            }
+            if controller.record.state == EnvironmentState::Failed {
+                controller.retry_lifecycle();
+            }
+        }
+    });
+    EnvironmentHandle {
+        tx,
+        delete_tx,
+        submissions,
+        demand,
+        current,
+        cleanup_pending,
+        metrics_registration,
+    }
+}
+
+impl Controller {
+    async fn dispatch(&mut self, command: Command, reply: Reply) {
+        let command = match command {
+            Command::Fence(ack) => {
+                self.authority_fenced = true;
+                self.recovery_pending = true;
+                self.publish_view();
+                let _ = ack.send(Ok(()));
+                return;
+            }
+            Command::RunControl(ack) => {
+                let result = if self.retired || self.authority_fenced {
+                    Err(Error::Conflict)
+                } else {
+                    self.run_control()
+                };
+                let _ = ack.send(result);
+                return;
+            }
+            Command::RunTimeout(seconds, extend_only, ack) => {
+                let result = if self.retired || self.authority_fenced {
+                    Err(Error::Conflict)
+                } else {
+                    self.update_run_timeout(seconds, extend_only)
+                };
+                let _ = ack.send(result);
+                return;
+            }
+            Command::CheckAuthority(mut check, ack) => {
+                check.recover |= self.recovery_pending;
+                let recovering = check.recover;
+                let authority = check.record.clone();
+                self.authority_fenced = true;
+                let result = self.check_authority(*check).await;
+                if result.is_err() {
+                    adx_observability::trace::error();
+                    if let Some(authority) = authority {
+                        let route = if self.record.assignment == authority.assignment
+                            && self.record.revision >= authority.revision
+                        {
+                            &self.record
+                        } else {
+                            &authority
+                        };
+                        let unavailable = if route.state == EnvironmentState::Paused
+                            || matches!(
+                                route.state,
+                                EnvironmentState::Failed | EnvironmentState::Deleted
+                            ) && !route.resources_held
+                                && !route.restart_pending
+                        {
+                            self.services.routes.retire(route).await
+                        } else {
+                            self.services.routes.suspend(route).await
+                        };
+                        if let Err(error) = unavailable {
+                            adx_observability::warn!(environment_id=%route.spec.id, %error, "environment route recovery deferred");
+                        }
+                    }
+                }
+                self.authority_fenced = result.is_err();
+                self.recovery_pending = recovering && result.is_err();
+                self.publish_view();
+                let _ = ack.send(result);
+                return;
+            }
+            Command::PrepareRecovery(inputs, ack) => {
+                self.authority_fenced = true;
+                self.recovery_pending = true;
+                let mut previous = std::mem::take(&mut self.protection_pending);
+                self.protection_pending = inputs
+                    .into_iter()
+                    .map(|artifact| {
+                        let pin = previous
+                            .iter_mut()
+                            .find(|input| input.artifact == artifact)
+                            .and_then(|input| input.pin.take());
+                        ExecutionReference { artifact, pin }
+                    })
+                    .collect();
+                self.held |= self
+                    .services
+                    .admission
+                    .lock()
+                    .expect("shared state lock poisoned")
+                    .ledger
+                    .contains(&self.record.runtime.id);
+                let result = if self.held
+                    && self
+                        .record
+                        .execution_artifacts
+                        .iter()
+                        .all(|a| a.size_bytes != 0)
+                {
+                    self.protect_inputs().await
+                } else {
+                    Ok(self.protection_pending.is_empty())
+                };
+                self.publish_view();
+                let _ = ack.send(result);
+                return;
+            }
+            Command::Snapshot(request, ack) => {
+                let result = if self.retired || self.authority_fenced {
+                    Err(Error::Conflict)
+                } else {
+                    // Internal capture work keeps the original host deadline.
+                    // Its elapsed time counts toward this run, including any
+                    // temporary guest pause; expiry runs after this command.
+                    let suspended = self.run_timer.take();
+                    let result = self.snapshot(request).await;
+                    if let Some(mut timer) = suspended {
+                        if self.record.state == EnvironmentState::Running {
+                            timer.runtime_id = self.record.runtime.id.clone();
+                            timer.generation = self.record.assignment.generation;
+                            self.run_timer = Some(timer);
+                        }
+                    }
+                    result
+                };
+                let _ = ack.send(result);
+                return;
+            }
+            Command::RuntimeEvent(identity, ack) => {
+                let result = if self.retired
+                    || self.authority_fenced
+                    || identity
+                        != super::runtime_control::RuntimeControlClient::identity(&self.record)
+                    || self.record.state != EnvironmentState::Running
+                {
+                    Ok(())
+                } else {
+                    async {
+                        if self.runtime_probe_failure().await? {
+                            return Ok(());
+                        }
+                        match self.workload_checkpoint().await {
+                            // A guest checkpoint deliberately changes RuntimeStatus before
+                            // resuming. Its own checkpoint protocol owns that transition.
+                            Ok(true) => Ok(()),
+                            Err(error) => Err(error),
+                            Ok(false) => {
+                                let health = tokio::time::timeout(
+                                    self.services.operation_timeout,
+                                    self.services
+                                        .readiness
+                                        .required_service_health(&self.record),
+                                )
+                                .await
+                                .unwrap_or_else(|_| {
+                                    Err(Error::Unavailable("runtime health timed out".into()))
+                                });
+                                if health.is_err() {
+                                    self.unexpected_exit().await.map(|_| ())
+                                } else {
+                                    Ok(())
+                                }
+                            }
+                        }
+                    }
+                    .await
+                };
+                let _ = ack.send(result);
+                return;
+            }
+            Command::Tick(ack) => {
+                let result = if self.retired || self.authority_fenced {
+                    Err(Error::Conflict)
+                } else {
+                    self.tick().await
+                };
+                self.trace_observation_error("tick", &result);
+                let _ = ack.send(result);
+                return;
+            }
+            Command::Expire(now, ack) => {
+                let result = if self.retired || self.authority_fenced {
+                    Err(Error::Conflict)
+                } else {
+                    self.expire_checkpoint(now).await
+                };
+                self.trace_observation_error("checkpoint_expiry", &result);
+                let _ = ack.send(result);
+                return;
+            }
+            Command::ReapOrphan(runtime, ack) => {
+                let result = self.reap_orphan(runtime).await;
+                let _ = ack.send(result);
+                return;
+            }
+            command => command,
+        };
+        let user_delete = matches!(&command, Command::Delete);
+        if self.retired {
+            if user_delete {
+                self.submissions.reject_delete();
+            }
+            let _ = reply.send(Err(Error::Conflict));
+            return;
+        }
+        if self.authority_fenced {
+            if user_delete {
+                self.submissions.reject_delete();
+            }
+            let _ = reply.send(Err(Error::Unavailable(
+                "environment authority reconciliation pending".into(),
+            )));
+            return;
+        }
+        if self.submissions.deleting()
+            && matches!(
+                &command,
+                Command::Resume(_)
+                    | Command::EnsureRunning(..)
+                    | Command::Recover(_)
+                    | Command::Create(_)
+                    | Command::Clone(_, _)
+            )
+        {
+            let _ = reply.send(Err(Error::Conflict));
+            return;
+        }
+        let operation = match &command {
+            Command::Pause(_) => "pause",
+            Command::Resume(_) => "resume",
+            Command::EnsureRunning(..) => "ensure_running",
+            Command::Network { .. } => "network",
+            Command::Reload { .. } => "reload",
+            Command::Recover(_) => "recover",
+            Command::Create(_) | Command::Clone(_, _) => "create",
+            Command::Delete => "delete",
+            Command::DeleteAt(_) => "delete_expired",
+            Command::CollectFailed(_) => "collect_failed",
+            Command::Sync => "sync",
+            _ => unreachable!(),
+        };
+        if matches!(&command, Command::Delete) {
+            self.operation_intent(adx_core::observation::OperationIntent::User);
+        }
+        let result = match command {
+            Command::RunControl(_)
+            | Command::RunTimeout(_, _, _)
+            | Command::Snapshot(_, _)
+            | Command::PrepareRecovery(_, _)
+            | Command::Fence(_)
+            | Command::CheckAuthority(_, _)
+            | Command::ReapOrphan(_, _)
+            | Command::Expire(_, _)
+            | Command::Tick(_)
+            | Command::RuntimeEvent(_, _) => unreachable!(),
+            Command::Pause(request) => {
+                let result = self.pause(request).await;
+                if result.is_ok() && self.record.state == EnvironmentState::Paused {
+                    self.run_timer = None;
+                    self.next_run_timeout = None;
+                }
+                result
+            }
+            Command::Resume(request) => self.resume(request).await,
+            Command::EnsureRunning(operation_id, run_timeout_seconds) => {
+                self.idle = None;
+                if self.record.state == EnvironmentState::Running {
+                    self.sync().await
+                } else {
+                    self.resume(ResumeRequest {
+                        run_timeout_seconds,
+                        operation_id,
+                        expected_revision: self
+                            .capture_preparation
+                            .as_ref()
+                            .filter(|(op, _)| op.kind == adx_core::LifecycleKind::Resume)
+                            .map_or(self.record.revision, |(op, _)| op.expected_revision),
+                    })
+                    .await
+                }
+            }
+            Command::Network {
+                policy,
+                operation_id,
+                expected_revision,
+            } => {
+                self.update_network_policy(policy, operation_id, expected_revision)
+                    .await
+            }
+            Command::Reload {
+                operation_id,
+                expected_revision,
+            } => self.reload(operation_id, expected_revision).await,
+            Command::Recover(request) => self.recover(request).await,
+            Command::Create(deadline) => {
+                self.create_deadline = deadline;
+                let result = self.create().await;
+                self.create_deadline = None;
+                result
+            }
+            Command::Clone(snapshot, deadline) => {
+                self.create_deadline = deadline;
+                let result = self.clone_snapshot(*snapshot).await;
+                self.create_deadline = None;
+                result
+            }
+            Command::Delete => self.delete(true).await,
+            Command::DeleteAt(revision) => {
+                if self.record.revision != revision {
+                    Err(Error::Conflict)
+                } else {
+                    self.delete(false).await
+                }
+            }
+            Command::CollectFailed(revision) => {
+                if self.record.state != EnvironmentState::Failed
+                    || self.record.restart_pending
+                    || self.record.revision != revision
+                {
+                    Err(Error::Conflict)
+                } else {
+                    // Rejected GC must not mutate a published record at the same revision.
+                    self.operation_intent(adx_core::observation::OperationIntent::Policy);
+                    self.delete(false).await
+                }
+            }
+            Command::Sync => self.sync().await,
+        };
+        if let Err(error) = &result {
+            adx_observability::trace::error();
+            // Direct stderr writes bypass the shared tracing writer; carry the
+            // active span identifiers explicitly so the failure stays linkable.
+            let (trace_id, span_id) = adx_observability::trace::log_context();
+            let mut event = serde_json::json!({
+                "event": "environment operation failed",
+                "unix_seconds": crate::checkpoint::now().ok(),
+                "environment_id": self.record.spec.id,
+                "runtime_id": self.record.runtime.id,
+                "revision": self.record.revision,
+                "operation": operation,
+                "error": error.to_string(),
+            });
+            if !trace_id.is_empty() {
+                event["trace_id"] = trace_id.into();
+                event["span_id"] = span_id.into();
+            }
+            eprintln!("{event}");
+        }
+        // Dropping the caller's reply never cancels an accepted operation.
+        let _ = reply.send(result);
+    }
+}
+
+/// Attribution source of an automatic pause: natural idleness or node
+/// pressure. The guard records it so the operation metrics family can
+/// attribute the pause to the trigger that actually started it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum PauseOrigin {
+    Idle,
+    Pressure,
+}
+
+/// In-flight bookkeeping for one automatic pause: the activity stamp and
+/// demand it was admitted against, plus the origin that triggered it.
+pub(super) struct AutoPauseGuard {
+    pub stamp: (String, u64, u64),
+    pub demand: u64,
+    pub origin: PauseOrigin,
+}
+
+struct ExecutionInput {
+    artifact: adx_core::CheckpointArtifact,
+    files: crate::checkpoint::RestoreAccess,
+}
+
+struct ExecutionReference {
+    artifact: adx_core::CheckpointArtifact,
+    pin: Option<Box<dyn Send + Sync>>,
+}
+
+struct Controller {
+    submissions: Arc<Submissions>,
+    run_timer: Option<run_timer::RunTimer>,
+    timer_sequence: u64,
+    next_run_timeout: Option<u64>,
+    // One validated reload may retry after its intent-only state revisions.
+    intent_retry: Option<adx_core::CompletedOperation>,
+    stopped_runtime_ids: Vec<String>,
+    capture_preparation: Option<(adx_core::CompletedOperation, std::path::PathBuf)>,
+    snapshot_publication: Option<snapshots::SnapshotPublication>,
+    create_deadline: Option<tokio::time::Instant>,
+    auto_pause_guard: Option<AutoPauseGuard>,
+    demand: Arc<std::sync::atomic::AtomicU64>,
+    observed_demand: u64,
+    recovery_files: Option<ExecutionInput>,
+    execution_files: Vec<ExecutionInput>,
+    protection_pending: Vec<ExecutionReference>,
+    record: EnvironmentRecord,
+    services: Arc<Services>,
+    held: bool,
+    durability: Option<Durability>,
+    retired: bool,
+    authority_fenced: bool,
+    // Retrying full recovery must not consume a fresh claim fenced only by comparison.
+    recovery_pending: bool,
+    obsolete_checkpoints: Vec<adx_core::CheckpointArtifact>,
+    idle: Option<((String, u64, u64), tokio::time::Instant)>,
+    restart_after: Option<tokio::time::Instant>,
+    health_failures: u32,
+    events: events::LifecycleEvents,
+    observed: tokio::sync::watch::Sender<(EnvironmentRecord, Option<Durability>)>,
+    metrics_registration: crate::metrics::Registration,
+    cleanup_pending: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl Drop for Controller {
+    fn drop(&mut self) {
+        self.services.metrics.unregister(&self.metrics_registration);
+    }
+}
+
+impl Controller {
+    fn publish_view(&self) {
+        let eligible = self.record.state == EnvironmentState::Running
+            && !self.retired
+            && !self.authority_fenced
+            && !self
+                .cleanup_pending
+                .load(std::sync::atomic::Ordering::Acquire);
+        self.services
+            .metrics
+            .observe(&self.metrics_registration, eligible.then_some(&self.record));
+        self.observed
+            .send_replace((self.record.clone(), self.durability));
+    }
+
+    pub(super) fn hold_artifact(
+        &mut self,
+        artifact: adx_core::CheckpointArtifact,
+        access: crate::checkpoint::RestoreAccess,
+    ) {
+        self.record.execution_artifacts.retain(|a| {
+            a.size_bytes != 0 || a.storage != artifact.storage || a.location != artifact.location
+        });
+        if !self.record.execution_artifacts.contains(&artifact) {
+            self.record.execution_artifacts.push(artifact.clone());
+        }
+        if let Some(previous) = self.recovery_files.replace(ExecutionInput {
+            artifact,
+            files: access,
+        }) {
+            if !self.retains_input(&previous.artifact) {
+                self.execution_files.push(previous);
+            }
+        }
+    }
+
+    fn retains_input(&self, artifact: &adx_core::CheckpointArtifact) -> bool {
+        self.recovery_files
+            .as_ref()
+            .is_some_and(|input| input.artifact == *artifact)
+            || self
+                .execution_files
+                .iter()
+                .any(|input| input.artifact == *artifact)
+    }
+
+    async fn protect_inputs(&mut self) -> Result<bool> {
+        if self.protection_pending.is_empty() {
+            return Ok(true);
+        }
+        let services = self.services.checkpoint.as_ref().ok_or_else(|| {
+            Error::Unavailable("checkpoint input storage is not configured".into())
+        })?;
+        for input in &mut self.protection_pending {
+            if input.pin.is_none() {
+                input.pin = Some(services.store.protect_execution(&input.artifact).await?);
+            }
+        }
+        Ok(self
+            .protection_pending
+            .iter()
+            .all(|input| self.retains_input(&input.artifact)))
+    }
+
+    async fn retain_inputs(&mut self) -> Result<()> {
+        let Some(services) = self.services.checkpoint.clone() else {
+            return if self.record.execution_artifacts.is_empty()
+                && self.protection_pending.is_empty()
+                && (self.record.checkpoint.is_none()
+                    || !self
+                        .services
+                        .runtime
+                        .retains_checkpoint_files(&self.record.spec.runtime_class))
+            {
+                Ok(())
+            } else {
+                Err(Error::Unavailable(
+                    "checkpoint input storage is not configured".into(),
+                ))
+            };
+        };
+        for artifact in self
+            .record
+            .execution_artifacts
+            .iter()
+            .chain(self.protection_pending.iter().map(|input| &input.artifact))
+            .cloned()
+            .collect::<Vec<_>>()
+        {
+            if !self.retains_input(&artifact) {
+                let files = services.store.retain_execution(&artifact).await?;
+                self.execution_files
+                    .push(ExecutionInput { artifact, files });
+            }
+        }
+        self.protection_pending.clear();
+        if self.recovery_files.is_none()
+            && self
+                .services
+                .runtime
+                .retains_checkpoint_files(&self.record.spec.runtime_class)
+        {
+            if let Some(artifact) = self
+                .record
+                .checkpoint
+                .as_ref()
+                .map(|cp| cp.artifact.clone())
+            {
+                self.recovery_files = Some(
+                    if let Some(index) = self
+                        .execution_files
+                        .iter()
+                        .position(|input| input.artifact == artifact)
+                    {
+                        self.execution_files.swap_remove(index)
+                    } else {
+                        let files = services.store.retain_execution(&artifact).await?;
+                        ExecutionInput { artifact, files }
+                    },
+                );
+            }
+        }
+        Ok(())
+    }
+
+    fn trace_observation_error<T>(&self, observation: &'static str, result: &Result<T>) {
+        if result.is_err() {
+            // Emit only a failure event after a passive check fails. Successful
+            // checks never allocate a span; lifecycle work has its own spans.
+            let trace = adx_observability::trace::Trace::child("environment.observation_failed");
+            trace.attribute("environment.id", self.record.spec.id.clone());
+            trace.attribute("environment.observation", observation.into());
+            trace.scope(adx_observability::trace::error);
+        }
+    }
+    async fn discard_execution(&mut self, references: Option<&CheckpointReferences>) -> Result<()> {
+        if !self.retired {
+            self.cleanup().await?;
+            // Stop accepting serial operations before deleting retired artifacts.
+            // A failed object deletion is retried without republishing old state.
+            self.retired = true;
+        }
+        let Some(references) = references else {
+            return Ok(());
+        };
+        let Some(checkpoint) = &self.services.checkpoint else {
+            return Ok(());
+        };
+        if let Some(cp) = self.record.checkpoint.as_ref() {
+            let key = (cp.artifact.storage.clone(), cp.artifact.location.clone());
+            if !references.contains(&key) {
+                checkpoint.store.release(&cp.artifact).await?;
+                self.record.checkpoint = None;
+            }
+        }
+        while let Some(artifact) = self.obsolete_checkpoints.last() {
+            let key = (artifact.storage.clone(), artifact.location.clone());
+            if !references.contains(&key) {
+                checkpoint.store.release(artifact).await?;
+            }
+            self.obsolete_checkpoints.pop();
+        }
+        Ok(())
+    }
+
+    async fn align_authority(&mut self, mut record: EnvironmentRecord) -> Result<()> {
+        if self.retired {
+            return Err(Error::Conflict);
+        }
+        if self.durability == Some(Durability::Journaled) && record.revision <= self.record.revision
+        {
+            return Ok(());
+        }
+        if record.state == EnvironmentState::Paused
+            && !record.resources_held
+            && !record.restart_pending
+            && (record.runtime.id != self.record.runtime.id
+                || record.revision > self.record.revision)
+        {
+            // A current controller may have finished restore while its commit
+            // was fenced by a Coordinator restart. Clean that execution and
+            // re-adopt the durable paused point instead of publishing Failed.
+            // A newer released authority supersedes the local result, including
+            // a published pause. Equal/older catalogs cannot roll it back.
+            if self.durability == Some(Durability::Published)
+                && record.revision <= self.record.revision
+            {
+                return Err(Error::Conflict);
+            }
+            self.cleanup().await?;
+            // Cleanup retires the uncommitted execution at its local revision.
+            // A live Relay retains that version across full catalog replacement;
+            // publishing the older paused revision would prevent reconciliation
+            // and the next restore from advancing its binding.
+            record.revision = record
+                .revision
+                .max(self.record.revision.checked_add(1).ok_or(Error::Conflict)?);
+            self.record = record;
+            self.durability = None;
+            self.idle = None;
+        }
+        Ok(())
+    }
+
+    async fn reconcile(&mut self) -> Result<OperationResult> {
+        // Quarantine preserves authoritative records without reopening old executions.
+        if self.record.state != EnvironmentState::Paused
+            && self
+                .services
+                .upgrade
+                .check(
+                    &self.record.spec.id,
+                    self.record.assignment.generation,
+                    "route",
+                )
+                .is_err()
+        {
+            return self.replay_or_sync().await;
+        }
+        if self
+            .record
+            .execution_artifacts
+            .iter()
+            .any(|a| a.size_bytes == 0)
+        {
+            // Capture RPC outcome was not durably sealed. Stop the writer before dropping its reservation.
+            self.cleanup().await?;
+            self.record.runtime.ip = None;
+            if self.record.state == EnvironmentState::Failed {
+                // Coordinator may already have invalidated this execution. Its
+                // released terminal record can still retain an unsealed input;
+                // publish cleanup at a new revision without failing it again.
+                self.record.revision =
+                    self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+                self.durability = None;
+            } else {
+                self.transition(Event::Fail)?;
+            }
+            return self.sync().await;
+        }
+        let observation = if self.record.state == EnvironmentState::Running {
+            Some(
+                self.services
+                    .runtime
+                    .observe(&self.record.runtime.id)
+                    .await?,
+            )
+        } else {
+            None
+        };
+        if observation.as_ref().is_some_and(|status| status.running) {
+            self.services.readiness.expect_runtime(&self.record)?;
+            if let Some(control) = &self.services.runtime_control {
+                control.expect_runtime(&self.record)?;
+                // Reconnect must deliver a full snapshot before pending-operation reconciliation.
+                if control.uses_stream() {
+                    control.status(&self.record).await?;
+                }
+            }
+            if self.runtime_probe_failure().await? {
+                return self.sync().await;
+            }
+            self.reconcile_workload_checkpoint().await?;
+            if self.record.state == EnvironmentState::Failed {
+                return self.sync().await;
+            }
+            self.retain_inputs().await?;
+            tokio::time::timeout(self.services.operation_timeout, async {
+                self.services.readiness.wait_ready(&self.record).await?;
+                if let Some(control) = &self.services.runtime_control {
+                    if control.uses_stream() {
+                        // A previous node process may have lost the idle barrier reply.
+                        control.reopen_idle(&self.record).await?;
+                    }
+                }
+                self.services.activate_route(&self.record).await
+            })
+            .await
+            .map_err(|_| Error::Unavailable("recovery readiness timed out".into()))??;
+        } else if self.record.state == EnvironmentState::Paused {
+            let restorable = self
+                .record
+                .checkpoint
+                .clone()
+                .or_else(|| self.record.snapshot_source.clone());
+            let has_source = restorable.is_some();
+            let cp = match (restorable, self.services.checkpoint.as_ref()) {
+                (Some(cp), Some(_)) => cp,
+                _ => {
+                    // Nothing restorable — no checkpoint, no snapshot source,
+                    // or no checkpoint backend configured on this node. Fail
+                    // this one environment instead of erroring: a
+                    // deterministic per-record conflict must not wedge the
+                    // whole node's startup reconciliation gate — one such
+                    // retained record held a node out of readiness
+                    // indefinitely (2026-11-10 test cluster). Record why, so
+                    // the failure distinguishes a missing artifact from a
+                    // node missing its checkpoint backend.
+                    self.cleanup().await?;
+                    self.record.failure = Some(adx_core::RuntimeFailure {
+                        probe_failure: None,
+                        reason: adx_core::RuntimeFailureReason::Missing,
+                        exit_code: None,
+                        message: if has_source {
+                            "paused record not restorable on this node: no checkpoint backend configured"
+                        } else {
+                            "paused record has no checkpoint or snapshot source to restore"
+                        }
+                        .into(),
+                    });
+                    self.operation_intent(adx_core::observation::OperationIntent::Policy);
+                    self.transition(Event::Fail)?;
+                    return self.sync().await;
+                }
+            };
+            let had_inputs = !self.record.execution_artifacts.is_empty();
+            self.cleanup().await?;
+            if had_inputs {
+                self.record.revision =
+                    self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+            }
+            if cp.expired(super::checkpoint::now()?) {
+                self.operation_intent(adx_core::observation::OperationIntent::Policy);
+                return self.delete(false).await;
+            }
+            // A paused point is not executing. Restore owns complete artifact
+            // validation; idle cache verification cannot delay node admission.
+        } else {
+            let lost_running = self.record.state == EnvironmentState::Running;
+            if let Some(status) = observation {
+                self.record.failure = status.failure;
+            }
+            if lost_running && !self.intended_execution_absence() {
+                self.mark_interruption(adx_core::observation::EvidenceSource::Reconcile)?;
+            }
+            self.cleanup().await?;
+            if !matches!(
+                self.record.state,
+                EnvironmentState::Deleted | EnvironmentState::Failed
+            ) {
+                self.record.state = EnvironmentState::Failed;
+                self.record.revision =
+                    self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+            } else if self.record.state == EnvironmentState::Failed {
+                self.record.revision =
+                    self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+            }
+            // A boot/reconnect can confirm the same loss that a live monitor
+            // would detect. Keep the existing bounded restart policy after
+            // physical cleanup, without restoring a snapshot or resetting attempts.
+            if lost_running && !self.record.spec.execution.failover {
+                self.schedule_restart();
+            }
+        }
+        self.sync().await
+    }
+
+    fn transition(&mut self, event: Event) -> Result<()> {
+        let next = self.record.state.apply(event)?;
+        self.record.revision = self.record.revision.checked_add(1).ok_or(Error::Conflict)?;
+        self.record.state = next;
+        self.intent_retry = None;
+        if matches!(next, EnvironmentState::Running | EnvironmentState::Paused) {
+            if let Some(observation) = self.record.observation.as_mut() {
+                observation.intent = None;
+            }
+        }
+        if matches!(event, Event::Start | Event::Resume | Event::Ready) {
+            self.record.failure = None;
+        }
+        self.record.last_operation = None;
+        self.idle = None;
+        self.health_failures = 0;
+        self.durability = None;
+        self.publish_view();
+        Ok(())
+    }
+
+    async fn sync(&mut self) -> Result<OperationResult> {
+        if matches!(
+            self.record.state,
+            EnvironmentState::Pending
+                | EnvironmentState::Starting
+                | EnvironmentState::Deleting
+                | EnvironmentState::Pausing
+                | EnvironmentState::Resuming
+        ) {
+            return Err(Error::Conflict);
+        }
+        let cleanup_artifacts = if self.record.state == EnvironmentState::Deleted {
+            self.obsolete_checkpoints.clone()
+        } else {
+            Vec::new()
+        };
+        let durability = timeout(
+            self.services.operation_timeout,
+            adx_observability::trace::Trace::child("environment.state.commit").run_result(async {
+                adx_observability::trace::attribute("environment.id", self.record.spec.id.clone());
+                if self.record.state == EnvironmentState::Deleted {
+                    self.services
+                        .sink
+                        .commit_deleted(&self.record, &cleanup_artifacts, &self.stopped_runtime_ids)
+                        .await
+                } else {
+                    self.services
+                        .sink
+                        .commit_releasing(&self.record, &self.stopped_runtime_ids)
+                        .await
+                }
+            }),
+        )
+        .await
+        .map_err(|_| Error::Unavailable("state commit timed out".into()))??;
+        self.durability = Some(durability);
+        if durability == Durability::Published {
+            self.stopped_runtime_ids.clear();
+        }
+        self.publish_view();
+        self.clean_obsolete_checkpoints().await?;
+        Ok(OperationResult {
+            newly_created: false,
+            record: self.record.clone(),
+            durability,
+        })
+    }
+
+    async fn replay_or_sync(&mut self) -> Result<OperationResult> {
+        if self.durability == Some(Durability::Published) {
+            self.clean_obsolete_checkpoints().await?;
+            Ok(OperationResult {
+                newly_created: false,
+                record: self.record.clone(),
+                durability: Durability::Published,
+            })
+        } else {
+            self.sync().await
+        }
+    }
+
+    async fn clean_obsolete_checkpoints(&mut self) -> Result<()> {
+        if self.durability != Some(Durability::Published) {
+            return Ok(());
+        }
+        if self.record.state == EnvironmentState::Deleted {
+            // Coordinator has atomically retained the cleanup task with the
+            // Deleted record. Shared objects stay in the existing registry;
+            // the outbox retains local or unregistered objects until collection.
+            self.obsolete_checkpoints.clear();
+            return Ok(());
+        }
+        if let (Some(cp), Some(services)) = (&self.record.checkpoint, &self.services.checkpoint) {
+            services.store.committed(&cp.artifact).await?;
+        }
+        // A restored backend may still map an older recovery point. Keep it until stop.
+        if self.recovery_files.is_some() {
+            return Ok(());
+        }
+        while let Some(artifact) = self.obsolete_checkpoints.last() {
+            self.services
+                .checkpoint
+                .as_ref()
+                .ok_or(Error::Conflict)?
+                .store
+                .release(artifact)
+                .await?;
+            self.obsolete_checkpoints.pop();
+        }
+        Ok(())
+    }
+
+    async fn create(&mut self) -> Result<OperationResult> {
+        if self.record.state == EnvironmentState::Running {
+            return self.replay_or_sync().await;
+        }
+        if self.record.state != EnvironmentState::Pending {
+            return Err(Error::Conflict);
+        }
+        if self.record.spec.snapshot_id.is_some()
+            && self.record.checkpoint.is_none()
+            && self.record.snapshot_source.is_none()
+        {
+            return Err(Error::Unavailable(
+                "snapshot source required before starting".into(),
+            ));
+        }
+        let mut result = self.start_attempt(false, false, None).await?;
+        result.newly_created = true;
+        Ok(result)
+    }
+
+    async fn start_attempt(
+        &mut self,
+        restart: bool,
+        restore_checkpoint: bool,
+        completion: Option<(String, u64, LifecycleKind)>,
+    ) -> Result<OperationResult> {
+        if self.submissions.deleting() {
+            return Err(Error::Conflict);
+        }
+        let previous_runtime_id = self.record.runtime.id.clone();
+        let action = if restore_checkpoint {
+            "resume"
+        } else if restart {
+            "restart"
+        } else {
+            "create"
+        };
+        let _execution = self.services.execution(&self.record, action).await?;
+        let runtime_id = if restart {
+            adx_core::runtime_id_for_revision(
+                &self.record.spec.id,
+                self.record.assignment.generation,
+                self.record.revision.checked_add(1).ok_or(Error::Conflict)?,
+            )
+        } else {
+            self.record.runtime.id.clone()
+        };
+        if !self.held || restart {
+            self.services
+                .admission
+                .lock()
+                .expect("shared state lock poisoned")
+                .reserve(&runtime_id, &self.record.spec, &self.record.assignment)?;
+        }
+        if restart {
+            self.record.runtime.id = runtime_id;
+            self.record.runtime.ip = None;
+            // restart_attempts belongs to the configured cold-restart policy.
+            // Checkpoint replacement (explicit reload or failover) has its own
+            // recovery contract and must not be rejected by Coordinator as a cold
+            // restart from a non-Failed record.
+            if !restore_checkpoint {
+                self.record.restart_attempts = self
+                    .record
+                    .restart_attempts
+                    .checked_add(1)
+                    .ok_or(Error::Conflict)?;
+            }
+        }
+        self.held = true;
+        self.record.resources_held = true;
+        self.transition(Event::Start)?;
+        self.record.failure = None;
+        let initialization_timeout = if let Some(deadline) = self.create_deadline {
+            deadline.saturating_duration_since(tokio::time::Instant::now())
+        } else if self.record.spec.execution.init_timeout_seconds > 0 {
+            std::time::Duration::from_secs(self.record.spec.execution.init_timeout_seconds)
+        } else {
+            self.services.operation_timeout
+        };
+        let mut awaiting_readiness = false;
+        let mut stage = "backend preparation/runtime start";
+        self.create_stage(adx_core::observation::CreateStage::RuntimePrepare);
+        let operation_started = Instant::now();
+        let submissions = self.submissions.clone();
+        let initialization = async {
+            if self
+                .create_deadline
+                .is_some_and(|deadline| deadline <= tokio::time::Instant::now())
+            {
+                return Err(Error::DeadlineExceeded(format!(
+                    "create deadline exceeded during {stage}"
+                )));
+            }
+            if self.record.spec.lifecycle.idle_action == adx_core::lifecycle::IdleAction::Pause {
+                self.services
+                    .runtime
+                    .checkpoint_supported(&self.record.spec.runtime_class)
+                    .await?;
+            }
+            self.services.readiness.expect_runtime(&self.record)?;
+            let execution = self
+                .services
+                .sink
+                .prepare_execution(&self.record, &previous_runtime_id)
+                .await?;
+            self.create_stage(adx_core::observation::CreateStage::RuntimeStart);
+            let runtime_start_started = Instant::now();
+            self.record.runtime.ip = Some(
+                adx_observability::trace::Trace::child("environment.runtime.start")
+                    .run_result(async {
+                        adx_observability::trace::attribute(
+                            "environment.id",
+                            self.record.spec.id.clone(),
+                        );
+                        adx_observability::trace::attribute(
+                            "restart.count",
+                            self.record.restart_attempts.to_string(),
+                        );
+                        if restore_checkpoint || self.record.spec.snapshot_id.is_some() {
+                            let cp = self
+                                .record
+                                .checkpoint
+                                .clone()
+                                .or_else(|| self.record.snapshot_source.clone())
+                                .ok_or(Error::Conflict)?;
+                            let store = &self
+                                .services
+                                .checkpoint
+                                .as_ref()
+                                .ok_or(Error::Conflict)?
+                                .store;
+                            let artifact_started = Instant::now();
+                            let path = store.prepare_restore(&cp.artifact).await?;
+                            adx_observability::info!(
+                                event = "environment_restore_artifact",
+                                environment_id = %self.record.spec.id, runtime_id = %self.record.runtime.id,
+                                snapshot_id = %cp.id, storage = %cp.artifact.storage,
+                                artifact_ms = artifact_started.elapsed().as_secs_f64() * 1_000.0,
+                                "checkpoint artifact ready for restore"
+                            );
+                            // Retain through the RPC, including ambiguous failure.
+                            self.hold_artifact(cp.artifact.clone(), path);
+                            let result = self
+                                .services
+                                .runtime
+                                .restore_from_with_deadline(
+                                    &execution,
+                                    &self.record.runtime.id,
+                                    self.record.assignment.generation,
+                                    &self.record.assignment.devices,
+                                    crate::RestoreSource {
+                                        path: &self.recovery_files.as_ref().expect(
+                                            "recovery file is stored immediately before restore",
+                                        ).files,
+                                        origin: cp.origin.as_ref(),
+                                    },
+                                    self.create_deadline.unwrap_or_else(|| {
+                                        tokio::time::Instant::now()
+                                            + self.services.operation_timeout
+                                    }),
+                                )
+                                .await;
+                            if result.is_ok()
+                                && !self
+                                    .services
+                                    .runtime
+                                    .retains_checkpoint_files(&self.record.spec.runtime_class)
+                            {
+                                self.recovery_files = None;
+                            }
+                            result
+                        } else {
+                            self.services
+                                .runtime
+                                .start_with_deadline(
+                                    &execution,
+                                    &self.record.runtime.id,
+                                    self.record.assignment.generation,
+                                    &self.record.assignment.devices,
+                                    self.create_deadline.unwrap_or_else(|| {
+                                        tokio::time::Instant::now() + initialization_timeout
+                                    }),
+                                )
+                                .await
+                        }
+                    })
+                    .await?,
+            );
+            let runtime_start_ms = runtime_start_started.elapsed().as_secs_f64() * 1_000.0;
+            awaiting_readiness = true;
+            self.create_stage(adx_core::observation::CreateStage::Readiness);
+            stage = "Execd readiness";
+            let runtime_ready_started = Instant::now();
+            let ready = adx_observability::trace::Trace::child("environment.runtime.ready");
+            ready.attribute("environment.id", self.record.spec.id.clone());
+            let ready_result = ready
+                .scope_result(self.services.readiness.wait_ready(&self.record))
+                .await;
+            if let Err(error) = &ready_result {
+                ready.attribute("result", "fail".into());
+                ready.attribute(
+                    "error.code",
+                    i32::from(adx_protocol::status(error.clone()).code()).to_string(),
+                );
+                ready.attribute("error.message", error.to_string());
+                ready.record_error("probe", error.to_string());
+            }
+            ready_result?;
+            let runtime_ready_ms = runtime_ready_started.elapsed().as_secs_f64() * 1_000.0;
+            awaiting_readiness = false;
+            stage = "route activation";
+            self.create_stage(adx_core::observation::CreateStage::RouteActivation);
+            let route_started = Instant::now();
+            adx_observability::trace::Trace::child("environment.route.activate")
+                .run_result(async {
+                    adx_observability::trace::attribute(
+                        "environment.id",
+                        self.record.spec.id.clone(),
+                    );
+                    self.services.activate_route(&self.record).await
+                })
+                .await?;
+            Ok((
+                runtime_start_ms,
+                runtime_ready_ms,
+                route_started.elapsed().as_secs_f64() * 1_000.0,
+            ))
+        };
+        let mut restore_cancelled = false;
+        let attempt = tokio::select! {
+            biased;
+            _ = submissions.cancelled(), if restore_checkpoint => {
+                restore_cancelled = true;
+                Ok(Err(Error::Unavailable("restore interrupted by accepted deletion".into())))
+            }
+            result = timeout(initialization_timeout, initialization) => result,
+        }
+        .unwrap_or_else(|_| {
+            Err(Error::DeadlineExceeded(format!(
+                "create deadline exceeded during {stage}"
+            )))
+        });
+        let (runtime_start_ms, runtime_ready_ms, route_activate_ms) = match attempt {
+            Ok(stages) => stages,
+            Err(start_error) => {
+                let start_error = if matches!(start_error, Error::Unavailable(_))
+                    && self
+                        .create_deadline
+                        .is_some_and(|deadline| deadline <= tokio::time::Instant::now())
+                {
+                    Error::DeadlineExceeded(format!(
+                        "environment initialization deadline exceeded during {stage}"
+                    ))
+                } else {
+                    start_error
+                };
+                let start_error = if !restore_cancelled
+                    && awaiting_readiness
+                    && self.record.spec.execution.readiness_probe.is_some()
+                {
+                    match start_error {
+                        Error::ProbeFailed(_) => start_error,
+                        other => Error::ProbeFailed(adx_core::probes::ProbeFailure::timeout(
+                            other.to_string(),
+                        )),
+                    }
+                } else {
+                    start_error
+                };
+                if let Error::ProbeFailed(failure) = &start_error {
+                    self.record.failure = Some(failure.clone().into());
+                }
+                if let Error::DeadlineExceeded(message) = &start_error {
+                    self.record.failure = Some(adx_core::RuntimeFailure {
+                        reason: adx_core::RuntimeFailureReason::DeadlineExceeded,
+                        message: message.clone(),
+                        exit_code: None,
+                        probe_failure: None,
+                    });
+                }
+                self.cleanup_pending
+                    .store(true, std::sync::atomic::Ordering::Release);
+                self.transition(Event::Fail)?;
+                // A deletion-cancelled checkpoint restore retains its reservation
+                // and input files until the backend stop barrier confirms cleanup.
+                if !restore_cancelled {
+                    self.release_capacity()?;
+                }
+                self.record.restart_pending = restart
+                    && !restore_checkpoint
+                    && self
+                        .record
+                        .spec
+                        .lifecycle
+                        .restart
+                        .as_ref()
+                        .is_some_and(|p| self.record.restart_attempts < p.max_attempts);
+                self.restart_after = None;
+                if self.create_deadline.is_some()
+                    && matches!(start_error, Error::DeadlineExceeded(_))
+                {
+                    // Report the known failed attempt without waiting for physical
+                    // cleanup. Failed controllers retain ownership and reconcile it.
+                    let publication = tokio::time::timeout(
+                        adx_transport::deadline::CREATE_RESPONSE_GRACE / 3,
+                        self.sync(),
+                    )
+                    .await;
+                    if !matches!(publication, Ok(Ok(_))) {
+                        adx_observability::warn!(environment_id = %self.record.spec.id,
+                            "timed-out create publication requires reconciliation");
+                        return Err(Error::ResponseTimeout(format!(
+                            "{start_error}; failure publication not confirmed; query the same environment"
+                        )));
+                    }
+                    return Err(start_error);
+                }
+                let mut commit = self.sync().await;
+                let cleanup = self.cleanup().await;
+                if cleanup.is_ok() && (restore_cancelled || !self.stopped_runtime_ids.is_empty()) {
+                    // Failure publication precedes physical cleanup. Publish the
+                    // completed cleanup separately before opening Volume admission.
+                    commit = self.sync().await;
+                }
+                return match (cleanup, commit) {
+                    (Ok(()), Ok(_)) => Err(start_error),
+                    (cleanup, commit) => Err(Error::Unavailable(format!(
+                        "start failed: {start_error}; cleanup: {cleanup:?}; commit: {}",
+                        if commit.is_ok() {
+                            "accepted".into()
+                        } else {
+                            format!("{:?}", commit.err())
+                        }
+                    ))),
+                };
+            }
+        };
+        self.transition(Event::Ready)?;
+        if let Some((id, revision, kind)) = completion {
+            self.completed(id, revision, kind);
+        }
+        self.record.restart_pending = false;
+        self.restart_after = None;
+        self.create_stage(adx_core::observation::CreateStage::StatePublish);
+        let commit_started = Instant::now();
+        let result = if let Some(deadline) = self.create_deadline {
+            tokio::time::timeout_at(deadline, self.sync())
+                .await
+                .map_err(|_| {
+                    Error::Unavailable("create state publication remains unknown".into())
+                })?
+        } else {
+            self.sync().await
+        };
+        adx_observability::debug!(
+            event = "environment_start_stages",
+            environment_id = %self.record.spec.id,
+            runtime_id = %self.record.runtime.id,
+            runtime_start_ms,
+            runtime_ready_ms,
+            route_activate_ms,
+            state_commit_ms = commit_started.elapsed().as_secs_f64() * 1_000.0,
+            total_ms = operation_started.elapsed().as_secs_f64() * 1_000.0,
+            published = result.is_ok(),
+            "environment start stages completed"
+        );
+        result
+    }
+
+    fn release_capacity(&mut self) -> Result<()> {
+        if self.held {
+            self.services
+                .admission
+                .lock()
+                .expect("shared state lock poisoned")
+                .release(&self.record.runtime.id)?;
+            self.held = false;
+        }
+        self.record.resources_held = false;
+        Ok(())
+    }
+
+    async fn cleanup(&mut self) -> Result<()> {
+        self.services.metrics.remove(&self.metrics_registration);
+        self.cleanup_pending
+            .store(true, std::sync::atomic::Ordering::Release);
+        timeout(self.services.operation_timeout, async {
+            self.services.routes.retire(&self.record).await?;
+            if let Some(control) = &self.services.runtime_control {
+                control.retire(&self.record);
+            }
+            self.services.runtime.remove(&self.record.runtime.id).await
+        })
+        .await
+        .map_err(|_| Error::Unavailable("environment cleanup timed out".into()))??;
+        self.record_stopped_runtime();
+        self.cleanup_pending
+            .store(false, std::sync::atomic::Ordering::Release);
+        self.capture_preparation = None;
+        self.snapshot_publication = None;
+        self.recovery_files = None;
+        self.execution_files.clear();
+        self.protection_pending.clear();
+        self.record.execution_artifacts.clear();
+        self.services.metrics.remove(&self.metrics_registration);
+        self.release_capacity()
+    }
+
+    async fn delete(&mut self, user_delete: bool) -> Result<OperationResult> {
+        let services = self.services.clone();
+        let intent = self
+            .record
+            .observation
+            .as_ref()
+            .and_then(|o| o.intent)
+            .unwrap_or(adx_core::observation::OperationIntent::Policy);
+        let mut attempt = services.metrics.operation_attempt("delete", intent);
+        let result = self.delete_inner(user_delete).await;
+        let cleared = self.clear_operation_intent().await;
+        let result = match (result, cleared) {
+            (Ok(value), Ok(())) => Ok(value),
+            (Err(error), _) | (_, Err(error)) => Err(error),
+        };
+        attempt.finish(&result);
+        result
+    }
+    async fn delete_inner(&mut self, user_delete: bool) -> Result<OperationResult> {
+        if let Err(error) = self.publish_operation_intent().await {
+            if user_delete {
+                self.submissions.reject_delete();
+            }
+            return Err(error);
+        }
+        if user_delete {
+            if let Err(error) = self.submissions.accept_delete() {
+                self.submissions.reject_delete();
+                return Err(error);
+            }
+        }
+        self.record.restart_pending = false;
+        self.restart_after = None;
+        if self.record.state == EnvironmentState::Deleted {
+            return self.replay_or_sync().await;
+        }
+        self.record.last_operation = None;
+        if self.record.state != EnvironmentState::Deleting {
+            self.transition(Event::Delete)?;
+        }
+        if let Err(error) = self.cleanup().await {
+            self.transition(Event::Fail)?;
+            return match self.sync().await {
+                Ok(_) => Err(error),
+                Err(commit) => Err(Error::Unavailable(format!(
+                    "cleanup failed: {error}; commit failed: {commit}"
+                ))),
+            };
+        }
+        if let Some(cp) = self.record.checkpoint.take() {
+            self.obsolete_checkpoints.push(cp.artifact);
+        }
+        self.record.snapshot_source = None;
+        self.record.runtime.ip = None;
+        self.transition(Event::Removed)?;
+        self.sync().await
+    }
+
+    fn record_stopped_runtime(&mut self) {
+        if self
+            .record
+            .spec
+            .execution
+            .mounts
+            .iter()
+            .any(|mount| matches!(mount.source, adx_core::execution::MountSource::Volume(_)))
+            && !self.stopped_runtime_ids.contains(&self.record.runtime.id)
+        {
+            self.stopped_runtime_ids
+                .push(self.record.runtime.id.clone());
+            self.durability = None;
+        }
+    }
+}

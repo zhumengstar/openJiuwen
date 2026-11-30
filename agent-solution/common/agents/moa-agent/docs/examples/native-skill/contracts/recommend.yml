@@ -1,0 +1,35 @@
+input:
+  type: object
+  properties: {}
+  required: []
+  additionalProperties: false
+result:
+  type: object
+  properties:
+    options:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          option_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+        required: [option_id, name]
+        additionalProperties: false
+  required: [options]
+  additionalProperties: false
+summary:
+  type: object
+  properties:
+    options:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          option_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+        required: [option_id, name]
+        additionalProperties: false
+  required: [options]
+  additionalProperties: false

@@ -1,0 +1,113 @@
+{
+  "_说明": "Demo1 正常级：央国企，财务稳健，无逾期，低风险。预期最终分<20，判定无风险。",
+  "name": "示例国资发展有限公司",
+  "credit_code": "000000********0000",
+  "industry_code": "A",
+  "business_status": "存续",
+  "ownership": "央国企",
+  "establish_date": "2008-03-15",
+  "company_age": 18,
+  "region_code": "000000",
+  "region_name": "示例市",
+
+  "lawsuits": [],
+  "executed_records": [],
+  "asset_frozen": false,
+  "frozen_amount": 0,
+  "frozen_ratio": 0,
+  "history_frozen_records": [],
+
+  "is_dishonest": false,
+  "key_person_dishonest": false,
+  "important_shareholder_credit_flaw": false,
+
+  "business_abnormal": "无",
+
+  "tax_credit_rating": "A",
+  "is_owing_tax": false,
+  "owing_tax_amount": 0,
+
+  "public_opinion": "无",
+
+  "debt_asset_ratio": 0.45,
+  "dscr": 2.1,
+  "current_ratio": 2.5,
+  "interest_coverage": 4.5,
+  "working_capital": 500000000,
+  "total_assets": 2000000000,
+  "short_term_debt": 300000000,
+  "operating_cf": 300000000,
+  "net_income": 250000000,
+
+  "coverage_ratio": 1.8,
+  "initial_value": 900000000,
+  "current_value": 880000000,
+  "value_decline": 0.02,
+  "collateral_type": "足额不动产",
+
+  "guarantee_type": "足额抵押",
+  "guarantor_rating": "AAA",
+  "guarantor_dishonest": false,
+  "related_guarantee_ratio": 0.05,
+
+  "controlling_person": "控制人C",
+  "equity_pledge_ratio": 0.1,
+  "controlling_person_missing": false,
+  "related_companies": [],
+
+  "industry_category": "鼓励",
+  "industry_cycle": "扩张",
+  "prosperity_index": 70,
+  "industry_npl_ratio": 0.008,
+  "industry_revenue_decline": -0.05,
+  "policy_financing_restriction": false,
+  "benchmark_deviation": 0.05,
+
+  "region_category": "一二线",
+  "gov_debt_ratio": 0.8,
+  "real_estate_npl_ratio": 0.005,
+  "dishonest_growth_rate": 0.02,
+  "population_trend": "流入",
+
+  "five_level_class": "正常",
+  "loan_balance": 500000000,
+  "credit_limit": 800000000,
+  "credit_utilization_ratio": 0.625,
+
+  "overdue_count_6m": 0,
+  "max_overdue_days": 0,
+  "consecutive_normal_months": 24,
+
+  "current_rating": "AA",
+  "rating_history": ["AA", "AA", "AA"],
+  "rating_downgrade": false,
+  "rating_consecutive_downgrade": 0,
+
+  "deposit_decline_rate": 0.02,
+  "monthly_revenue_decline": 0.01,
+  "tax_payment_decline": 0,
+  "financial_asset_balance": 300000000,
+  "financial_asset_declining": false,
+
+  "interbank_total_amount": 20000000,
+  "interbank_institution_count": 1,
+  "interbank_new_institutions": 0,
+  "legal_rep_related_financing": 0,
+
+  "personal_overdue_5y": 0,
+  "current_principal_overdue": false,
+  "current_interest_overdue": false,
+  "credit_card_cashout": false,
+  "credit_card_utilization": 0.2,
+
+  "short_term_debt_amount": 300000000,
+  "short_term_debt_ratio": 0.35,
+  "working_capital_ratio": 0.25,
+
+  "building_asset_newness": 0.85,
+  "is_construction_industry": false,
+
+  "bank_total_financing": 500000000,
+  "bank_credit_used": 500000000,
+  "bank_credit_total": 800000000
+}

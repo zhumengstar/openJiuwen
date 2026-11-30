@@ -1,0 +1,437 @@
+skill_id: "due-diligence-industry-profile"
+chapter_name: "第一章 客户基本情况分析"
+scene: due-diligence
+generation_mode: llm_write
+min_total_words: 1500
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters: []
+fallback_section: "1"
+sections:
+  "1.1":
+      title: "企业基本情况"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "注册资本"
+        - "成立日期"
+        - "经营范围"
+        - "注册地址"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.1"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "1"
+          this_field: "1"
+          section: "1.1"
+          key_points:
+            - "注册资本"
+            - "成立日期"
+            - "经营范围"
+            - "注册地址"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.1"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+        - type: min_total_words
+          field: "1"
+          this_field: "1"
+          min: 1500
+          fail_msg: "全章字数不足 1500"
+        - type: citation_density
+          field: "1"
+          this_field: "1"
+          min_density: 1.0
+          fail_msg: "引用密度不达标"
+          severity: hint
+        - type: forbidden
+          field: "1"
+          this_field: "1"
+          forbidden:
+            - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+            - "信用等级"
+            - "信用评级"
+            - "授信建议"
+          fail_msg: "正文出现禁语"
+          severity: hint
+  "1.2":
+      title: "行业分类"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "门类"
+        - "大类"
+        - "中类"
+        - "小类"
+        - "分类依据"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.2"
+          min: "200"
+          max: "400"
+          fail_msg: "段字数不在 [200,400] 区间"
+          severity: hint
+        - type: key_points
+          field: "1"
+          this_field: "1"
+          section: "1.2"
+          key_points:
+            - "门类"
+            - "大类"
+            - "中类"
+            - "小类"
+            - "分类依据"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.2"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3":
+      title: "中类行业研究"
+      exact_title_match: true
+      required_table: false
+      required_key_points:
+        - "宏观政策"
+        - "发展现状"
+        - "市场规模"
+        - "技术趋势"
+        - "前景与挑战"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: key_points
+          field: "1"
+          this_field: "1"
+          section: "1.3"
+          key_points:
+            - "宏观政策"
+            - "发展现状"
+            - "市场规模"
+            - "技术趋势"
+            - "前景与挑战"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3.1":
+      title: "宏观政策"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.3"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.3.1"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3.1"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3.2":
+      title: "发展现状"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.3"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.3.2"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3.2"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3.3":
+      title: "市场规模"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.3"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.3.3"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3.3"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3.4":
+      title: "技术趋势"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.3"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.3.4"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3.4"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.3.5":
+      title: "前景与挑战"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.3"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.3.5"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.3.5"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.4":
+      title: "行业竞争力分析"
+      exact_title_match: true
+      required_table: false
+      required_key_points:
+        - "市场地位与品牌"
+        - "主要竞争对手"
+        - "上下游客户"
+        - "技术优势与挑战"
+      data_rule: "must_annotate_source"
+      rules:
+        - type: key_points
+          field: "1"
+          this_field: "1"
+          section: "1.4"
+          key_points:
+            - "市场地位与品牌"
+            - "主要竞争对手"
+            - "上下游客户"
+            - "技术优势与挑战"
+          fail_msg: "要点未全覆盖"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.4"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.4.1":
+      title: "市场地位与品牌"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.4"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.4.1"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.4.1"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.4.2":
+      title: "主要竞争对手"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.4"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.4.2"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.4.2"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.4.3":
+      title: "上下游客户"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.4"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.4.3"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.4.3"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+  "1.4.4":
+      title: "技术优势与挑战"
+      exact_title_match: true
+      word_range:
+        - "100"
+        - "250"
+      required_table: false
+      data_rule: "must_annotate_source"
+      parent: "1.4"
+      rules:
+        - type: word_count
+          field: "1"
+          this_field: "1"
+          section: "1.4.4"
+          min: "100"
+          max: "250"
+          fail_msg: "段字数不在 [100,250] 区间"
+          severity: hint
+        - type: source_annotation
+          field: "1"
+          this_field: "1"
+          section: "1.4.4"
+          fail_msg: "段落缺少来源标注（（来源：…）/（数据来源：…）/[来源：…]）"
+          severity: hint
+global_forbidden:
+  - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+  - "信用等级"
+  - "信用评级"
+  - "授信建议"
+cross_chapter_check:
+  number_lexicon:
+    净利润:
+      - 净利润
+      - 净利
+      - 归母净利润
+      - 归属于母公司股东的净利润
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    总资产:
+      - 总资产
+      - 资产总额
+    净资产:
+      - 净资产
+      - 所有者权益
+    资产负债率:
+      - 资产负债率
+      - 负债率
+    有息负债:
+      - 有息负债
+      - 带息负债
+    经营现金流:
+      - 经营现金流
+      - 经营活动现金流
+      - 经营性现金流
+  topic_groups:
+    涉诉:
+      - 诉讼
+      - 涉诉
+      - 被诉
+    行政处罚:
+      - 行政处罚
+      - 行政罚款
+    对外担保:
+      - 对外担保
+      - 担保责任
+      - 连带保证
+    失信被执行:
+      - 失信被执行人
+      - 失信被执行
+      - 限制高消费
+      - 限高
+    欠税:
+      - 欠税
+      - 欠缴税款

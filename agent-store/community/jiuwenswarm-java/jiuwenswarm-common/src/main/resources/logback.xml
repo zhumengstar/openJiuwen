@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+  -->
+
+<configuration scan="false">
+
+    <!-- Console appender: human-readable, mirrors Python stream handler. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{40} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Root: console only by default.
+         Per-component file appenders + sensitive-data masking are wired
+         programmatically by com.openjiuwen.swarm.common.LoggingSetup. -->
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

@@ -1,0 +1,149 @@
+# Benchmark Configuration
+
+BenchKit validates YAML strictly with Pydantic. Every section has defaults, and unknown sections or fields cause
+configuration loading to fail. Precedence is built-in defaults, YAML, then explicit command-line overrides.
+
+## Complete Example
+
+```yaml
+experiment:
+  task_num: null
+  result_dir: results
+  max_concurrency: 1
+  task_timeout_seconds: 3600
+  run_timeout_seconds: null
+  patch_flush_seconds: 15
+  cleanup_timeout_seconds: 10.0
+  prompt_delivery_timeout_seconds: 30
+
+dataset:
+  name: swebench_verified
+  index_path: data/swebench/instances.jsonl
+  selection_path: data/swebench/task-lists/default.txt
+  cache_dir: data/swebench/repo-cache
+
+agent:
+  type: claude
+  profile: single
+  executable: claude
+  tmux_startup_seconds: 2.0
+  terminal_capture_interval_seconds: 30
+
+backend:
+  type: vllm
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8
+  endpoint: /v1/messages
+  api_key_env: null
+
+request_proxy:
+  listen_url: http://127.0.0.1:0
+  request_timeout_seconds: 3600
+  startup_timeout_seconds: 120.0
+  shutdown_timeout_seconds: 30.0
+```
+
+## `experiment`
+
+| Field | Default | Constraint and meaning |
+| --- | --- | --- |
+| `task_num` | `null` | First N selected tasks; an integer must be `>= 1`, and `null` means all tasks. |
+| `result_dir` | `results` | Output directory for a new run; it must not already exist. |
+| `max_concurrency` | `1` | Concurrent agent sessions; must be `>= 1`. |
+| `task_timeout_seconds` | `3600` | Per-task timeout; must be `>= 1`; CLI flag is `--timeout`. |
+| `run_timeout_seconds` | `null` | Whole-run timeout; an integer must be `>= 1`, and `null` adds no run timeout. |
+| `patch_flush_seconds` | `15` | Periodic patch flush interval; must be `>= 0`. |
+| `cleanup_timeout_seconds` | `10.0` | DSH post-exit cleanup budget for log collection, flush wait, and patch export; finite and `> 0`. YAML only. |
+| `prompt_delivery_timeout_seconds` | `30` | Timeout while waiting for prompt delivery; must be `>= 1`. |
+
+DSH records an exhausted cleanup budget as `cleanup_timeout` and preserves existing timeout/cancellation reasons.
+Cleanup details remain in `dsh-run-status.json`. Increase the budget for large session logs or slow storage;
+successful completion still requires validated session evidence.
+
+## `dataset`
+
+| Field | Default | Constraint and meaning |
+| --- | --- | --- |
+| `name` | `swebench_verified` | The only currently supported dataset name. |
+| `index_path` | `data/swebench/instances.jsonl` | SWE-bench metadata in JSONL format. |
+| `selection_path` | `data/swebench/task-lists/default.txt` | Ordered task IDs, one per line. |
+| `cache_dir` | `data/swebench/repo-cache` | Shared Git repository cache for tasks. |
+
+## `agent`
+
+| Field | Default | Constraint and meaning |
+| --- | --- | --- |
+| `type` | `claude` | `claude`, `jiuwenswarm`, `dsh`, or `zcode`. |
+| `profile` | `single` | Claude/DSH/ZCode: `single` or `plan-subagent`; JiuwenSwarm: `agent.code.normal` or `team.code.normal` (aliases: `code.normal`, `code.team`). |
+| `executable` | `claude` | Agent CLI command name or path. |
+| `tmux_startup_seconds` | `2.0` | tmux session startup wait; must be `>= 0`. |
+| `terminal_capture_interval_seconds` | `30` | Terminal evidence capture interval; must be `>= 1`. |
+| `context_window` | `262144` | DSH/ZCode model context capacity; match the actual backend. YAML only. |
+| `max_tokens` | `8192` | DSH/ZCode output capacity; match the actual backend. YAML only. |
+| `max_subagents` | `1` | ZCode plan-subagent counts accepted child launches, including failed launches. JiuwenSwarm counts successful child launches per task, including teammates and descendants. |
+| `max_concurrent_subagents` | `1` | Concurrent child limit for ZCode plan-subagent and JiuwenSwarm. JiuwenSwarm counts children executing model or tool work. Must not exceed `max_subagents`. |
+
+The Claude `plan-subagent` profile uses `bypassPermissions`. Enable it only as a non-root user
+or with an approved Claude Code permission setup.
+
+## `backend`
+
+| Field | Default | Constraint and meaning |
+| --- | --- | --- |
+| `type` | `vllm` | The only currently supported backend type. |
+| `base_url` | `http://127.0.0.1:8000` | vLLM API base URL. |
+| `model` | `Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8` | Served model name sent in requests. |
+| `endpoint` | `/v1/messages` | Claude uses `/v1/messages`; JiuwenSwarm/DSH/ZCode use `/v1/chat/completions`. |
+| `api_key_env` | `null` | Optional API-key environment variable name; never put the secret value in YAML. |
+
+When `backend.api_key_env` is set for Claude Code or JiuwenSwarm, BenchKit reads the named environment variable.
+The model availability check and the Request Proxy use that value as a Bearer token. The proxy uses the configured
+credential for upstream requests in place of the client's authentication headers. A missing or empty variable fails
+the run before any task starts. The field is unsupported for DSH and ZCode.
+
+## `request_proxy`
+
+| Field | Default | Constraint and meaning |
+| --- | --- | --- |
+| `listen_url` | `http://127.0.0.1:0` | Must be an HTTP loopback URL; port `0` selects a free port. |
+| `request_timeout_seconds` | `3600` | Forwarded request timeout; must be `>= 1`. |
+| `startup_timeout_seconds` | `120.0` | Proxy startup timeout; must be `>= 0`. |
+| `shutdown_timeout_seconds` | `30.0` | Bounded in-flight shutdown wait; must be `> 0`. |
+
+## Path Resolution
+
+YAML `result_dir`, dataset paths, and an `agent.executable` containing directories resolve relative to the YAML file.
+A bare executable name is found through `PATH`. Paths supplied as CLI overrides resolve from the invocation directory.
+
+See [Benchmark CLI](benchmark-cli.md) for override fields and flag names.
+
+## Transparent Router and Replay
+
+For Router runs, set `backend.base_url` to the Router URL and optional `backend.metrics_url` to the complete vLLM
+`/metrics` URL. By default, `/metrics` is appended to `base_url`. The legacy `router` section and session
+registration control protocol are no longer accepted.
+
+Replay uses separate `experiment`, `backend`, and `replay` sections; see [Trace Replay](../how-to/run-trace-replay.md).
+
+### Router workflow prediction
+
+These optional Replay settings are configured in YAML.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `backend.router_metrics_url` | unset | Full Router metrics URL, separate from the vLLM metrics endpoint. |
+| `replay.workflow_profile_id` | unset | Workflow profile ID forwarded in the request's agentic context. |
+| `replay.profile_version` | unset | Workflow profile version forwarded in the request's agentic context. |
+| `replay.profile_role_source` | `none` | Role source for profile matching. Use `request_purpose` for the original trace request purpose, `actor_id` for the actor ID, or `agent_role` for the actor role. |
+
+With `backend.router_metrics_url` configured, Replay attempts to capture `router_metrics_start.prom` and
+`router_metrics_end.prom` around the measurement window. In the run summary, `router.applicable: true`
+indicates that Router metrics collection was configured. Check `router.prediction.available` for the
+aggregation result and `router.prediction.reason` when it is unavailable.
+
+Prediction metrics use the aggregate Router series labeled `target="all"`. The Router-wide `profile_keys`
+gauge is reported separately. Read reservation error under
+`router.prediction.output_length.reservation_error[quantile][direction]`, with quantile `p95` or `p99`.
+
+Replay records the original trace request purpose in `request_purpose` when present and falls back to
+`prompt_kind` otherwise. This applies even when Router prediction settings are unset.

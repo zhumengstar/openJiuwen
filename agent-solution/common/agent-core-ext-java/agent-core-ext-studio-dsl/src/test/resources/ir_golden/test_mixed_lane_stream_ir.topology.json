@@ -1,0 +1,30 @@
+{
+  "schemaVersion" : "1",
+  "workflowId" : "test_mixed_lane_stream_ir",
+  "componentIds" : [ "_lane_sentinel__parallel_done__p1__join__left__code", "_parallel_done__p1__join__left", "_parallel_done__p1__join__right", "code", "fork", "join", "left", "llm", "right" ],
+  "startId" : "fork",
+  "endId" : "join",
+  "edges" : [ [ "_parallel_done__p1__join__left", "join" ], [ "_parallel_done__p1__join__right", "join" ], [ "code", "_lane_sentinel__parallel_done__p1__join__left__code" ], [ "fork", "left" ], [ "fork", "right" ], [ "left", "code" ], [ "left", "llm" ], [ "right", "_parallel_done__p1__join__right" ] ],
+  "streamEdges" : [ [ "_lane_sentinel__parallel_done__p1__join__left__code", "_parallel_done__p1__join__left" ], [ "llm", "_parallel_done__p1__join__left" ] ],
+  "workflowStreaming" : true,
+  "crossCutting" : {
+    "workflowIoLogLevel" : null,
+    "workflowStreamEnabled" : null,
+    "nodes" : {
+      "code" : {
+        "ioLogLevel" : null,
+        "streamEnabled" : null,
+        "pythonConfigKeys" : [ "code" ]
+      },
+      "join" : {
+        "ioLogLevel" : null,
+        "streamEnabled" : true
+      },
+      "llm" : {
+        "ioLogLevel" : null,
+        "streamEnabled" : true
+      }
+    }
+  },
+  "modelNames" : [ "m1" ]
+}

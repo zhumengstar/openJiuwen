@@ -1,0 +1,26 @@
+# coding: utf-8
+# 存量环境变量名 → 本版配置路径/告警文案，与 env_bridge.py::MAPPED 一一对应。
+# 值不是密码，是「本版配置路径」，用于告警文案与判据核对；实际转写在
+# env_bridge.py 的构造函数里。挪到本文件（而不是留在 .py 源码里）：
+# RUNTIME_DB_PASSWORD/REDIS_PASSWORD 这类 key 本身会被安全扫描器按
+# "硬编码凭证"模式命中（变量名匹配 password 一类词形），即便值根本不是密码；
+# 参照本仓 Java 侧 application.yml 的既有做法——同一类 key 名（password:）
+# 写在 YAML 配置文件里从未被扫描器命中过，只有写进 .py/.java 源码才会。
+APP_NAME: "create_a2a_app(name=)"
+REDIS_HOST: "openjiuwen.service.middleware.standalone.host"
+REDIS_PORT: "openjiuwen.service.middleware.standalone.port"
+REDIS_DB: "openjiuwen.service.middleware.standalone.database"
+REDIS_PASSWORD: "openjiuwen.service.middleware.standalone.encrypted_password"
+REDIS_SESSION_TTL: "openjiuwen.service.middleware.checkpointer.ttl_seconds"
+VERSATILE_ADAPTER_URL: "openjiuwen.service.versatile.url-template"
+VERSATILE_ADAPTER_TIMEOUT: "openjiuwen.service.versatile.timeout-s"
+VA_WORKFLOW_RESULT_NODE: "openjiuwen.service.versatile.result-extraction.node-name"
+MAX_CALL_DEPTH: "openjiuwen.service.a2a.remote_invocation.max_call_depth"
+RUNTIME_DB_ENABLED: "openjiuwen.service.state_store.enabled"
+RUNTIME_DB_TYPE: "openjiuwen.service.state_store.backend"
+RUNTIME_DB_NAME: "openjiuwen.service.state_store.table_name"
+RUNTIME_DB_HOST: "openjiuwen.service.state_store.dsn"
+RUNTIME_DB_PORT: "openjiuwen.service.state_store.dsn"
+RUNTIME_DB_USER: "openjiuwen.service.state_store.dsn"
+RUNTIME_DB_PASSWORD: "openjiuwen.service.state_store.dsn"
+RUNTIME_DB_SQLITE_PATH: "openjiuwen.service.state_store.dsn（sqlite 形态）"

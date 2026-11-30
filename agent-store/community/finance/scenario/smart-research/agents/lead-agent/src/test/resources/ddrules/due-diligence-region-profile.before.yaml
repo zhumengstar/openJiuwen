@@ -1,0 +1,97 @@
+skill_id: "due-diligence-region-profile"
+chapter_name: "第四章 区域情况分析"
+scene: due-diligence
+generation_mode: llm_write
+min_total_words: 1000
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters: []
+sections:
+  "4.1":
+      title: "区域经济发展状况"
+      exact_title_match: true
+      word_range:
+        - "300"
+        - "500"
+      required_table: false
+      required_key_points:
+        - "经济总量与增速"
+        - "财政状况"
+        - "发展特点"
+      data_rule: "must_annotate_source"
+  "4.2":
+      title: "产业结构与优势产业"
+      exact_title_match: true
+      word_range:
+        - "300"
+        - "500"
+      required_table: false
+      required_key_points:
+        - "三次产业结构"
+        - "支柱/优势产业"
+        - "与客户所属行业的关联"
+      data_rule: "must_annotate_source"
+  "4.3":
+      title: "招商引资政策"
+      exact_title_match: true
+      word_range:
+        - "200"
+        - "400"
+      required_table: false
+      required_key_points:
+        - "招商政策"
+        - "产业扶持措施"
+        - "优惠条件"
+      data_rule: "must_annotate_source"
+global_forbidden:
+  - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+  - "信用等级"
+  - "信用评级"
+  - "授信建议"
+cross_chapter_check:
+  number_lexicon:
+    净利润:
+      - 净利润
+      - 净利
+      - 归母净利润
+      - 归属于母公司股东的净利润
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    总资产:
+      - 总资产
+      - 资产总额
+    净资产:
+      - 净资产
+      - 所有者权益
+    资产负债率:
+      - 资产负债率
+      - 负债率
+    有息负债:
+      - 有息负债
+      - 带息负债
+    经营现金流:
+      - 经营现金流
+      - 经营活动现金流
+      - 经营性现金流
+  topic_groups:
+    涉诉:
+      - 诉讼
+      - 涉诉
+      - 被诉
+    行政处罚:
+      - 行政处罚
+      - 行政罚款
+    对外担保:
+      - 对外担保
+      - 担保责任
+      - 连带保证
+    失信被执行:
+      - 失信被执行人
+      - 失信被执行
+      - 限制高消费
+      - 限高
+    欠税:
+      - 欠税
+      - 欠缴税款

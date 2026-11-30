@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "id": "helix-toagi",
+  "name": "Helix（toagi）",
+  "version": "1.0.0",
+  "updated_at": "2026-11-25T03:00:00Z",
+  "description": "组织化自演进的科研论文生成系统：在 openJiuwen/JiuwenSwarm 之上构建执行—观察—进化三环组织，用 fail-closed 机械门控决定论文能否提交。CCF BDCI 2026 赛题 1167 三等奖作品。",
+  "author": {
+    "name": "toagi",
+    "github": "https://gitcode.com/hzwjy"
+  },
+  "license": "Apache License 2.0",
+  "tags": [
+    "research",
+    "paper-generation",
+    "jiuwenswarm",
+    "openjiuwen",
+    "multi-agent",
+    "self-evolving",
+    "ccf-bdci-2026"
+  ],
+  "category": "research"
+}

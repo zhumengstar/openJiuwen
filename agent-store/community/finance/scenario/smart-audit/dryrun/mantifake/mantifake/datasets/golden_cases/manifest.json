@@ -1,0 +1,21 @@
+{
+  "name": "golden_cases",
+  "description": "Small manually labeled regression set for business-critical AIGC and tampering cases. Paths are placeholders; provide your own sample images.",
+  "cases": [
+    {
+      "id": "train_ticket_date_tamper_001",
+      "path": "../../uploads/__SAMPLE_TAMPER_TICKET_01.jpg",
+      "is_ai_generated": false,
+      "is_tampered": true,
+      "tamper_type": "date_text_replacement",
+      "expected_business_verdict": "tampered_suspected",
+      "tampered_regions": [
+        {
+          "label": "changed_departure_date",
+          "bbox": [155, 255, 485, 335]
+        }
+      ],
+      "notes": "示例：票据中心日期字段存在明显文本篡改，应作为强回归样本。"
+    }
+  ]
+}

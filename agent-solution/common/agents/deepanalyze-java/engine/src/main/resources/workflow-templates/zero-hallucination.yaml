@@ -1,0 +1,13 @@
+# 原版模板「零幻觉分析」(mode=graph, crossReview=false, 含动态变体) —— 静态形态：
+# 多角度检索(单步) → 交叉验证 → 引用报告；动态变体见 DynamicTeamTemplates
+blueprint:
+  id: 零幻觉分析
+  type: dag
+  members:
+    - {id: multi-angle-searcher, instruction: 作为多角度检索员，从多个角度检索并各自给出来源}
+    - {id: cross-validator, instruction: 作为交叉验证员，对上游结论做交叉核验，标记不一致项}
+    - {id: citation-reporter, instruction: 作为引用报告员，只基于已核验且带来源的结论写报告}
+  steps:
+    - {id: search, member: multi-angle-searcher}
+    - {id: validate, member: cross-validator, depends_on: [search]}
+    - {id: report, member: citation-reporter, depends_on: [validate]}

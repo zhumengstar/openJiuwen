@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+
+  Demo 自有日志配置（0.1.17 迁移适配，2026-10-10）：agent-core-java 0.1.16 jar
+  的根 classpath logback.xml（root → CONSOLE + ${LOG_HOME}/run/run.log）在 0.1.17
+  中已移除，日志配置回归宿主自管——demo 复刻原 run.log 契约（e2e 脚本断言
+  logs/run/run.log；pattern 沿用 core 的 trace_id/log_type MDC 形态）。
+-->
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <!-- ==================== Properties ==================== -->
+    <property name="LOG_HOME" value="${LOG_HOME:-logs}"/>
+    <property name="LOG_MAX_HISTORY" value="30"/>
+    <property name="LOG_MAX_FILE_SIZE" value="100MB"/>
+    <property name="LOG_TOTAL_SIZE_CAP" value="3GB"/>
+
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{trace_id:-N/A}] [%X{log_type:-common}] %-5level %logger{36} - %msg%n"/>
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{trace_id:-N/A}] [%X{log_type:-common}] %-5level %logger{50} - %msg%n"/>
+
+    <!-- ==================== Console Appender ==================== -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ==================== Run Log (rolling file) ==================== -->
+    <appender name="RUN_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/run/run.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/run/run.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>${LOG_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${LOG_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${LOG_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- ==================== Root Logger ==================== -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="RUN_LOG"/>
+    </root>
+
+</configuration>

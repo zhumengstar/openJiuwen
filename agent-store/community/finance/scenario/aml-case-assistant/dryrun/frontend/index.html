@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>反洗钱案例研判助手</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="layout-aml">
+  <div class="board">
+    <header>
+      <div>
+        <h1>反洗钱案例研判助手</h1>
+        <p>案情板 · 结构化 · 调查提纲</p>
+      </div>
+      <span id="healthMeta"></span>
+    </header>
+    <div class="cards">
+      <button type="button" class="case-card" data-q="请将以下可疑交易叙述结构化：账户短期内大额分散转入后集中转出境外。">
+        <strong>案例结构化</strong>
+        <span>分散转入 → 集中出境</span>
+      </button>
+      <button type="button" class="case-card" data-q="针对可疑情形，请起草反洗钱调查提纲。">
+        <strong>调查提纲</strong>
+        <span>线索拆解与取证顺序</span>
+      </button>
+    </div>
+    <div class="tags" id="skillPills"></div>
+  </div>
+  <section class="terminal">
+    <div class="term-head">研判对话</div>
+    <div id="messages" class="messages"></div>
+    <div class="cmdline">
+      <div id="attachBar" class="attach-bar" hidden></div>
+      <div class="line">
+        <button type="button" id="btnAttach">附件</button>
+        <input id="fileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.pdf,.docx,.log" />
+        <span class="prompt">»</span>
+        <input id="input" type="text" placeholder="输入案情描述…" />
+        <button type="button" id="btnSend">研判</button>
+      </div>
+    </div>
+  </section>
+  <ul id="skillList" class="sr-only"></ul>
+  <script src="/static/app.js"></script>
+</body>
+</html>

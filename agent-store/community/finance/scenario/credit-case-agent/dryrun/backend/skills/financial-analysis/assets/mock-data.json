@@ -1,0 +1,63 @@
+{
+  "financials": {
+    "CS-2026-001": {
+      "revenue_2023": 286000000,
+      "revenue_2024": 318000000,
+      "revenue_2025": 380012000,
+      "revenue_yoy_2025": 0.1952,
+      "revenue_growth_total_3y": 0.329,
+      "revenue_cagr_3y": 0.153,
+      "ocf_2025": -8632000,
+      "ocf_trend": "down",
+      "ar_turnover_days": 128,
+      "ar_turnover_prev": 96,
+      "inventory_turnover_days": 143,
+      "inventory_turnover_prev": 104,
+      "debt_ratio": 0.68,
+      "gross_margin": 0.213,
+      "gross_margin_prev": 0.278
+    },
+    "CS-2026-002": {
+      "revenue_2025": 96500000,
+      "revenue_yoy_2025": 0.24,
+      "ocf_2025": 800000,
+      "ocf_trend": "flat",
+      "top_customer_ratio": 0.46,
+      "top_customer": "某头部跨境电商平台",
+      "debt_ratio": 0.55
+    },
+    "CS-2026-003": {
+      "revenue_2025": 42300000,
+      "revenue_yoy_2025": 0.18,
+      "ocf_2025": 1500000,
+      "debt_ratio": 0.42,
+      "core_team_ratio": 0.22,
+      "core_team_name": "研发核心团队"
+    },
+    "CS-2026-004": {
+      "revenue_2025": 118000000,
+      "revenue_yoy_2025": -0.08,
+      "ocf_2025": -2400000,
+      "ocf_trend": "down",
+      "debt_ratio": 0.66,
+      "environmental_penalty": true
+    }
+  },
+  "tax": {
+    "CS-2026-001": {
+      "vat_declared_2025": 26400000,
+      "vat_declared_prev": 24800000,
+      "declared_revenue_2025": 330000000,
+      "book_revenue_2025": 380012000,
+      "gap_ratio": 0.132
+    },
+    "CS-2026-004": {
+      "vat_declared_2025": 8900000,
+      "vat_declared_prev": 11200000,
+      "declared_revenue_2025": 101000000,
+      "book_revenue_2025": 118000000,
+      "gap_ratio": 0.144,
+      "note": "增值税申报税额同比下滑 20.5%（增值税字段口径，非销售收入增速），与账面收入缺口 1,700 万"
+    }
+  }
+}

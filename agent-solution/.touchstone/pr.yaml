@@ -1,0 +1,21 @@
+schema_version: "0.1"
+
+intent: "删除 common/knowledge-scaffold/consumer/docs 目录下的全部 35 篇文档；同步移除仓库内指向这些文档的失效 Markdown 链接与文字引用。"
+
+scope:
+  - .touchstone/pr.yaml
+  - common/knowledge-scaffold/README.md
+  - common/knowledge-scaffold/docs/README_zh-CN.md
+  - common/knowledge-scaffold/docs/README_en-US.md
+  - common/knowledge-scaffold/auth-server/README.md
+  - common/knowledge-scaffold/consumer/docs/**
+
+tests_added: []
+reused_components: []
+
+self_noted_risks:
+  - "本次仅删除说明性文档并修复入站链接，未改动任何可执行代码；未启动服务、构建镜像或执行后端及前端测试，验证方式为全仓 consumer/docs 引用静态扫描。"
+  - "删除内容包含 13 篇设计方案（含 jiuwenbox-sandbox-design、ontology-package-final-design、deterministic-execution-strategy、acp-multilingual-migration-design 等）、decisions/ 下 9 篇鉴权与权限架构决策记录（ADR）、migration/ 下 7 篇前端收敛计划与阶段验收记录，以及 105 KB 的 consumer/docs/api.md 接口参考。鉴权域的设计依据与 HTTP 接口说明随之失去仓库内唯一入口，需要另行以 Issue 或外部文档承接。"
+  - "以下源码内的散文式引用仍指向已删除的 decisions/ 文档，本次未改动以避免把文档清理的改动面扩散到代码：auth-server/auth_server/__init__.py、consumer/backend/api/auth/remote_auth.py、consumer/backend/api/routes/auth.py、consumer/backend/tests/test_auth_contract.py、consumer/backend/tests/test_remote_auth.py。它们只是注释与 docstring，不影响运行与测试。"
+  - "common/knowledge-scaffold/CLAUDE.md 仍要求把架构决策写入 docs/decisions/，该约定现在指向已删除的目录；是否调整团队约定不在本次删除范围内，留待后续决定。"
+  - "原始内容可从基线提交 4c669980 查阅；仓库外读者保存的旧链接无法通过仓库内搜索验证。"

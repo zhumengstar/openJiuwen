@@ -1,0 +1,4291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 模拟沟通</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #f5f5f5; /* 微信背景色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #f5f5f5; /* 微信背景色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 手机顶部细节 */
+        .phone-top {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 - 与select_scene.html保持一致 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 结束按钮 */
+        .end-button {
+            position: absolute;
+            top: 37px;
+            right: 15px;
+            z-index: 10;
+            background: rgba(123,97,255,0.1);
+            color: #7B61FF;
+            border: 1px solid rgba(123,97,255,0.3);
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .end-button:hover {
+            background: rgba(123,97,255,0.2);
+        }
+
+        .end-button:active {
+            transform: scale(0.98);
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: #f6f6f6; /* 微信页眉色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #e0e0e0; /* 微信页眉边框色 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #1a1a1a; /* 微信标题色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 确认弹窗 */
+        .confirm-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .confirm-box {
+            background-color: white;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 320px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .confirm-title {
+            font-size: 16px;
+            font-weight: 500;
+            padding: 26px 16px;
+            text-align: center;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            border-top: 1px solid #ebedf0;
+        }
+
+        .confirm-btn {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 0;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 48px;
+            background-color: transparent;
+            position: relative;
+        }
+
+        .confirm-no {
+            color: #646566;
+        }
+
+        .confirm-no:hover {
+            background-color: #f7f8fa;
+        }
+
+        .confirm-no:active {
+            background-color: #ebedf0;
+        }
+
+        .confirm-yes {
+            color: #7B61FF;
+            border-left: 1px solid #ebedf0;
+        }
+
+        .confirm-yes:hover {
+            background-color: rgba(123, 97, 255, 0.05);
+        }
+
+        .confirm-yes:active {
+            background-color: rgba(123, 97, 255, 0.1);
+        }
+
+        /* 客户信息头部 - 参考select_scene.html的header样式 */
+        .customer-profile-header {
+            min-height: 60px; /* 改为最小高度以适应内容 */
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 使用渐变色背景 */
+            display: flex;
+            align-items: flex-start; /* 更改为flex-start以更好地布局子元素 */
+            justify-content: center; /* 居中对齐 */
+            flex-direction: column; /* 垂直排列 */
+            padding: 10px 20px; /* 调整内边距 */
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 添加底部边框 */
+            margin-top: 0; /* 重置顶部边距 */
+        }
+
+        .customer-avatar-header {
+            margin-right: 0; /* 移除右边距 */
+            display: none; /* 隐藏头像 */
+        }
+
+        .customer-avatar-header .avatar {
+            width: 50px;
+            height: 50px;
+        }
+
+        .customer-info-header {
+            flex: 1;
+            text-align: center; /* 文字居中 */
+            margin-bottom: 0px; /* 添加底部边距以分离客户信息和滚动文本 */
+        }
+
+        .customer-name-header {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF; /* 使用强调主色 */
+            margin-bottom: 3px; /* 调整底部边距 */
+        }
+
+        .customer-details-header {
+            font-size: 12px;
+            color: #5b6abf;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 8px;
+            height: calc(100% - 208px); /* 修改：相应调整高度计算值 */
+            box-sizing: border-box;
+            overflow-y: auto; /* 去掉滚动条，但保持页面滚动 */
+            background-color: #f5f5f5; /* 背景与屏幕一致 */
+        }
+        
+        /* 主内容区滚动条样式 - 已去掉滚动条，不再需要 */
+         .content::-webkit-scrollbar {
+            width: 0px;
+        }
+        
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+         
+        .content::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        .content::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        } 
+
+        /* 对话区域 */
+        .conversation {
+            margin-bottom: 4px;
+        }
+
+        .message-container {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .customer-message-container {
+            justify-content: flex-start;
+        }
+
+        .agent-message-container {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .customer-avatar {
+            background-image: url('/images/robot_image.png');
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .agent-avatar {
+            background-image: url('/images/agent_avatar.png');
+        }
+
+        .agent-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .agent-avatar {
+            background-image: url('/images/agent_avatar.png');
+        }
+
+        .message-container {
+            display: flex;
+            width: 100%; /* 确保容器宽度为100% */
+        }
+
+        .customer-message-container {
+            justify-content: flex-start;
+            width: 100%; /* 确保客户消息容器宽度为100% */
+        }
+
+        .agent-message-container {
+            justify-content: flex-end;
+            width: 100%; /* 确保业务员消息容器宽度为100% */
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 90%; /* 增加消息框的最大宽度 */
+        }
+
+        .customer-message-wrapper {
+            align-items: flex-start;
+            margin-left: 10px;
+            max-width: 95%; /* 进一步增加customer消息的最大宽度 */
+        }
+
+        .agent-message-wrapper {
+            align-items: flex-end;
+            margin-right: 8px;
+            max-width: calc(100% - 80px); /* 限制消息框最大宽度为65% */
+        }
+
+        .sender-name {
+            font-size: 10px;
+            margin-bottom: 4px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+        
+        .agent-message-wrapper .sender-name {
+            align-self: flex-end;
+            text-align: right;
+        }
+
+        .customer-message {
+            background-color: white; /* 保持白色背景不变 */
+            border-bottom-left-radius: 5px;
+            border: none; /* 移除边框 */
+            color: #333; /* 保持文字颜色 */
+            padding: 8px 12px; /* 与agent-message一致 */
+            border-radius: 4px; /* 修改：圆角改为4px */
+            font-size: 12px; /* 与agent-message一致 */
+            line-height: 1.4; /* 与agent-message一致 */
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); /* 与agent-message一致 */
+            width: 100%; /* 与agent-message一致 */
+            box-sizing: border-box; /* 与agent-message一致 */
+            position: relative;
+        }
+
+        /* 客户消息三角形 */
+        .customer-message::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 8px;
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-right: 6px solid white;
+        }
+
+        .customer-message::after {
+            display: none; /* 移除边框三角形 */
+        }
+
+        .agent-message {
+            background-color: #B2E97D; /* 微信业务员消息背景色 */
+            border: none; /* 移除边框 */
+            border-bottom-right-radius: 5px;
+            padding: 8px 12px; /* 与customer-message保持一致 */
+            border-radius: 4px; /* 修改：圆角改为4px */
+            font-size: 12px; /* 与customer-message保持一致 */
+            line-height: 1.5; /* 与customer-message保持一致 */
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); /* 与customer-message保持一致 */
+            width: auto; /* 宽度自适应内容 */
+            max-width: 100%; /* 最大宽度为父容器的100% */
+            box-sizing: border-box;
+            position: relative;
+            word-wrap: break-word; /* 自动换行 */
+        }
+
+        /* 业务员消息三角形 */
+        .agent-message::before {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 8px;
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 6px solid #B2E97D;
+        }
+
+        .agent-message::after {
+            display: none; /* 移除边框三角形 */
+        }
+
+        /* 底部输入区 */
+        .input-area {
+            position: absolute;
+            bottom: 20px;  /* 修改：进一步下移输入框，从60px改为80px */
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1px; /* 修改间距为1像素 */
+            padding: 0 16px;
+        }
+
+        /* 输入框样式调整 - 为推荐弹窗留出空间 */
+        .text-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 4px; /* 微信输入框圆角 */
+            font-family: 'Microsoft YaHei', 'SimHei', 'Microsoft JhengHei', sans-serif;
+            font-size: 12px;
+            outline: none;
+            resize: none; /* 禁止用户手动调整大小 */
+            overflow: hidden; /* 隐藏滚动条 */
+            max-height: 150px; /* 最大高度 */
+            line-height: 1.4;
+            background-color: #ffffff; /* 白色背景 */
+            box-sizing: border-box; /* 确保padding不会增加元素的总宽度 */
+            min-height: 44px; /* 最小高度 */
+            margin-right: 10px; /* 添加右边距，为推荐按钮留空间 */
+        }
+
+        .text-input:focus {
+            box-shadow: 0 0 0 2px #007AFF; /* 微信焦点样式 */
+        }
+
+        /* 推荐按钮样式 */
+        .recommend-button {
+            background: #f0f4ff;
+            color: #7B61FF;
+            border: 1px solid #C8D8FF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 5px;
+            overflow: hidden;
+            position: relative; /* 添加定位 */
+            z-index: 1; /* 确保层级 */
+        }
+
+        .send-button {
+            background: #7B61FF; /* 微信发送按钮颜色 */
+            color: white;
+            border: none;
+            border-radius: 12px; /* 与推荐话术按钮一致 */
+            padding: 4px 10px; /* 与推荐话术按钮一致 */
+            font-size: 11px; /* 与推荐话术按钮一致 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            min-width: 50px; /* 设置最小宽度 */
+            height: auto; /* 高度自适应 */
+        }
+
+        .send-button:hover {
+            background-color: #6250b8; /* 按钮悬停效果 */
+        }
+
+        /* 训练完成提示框 */
+        .completion-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .completion-box {
+            background-color: white;
+            border-radius: 12px;
+            width: 85%;
+            max-width: 320px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .completion-icon {
+            width: 50px;
+            height: 50px;
+            margin: 20px auto 15px;
+            background: linear-gradient(135deg, #8A75FF, #6C56EE);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .completion-title {
+            font-size: 16px;
+            font-weight: 500;
+            padding: 0 16px;
+            text-align: center;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .completion-text {
+            font-size: 14px;
+            color: #666;
+            padding: 10px 16px 20px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .completion-buttons {
+            display: flex;
+            border-top: 1px solid #ebedf0;
+        }
+
+        .continue-button {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            border-radius: 0;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 48px;
+            background-color: transparent;
+            color: #7B61FF;
+        }
+
+        .continue-button:hover {
+            background-color: rgba(123, 97, 255, 0.05);
+        }
+
+        .continue-button:active {
+            background-color: rgba(123, 97, 255, 0.1);
+        }
+        
+        /* 加载指示器 */
+        .loading-indicator {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .loading-text {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #7B61FF; /* 强调主色 */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+ 
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 新增样式 */
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f5f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .course-info {
+            flex: 1;
+        }
+
+        .course-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .course-meta {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .course-duration {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 在现有的CSS样式中添加以下样式 */
+        /* 等待弹窗样式 */
+        .waiting-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .waiting-box {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .waiting-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 阶段完成提示样式 */
+        .stage-complete-tip {
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #7B61FF; /* 强调主色 */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .waiting-text {
+            font-size: 16px;
+            color: #333;
+            margin: 0;
+        }
+
+        /* 修改合并滚动文字容器样式 */
+        .combined-scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            height: 20px;
+            margin-top: 0px; /* 修改：缩小与上方元素的间距 */
+            position: relative;
+            /* background-color: #f0f4ff;*/
+            border-radius: 10px;
+        }
+
+        .combined-scrolling-text {
+            display: inline-block;
+            white-space: nowrap;
+            animation: scrollCombinedText 12s linear infinite;
+            font-size: 11px;
+            color: #5b6abf;
+            position: relative;
+            width: 200%; /* 容纳两个相同的内容 */
+        }
+
+        .scrolling-text-content {
+            display: inline-block;
+            text-align: center;
+            min-width: 50%; /* 每个内容占一半宽度 */
+        }
+
+        /* 在 communication_exam.html 的样式部分添加 next_rule 显示区域的样式 */
+        /* 规则滚动文字样式 */
+        .rule-scrolling-container {
+            width: 100%;
+            overflow: hidden;
+            height: 20px;
+            margin-top: 5px;
+            position: relative;
+            background-color: #f0f4ff;
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .rule-scrolling-text {
+            display: inline-block;
+            white-space: nowrap;
+            animation: scrollRuleText 15s linear infinite;
+            padding-left: 100%;
+            font-size: 12px;
+            color: #5b6abf;
+            font-weight: bold;
+        }
+
+        /* 修改现有的引导话题框样式 */
+        .rule-display {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            padding: 0px 0px; /* 和蓝色消息框的 padding 完全一致 */
+            margin: 5px 0 0 0; /* 上边距5px，左右为0 */
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            font-size: 14px;
+            line-height: 1.4;
+            width: 100%; /* 关键：宽度100%填充父容器 */
+            box-sizing: border-box; /* 包含padding和border */
+            max-width: 100%; /* 关键：不限制最大宽度，让父容器控制 */
+        }
+
+        /* 修改客户消息容器的样式，使其包含引导框 */
+        .customer-message-container {
+            justify-content: flex-start;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 4px;
+            width: 100%;
+        }
+
+        /* 客户消息行（头像和消息包装器） */
+        .customer-message-row {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+
+        .customer-message-row > .message-wrapper {
+            flex: 1;
+        }
+
+        /* 修改消息包装器的宽度控制 */
+        .customer-message-wrapper {
+            align-items: flex-start;
+            margin-left: 8px;
+            max-width: calc(100% - 80px); /* 限制消息框最大宽度为65% */
+            width: auto; /* 宽度自适应内容 */
+            box-sizing: border-box;
+        }
+
+        /* 确保消息框本身也是100%宽度 */
+        .customer-message {
+            background-color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            width: auto; /* 宽度自适应内容 */
+            max-width: 100%; /* 最大宽度为父容器的100% */
+            box-sizing: border-box;
+            position: relative;
+            word-wrap: break-word; /* 自动换行 */
+        }
+
+        /* 当客户消息包含正在输入动画时，减少padding */
+        .customer-message:has(.typing-indicator) {
+            padding: 2px 8px;
+        }
+
+        /* 更新规则标题样式 */
+        .rule-display .rule-title {
+            font-weight: bold;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .rule-display .rule-content {
+            color: #888;
+            font-size: 13px;
+            line-height: 1.3;
+            background-color: #f0f8ff; /* 添加淡蓝色背景 */
+            padding: 8px; /* 添加内边距以增强视觉效果 */
+            border-radius: 5px; /* 添加圆角以匹配整体风格 */
+        }
+
+        @keyframes scrollRuleText {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* 悬停时暂停滚动 */
+        .rule-scrolling-container:hover .rule-scrolling-text {
+            animation-play-state: paused;
+        }
+
+        .inline-recommend-btn {
+            background: transparent;
+            color: #7B61FF;
+            border: none;
+            border-radius: 0;
+            padding: 4px 0;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: none;
+            white-space: nowrap;
+        }
+
+        .inline-recommend-btn:hover {
+            color: #6250b8;
+            background: transparent;
+        }
+
+        .inline-recommend-btn i {
+            font-size: 13px;
+        }
+
+        .inline-recommend-content {
+            margin-top: 4px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            min-height: 0;
+            max-height: none;
+            overflow: visible;
+            box-shadow: none;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #999;
+            display: none;
+        }
+
+        /* 当显示正在输入动画时，添加padding和样式 */
+        .inline-recommend-content:not(.has-content) {
+            padding: 2px 8px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 当有实际内容时，添加边框和内边距 */
+        .inline-recommend-content.has-content {
+            background: white;
+            border: 1px solid #C8D8FF;
+            border-radius: 4px;
+            padding: 4px 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            position: relative;
+            margin-right: 40px;
+            color: #666;
+            width: calc(100% - 40px);
+        }
+
+        /* 采纳按钮样式 */
+        .adopt-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 4px 0;
+            background: transparent;
+            color: #7B61FF;
+            border: none;
+            border-radius: 0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .adopt-btn:hover {
+            color: #6250b8;
+            background: transparent;
+            transform: none;
+        }
+
+        .adopt-btn i {
+            font-size: 13px;
+        }
+
+        .edit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            margin-right: 8px;
+            padding: 4px 0;
+            background: transparent;
+            color: #7B61FF;
+            border: none;
+            border-radius: 0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover {
+            color: #6250b8;
+            background: transparent;
+            transform: none;
+        }
+
+        .edit-btn i {
+            font-size: 13px;
+        }
+
+        .edit-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+            overflow: hidden;
+            min-height: auto;
+            height: auto;
+            margin: 0;
+            display: block;
+        }
+
+        .inline-recommend-content::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .inline-recommend-content::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 3px;
+        }
+
+        .inline-recommend-content .recommend-loading {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .inline-recommend-content .recommend-loading .loading-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #7B61FF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* 正在输入动画效果 */
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding-bottom: 4px;
+            font-size: 12px;
+            color: #999;
+            line-height: 1;
+        }
+
+        .typing-indicator .typing-dots {
+            display: flex;
+            gap: 2px;
+        }
+
+        .typing-indicator .typing-dots span {
+            width: 4px;
+            height: 4px;
+            background: #7B61FF;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator .typing-dots span:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-indicator .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+        }
+
+        /* 引导话题提示样式 */
+        .guide-tip {
+            background: #FFF8E1;
+            border: 1px solid #FFE082;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            color: #795548;
+            line-height: 1.4;
+            margin-left: 40px;
+            margin-right: 40px;
+            width: auto; /* 宽度自适应内容 */
+            box-sizing: border-box;
+            word-wrap: break-word; /* 自动换行 */
+        }
+
+        .guide-tip i {
+            color: #FFB300;
+            margin-right: 4px;
+        }
+
+        /* 阶段通过弹窗样式 */
+        .phase-pass-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .phase-pass-popup {
+            background-color: transparent;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .phase-pass-image {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+        }
+        
+        /* 输入框样式调整 - 为推荐弹窗留出空间 */
+        .text-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            outline: none;
+            margin-right: 10px; /* 添加右边距，为推荐按钮留空间 */
+        }
+
+        .text-input:focus {
+            box-shadow: 0 0 0 2px #007AFF;
+        }
+
+        /* 推荐按钮样式 */
+        .recommend-button {
+            background: #f0f4ff;
+            color: #7B61FF;
+            border: 1px solid #C8D8FF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 5px;
+            overflow: hidden;
+            position: relative; /* 添加定位 */
+            z-index: 1; /* 确保层级 */
+        }
+
+        /* 确保图标完全填充按钮 */
+        .recommend-button i {
+            font-size: 20px;
+            line-height: 1;
+            pointer-events: none; /* 关键：让点击事件穿透到按钮 */
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- 阶段通过弹窗 -->
+        <div id="phasePassOverlay" class="phase-pass-overlay">
+            <div class="phase-pass-popup">
+                <img src="" alt="阶段通过" class="phase-pass-image" />
+            </div>
+        </div>
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+
+            <!-- 结束按钮 -->
+            <button class="end-button" onclick="endExam()">
+                <i class="fas fa-power-off"></i> 结束
+            </button>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <!-- 在 communication_exam.html 中添加显示 next_rule 的区域 -->
+            <!-- 在客户信息头部部分添加 next_rule 显示区域 -->
+            <div class="customer-profile-header">
+                <div class="customer-info-header" style="text-align: center; width: 100%;">
+                    <div class="customer-name-header" id="customerNameHeader">学员甲</div>
+                    <div class="customer-details-header" id="customerDetailsHeader">35岁 · 职业经理人 · 严谨认真</div>
+                </div>
+                
+                <!-- 替换原有的合并滚动容器 - 只显示场景和考试科目 -->
+                <div class="combined-scrolling-container">
+                    <div class="combined-scrolling-text" id="combinedScrollingText">
+                        <span class="scrolling-text-content" id="combinedScrollingTextContent">
+                            场景: 约访 | 考试科目: 蓝保险
+                        </span>
+                        <span class="scrolling-text-content" id="combinedScrollingTextContentClone">
+                            场景: 约访 | 考试科目: 蓝保险
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content" id="contentArea">
+                <div class="conversation" id="conversationArea">
+                    <!-- 对话内容将在这里动态添加 -->
+                </div>
+            </div>
+
+            <!-- 底部输入区 -->
+            <div class="input-area">
+                <textarea class="text-input" id="messageInput" placeholder="请输入回复内容..." onkeypress="handleKeyPress(event)" rows="3"></textarea>
+                <button class="send-button" onclick="sendMessage()">
+                    发送
+                </button>
+            </div>
+
+            <!-- 确认弹窗 -->
+            <div class="confirm-overlay" id="confirmOverlay">
+                <div class="confirm-box">
+                    <div class="confirm-title" id="confirmTitle">是否结束考试？</div>
+                    <div class="confirm-buttons">
+                        <button class="confirm-btn confirm-no" onclick="cancelEndExam()">取消</button>
+                        <button class="confirm-btn confirm-yes" id="confirmYesBtn">确定</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 训练完成提示框 -->
+            <div class="completion-overlay" id="completionOverlay">
+                <div class="completion-box">
+                    <div class="completion-icon">✓</div>
+                    <div class="completion-title">此次训练已完成</div>
+                    <div class="completion-text">系统已完成数据分析，请查看。</div>
+                    <div class="completion-buttons">
+                        <button class="continue-button" onclick="continueView()">确认</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+            
+            <!-- Toast提示框 -->
+            <div class="toast" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <div class="waiting-overlay" id="waitingOverlay" style="display: none;">
+        <div class="waiting-box">
+            <div class="waiting-content">
+                <div class="loading-spinner"></div>
+                <div class="waiting-text">等待考试点评结果...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 显示确认弹窗
+        function showConfirmDialog() {
+            const titleElement = document.getElementById('confirmTitle');
+            const yesButton = document.getElementById('confirmYesBtn');
+            
+            // 根据上下文设置不同的提示文本和行为
+            if (document.activeElement && document.activeElement.classList.contains('back-button')) {
+                titleElement.textContent = '是否取消考试？';
+                yesButton.onclick = confirmGoBack;
+            } else {
+                titleElement.textContent = '是否结束考试？';
+                yesButton.onclick = confirmEndExam;
+            }
+            
+            document.getElementById('confirmOverlay').style.display = 'flex';
+        }
+
+        // 结束考试
+        function endExam() {
+            // 显示确认弹窗
+            showConfirmDialog();
+        }
+        
+        // 新增：显示等待弹窗
+        function showWaitingPopup() {
+            const waitingOverlay = document.getElementById('waitingOverlay');
+            if (waitingOverlay) {
+                waitingOverlay.style.display = 'flex';
+            }
+        }
+
+        // 新增：隐藏等待弹窗
+        function hideWaitingPopup() {
+            const waitingOverlay = document.getElementById('waitingOverlay');
+            if (waitingOverlay) {
+                waitingOverlay.style.display = 'none';
+            }
+        }
+
+        // 新增：在对话区域添加阶段完成提示
+        function addStageCompleteTip(stageName) {
+            const conversationArea = document.getElementById('conversationArea');
+            if (!conversationArea) {
+                console.error('找不到对话区域');
+                return;
+            }
+            
+            const tipContainer = document.createElement('div');
+            tipContainer.className = 'stage-complete-tip';
+            tipContainer.textContent = `---- ${stageName}阶段已完成 ----`;
+            
+            conversationArea.appendChild(tipContainer);
+            // 滚动到底部
+            const contentArea = document.getElementById('contentArea');
+            if (contentArea) {
+                contentArea.scrollTop = contentArea.scrollHeight;
+            }
+        }
+
+        // 修改确认结束考试函数
+        async function confirmEndExam() {
+            console.log('=== confirmEndExam 开始 ===');
+            console.log('当前 currentStageFeedback:', currentStageFeedback);
+
+            document.getElementById('confirmOverlay').style.display = 'none';
+
+            const phasePassOverlay = document.getElementById('phasePassOverlay');
+            if (phasePassOverlay) {
+                phasePassOverlay.style.display = 'none';
+            }
+
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            const keypointsStr = localStorage.getItem('keyPoints') || '';
+            const currentStageName = localStorage.getItem('currentRoundStage') || currentStage;
+
+            // 通过读取阶段点评结果文件，判断当前阶段是否已点评过
+            let stageAlreadyEvaluated = false;
+            try {
+                const resp = await fetch(`/stage_feedback_result/stage_feedback_${conversationId}.json?_=${Date.now()}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (Array.isArray(data)) {
+                        stageAlreadyEvaluated = data.some(item => item.stage_name === currentStageName);
+                    }
+                }
+            } catch (e) {
+                console.error('读取阶段点评结果失败:', e);
+            }
+
+            // 当前阶段未点评过则主动触发
+            if (!stageAlreadyEvaluated) {
+                try {
+                    console.log('当前阶段还未点评，主动触发:', currentStageName);
+                    await callStageFeedbackAPI(currentStageName, conversationHistory, keypointsStr);
+                } catch (e) {
+                    console.error('触发阶段点评失败:', e);
+                }
+            }
+
+            // 合并 stageFeedbackData
+            const savedStageFeedbackData = localStorage.getItem('stageFeedbackData');
+            if (savedStageFeedbackData) {
+                try {
+                    const parsedData = JSON.parse(savedStageFeedbackData);
+                    if (parsedData && parsedData.length > 0) {
+                        for (const item of parsedData) {
+                            const exists = currentStageFeedback.some(existing => existing.stage === item.stage);
+                            if (!exists) {
+                                currentStageFeedback.push(item);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('解析阶段评价数据失败:', e);
+                }
+            }
+
+            console.log('最终 currentStageFeedback:', currentStageFeedback);
+
+            // 跳转到展示页面
+            let customerInfo = { name: '学员甲' };
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) customerInfo = JSON.parse(storedInfo);
+            } catch (e) {}
+
+            saveChatHistoryToServer(true, function() {
+                window.location.href = `/exam/exam_result.html?customer_name=${encodeURIComponent(customerInfo.name)}&conversation_id=${encodeURIComponent(conversationId)}`;
+            });
+        }
+
+        // 取消结束考试
+        function cancelEndExam() {
+            // 隐藏确认弹窗
+            document.getElementById('confirmOverlay').style.display = 'none';
+        }
+
+        // 更新状态栏时间
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+
+        // 初始化空对话区域
+        function initEmptyConversation() {
+            const conversationArea = document.getElementById('conversationArea');
+            if (conversationArea) {
+                conversationArea.innerHTML = '';
+            }
+        }
+        
+
+        
+        // 切换剧本面板显示状态
+        let currentScene = localStorage.getItem('selectedScene') || '约访';
+        // 添加更新考试信息显示的函数
+        function updateExamInfo(scene, examSubject) {
+            const sceneElement = document.getElementById('currentScene');
+            const examElement = document.getElementById('currentExam');
+            const scrollingTextElement = document.getElementById('scrollingTextContent');
+            
+            if (sceneElement) {
+                sceneElement.textContent = `场景: ${scene}`;
+            }
+            
+            if (examElement) {
+                examElement.textContent = `考试科目: ${examSubject}`;
+            }
+            
+            // 更新滚动文字内容
+            if (scrollingTextElement) {
+                scrollingTextElement.textContent = `场景: ${scene} | 考试科目: ${examSubject}`;
+            }
+        }
+
+        // 更新当前场景显示
+        function updateCurrentScene(newScene) {
+            if (newScene && newScene !== currentScene) {
+                currentScene = newScene;
+                // 更新滚动文本显示
+                updateScrollingTextDisplay();
+            }
+        }
+
+        // 更新滚动文本显示
+        function updateScrollingTextDisplay() {
+            const selectedExamSubject = localStorage.getItem('selectedExamSubject') || '蓝保险';
+            const fullText = `场景: ${currentScene} | 考试科目: ${selectedExamSubject}`;
+            
+            const scrollingTextElement = document.getElementById('combinedScrollingTextContent');
+            const scrollingTextClone = document.getElementById('combinedScrollingTextContentClone');
+            
+            if (scrollingTextElement) {
+                scrollingTextElement.textContent = fullText;
+            }
+            if (scrollingTextClone) {
+                scrollingTextClone.textContent = fullText;
+            }
+        }
+
+        // 进入考试页面首次发送消息，实现工作流预缓存加速
+        function firstPreSendMessage() {
+            // 标记函数已被调用
+            firstPreSendMessageCalled = true;
+            
+            let customerInfo = {
+                name: '学员甲'
+            };
+
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+
+            // 从localStorage获取必要的信息
+            const stage = localStorage.getItem('currentRoundStage') || '约访';
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+
+            let preKeypoint = "beginning";
+
+            // 在构造请求数据时，使用正确的参数名
+            const requestData = {
+                message: "你好，我是一名保险销售人员。",
+                customer: customerInfo.name,
+                stage: stage,
+                next_rule: ''  // 添加 next_rule 参数
+            };
+
+            // 将对话ID作为查询参数添加到URL中
+            const apiUrl = `/api/exam_chat?conversation_id=${encodeURIComponent(conversationId)}`;
+
+            // 修改为流式处理
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+                
+                // 使用 ReadableStream 处理流式响应
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+                let fullText = '';
+                
+                function read() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) {
+                            // API请求成功，设置标志位
+                            apiRequestCompleted = true;
+                            return;
+                        }
+                        
+                        // 解码数据块
+                        buffer += decoder.decode(value, { stream: true });
+                        
+                        // 处理 SSE 格式的数据
+                        const lines = buffer.split('\n');
+                        buffer = '';
+                        
+                        for (const line of lines) {
+                            if (!line.trim() || !line.startsWith('data:')) {
+                                continue;
+                            }
+                            
+                            const jsonStr = line.substring(5).trim();
+                            if (!jsonStr) continue;
+                            
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                
+                                // 处理文本块 - 数据结构是 {event: "message", data: {text: "..."}}
+                                let text = '';
+                                if (data.data && data.data.text) {
+                                    text = data.data.text;
+                                } else if (data.text) {
+                                    text = data.text;
+                                }
+                                
+                                if (text) {
+                                    fullText += text;
+                                }
+                                
+                                // 处理完成信号
+                                if (data.done || (data.event === 'workflow_finished')) {
+                                    apiRequestCompleted = true;
+                                }
+                                
+                                // 处理错误
+                                if (data.error || (data.event === 'error')) {
+                                    console.error('预发送流式响应错误:', data.error || (data.data && data.data.error_msg));
+                                    apiRequestCompleted = true;
+                                }
+                            } catch (e) {
+                                console.error('预发送解析 SSE 数据失败:', e, '数据:', jsonStr);
+                            }
+                        }
+                        
+                        // 继续读取下一个数据块
+                        read();
+                    }).catch(error => {
+                        console.error('预发送读取流数据错误:', error);
+                        apiRequestCompleted = true;
+                    });
+                }
+                
+                // 开始读取流
+                read();
+            })
+            .catch(error => {
+                console.error('预发送请求调用API错误:', error);
+                apiRequestCompleted = true;
+            });
+        }
+
+        // 修改页面加载完成后初始化函数中的考试科目获取部分
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否已执行过firstPreSendMessage，如果没有则执行
+            if (!firstPreSendMessageExecuted) {
+                firstPreSendMessage();
+                firstPreSendMessageExecuted = true; // 标记为已执行
+            }
+            
+            // 1. 初始化当前场景
+            currentScene = localStorage.getItem('selectedScene') || '约访';
+            // 1. 优先从localStorage获取已保存的客户信息
+            let customerInfo = {
+                name: '学员甲',
+                age: '35岁',
+                gender: '男',
+                occupation: '职业经理人',
+                personality: '严谨认真'
+            };
+
+            // 初始化合并滚动文本
+            initCombinedScrollingText();
+
+            // 首先尝试从examCustomerInfo获取（如果存在）
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            // 如果examCustomerInfo中没有客户信息，尝试从选中的客户获取
+            // if (!customerInfo.name || customerInfo.name === '学员甲') {
+            //     // 如果是默认值或没有客户信息，则从selectedCustomer获取
+            //     const selectedCustomer = localStorage.getItem('selectedCustomer');
+            //     if (selectedCustomer) {
+            //         const customerData = {
+            //             '学员甲': {
+            //                 name: '学员甲',
+            //                 age: '35岁',
+            //                 gender: '男',
+            //                 occupation: '职业经理人',
+            //                 personality: '严谨认真'
+            //             }
+            //         };
+            //
+            //         if (customerData[selectedCustomer]) {
+            //             customerInfo = customerData[selectedCustomer];
+            //         }
+            //     }
+            // }
+            
+            // 更新页面顶部的客户信息显示
+            updateCustomerProfileHeader(customerInfo);
+            
+            // 添加：获取并显示当前场景和考试科目
+            const selectedScene = localStorage.getItem('selectedScene') || '约访';
+            // 修改：优先使用在exam/index.html中设置的考试科目，而不是默认的"蓝保险"
+            const selectedExamSubject = localStorage.getItem('selectedExamSubject') || '蓝保险';
+            updateExamInfo(selectedScene, selectedExamSubject);
+            
+            // 确保有对话ID，如果没有则生成一个固定的对话ID
+            let conversationId = localStorage.getItem('currentConversationId');
+            // let conversationId = '';
+            if (!conversationId) {
+                // 为每个客户生成固定的对话ID，而不是每次都生成新的
+                conversationId = generateUUIDv4();
+                localStorage.setItem('currentConversationId', conversationId);
+            } else {
+            }
+            
+            // 保存客户信息到localStorage（如果还没有保存的话）
+            if (!localStorage.getItem('examCustomerInfo')) {
+                localStorage.setItem('examCustomerInfo', JSON.stringify(customerInfo));
+            }
+            
+            // 保存选中的阶段到localStorage
+            const currentRoundStage = localStorage.getItem('currentRoundStage');
+            if (!currentRoundStage) {
+                localStorage.setItem('currentRoundStage', '约访');
+                // 同时保存初始场景（用于阶段判断）
+                localStorage.setItem('initialRoundStage', '约访');
+            } else {
+                // 如果已经有 currentRoundStage，确保 initialRoundStage 也被保存
+                if (!localStorage.getItem('initialRoundStage')) {
+                    localStorage.setItem('initialRoundStage', currentRoundStage);
+                }
+            }
+
+            // 预热阶段点评接口（激活大模型连接，提高后续评价速度）
+            warmupStageFeedback(conversationId);
+            
+            
+            // 2. 更新时间显示
+            updateTime();
+            
+            // 每秒更新时间
+            setInterval(updateTime, 1000);
+            
+            // 3. 初始化空对话区域（第一句话由用户输入）
+            initEmptyConversation();
+            
+
+
+            // 6. 尝试从服务器加载历史聊天记录
+            loadChatHistoryFromServer();
+            
+            // 7. 初始化回车发送消息功能
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                messageInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        });
+
+        // 修改初始化对话历史的函数
+        function initializeConversationHistory() {
+            // 从当前界面获取已有的对话内容，构建对话历史
+            const conversationArea = document.getElementById('conversationArea');
+            if (conversationArea) {
+                const messageContainers = conversationArea.querySelectorAll('.message-container');
+                
+                // 清空现有历史
+                conversationHistory = [];
+                
+                // 遍历消息容器，按对话对组织
+                let currentDialog = null;
+                
+                messageContainers.forEach(container => {
+                    const agentMsg = container.querySelector('.agent-message');
+                    const customerMsg = container.querySelector('.customer-message');
+                    const currentStage = localStorage.getItem('currentRoundStage') || '未知阶段';
+                    
+                    if (agentMsg) {
+                        // 如果当前有未完成的对话，先保存它
+                        if (currentDialog && (currentDialog.agent || currentDialog.customer)) {
+                            conversationHistory.push({...currentDialog});
+                        }
+                        
+                        // 开始新的对话记录
+                        currentDialog = {
+                            'stage': currentStage,
+                            'saler': agentMsg.textContent.trim(),
+                            'customer': ''  // 等待对应的客户消息
+                        };
+                    }
+                    
+                    if (customerMsg) {
+                        // 如果当前有未完成的对话，添加客户消息
+                        if (currentDialog) {
+                            currentDialog.customer = customerMsg.textContent.trim();
+                            conversationHistory.push({...currentDialog});
+                            currentDialog = null;  // 重置当前对话
+                        } else {
+                            // 如果没有业务员消息，创建独立的客户消息记录
+                            conversationHistory.push({
+                                'stage': currentStage,
+                                'saler': '',
+                                'customer': customerMsg.textContent.trim()
+                            });
+                        }
+                    }
+                });
+                
+                // 如果最后还有未完成的对话，保存它
+                if (currentDialog && (currentDialog.agent || currentDialog.customer)) {
+                    conversationHistory.push({...currentDialog});
+                }
+            }
+        }
+
+        // 添加更新客户信息显示的函数
+        function updateCustomerProfileHeader(customerInfo) {
+            const customerNameElement = document.getElementById('customerNameHeader');
+            const customerDetailsElement = document.getElementById('customerDetailsHeader');
+            
+            if (customerNameElement) {
+                customerNameElement.textContent = customerInfo.name;
+            }
+            
+            if (customerDetailsElement) {
+                customerDetailsElement.textContent = 
+                    `${customerInfo.age} · ${customerInfo.occupation} · ${customerInfo.personality}`;
+            }
+        }
+
+        // 修改恢复聊天历史记录函数，支持规则显示
+        // 发送消息
+        function sendMessage(directText) {
+            const input = document.getElementById('messageInput');
+            
+            // 检查是否调用了firstPreSendMessage以及API请求是否已完成
+            if (firstPreSendMessageCalled && !apiRequestCompleted) {
+                return;
+            }
+            
+            const message = (directText !== undefined ? directText : input.value).trim();
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            if (message) {
+                // 禁用上一个话术推荐按钮及其编辑和采纳按钮
+                const conversationArea = document.getElementById('conversationArea');
+                const allButtons = conversationArea.querySelectorAll('.inline-recommend-btn');
+                allButtons.forEach(btn => {
+                    // 移除 data-last 标记
+                    btn.removeAttribute('data-last');
+                    // 标记为已过期（不使用disabled，因为会阻止点击事件）
+                    btn.dataset.expired = 'true';
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                    btn.innerHTML = '<i class="fas fa-lightbulb"></i> 话术推荐（已过期）';
+                    
+                    // 禁用编辑和采纳按钮
+                    const content = btn.nextElementSibling;
+                    if (content) {
+                        const editBtn = content.querySelector('.edit-btn');
+                        const adoptBtn = content.querySelector('.adopt-btn');
+                        if (editBtn) {
+                            editBtn.disabled = true;
+                            editBtn.style.opacity = '0.5';
+                            editBtn.style.cursor = 'not-allowed';
+                        }
+                        if (adoptBtn) {
+                            adoptBtn.disabled = true;
+                            adoptBtn.style.opacity = '0.5';
+                            adoptBtn.style.cursor = 'not-allowed';
+                        }
+                    }
+                });
+                
+                // ⚠️ 不在这里调用addAgentMessage，而是让callAIConversationAPI来调用
+                // 这样才能确保next_rule的计算在conversationHistory被修改之前
+                
+                // 清空输入框
+                input.value = '';
+                
+                // ⚠️ 不在这里显示"正在输入"对话框，而是在callAIConversationAPI中显示
+                // 这样才能确保"正在输入"对话框显示在业务员消息下面
+                
+                // 滚动到底部
+                const contentArea = document.getElementById('contentArea');
+                if (contentArea) {
+                    contentArea.scrollTop = contentArea.scrollHeight;
+                }
+                
+                // 调用AI模式对话API
+                callAIConversationAPI(message);
+            } else {
+            }
+        }
+
+        // 在全局变量部分添加
+        let currentStageFeedback = [];
+        
+        // ⚠️ 从localStorage恢复阶段点评数据
+        try {
+            const savedStageFeedback = localStorage.getItem('stageFeedbackData');
+            if (savedStageFeedback) {
+                currentStageFeedback = JSON.parse(savedStageFeedback);
+            }
+        } catch (e) {
+            console.error('恢复stageFeedbackData失败:', e);
+        }
+        
+        let conversationHistory = [];   
+        let keypointsString = "";
+        let currentGuideTopic = ""; // 当前引导话题
+        let firstPreSendMessageCalled = false; // 标记是否调用了firstPreSendMessage
+        let apiRequestCompleted = false; // 用于跟踪API请求是否完成
+        let firstPreSendMessageExecuted = false; // 标记firstPreSendMessage是否已执行过
+        let currentAgentContainerId = null; // 当前业务员消息容器ID
+        // 调用AI对话API
+        async function callAIConversationAPI(userMessage) {
+            let customerInfo = {
+                name: '学员甲'
+            };
+            
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            // 从localStorage获取必要的信息
+            const stage = localStorage.getItem('currentRoundStage') || '约访';
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            
+            // 在 callAIConversationAPI 函数中修改以下部分
+            if (keypointsString === "") {
+                let keypoints = await getKeyPointsForExamSubject();
+                if (!keypoints) {
+                    console.warn('未能获取keypoints，使用默认值');
+                    // 使用默认keypoints（修改为正确的数组格式）
+                    const defaultKeypoints = [
+                        {关键知识点: '产品类型为增额终身寿险+分红权益', 实践示例: '示例保险示例产品C（2026）终身寿险（分红型）', 阶段: '产服讲解', 阶段目标: '归纳示例保险示例产品C产品核心信息'},
+                        {关键知识点: '支持趸交、3年/6年/10年等交费方式', 实践示例: '保额从第2年起按1.75%复利递增', 阶段: '产服讲解', 阶段目标: '明确缴费方式与保额增长机制'},
+                        {关键知识点: '身故赔付规则根据年龄与缴费状态区分', 实践示例: '18-40岁身故赔付为已交保费的160%', 阶段: '产服讲解', 阶段目标: '了解身故保障规则与赔付标准'}
+                    ];
+                    keypointsString = JSON.stringify(defaultKeypoints);
+                } else {
+                    // 根据keypoints的类型进行适当的转换
+                    if (Array.isArray(keypoints)) {
+                        // 如果是数组，转换为JSON字符串
+                        try {
+                            keypointsString = JSON.stringify(keypoints);
+                            // 
+                        } catch (e) {
+                            console.error('转换keypoints数组为JSON时出错:', e);
+                            // 如果转换失败，尝试转换为CSV格式
+                            // keypointsString = convertArrayToCSV(keypoints);
+                        }
+                    } else if (typeof keypoints === 'string') {
+                        // 如果已经是字符串，直接使用
+                        keypointsString = keypoints;
+                    } else if (typeof keypoints === 'object') {
+                        // 如果是对象，转换为JSON字符串
+                        try {
+                            keypointsString = JSON.stringify(keypoints);
+                        } catch (e) {
+                            console.error('转换keypoints对象为字符串时出错:', e);
+                            keypointsString = String(keypoints);
+                        }
+                    } else {
+                        // 其他类型转换为字符串
+                        keypointsString = String(keypoints);
+                    }
+                }
+            }
+
+            // ⚠️ 关键修正：先计算next_rule，然后再添加用户消息到conversationHistory
+            // 这样才能确保exam_chat的next_rule与前一个recommend_chat的next_rule一致
+            
+            // ⚠️ 使用currentGuideTopic全局变量作为next_rule
+            // currentGuideTopic在阶段切换时已经更新，确保与recommend_chat的next_rule一致
+            let nextRule = currentGuideTopic || '';
+            // ⚠️ 然后再添加用户消息到conversationHistory（用于后续对话）
+            if (userMessage) {
+                // 检查是否已经存在相同的用户消息
+                let userMessageExists = false;
+                for (let i = 0; i < conversationHistory.length; i++) {
+                    if (conversationHistory[i] && 
+                        conversationHistory[i].saler === userMessage) {
+                        userMessageExists = true;
+                        break;
+                    }
+                }
+                
+                // 如果不存在，添加用户消息到conversationHistory
+                if (!userMessageExists) {
+                    conversationHistory.push({
+                        'stage': stage,
+                        'saler': userMessage,
+                        'customer': '',  // 等待客户回复时更新
+                        'next_rule': currentGuideTopic || ''
+                    });
+                }
+            }
+            
+            // 在构造请求数据时，使用正确的参数名
+            
+            const requestData = {
+                message: userMessage,
+                customer: customerInfo.name,
+                stage: stage,
+                next_rule: nextRule  // 使用动态计算的引导话题作为 next_rule
+            };
+            
+            
+            // ⚠️ 先显示业务员消息
+            // 这样用户可以立即看到自己发送的消息
+            // addToHistory=false，因为callAIConversationAPI已经添加了用户消息到conversationHistory
+            addAgentMessage(userMessage, false, null, false);
+            
+            // ⚠️ 然后显示"正在输入"对话框（在业务员消息下面）
+            showCustomerTyping();
+            
+            // 将对话ID作为查询参数添加到URL中
+            const apiUrl = `/api/exam_chat?conversation_id=${encodeURIComponent(conversationId)}`;
+            
+            // 流式处理
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+                
+                // ⚠️ 收到响应后，隐藏"正在输入"的对话框
+                hideCustomerTyping();
+                
+                // 使用 ReadableStream 处理流式响应
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+                let fullText = '';
+                
+                // 创建客户消息容器（用于流式显示）
+                const customerMsgId = addCustomerMessage('', true);  // 传入 true 表示是流式消息
+                
+                function read() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) {
+                            // 完成流式消息，执行后续逻辑
+                            if (fullText) {
+                                finishCustomerMessage(customerMsgId, fullText, currentNextRule);
+                            }
+                            
+                            return;
+                        }
+                        
+                        // 解码数据块
+                        buffer += decoder.decode(value, { stream: true });
+                        
+                        // 处理 SSE 格式的数据
+                        const lines = buffer.split('\n');
+                        buffer = '';
+                        
+                        for (const line of lines) {
+                            if (!line.trim() || !line.startsWith('data:')) {
+                                continue;
+                            }
+                            
+                            const jsonStr = line.substring(5).trim();
+                            if (!jsonStr) continue;
+                            
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                
+                                // 处理文本块 - 数据结构是 {event: "message", data: {text: "..."}}
+                                let text = '';
+                                if (data.data && data.data.text) {
+                                    text = data.data.text;
+                                } else if (data.text) {
+                                    text = data.text;
+                                }
+                                
+                                if (text) {
+                                    fullText += text;
+                                    // 流式更新客户消息
+                                    updateCustomerMessage(customerMsgId, fullText);
+                                }
+                                
+                                // 处理完成信号
+                                if (data.done || (data.event === 'workflow_finished')) {
+                                    // 检查是否有错误
+                                    if (data.error) {
+                                        updateCustomerMessage(customerMsgId, "抱歉，系统暂时无法响应，请稍后再试。");
+                                        console.error('流式响应错误:', data.error);
+                                        return;
+                                    }
+                                }
+                                
+                                // 处理错误
+                                if (data.error || (data.event === 'error')) {
+                                    let errorMsg = data.error || (data.data && data.data.error_msg) || '未知错误';
+                                    updateCustomerMessage(customerMsgId, `错误: ${errorMsg}`);
+                                    console.error('流式响应错误:', errorMsg);
+                                    return;
+                                }
+                            } catch (e) {
+                                console.error('解析 SSE 数据失败:', e, '数据:', jsonStr);
+                            }
+                        }
+                        
+                        // 继续读取下一个数据块
+                        read();
+                    }).catch(error => {
+                        console.error('读取流数据错误:', error);
+                        updateCustomerMessage(customerMsgId, "抱歉，系统暂时无法响应，请稍后再试。");
+                    });
+                }
+                
+                // 开始读取流
+                read();
+            })
+            .catch(error => {
+                console.error('API调用错误:', error);
+                
+                // 隐藏用户正在输入的对话框
+                hideCustomerTyping();
+                
+                // 显示错误消息
+                addCustomerMessage("抱歉，系统暂时无法响应，请稍后再试。");
+            });
+        }
+
+        // 修改添加业务员消息函数，支持规则参数（虽然业务员消息不需要规则）
+        // 全局计数器，用于生成唯一ID
+        let agentMsgCounter = 0;
+
+        function addAgentMessage(content, isHistory = false, rule = null, addToHistory = true) {
+            // 获取业务员姓名（从localStorage中提取）
+            let agentName = localStorage.getItem('examAgentName') || '业务员';
+            
+            // 检查是否存在当前的业务员容器
+            if (currentAgentContainerId && !isHistory) {
+                const existingContainer = document.getElementById(currentAgentContainerId);
+                if (existingContainer) {
+                    // 找到对话框元素并填充内容
+                    const messageElement = existingContainer.querySelector('.agent-message');
+                    if (messageElement) {
+                        messageElement.textContent = content;
+                        messageElement.style.display = 'block'; // 显示对话框
+                    }
+                    
+                    // 显示整个容器（包括业务员头像）
+                    existingContainer.style.display = 'flex';
+                    
+                    // 滚动到底部
+                    document.getElementById('contentArea').scrollTop = document.getElementById('contentArea').scrollHeight;
+                    
+                    // ⚠️ 只有addToHistory为true时，才添加到对话历史记录
+                    // callAIConversationAPI已经添加了用户消息到conversationHistory，所以这里不需要重复添加
+                    if (addToHistory) {
+                        conversationHistory.push({
+                            'stage': localStorage.getItem('currentRoundStage') || '未知阶段',
+                            'saler': content,
+                            'customer': '',
+                            'next_rule': currentGuideTopic || ''
+                        });
+                    }
+                    
+                    // 只保存到localStorage，不保存到服务器（等待用户回答后再保存）
+                    saveMessageToHistory('saler', content, rule);
+                    // 清空当前容器ID，表示这个容器已经被使用
+                    currentAgentContainerId = null;
+                    
+                    return; // 提前返回，不再创建新容器
+                }
+            }
+            
+            // 如果不存在容器或是历史消息，创建新的容器
+            agentMsgCounter++;
+            const msgId = `agent-msg-${agentMsgCounter}`;
+
+            const conversationArea = document.getElementById('conversationArea');
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'message-container agent-message-container';
+            messageContainer.innerHTML = `
+                <div class="message-wrapper agent-message-wrapper">
+                    <div class="sender-name">${agentName}</div>
+                    <div class="message agent-message">${content}</div>
+                </div>
+                <div class="avatar agent-avatar"></div>
+            `;
+            conversationArea.appendChild(messageContainer);
+
+            // 滚动到底部（除非是历史消息）
+            if (!isHistory) {
+                document.getElementById('contentArea').scrollTop = document.getElementById('contentArea').scrollHeight;
+
+                // ⚠️ 只有addToHistory为true时，才添加到对话历史记录
+                // callAIConversationAPI已经添加了用户消息到conversationHistory，所以这里不需要重复添加
+                if (addToHistory) {
+                    conversationHistory.push({
+                        'stage': localStorage.getItem('currentRoundStage') || '未知阶段',
+                        'saler': content,
+                        'customer': '',  // 初始为空，等待客户回复时更新
+                        'next_rule': currentGuideTopic || ''
+                    });
+                }
+
+                // 保存到聊天历史记录（只保存到localStorage，不保存到服务器）
+                saveMessageToHistory('saler', content, rule);
+            }
+        }
+
+        // 模拟流式输出效果：逐字显示文本
+        function simulateStreamOutput(element, text, callback) {
+            if (!element || !text) {
+                if (callback) callback();
+                return;
+            }
+            element.textContent = '';
+            let index = 0;
+            const contentArea = document.getElementById('contentArea');
+            // 根据文本长度动态调整速度，短文本稍慢，长文本稍快
+            const baseSpeed = 30;
+            const speedFactor = Math.max(0.5, Math.min(1, 20 / text.length));
+            const speed = baseSpeed * speedFactor;
+
+            function typeNext() {
+                if (index < text.length) {
+                    element.textContent += text[index];
+                    index++;
+                    // 滚动到底部
+                    if (contentArea) {
+                        contentArea.scrollTop = contentArea.scrollHeight;
+                    }
+                    setTimeout(typeNext, speed);
+                } else {
+                    // 输出完成后，调用回调函数
+                    if (callback) callback();
+                }
+            }
+            typeNext();
+        }
+
+
+        // 在全局变量部分添加
+        let currentRule = "";
+        let currentNextRule = "";
+        let allPassPopupShown = false; // 标记是否已经显示了全部完成弹窗
+        
+        // 显示用户正在输入的对话框
+        function showCustomerTyping() {
+            const conversationArea = document.getElementById('conversationArea');
+            
+            // 获取客户信息
+            let customerInfo = { name: '学员甲' };
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) customerInfo = JSON.parse(storedInfo);
+            } catch (e) {}
+            
+            // 创建客户正在输入的容器
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'message-container customer-message-container';
+            messageContainer.id = 'customer-typing-container';
+            
+            messageContainer.innerHTML = `
+                <div class="customer-message-row">
+                    <div class="avatar customer-avatar"></div>
+                    <div class="message-wrapper customer-message-wrapper">
+                        <div class="sender-name">${customerInfo.name}</div>
+                        <div class="message customer-message">
+                            <div class="typing-indicator">
+                                <div class="typing-dots">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <span>正在输入</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            conversationArea.appendChild(messageContainer);
+            
+            // 滚动到底部
+            document.getElementById('contentArea').scrollTop = document.getElementById('contentArea').scrollHeight;
+        }
+        
+        // 隐藏用户正在输入的对话框
+        function hideCustomerTyping() {
+            const typingContainer = document.getElementById('customer-typing-container');
+            if (typingContainer) {
+                typingContainer.remove();
+            }
+        }
+        
+        // 修改添加客户消息的函数，支持规则显示
+        function addCustomerMessage(content, isHistory = false, rule = null) {
+            // 获取客户信息（从localStorage中提取）
+            let customerInfo = {
+                name: '学员甲'
+            };
+            
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            const conversationArea = document.getElementById('conversationArea');
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'message-container customer-message-container';
+            
+            // 生成唯一ID用于流式更新
+            const messageId = `customer-msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            messageContainer.id = messageId;
+            
+            // 如果没有传入rule，但有全局的next_rule，可以使用它
+            if (!rule && currentNextRule) {
+                rule = currentNextRule;
+            }
+
+            // 构建消息HTML
+            let messageHTML = `
+                <div class="customer-message-row">
+                    <div class="avatar customer-avatar"></div>
+                    <div class="message-wrapper customer-message-wrapper">
+                        <div class="sender-name">${customerInfo.name}</div>
+                        <div class="message customer-message">${isHistory ? content : ''}</div>
+                    </div>
+                </div>
+            `;
+            
+            messageContainer.innerHTML = messageHTML;
+            conversationArea.appendChild(messageContainer);
+            
+            // 滚动到底部
+            document.getElementById('contentArea').scrollTop = document.getElementById('contentArea').scrollHeight;
+            
+            // 如果是历史消息，直接显示内容
+            if (isHistory) {
+                return messageId;
+            }
+            
+            // 如果不是历史消息且有内容，执行后续逻辑
+            if (content) {
+                // 更新引导话题
+                updateGuideTopic();
+                
+                // 显示业务员容器（不显示头像，等待输入）
+                if (rule && rule.trim() !== "") {
+                    showInitialAgentContainer();
+                }
+                
+                // 添加到对话历史记录
+                let updated = false;
+                for (let i = conversationHistory.length - 1; i >= 0; i--) {
+                    if (conversationHistory[i].customer === '') {
+                        conversationHistory[i].customer = content;
+                        updated = true;
+                        break;
+                    }
+                }
+                if (!updated) {
+                    conversationHistory.push({
+                        'stage': localStorage.getItem('currentRoundStage') || '未知阶段',
+                        'saler': '',
+                        'customer': content,
+                        'next_rule': currentGuideTopic || ''
+                    });
+                }
+                
+                // 保存到聊天历史记录（只保存到localStorage，不保存到服务器）
+                saveMessageToHistory('customer', content, rule);
+            }
+            
+            // 返回消息ID，用于流式更新
+            return messageId;
+        }
+        
+        // 更新客户消息内容的函数（用于真正的流式输出）
+        function updateCustomerMessage(messageId, content) {
+            const messageContainer = document.getElementById(messageId);
+            if (!messageContainer) {
+                console.error('找不到消息容器:', messageId);
+                return;
+            }
+            
+            const customerMessageEl = messageContainer.querySelector('.customer-message');
+            if (customerMessageEl) {
+                customerMessageEl.textContent = content;
+                
+                // 滚动到底部
+                document.getElementById('contentArea').scrollTop = document.getElementById('contentArea').scrollHeight;
+            }
+        }
+        
+        // 完成客户消息流式输出的函数
+        async function finishCustomerMessage(messageId, content, rule = null) {
+            const messageContainer = document.getElementById(messageId);
+            if (!messageContainer) {
+                console.error('找不到消息容器:', messageId);
+                return;
+            }
+            // ⚠️ 不在这里调用updateGuideTopic，而是在checkAndUpdateStage之后调用
+            // 这样才能确保updateGuideTopic使用新阶段的信息
+            
+            // 显示业务员容器（不显示头像，等待输入）
+            if (rule && rule.trim() !== "") {
+                showInitialAgentContainer();
+            }
+            
+            // 添加到对话历史记录
+            let updated = false;
+            for (let i = conversationHistory.length - 1; i >= 0; i--) {
+                if (conversationHistory[i].customer === '') {
+                    conversationHistory[i].customer = content;
+                    updated = true;
+                    break;
+                }
+            }
+            
+            if (!updated) {
+                conversationHistory.push({
+                    'stage': localStorage.getItem('currentRoundStage') || '未知阶段',
+                    'saler': '',
+                    'customer': content
+                });
+            } else {
+            }
+            
+            // 保存到聊天历史记录（localStorage）
+            saveMessageToHistory('customer', content, rule);
+            
+            // 获取当前新增的对话记录（最后一条，包含业务员和客户的消息）
+            const currentMessage = conversationHistory[conversationHistory.length - 1];
+            // ⚠️ 完全跳过实时保存到服务器，避免接口pending
+            // 只在对话完成时（confirmEndExam）保存一次全量数据
+            // localStorage 已经保存了对话记录，不会丢失数据
+            // 立即检查是否进入下一阶段（不等待保存完成）
+            await checkAndUpdateStage();
+            
+            // ⚠️ 在阶段切换后，调用updateGuideTopic更新引导话题
+            // 这样才能确保updateGuideTopic使用新阶段的信息
+            updateGuideTopic();
+        }
+        
+        // 检查并更新阶段的函数
+        async function checkAndUpdateStage() {
+            // 定义阶段顺序
+            const stageOrder = ['约访', '寒暄', '事实发现', '产服讲解', '异议话题处理', '成交'];
+            // 获取当前阶段
+            const currentStageFromStorage = localStorage.getItem('currentRoundStage');
+            
+            const currentStage = currentStageFromStorage || '约访';
+            const currentStageIndex = stageOrder.indexOf(currentStage);
+            // ⚠️ 修改逻辑：如果是最后一个阶段，需要判断是否完成最后一轮对话
+            // 如果完成最后一轮对话，触发阶段点评和综合评价
+            if (currentStageIndex >= stageOrder.length - 1) {
+                
+                // 计算对话轮数
+                const totalRounds = conversationHistory.length;
+                const keypointsStr = localStorage.getItem('keyPoints');
+                if (keypointsStr) {
+                    const currentStageKeypointsCount = filterKeypointsByStage(keypointsStr, currentStage).length;
+                    // 计算从初始场景到当前阶段的累计对话轮数
+                    const initialStage = localStorage.getItem('initialRoundStage') || currentStage;
+                    const initialStageIndex = stageOrder.indexOf(initialStage);
+                    let accumulatedRounds = 0;
+                    for (let i = initialStageIndex; i < currentStageIndex; i++) {
+                        const stageKeypointsCount = filterKeypointsByStage(keypointsStr, stageOrder[i]).length;
+                        accumulatedRounds += stageKeypointsCount;
+                    }
+                    
+                    const roundsInCurrentStage = totalRounds - accumulatedRounds;
+                    // 如果完成最后一轮对话，触发阶段点评和综合评价
+                    if (roundsInCurrentStage >= currentStageKeypointsCount && currentStageKeypointsCount > 0) {
+                        // ⚠️ 关键修正：使用stageOrder数组的最后一个元素作为最后一个阶段的名称
+                        // 这样可以适应不同的阶段定义
+                        const finalStageName = stageOrder[stageOrder.length - 1];
+                        
+                        // 移除Promise.race超时控制，直接调用接口
+                        callStageFeedbackAPI(finalStageName, conversationHistory, keypointsStr).then(stageFeedback => {
+                            if (stageFeedback) {
+                                console.log('✅ 阶段评价接口调用成功');
+                            } else {
+                                console.log('⚠️ 阶段评价接口返回null');
+                            }
+                        }).catch(error => {
+                            console.error('调用阶段评价接口时出错:', error);
+                        }).finally(() => {
+                            // showAllPassPopup();
+                            confirmEndExam();
+                        });
+                    }
+                }
+                
+                return;
+            }
+            
+            // ⚠️ 使用conversationHistory来计算对话轮数，而不是从对话区域提取
+            // 这样可以确保计算准确
+            
+            // 计算对话轮数
+            const totalRounds = conversationHistory.length;
+            // 获取考点数据
+            const keypointsStr = localStorage.getItem('keyPoints');
+            if (!keypointsStr) {
+                return;
+            }
+            
+            
+            // 计算每个阶段的考点数量
+            for (let i = 0; i < stageOrder.length; i++) {
+                const stageKeypointsCount = filterKeypointsByStage(keypointsStr, stageOrder[i]).length;
+            }
+            
+            // 获取用户选择的初始场景（从localStorage中获取）
+            const initialStage = localStorage.getItem('initialRoundStage') || currentStage;
+            const initialStageIndex = stageOrder.indexOf(initialStage);
+            // 计算从初始场景到当前阶段的累计对话轮数
+            let accumulatedRounds = 0;
+            for (let i = initialStageIndex; i < currentStageIndex; i++) {
+                const stageKeypointsCount = filterKeypointsByStage(keypointsStr, stageOrder[i]).length;
+                accumulatedRounds += stageKeypointsCount;
+            }
+            
+            // 计算当前阶段内的对话轮数
+            const currentStageKeypointsCount = filterKeypointsByStage(keypointsStr, currentStage).length;
+            const roundsInCurrentStage = totalRounds - accumulatedRounds;
+            // 判断是否完成当前阶段
+            let newStageIndex = currentStageIndex;
+            if (roundsInCurrentStage >= currentStageKeypointsCount && currentStageKeypointsCount > 0) {
+                newStageIndex = currentStageIndex + 1;
+                
+                // 检查是否超过阶段顺序范围
+                if (newStageIndex >= stageOrder.length) {
+                    newStageIndex = stageOrder.length - 1;
+                }
+            } else {
+            }
+            
+            // 确定新的阶段
+            const newStage = stageOrder[newStageIndex];
+            // ⚠️ 添加额外的检查：确保阶段变化是合理的（每次只进入下一个阶段）
+            // 同时，如果newStage为空（undefined），说明已经完成所有阶段
+            if (newStageIndex > currentStageIndex + 1) {
+                newStageIndex = currentStageIndex + 1;
+                const correctedStage = stageOrder[newStageIndex];
+            }
+            
+            // 如果阶段发生了变化
+            if (newStageIndex > currentStageIndex && newStage) {
+                // ⚠️ 只有在阶段结束时才调用阶段点评接口
+                // 移除Promise.race超时控制，直接调用接口
+                
+                // ⚠️ 修正：使用conversationHistory中最后一条记录的stage作为当前阶段
+                // 因为localStorage中的currentRoundStage可能已经被更新
+                let stageToEvaluate = currentStage;
+                if (conversationHistory.length > 0) {
+                    const lastRecord = conversationHistory[conversationHistory.length - 1];
+                    if (lastRecord && lastRecord.stage) {
+                        stageToEvaluate = lastRecord.stage;
+                    }
+                }
+                
+                callStageFeedbackAPI(stageToEvaluate, conversationHistory, keypointsStr).then(stageFeedback => {
+                    if (stageFeedback) {
+                    } else {
+                    }
+                }).catch(error => {
+                    console.error('调用阶段评价接口时出错:', error);
+                });
+                
+                // 显示阶段通过弹窗
+                // ⚠️ 修正逻辑：根据newStage是否为空来判断
+                // 如果newStage为空（undefined），说明已经完成所有阶段，显示全部完成弹窗
+                // 否则，显示阶段通过弹窗
+                if (newStage) {
+                    // newStage不为空，说明还有下一个阶段，显示阶段通过弹窗
+                    // showPhasePassPopup();
+
+                    // 更新 localStorage 中的 currentRoundStage
+                    localStorage.setItem('currentRoundStage', newStage);
+                    // ⚠️ 关键修改：立即更新currentGuideTopic全局变量
+                    // 获取新阶段的第一个引导话题
+                    const newStageKeypoints = filterKeypointsByStage(keypointsStr, newStage);
+                    if (newStageKeypoints.length > 0) {
+                        currentGuideTopic = newStageKeypoints[0]['实践示例'];
+                    }
+                    
+                    // 更新当前场景显示
+                    updateCurrentScene(newStage);
+                } else {
+                    // newStage为空，说明已经完成所有阶段，显示全部完成弹窗
+                    // showAllPassPopup();
+                    localStorage.setItem('isAllStageFinished', true);
+                    
+                    // ⚠️ 不要更新localStorage中的currentRoundStage为undefined
+                    // 保持最后一个阶段的名称，这样下次刷新页面时可以正确判断
+                }
+            } else {
+            }
+        }
+
+        // 修改保存消息到历史记录的函数，支持规则保存
+        function saveMessageToHistory(type, content, rule = null) {
+            // 获取当前会话ID
+            const conversationId = localStorage.getItem('currentConversationId');
+            if (conversationId) {
+                // 获取现有的聊天历史记录（详细格式）
+                const chatHistory = JSON.parse(localStorage.getItem(`chatHistory_${conversationId}`) || '[]');
+                
+                // 添加新消息（详细格式）
+                const messageObj = {
+                    type: type, // 'saler' 或 'customer'
+                    content: content,
+                    timestamp: new Date().getTime()
+                };
+                
+                // 如果是客户消息且有规则，则保存规则
+                if (type === 'customer' && rule) {
+                    messageObj.rule = rule;
+                }
+                
+                chatHistory.push(messageObj);
+                
+                // 保存详细格式到localStorage
+                localStorage.setItem(`chatHistory_${conversationId}`, JSON.stringify(chatHistory));
+                
+                // ⚠️ 同时保存 conversationHistory 到 localStorage（用于刷新页面后加载）
+                localStorage.setItem(`conversationHistory_${conversationId}`, JSON.stringify(conversationHistory));
+            }
+        }
+
+
+        // 清除聊天历史记录
+        function clearChatHistory() {
+            // 获取当前会话ID
+            const conversationId = localStorage.getItem('currentConversationId');
+            
+            if (conversationId) {
+                // 从localStorage中删除该会话的聊天记录
+                localStorage.removeItem(`chatHistory_${conversationId}`);
+            }
+        }
+
+        // 返回首页
+        function goBack() {
+            // ⚠️ 不保存聊天记录到服务器，避免接口pending
+            // localStorage 已经保存了对话记录，不会丢失数据
+            // 只在对话完成时（confirmEndExam）保存一次全量数据
+            showConfirmDialog();
+        }
+
+        // 确认返回
+        function confirmGoBack() {
+            // 隐藏确认弹窗
+            document.getElementById('confirmOverlay').style.display = 'none';
+            
+            // 获取客户信息，用于删除客户特定的conversationId
+            let customerInfo = { name: '学员甲' };
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) customerInfo = JSON.parse(storedInfo);
+            } catch (e) {}
+            
+            // 清除当前考试相关的临时数据
+            localStorage.removeItem('examCustomerInfo');
+            localStorage.removeItem('currentConversationId'); // 清除会话ID
+            localStorage.removeItem(`${customerInfo.name}_conversationId`); // 清除客户特定的会话ID
+            // localStorage.removeItem('selectedCustomer');      // 清除选中客户
+            localStorage.removeItem('currentRoundStage');         // 清除选中阶段
+            
+            // 跳转到场景选择页面
+            window.location.href = '/exam/select_scene.html';
+        }
+
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+
+        // 继续查看
+        function continueView() {
+            // 获取客户信息
+            let customerInfo = {
+                name: '学员甲'
+            };
+            
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            // 先获取conversation_id，然后再清除
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            
+            // 清除当前会话ID，表示会话已结束
+            localStorage.removeItem('currentConversationId');
+            
+            // ⚠️ 清除阶段点评数据
+            localStorage.removeItem('stageFeedbackData');
+            currentStageFeedback = [];
+            // 清除聊天历史记录
+            clearChatHistory();
+            
+            // 跳转到考试结果页面，传递客户姓名和conversation_id参数
+            window.location.href = `/exam/exam_result.html?customer_name=${encodeURIComponent(customerInfo.name)}&conversation_id=${encodeURIComponent(conversationId)}`;
+        }
+        
+        // 修改保存聊天记录到服务器的函数，支持增量保存
+        function saveChatHistoryToServer(isFinished = false, callback = null, currentMessage = null) {
+            // 获取客户信息和阶段信息
+            let customerInfo = {
+                name: '学员甲'
+            };
+            
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            const stage = localStorage.getItem('currentRoundStage') || '未知阶段';
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            // 如果提供了 currentMessage，只保存当前消息（增量保存）
+            // 如果没有提供 currentMessage，保存全量数据（用于完成对话时）
+            let chatDataToSave = [];
+            
+            if (currentMessage) {
+                // 增量保存：只保存当前新增的对话记录
+                chatDataToSave = [currentMessage];
+            } else {
+                // 全量保存：保存所有对话历史（用于完成对话时）
+                for (let i = 0; i < conversationHistory.length; i++) {
+                    const item = conversationHistory[i];
+                    if (item.saler || item.customer) {
+                        chatDataToSave.push({
+                            'stage': item.stage,
+                            'saler': item.saler,
+                            'customer': item.customer,
+                            'next_rule': item.next_rule || currentGuideTopic || ''
+                        });
+                    }
+                }
+            }
+            
+            // 发送到服务器
+            const saveData = {
+                customer_name: customerInfo.name,
+                stage: stage,
+                conversation_id: conversationId,
+                chat_data: chatDataToSave,
+                is_finished: isFinished,
+                is_incremental: currentMessage ? true : false,  // 新增：标记是否为增量保存
+                next_rule: currentGuideTopic || ''  // 保存当前引导话题
+            };
+            
+            
+            fetch('/api/save_chat_history', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => {
+                return response.json();
+            })
+            .then(data => {
+                
+                if (data.success) {
+                    // 只有在结束对话时才显示提示
+                    // 如果提供了回调函数，则执行它
+                    if (callback) {
+                        callback();
+                    }
+
+                    const isAllStageFinished = localStorage.getItem('isAllStageFinished');
+                    if (isAllStageFinished) {
+                        setTimeout(() => {                 
+                                confirmEndExam();
+                            }, 100);
+                        localStorage.removeItem('isAllStageFinished');
+                    } 
+                    
+                } else {
+                    console.error('保存聊天记录失败:', data.error);
+                    // 只在结束对话时显示错误提示
+                    // 即使保存失败，也继续执行回调
+                    if (callback) {
+                        callback();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('保存聊天记录时出错:', error);
+                // 只在结束对话时显示错误提示
+                // 即使保存失败，也继续执行回调
+                if (callback) {
+                    callback();
+                }
+            });
+        }
+        
+        // 新增：从 localStorage 加载聊天记录（优先级高于服务器）
+        function loadChatHistoryFromServer() {
+            // 获取客户信息和阶段信息
+            let customerInfo = {
+                name: '学员甲'
+            };
+            
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) {
+                    customerInfo = JSON.parse(storedInfo);
+                }
+            } catch (e) {
+                console.error('Failed to parse customer info:', e);
+            }
+            
+            const stage = localStorage.getItem('currentRoundStage') || '未知阶段';
+            
+            // 获取对话ID，直接从localStorage获取
+            let conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            // ⚠️ 优先从 localStorage 加载 conversationHistory
+            const savedConversationHistory = localStorage.getItem(`conversationHistory_${conversationId}`);
+            
+            if (savedConversationHistory) {
+                try {
+                    conversationHistory = JSON.parse(savedConversationHistory);
+                    // ⚠️ 先初始化currentGuideTopic
+                    // 根据当前阶段和对话轮数，确定下一个引导话题
+                    const keypoints = localStorage.getItem('keyPoints');
+                    const currentStage = localStorage.getItem('currentRoundStage') || '约访';
+                    
+                    if (keypoints) {
+                        const keyPointsArray = JSON.parse(keypoints);
+                        const stageKeypoints = keyPointsArray.filter(item => item['阶段'] === currentStage);
+                        
+                        // 计算当前阶段内的对话轮数
+                        const stageHistory = conversationHistory.filter(item => item.stage === currentStage);
+                        const roundsInCurrentStage = stageHistory.length;
+                        // 下一个引导话题的索引
+                        let nextKeypointIndex = roundsInCurrentStage;
+                        if (nextKeypointIndex >= stageKeypoints.length) {
+                            nextKeypointIndex = stageKeypoints.length - 1;
+                        }
+                        
+                        if (stageKeypoints.length > 0 && stageKeypoints[nextKeypointIndex]) {
+                            currentGuideTopic = stageKeypoints[nextKeypointIndex]['实践示例'];
+                        }
+                    }
+                    
+                    // 清空当前对话区域
+                    const conversationArea = document.getElementById('conversationArea');
+                    if (conversationArea) {
+                        conversationArea.innerHTML = '';
+                        
+                        // 获取知识点数据（已经在上面获取了）
+                        const stage = localStorage.getItem('selectedScene') || '约访';
+                        let keyPointsArray = JSON.parse(keypoints);
+                        let currentScene = localStorage.getItem('selectedScene');
+                        const stageKeypoints = keyPointsArray.filter(item => item['阶段'] === stage);
+                        
+                        // ⚠️ 添加第0轮引导话题，显示在第一个对话的上面
+                        // 如果历史对话为空，添加"开场白"按钮；否则不添加按钮
+                        if (keypoints) {
+                            if (stageKeypoints.length > 0) {
+                                const firstKeypoint = stageKeypoints[0];
+                                const guideTopic = firstKeypoint['实践示例'];
+                                
+                                // ⚠️ 注意：这里只用于显示第0轮引导话题，不更新currentGuideTopic
+                                // currentGuideTopic已经在前面根据当前阶段和对话轮数正确计算过了
+                                
+                                agentMsgCounter++;
+                                const msgId = `guide-msg-${agentMsgCounter}`;
+                                
+                                const guideContainer = document.createElement('div');
+                                
+                                // ⚠️ 如果历史对话为空，添加"开场白"按钮；否则不添加按钮
+                                if (conversationHistory.length === 0) {
+                                    guideContainer.innerHTML = `
+                                        <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                            <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                                            <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                                                <i class="fas fa-lightbulb"></i> 开场白
+                                            </button>
+                                            <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                                        </div>
+                                    `;
+                                } else {
+                                    guideContainer.innerHTML = `
+                                        <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                            <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                        </div>
+                                    `;
+                                }
+                                
+                                conversationArea.appendChild(guideContainer);
+                            }
+                        }
+                        
+                        // 添加历史消息，并在每轮对话结束后添加引导话题
+                        let roundCounter = 0;
+                        const totalRounds = conversationHistory.length;
+                        
+                        conversationHistory.forEach((msg, index) => {
+                            // 判断是否是最后一轮（根据历史消息数量）
+                            const isLastRound = index === totalRounds - 1;
+                            
+                            // 处理业务员消息
+                            if (msg.saler) {
+                                addAgentMessage(msg.saler, true);
+                            }
+                            // 处理客户消息
+                            if (msg.customer) {
+                                addCustomerMessage(msg.customer, true);
+                                roundCounter++;
+                                
+                                // ⚠️ 每轮对话结束后，都添加引导话题
+                                if (keypoints) {
+                                    // 根据当前轮数和阶段，确定引导话题
+                                    const currentStage = msg.stage || localStorage.getItem('currentRoundStage') || '约访';
+                                    const stageKeypointsForMsg = keyPointsArray.filter(item => item['阶段'] === currentStage);
+                                    
+                                    // 计算当前阶段内的对话轮数
+                                    const stageHistoryForMsg = conversationHistory.filter(item => item.stage === currentStage);
+                                    const roundsInStageForMsg = stageHistoryForMsg.findIndex(item => item === msg) + 1;
+                                    
+                                    // ⚠️ 判断是否所有阶段已完成
+                                    const stageOrder = ['约访', '寒暄', '事实发现', '产服讲解', '异议话题处理', '成交'];
+                                    const currentStageIndex = stageOrder.indexOf(currentStage);
+                                    const isLastStage = currentStageIndex === stageOrder.length - 1;
+                                    const isLastRoundInStage = roundsInStageForMsg >= stageKeypointsForMsg.length;
+                                    const isAllStageFinished = isLastStage && isLastRoundInStage;
+                                    
+                                    // 如果所有阶段已完成，不显示引导话题和话术推荐按钮
+                                    if (isLastRound && isAllStageFinished) {
+                                        return;
+                                    }
+                                    
+                                    // 下一个引导话题的索引
+                                    let nextKeypointIndex = roundsInStageForMsg;
+                                    if (nextKeypointIndex >= stageKeypointsForMsg.length) {
+                                        nextKeypointIndex = stageKeypointsForMsg.length - 1;
+                                    }
+                                    
+                                    const guideTopic = stageKeypointsForMsg[nextKeypointIndex]?.['实践示例'] || '';
+                                    agentMsgCounter++;
+                                    const msgId = `guide-msg-${agentMsgCounter}`;
+                                    
+                                    const guideContainer = document.createElement('div');
+                                    
+                                    // 判断是否是最后一轮
+                                    if (isLastRound) {
+                                        guideContainer.innerHTML = `
+                                            <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                                                <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                                                    <i class="fas fa-lightbulb"></i> 话术推荐
+                                                </button>
+                                                <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                                            </div>
+                                        `;
+                                    } else {
+                                        guideContainer.innerHTML = `
+                                            <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                            </div>
+                                        `;
+                                    }
+                                    
+                                    conversationArea.appendChild(guideContainer);
+                                }
+                            }
+                        });
+                        
+                        // 滚动到底部
+                        const contentArea = document.getElementById('contentArea');
+                        if (contentArea) {
+                            contentArea.scrollTop = contentArea.scrollHeight;
+                        }
+                    }
+                    
+                    // 加载知识点数据（更新）
+                    getKeyPointsForExamSubject()
+                        .then(keypoints => {
+                            if (keypoints) {
+                                localStorage.setItem('keyPoints', typeof keypoints === 'string' ? keypoints : JSON.stringify(keypoints));
+                            }
+                        })
+                        .catch(error => {
+                            console.error('加载KeyPoints时出错:', error);
+                        });
+                    
+                    return Promise.resolve();
+                } catch (e) {
+                    console.error('解析 localStorage 中的 conversationHistory 失败:', e);
+                    // 继续尝试从服务器加载
+                }
+            }
+            
+            // 如果 localStorage 中没有，尝试从服务器加载
+            // 从服务器获取聊天记录
+            const loadUrl = `/api/get_chat_history?customer_name=${encodeURIComponent(customerInfo.name)}&stage=${encodeURIComponent(stage)}&conversation_id=${encodeURIComponent(conversationId)}`;
+            return fetch(loadUrl)
+            .then(response => {
+                return response.json();
+            })
+            .then(data => {
+                
+                if (data.success) {
+                    // 检查是否为已完成的会话
+                    if (data.is_finished) {
+                        // 如果是已完成的会话，生成新的对话ID
+                        const newConversationId = generateUUIDv4();
+                        localStorage.setItem('currentConversationId', newConversationId);
+                        localStorage.setItem(`${customerInfo.name}_conversationId`, newConversationId);
+                        // 不加载历史记录，初始化空对话
+                        initEmptyConversation();
+                    } else {
+                        // 清空当前对话区域
+                            const conversationArea = document.getElementById('conversationArea');
+                            if (conversationArea) {
+                                conversationArea.innerHTML = '';
+                                
+                                // 直接使用服务器返回的数据初始化对话历史
+                                conversationHistory = data.chat_data;
+                                // ⚠️ 先初始化currentGuideTopic
+                                // 根据当前阶段和对话轮数，确定下一个引导话题
+                                const keypoints = localStorage.getItem('keyPoints');
+                                const currentStage = localStorage.getItem('currentRoundStage') || '约访';
+                                
+                                if (keypoints) {
+                                    const keyPointsArray = JSON.parse(keypoints);
+                                    const stageKeypoints = keyPointsArray.filter(item => item['阶段'] === currentStage);
+                                    
+                                    // 计算当前阶段内的对话轮数
+                                    const stageHistory = conversationHistory.filter(item => item.stage === currentStage);
+                                    const roundsInCurrentStage = stageHistory.length;
+                                    // 下一个引导话题的索引
+                                    let nextKeypointIndex = roundsInCurrentStage;
+                                    if (nextKeypointIndex >= stageKeypoints.length) {
+                                        nextKeypointIndex = stageKeypoints.length - 1;
+                                    }
+                                    
+                                    if (stageKeypoints.length > 0 && stageKeypoints[nextKeypointIndex]) {
+                                        currentGuideTopic = stageKeypoints[nextKeypointIndex]['实践示例'];
+                                    }
+                                }
+                                
+                                // 获取知识点数据（已经在上面获取了）
+                                const stage = localStorage.getItem('selectedScene') || '约访';
+                                let keyPointsArray = JSON.parse(keypoints);
+                                let currentScene = localStorage.getItem('selectedScene');
+                                const stageKeypoints = keyPointsArray.filter(item => item['阶段'] === stage);
+                            
+                            // ⚠️ 添加第0轮引导话题，显示在第一个对话的上面
+                            // 如果历史对话为空，添加"开场白"按钮；否则不添加按钮
+                            if (keypoints) {
+                                if (stageKeypoints.length > 0) {
+                                    const firstKeypoint = stageKeypoints[0];
+                                    const guideTopic = firstKeypoint['实践示例'];
+                                    
+                                    // ⚠️ 注意：这里只用于显示第0轮引导话题，不更新currentGuideTopic
+                                    // currentGuideTopic已经在前面根据当前阶段和对话轮数正确计算过了
+                                    
+                                    agentMsgCounter++;
+                                    const msgId = `guide-msg-${agentMsgCounter}`;
+                                    
+                                    const guideContainer = document.createElement('div');
+                                    
+                                    // ⚠️ 如果历史对话为空，添加"开场白"按钮；否则不添加按钮
+                                    if (conversationHistory.length === 0) {
+                                        guideContainer.innerHTML = `
+                                            <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                            </div>
+                                            <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                                                <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                                                    <i class="fas fa-lightbulb"></i> 开场白
+                                                </button>
+                                                <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                                            </div>
+                                        `;
+                                    } else {
+                                        guideContainer.innerHTML = `
+                                            <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                            </div>
+                                        `;
+                                    }
+                                    
+                                    conversationArea.appendChild(guideContainer);
+                                }
+                            }
+                            
+                            // 添加历史消息，并在每轮对话结束后添加引导话题
+                            // 新数据格式：[{stage, saler, customer}]
+                            let roundCounter = 0;
+                            const totalRounds = data.chat_data.length;
+                            
+                            data.chat_data.forEach((msg, index) => {
+                                // 判断是否是最后一轮（根据历史消息数量）
+                                const isLastRound = index === totalRounds - 1;
+                                
+                                // 处理业务员消息
+                                if (msg.saler) {
+                                    addAgentMessage(msg.saler, true);
+                                }
+                                // 处理客户消息
+                                if (msg.customer) {
+                                    addCustomerMessage(msg.customer, true);
+                                    roundCounter++;
+                                    
+                                    // ⚠️ 每轮对话结束后，都添加引导话题
+                                    if (keypoints) {
+                                        // 根据当前轮数和阶段，确定引导话题
+                                        const currentStage = msg.stage || localStorage.getItem('currentRoundStage') || '约访';
+                                        const stageKeypointsForMsg = keyPointsArray.filter(item => item['阶段'] === currentStage);
+                                        
+                                        // 计算当前阶段内的对话轮数
+                                        const stageHistoryForMsg = data.chat_data.filter(item => item.stage === currentStage);
+                                        const roundsInStageForMsg = stageHistoryForMsg.findIndex(item => item === msg) + 1;
+                                        
+                                        // ⚠️ 判断是否所有阶段已完成
+                                        const stageOrder = ['约访', '寒暄', '事实发现', '产服讲解', '异议话题处理', '成交'];
+                                        const currentStageIndex = stageOrder.indexOf(currentStage);
+                                        const isLastStage = currentStageIndex === stageOrder.length - 1;
+                                        const isLastRoundInStage = roundsInStageForMsg >= stageKeypointsForMsg.length;
+                                        const isAllStageFinished = isLastStage && isLastRoundInStage;
+                                        
+                                        // 如果所有阶段已完成，不显示引导话题和话术推荐按钮
+                                        if (isLastRound && isAllStageFinished) {
+                                            return;
+                                        }
+                                        
+                                        // 下一个引导话题的索引
+                                        let nextKeypointIndex = roundsInStageForMsg;
+                                        if (nextKeypointIndex >= stageKeypointsForMsg.length) {
+                                            nextKeypointIndex = stageKeypointsForMsg.length - 1;
+                                        }
+                                        
+                                        const guideTopic = stageKeypointsForMsg[nextKeypointIndex]?.['实践示例'] || '';
+                                        agentMsgCounter++;
+                                        const msgId = `guide-msg-${agentMsgCounter}`;
+                                        
+                                        const guideContainer = document.createElement('div');
+                                        
+                                        // 判断是否是最后一轮
+                                        if (isLastRound) {
+                                            guideContainer.innerHTML = `
+                                                <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                    <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                                </div>
+                                                <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                                                    <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                                                        <i class="fas fa-lightbulb"></i> 话术推荐
+                                                    </button>
+                                                    <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                                                </div>
+                                            `;
+                                        } else {
+                                            guideContainer.innerHTML = `
+                                                <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                                                    <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                                                </div>
+                                            `;
+                                        }
+                                        
+                                        conversationArea.appendChild(guideContainer);
+                                    }
+                                }
+                            });
+                            
+                            // 滚动到底部
+                            const contentArea = document.getElementById('contentArea');
+                            if (contentArea) {
+                                contentArea.scrollTop = contentArea.scrollHeight;
+                            }
+                        }
+                    }
+                } else {
+                    // 不再显示alert，仅在控制台记录日志
+                    // 检查是否是"未找到匹配的聊天记录"或"没有上次会话"的情况
+                    if (data.error.includes('未找到匹配的聊天记录') || data.error.includes('没有上次会话')) {
+                        // 生成新的对话ID
+                        const newConversationId = generateUUIDv4();
+                        localStorage.setItem('currentConversationId', newConversationId);
+                    }
+                    // 初始化空对话
+                    initEmptyConversation();
+                }
+            })
+            .catch(error => {
+                console.error('加载聊天记录时出错:', error);
+                // 网络错误也不再显示alert，仅在控制台记录日志
+                // 初始化空对话
+                initEmptyConversation();
+            })
+            .finally(() => {
+                // 加载知识点数据（更新）
+                getKeyPointsForExamSubject()
+                    .then(keypoints => {
+                        if (keypoints) {
+                            localStorage.setItem('keyPoints', typeof keypoints === 'string' ? keypoints : JSON.stringify(keypoints));
+                            // 检查是否有历史对话，如果没有，展示第0轮的引导话题
+                            const conversationArea = document.getElementById('conversationArea');
+                            const messageContainers = conversationArea.querySelectorAll('.message-container');
+                            if (messageContainers.length === 0) {
+                                showInitialGuideTopic();
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载KeyPoints时出错:', error);
+                    });
+            });
+        }
+
+        // 展示初始引导话题（只处理第0轮，没有历史对话）
+        function showInitialGuideTopic() {
+            try {
+                const keypoints = localStorage.getItem('keyPoints');
+                const stage = localStorage.getItem('currentRoundStage') || '约访';
+                
+                if (!keypoints) {
+                    return;
+                }
+                
+                // 过滤当前阶段的考点
+                const stageKeypoints = filterKeypointsByStage(keypoints, stage);
+                
+                if (stageKeypoints.length === 0) {
+                    return;
+                }
+                
+                // 获取对话区域
+                const conversationArea = document.getElementById('conversationArea');
+                if (!conversationArea) {
+                    return;
+                }
+                
+                // 判断是否有历史对话
+                const messageContainers = conversationArea.querySelectorAll('.message-container');
+                const hasHistoryMessages = messageContainers.length > 0;
+                
+                // 如果有历史对话，不展示初始引导话题（已在 loadChatHistoryFromServer 中添加）
+                if (hasHistoryMessages) {
+                    return;
+                }
+                
+                // 第0轮：在最上面展示第0个引导话题和"开场白"按钮
+                const currentKeypoint = stageKeypoints[0];
+                const guideTopic = currentKeypoint['实践示例'];
+                
+                // 更新全局变量
+                currentGuideTopic = guideTopic;
+                agentMsgCounter++;
+                const msgId = `guide-msg-${agentMsgCounter}`;
+                
+                const container = document.createElement('div');
+                container.innerHTML = `
+                    <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                        <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                        <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                            <i class="fas fa-lightbulb"></i> 开场白
+                        </button>
+                        <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                    </div>
+                `;
+                conversationArea.insertBefore(container, conversationArea.firstChild);
+            } catch (error) {
+                console.error('展示初始引导话题时出错:', error);
+            }
+        }
+
+        // 更新引导话题（每次添加客户消息后调用）
+        function updateGuideTopic() {
+            try {
+                const keypoints = localStorage.getItem('keyPoints');
+                const currentStage = localStorage.getItem('currentRoundStage') || '约访';
+                
+                if (!keypoints) {
+                    return;
+                }
+                
+                // 定义阶段顺序
+                const stageOrder = ['约访', '寒暄', '事实发现', '产服讲解', '异议话题处理', '成交'];
+                
+                // 获取对话区域
+                const conversationArea = document.getElementById('conversationArea');
+                if (!conversationArea) {
+                    return;
+                }
+                
+                // ⚠️ 使用conversationHistory来计算对话轮数，而不是从对话区域提取
+                // 这样可以确保计算准确
+                
+                // 计算对话轮数
+                const totalRounds = conversationHistory.length;
+                // 使用 localStorage 中的 currentRoundStage 作为当前阶段
+                const currentStageFromStorage = localStorage.getItem('currentRoundStage') || currentStage;
+                const currentStageIndex = stageOrder.indexOf(currentStageFromStorage);
+                // 计算当前阶段内的考点索引
+                // 从初始场景到当前阶段的累计对话轮数
+                const initialStage = localStorage.getItem('initialRoundStage') || currentStageFromStorage;
+                const initialStageIndex = stageOrder.indexOf(initialStage);
+                
+                let accumulatedRounds = 0;
+                for (let i = initialStageIndex; i < currentStageIndex; i++) {
+                    const stageKeypointsCount = filterKeypointsByStage(keypoints, stageOrder[i]).length;
+                    accumulatedRounds += stageKeypointsCount;
+                }
+                
+                // 当前阶段内的对话轮数
+                const roundsInCurrentStage = totalRounds - accumulatedRounds;
+                // 当前阶段内的考点索引
+                let currentKeypointIndex = roundsInCurrentStage;
+                
+                // 确保考点索引不超过当前阶段的考点数量
+                const stageKeypoints = filterKeypointsByStage(keypoints, currentStageFromStorage);
+                if (currentKeypointIndex >= stageKeypoints.length) {
+                    currentKeypointIndex = stageKeypoints.length - 1;
+                }
+                // ⚠️ 修改判断条件：检查isAllStageFinished或当前阶段是否已完成
+                const isAllStageFinished = localStorage.getItem('isAllStageFinished');
+                if (isAllStageFinished === 'true') {
+                    return;
+                }
+                
+                // ⚠️ 额外检查：如果当前阶段是最后一个阶段，且当前轮数已达到考点数量，也不展示引导话题
+                const isLastStage = currentStageIndex === stageOrder.length - 1;
+                const stageKeypointsCount = stageKeypoints.length;
+                if (isLastStage && roundsInCurrentStage >= stageKeypointsCount && stageKeypointsCount > 0) {
+                    return;
+                }
+                
+                // 不再更新 localStorage 中的 currentRoundStage，阶段判断由 checkAndUpdateStage 函数负责
+                // localStorage.setItem('currentRoundStage', currentStageFromStorage);
+                // 
+                
+                const currentKeypoint = stageKeypoints[currentKeypointIndex];
+                
+                // 检查 currentKeypoint 是否存在
+                if (!currentKeypoint) {
+                    console.error(`无法找到第${currentKeypointIndex}个考点，stageKeypoints.length=${stageKeypoints.length}`);
+                    return;
+                }
+                
+                const guideTopic = currentKeypoint['实践示例'];
+                
+                // 更新全局变量
+                currentGuideTopic = guideTopic;
+                // 禁用之前所有的话术推荐按钮及其编辑和采纳按钮
+                const allButtons = conversationArea.querySelectorAll('.inline-recommend-btn');
+                allButtons.forEach(btn => {
+                    // 移除 data-last 标记
+                    btn.removeAttribute('data-last');
+                    // 标记为已过期（不使用disabled，因为会阻止点击事件）
+                    btn.dataset.expired = 'true';
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                    btn.innerHTML = '<i class="fas fa-lightbulb"></i> 话术推荐（已过期）';
+                    
+                    // 禁用编辑和采纳按钮
+                    const content = btn.nextElementSibling;
+                    if (content) {
+                        const editBtn = content.querySelector('.edit-btn');
+                        const adoptBtn = content.querySelector('.adopt-btn');
+                        if (editBtn) {
+                            editBtn.disabled = true;
+                            editBtn.style.opacity = '0.5';
+                            editBtn.style.cursor = 'not-allowed';
+                        }
+                        if (adoptBtn) {
+                            adoptBtn.disabled = true;
+                            adoptBtn.style.opacity = '0.5';
+                            adoptBtn.style.cursor = 'not-allowed';
+                        }
+                    }
+                });
+                
+                // 创建新的引导话题容器（不移除旧的，每轮都展示）
+                agentMsgCounter++;
+                const msgId = `guide-msg-${agentMsgCounter}`;
+                
+                const newContainer = document.createElement('div');
+                
+                // 每轮都展示话术推荐按钮，标记为最后一个
+                newContainer.innerHTML = `
+                    <div class="guide-tip" style="margin-bottom:4px; display:block;">
+                        <i class="fas fa-compass"></i> 引导话题: ${guideTopic}
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-start; margin-left: 40px; margin-bottom: 8px;">
+                        <button class="inline-recommend-btn" data-last="true" onclick="toggleInlineRecommend('${msgId}')" style="align-self: flex-start;">
+                            <i class="fas fa-lightbulb"></i> 话术推荐
+                        </button>
+                        <div class="inline-recommend-content" id="recommend-${msgId}" style="box-sizing: border-box;"></div>
+                    </div>
+                `;
+                
+                // 在对话区域最下面添加（每轮对话结束后）
+                conversationArea.appendChild(newContainer);
+                
+                // 滚动到底部
+                const contentArea = document.getElementById('contentArea');
+                if (contentArea) {
+                    contentArea.scrollTop = contentArea.scrollHeight;
+                }
+            } catch (error) {
+                console.error('更新引导话题时出错:', error);
+            }
+        }
+
+        // 过滤当前阶段的考点
+        function filterKeypointsByStage(keypoints, stage) {
+            try {
+                let keypointsArray = keypoints;
+                if (typeof keypoints === 'string') {
+                    keypointsArray = JSON.parse(keypoints);
+                }
+                
+                if (!Array.isArray(keypointsArray)) {
+                    console.error('keypoints不是数组格式');
+                    return [];
+                }
+                
+                const filtered = keypointsArray.filter(item => item['阶段'] === stage);
+                return filtered;
+            } catch (error) {
+                console.error('过滤考点时出错:', error);
+                return [];
+            }
+        }
+
+        // 调用阶段评价接口
+        async function callStageFeedbackAPI(currentStage, conversationHistory, keypointsString, preFilteredStageHistory = null) {
+            console.log('=== 调用阶段评价接口 ===');
+            console.log('阶段:', currentStage);
+            
+            try {
+                let actualStage = currentStage;
+                
+                let stageHistory;
+                if (preFilteredStageHistory && preFilteredStageHistory.length > 0) {
+                    stageHistory = preFilteredStageHistory;
+                } else {
+                    stageHistory = conversationHistory.filter(item => item.stage === actualStage);
+                    
+                    if (stageHistory.length === 0) {
+                        const stageKeypointCount = filterKeypointsByStage(keypointsString, actualStage).length;
+                        if (stageKeypointCount > 0 && conversationHistory.length >= stageKeypointCount) {
+                            stageHistory = conversationHistory.slice(-stageKeypointCount);
+                            stageHistory = stageHistory.map(item => ({
+                                ...item,
+                                stage: actualStage
+                            }));
+                        }
+                    }
+                }
+                
+                const stageKeypoint = filterKeypointsByStage(keypointsString, actualStage);
+                
+                if (stageHistory.length === 0) {
+                    console.error('❌ stage_history 为空，无法调用阶段评价接口');
+                    return null;
+                }
+                
+                if (stageKeypoint.length === 0) {
+                    console.error('❌ stage_keypoint 为空，无法调用阶段评价接口');
+                    return null;
+                }
+                
+                // 调用阶段评价接口
+                const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+                const requestData = {
+                    stage_history: stageHistory,
+                    stage_keypoint: stageKeypoint,
+                    query: `请对${actualStage}阶段的对话进行点评`,
+                    stage_name: actualStage  // 新增：发送阶段名称
+                };
+                
+                console.log('准备发送阶段评价请求...');
+                console.log('conversation_id:', conversationId);
+                console.log('stage_name:', actualStage);
+                console.log('stage_history长度:', stageHistory.length);
+                console.log('stage_keypoint长度:', stageKeypoint.length);
+                
+                addStageCompleteTip(actualStage);
+                
+                console.log('开始fetch请求...');
+                
+                // 调用/api/stage_feedback接口（异步模式，立即返回）
+                const apiUrl = `/api/stage_feedback?conversation_id=${conversationId}`;
+                console.log('API URL:', apiUrl);
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+                    
+                    const data = await response.json();
+                    console.log('/api/stage_feedback接口返回（异步）:', data);
+                    
+                    // 异步模式下接口只返回确认信息，数据由后台线程处理写入JSON文件
+                    // exam_result.html页面通过轮询/api/stage_feedback_status等待完成后读取JSON
+                    if (data.success) {
+                        console.log('✅ 阶段点评异步处理已启动, conversation_id:', data.conversation_id);
+                    }
+                } catch (fetchError) {
+                    console.error('fetch请求出错:', fetchError);
+                }
+            } catch (error) {
+                console.error('调用阶段评价接口时出错:', error);
+            }
+        }
+
+        // 预热阶段点评接口
+        async function warmupStageFeedback(conversationId) {
+            try {
+                const warmupData = {
+                    stage_history: [],
+                    stage_keypoint: [],
+                    query: '预热请求',
+                    stage_name: '预热',
+                    warmup: true  // 标记为预热请求
+                };
+                const apiUrl = `/api/stage_feedback?conversation_id=${conversationId}`;
+                console.log('发送阶段点评预热请求...');
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(warmupData)
+                });
+                const data = await response.json();
+                if (data.success && data.warmup) {
+                    console.log('✅ 阶段点评预热请求已发送');
+                }
+            } catch (e) {
+                console.log('⚠️ 预热请求失败（不影响正常流程）:', e.message);
+            }
+        }
+
+        // ⚠️ calculateConversationRounds函数已删除
+        // 现在直接使用conversationHistory.length来计算对话轮数
+
+        // 生成UUIDv4的函数
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // 推荐话术相关变量
+        let currentRecommendations = [];
+        let currentStage = localStorage.getItem('currentRoundStage') || '约访';
+
+
+        // 动态调整文本域高度
+        function adjustTextareaHeight(element) {
+            element.style.height = 'auto';
+            element.style.height = Math.min(element.scrollHeight, 150) + 'px';
+        }
+
+        // 处理输入框按键事件
+        function handleKeyPress(event) {
+            const input = event.target;
+            
+            if (event.key === 'Enter') {
+                if (!event.shiftKey) {  // 仅在没有按下Shift键时发送消息
+                    event.preventDefault(); // 阻止默认换行行为
+                    sendMessage();
+                }
+                // 如果按下Shift+Enter，则允许换行
+            } 
+            
+            // 动态调整高度
+            setTimeout(() => adjustTextareaHeight(input), 0);
+        }
+
+    
+
+        // 更新当前阶段（如果阶段发生变化）
+        function updateCurrentStage() {
+            const newStage = localStorage.getItem('currentRoundStage');
+            if (newStage && newStage !== currentStage) {
+                currentStage = newStage;
+                // 清空当前推荐话术，下次打开时重新加载
+                currentRecommendations = [];
+            }
+        }
+
+        // 显示阶段通过弹窗的函数
+        /* function showPhasePassPopup() {
+            const overlay = document.getElementById('phasePassOverlay');
+
+            // 更新弹窗内的图片为phasePass.gif
+            const image = overlay.querySelector('.phase-pass-image');
+            if (image) {
+                image.src = '../images/phasePass.gif';
+                image.alt = '阶段通过';
+            }
+
+            // 显示弹窗
+            overlay.style.display = 'flex';
+
+            // 2秒后自动隐藏弹窗
+            setTimeout(function() {
+                overlay.style.display = 'none';
+            }, 3000);
+        } */
+
+        // 显示全部完成弹窗
+        /* function showAllPassPopup() {
+            const overlay = document.getElementById('phasePassOverlay');
+
+            // 更新弹窗内的图片为allPass.gif
+            const image = overlay.querySelector('.phase-pass-image');
+            if (image) {
+                image.src = '../images/allPass.gif';
+                image.alt = '全部完成';
+            }
+
+            // 显示弹窗
+            overlay.style.display = 'flex';
+        } */
+        
+        // 监听阶段变化 - 每隔一段时间检查一次
+        setInterval(updateCurrentStage, 1000);
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定输入框事件 - 移除推荐弹窗功能
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                messageInput.addEventListener('click', function(event) {
+                    // 检查是否调用了firstPreSendMessage以及API请求是否已完成
+                    if (firstPreSendMessageCalled && !apiRequestCompleted) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return;
+                    }
+                    // 阻止事件冒泡
+                    event.stopPropagation();
+                    // 不再触发推荐弹窗
+                });
+                
+                messageInput.addEventListener('focus', function() {
+                    // 检查是否调用了firstPreSendMessage以及API请求是否已完成
+                    if (firstPreSendMessageCalled && !apiRequestCompleted) {
+                        this.blur(); // 立即失去焦点
+                        return;
+                    }
+                });
+                
+                messageInput.addEventListener('blur', function() {
+                    // 输入框失去焦点时
+                });
+            }
+            
+        
+        });
+
+        /* 在 communication_exam.html 的 JavaScript 部分添加处理 next_rule 的函数 */
+        // 修改更新规则显示的函数，现在可以处理 next_rule
+        // 在页面加载时初始化合并滚动文本
+        function initCombinedScrollingText() {
+            // 使用当前场景值而不是从localStorage重新获取
+            const selectedExamSubject = localStorage.getItem('selectedExamSubject') || '蓝保险';
+            
+            const fullText = `场景: ${localStorage.getItem("currentRoundStage")} | 考试科目: ${selectedExamSubject}`;
+            const scrollingTextElement = document.getElementById('combinedScrollingTextContent');
+            const scrollingTextClone = document.getElementById('combinedScrollingTextContentClone');
+            
+            if (scrollingTextElement) {
+                scrollingTextElement.textContent = fullText;
+            }
+            if (scrollingTextClone) {
+                scrollingTextClone.textContent = fullText;
+            }
+        }
+
+        async function getKeyPointsForExamSubject() {
+            const selectedExamSubject = localStorage.getItem('selectedExamSubject');
+            if (!selectedExamSubject) {
+                console.error('没有找到选中的考试科目');
+                return null;
+            }
+            
+            try {
+                // 调试信息
+                // 调用后端API获取知识文件列表
+                const response = await fetch('/api/get_knowledge_files');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                 // 添加这行调试信息
+                
+                if (!result.success || !result.files || result.files.length === 0) {
+                    console.error('没有找到知识文件');
+                    return null;
+                }
+                // 查找匹配的文件
+                let targetFile = null;
+                for (const file of result.files) {
+                    // 从文件名中提取产品名称（去除时间戳部分）
+                    const productName = extractProductName(file.name);
+                    if (productName === selectedExamSubject) {
+                        targetFile = file;
+                        break;
+                    }
+                }
+                
+                if (!targetFile) {
+                    console.error(`没有找到与考试科目 "${selectedExamSubject}" 对应的知识文件`);
+                    // 列出所有可用的文件名供调试
+                    return null;
+                }
+                // 获取文件内容
+                const contentResponse = await fetch(`/api/get_knowledge_file_content?fileName=${encodeURIComponent(targetFile.name)}`);
+                if (!contentResponse.ok) {
+                    throw new Error(`HTTP error! status: ${contentResponse.status}`);
+                }
+                
+                const contentResult = await contentResponse.json();
+                 // 添加这行调试信息
+                
+                if (!contentResult.success) {
+                    console.error('获取文件内容失败:', contentResult.error);
+                    return null;
+                }
+                 // 添加这行调试信息
+                
+                // 返回文件内容作为keypoints
+                return contentResult.content;
+            } catch (error) {
+                console.error('获取keypoints时出错:', error);
+                return null;
+            }
+        }
+
+        // 从文件名中提取产品名称（去除时间戳部分）
+        function extractProductName(fileName) {
+            // 假设文件名为 "产品名称_YYYYMMDD_HHMMSS.json" 或类似格式
+            // 例如: "健康保险_20231215_103022.json"
+            const regex = /^(.+?)_(\d{8}_\d{6})\.\w+$/;
+            const match = fileName.match(regex);
+
+            if (match) {
+                // 返回产品名称部分
+                return match[1];
+            } else {
+                // 如果不匹配预期格式，返回原文件名（去掉扩展名）
+                const lastDotIndex = fileName.lastIndexOf('.');
+                if (lastDotIndex > 0) {
+                    return fileName.substring(0, lastDotIndex);
+                }
+                return fileName;
+            }
+        }
+
+        // ========== 话术推荐功能（内联版本） ==========
+
+        // 显示初始业务员容器（不显示头像和对话框，等待输入）
+        function showInitialAgentContainer() {
+            // 如果已经存在业务员容器，先移除
+            if (currentAgentContainerId) {
+                const existingContainer = document.getElementById(currentAgentContainerId);
+                if (existingContainer) {
+                    existingContainer.remove();
+                }
+            }
+            
+            // 获取业务员姓名
+            let agentName = localStorage.getItem('examAgentName') || '业务员';
+            agentMsgCounter++;
+            const containerId = `agent-container-${agentMsgCounter}`;
+            currentAgentContainerId = containerId;
+            const msgId = `agent-msg-${agentMsgCounter}`;
+
+            const conversationArea = document.getElementById('conversationArea');
+            const messageContainer = document.createElement('div');
+            messageContainer.className = 'message-container agent-message-container';
+            messageContainer.id = containerId;
+            messageContainer.style.display = 'none'; // 默认隐藏整个容器
+            messageContainer.innerHTML = `
+                <div class="message-wrapper agent-message-wrapper">
+                    <div class="sender-name">${agentName}</div>
+                    <div class="message agent-message" id="message-${msgId}" style="display:none;"></div>
+                </div>
+                <div class="avatar agent-avatar"></div>
+            `;
+            conversationArea.appendChild(messageContainer);
+        }
+
+        // 预加载话术推荐（保存历史记录后立即调用，流式写入DOM，点击时直接展示）
+        function preloadRecommendChat(msgId) {
+            const content = document.getElementById(`recommend-${msgId}`);
+            if (!content) return;
+            // 如果已经加载过，不再重复调用
+            if (content.dataset.loaded || content.dataset.loading) return;
+
+            content.dataset.loading = 'true';
+
+            let customerInfo = { name: '学员甲' };
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) customerInfo = JSON.parse(storedInfo);
+            } catch (e) {}
+
+            const stage = localStorage.getItem('currentRoundStage') || '约访';
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+
+            // ⚠️ 使用currentGuideTopic全局变量作为next_rule
+            // currentGuideTopic在阶段切换时已经更新，确保与exam_chat的next_rule一致
+            let nextRule = currentGuideTopic || '';
+            const stageHistory = conversationHistory?.filter(item => item.stage === stage);
+
+            const requestData = {
+                customer: customerInfo.name,
+                stage_history: stageHistory,
+                next_rule: nextRule
+            };
+
+            const apiUrl = `/api/recommend_chat?conversation_id=${encodeURIComponent(conversationId)}`;
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+                let fullText = '';
+                let isFirstChunk = true;
+
+                function read() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) {
+                            content.dataset.loaded = 'true';
+                            delete content.dataset.loading;
+                            content.dataset.recommendText = fullText;
+                            // 流式输出完成，添加采纳按钮
+                            if (fullText && !content.querySelector('.adopt-btn')) {
+                                const adoptBtn = document.createElement('button');
+                                adoptBtn.className = 'adopt-btn';
+                                adoptBtn.innerHTML = '<i class="fas fa-check"></i> 采纳';
+                                adoptBtn.onclick = function() {
+                                    adoptRecommendation(fullText);
+                                };
+                                content.appendChild(adoptBtn);
+                            }
+                            return;
+                        }
+
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+
+                        for (const line of lines) {
+                            if (!line.startsWith('data:')) continue;
+                            const jsonStr = line.substring(5).trim();
+                            if (!jsonStr) continue;
+
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                if (data.error) {
+                                    content.dataset.loaded = 'true';
+                                    content.dataset.error = data.error;
+                                    delete content.dataset.loading;
+                                    return;
+                                }
+                                if (data.text) {
+                                    fullText += data.text;
+                                    // 流式写入DOM，用户点击后即可看到实时输出
+                                    if (isFirstChunk) {
+                                        content.innerHTML = '<div class="recommend-text"></div>';
+                                        content.classList.add('has-content');
+                                        isFirstChunk = false;
+                                    }
+                                    const textDiv = content.querySelector('.recommend-text');
+                                    if (textDiv) {
+                                        textDiv.textContent += data.text;
+                                    }
+                                    // 如果容器已可见，滚动到底部
+                                    if (content.style.display === 'block') {
+                                        const contentArea = document.getElementById('contentArea');
+                                        if (contentArea) contentArea.scrollTop = contentArea.scrollHeight;
+                                    }
+                                }
+                                if (data.done) {
+                                    content.dataset.loaded = 'true';
+                                    content.dataset.recommendText = fullText;
+                                    delete content.dataset.loading;
+                                    // 添加采纳按钮
+                                    if (fullText && !content.querySelector('.adopt-btn')) {
+                                        const adoptBtn = document.createElement('button');
+                                        adoptBtn.className = 'adopt-btn';
+                                        adoptBtn.innerHTML = '<i class="fas fa-check"></i> 采纳';
+                                        adoptBtn.onclick = function() {
+                                            adoptRecommendation(fullText);
+                                        };
+                                        content.appendChild(adoptBtn);
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+                        read();
+                    }).catch(error => {
+                        content.dataset.loaded = 'true';
+                        content.dataset.error = '获取失败，请重试';
+                        delete content.dataset.loading;
+                    });
+                }
+                read();
+            })
+            .catch(error => {
+                content.dataset.loaded = 'true';
+                content.dataset.error = '获取失败，请重试';
+                delete content.dataset.loading;
+                console.error('预加载话术推荐接口错误:', error);
+            });
+        }
+
+        // 切换内联话术推荐
+        function toggleInlineRecommend(msgId) {
+            const content = document.getElementById(`recommend-${msgId}`);
+            const btn = content ? content.previousElementSibling : null;
+            if (!content || !btn) return;
+
+            // 如果按钮已过期，只允许展开/折叠，不调用接口
+            if (btn.dataset.expired === 'true') {
+                if (content.style.display === 'block') {
+                    content.style.display = 'none';
+                } else {
+                    // 如果内容已加载过，直接展示
+                    if (content.dataset.loaded) {
+                        content.style.display = 'block';
+                    } else {
+                        // 如果内容未加载过，不展示（因为按钮已过期）
+                        return;
+                    }
+                }
+                return;
+            }
+
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+            } else {
+                // 直接展示容器，流式输出已在后台写入DOM，用户可看到实时输出效果
+                content.style.display = 'block';
+
+                if (content.dataset.loaded) {
+                    // 预加载已完成，内容已在DOM中，直接展示
+                    if (content.dataset.error && !content.dataset.recommendText) {
+                        content.textContent = content.dataset.error;
+                    }
+                } else if (content.dataset.loading) {
+                    // 预加载进行中，流式内容正在写入DOM，用户可看到实时打字效果
+                } else {
+                    // 未预加载（兜底），走原有逻辑
+                    loadInlineRecommend(msgId);
+                }
+
+                // 滚动到底部
+                const contentArea = document.getElementById('contentArea');
+                if (contentArea) contentArea.scrollTop = contentArea.scrollHeight;
+            }
+        }
+
+        // 加载内联话术推荐（流式）
+        function loadInlineRecommend(msgId) {
+            const content = document.getElementById(`recommend-${msgId}`);
+            const btn = content.previousElementSibling;
+            if (!content || !btn) return;
+
+            // 显示"正在输入"动画效果
+            content.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span>正在输入</span>
+                </div>
+            `;
+            content.style.display = 'block';
+
+            let customerInfo = { name: '学员甲' };
+            try {
+                const storedInfo = localStorage.getItem('examCustomerInfo');
+                if (storedInfo) customerInfo = JSON.parse(storedInfo);
+            } catch (e) {}
+
+            const stage = localStorage.getItem('currentRoundStage') || '约访';
+            const conversationId = localStorage.getItem('currentConversationId') || 'default_conversation';
+            const stageHistory = conversationHistory?.filter(item => item.stage === stage);
+            
+            // ⚠️ 使用currentGuideTopic全局变量作为next_rule
+            // currentGuideTopic在阶段切换时已经更新，确保与exam_chat的next_rule一致
+            let nextRule = currentGuideTopic || '';
+            // 使用动态计算的引导话题和历史对话列表
+            const requestData = {
+                customer: customerInfo.name,
+                stage_history: stageHistory,
+                next_rule: nextRule
+            };
+
+            const apiUrl = `/api/recommend_chat?conversation_id=${encodeURIComponent(conversationId)}`;
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+                let isFirstChunk = true; // 标记是否是第一个数据块
+
+                function read() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) {
+                            content.dataset.loaded = 'true';
+                            return;
+                        }
+
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+
+                        for (const line of lines) {
+                            if (!line.startsWith('data:')) continue;
+                            const jsonStr = line.substring(5).trim();
+                            if (!jsonStr) continue;
+
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                if (data.error) {
+                                    content.textContent = data.error;
+                                    return;
+                                }
+                                if (data.text) {
+                                    // 第一次接收到数据时，清空动画内容并添加has-content类
+                                    if (isFirstChunk) {
+                                        content.innerHTML = '<div class="recommend-text"></div>';
+                                        content.classList.add('has-content');
+                                        isFirstChunk = false;
+                                    }
+                                    const textDiv = content.querySelector('.recommend-text');
+                                    if (textDiv) {
+                                        textDiv.textContent += data.text;
+                                        
+                                        // 检查是否在底部，如果在底部就自动滚动
+                                        const contentArea = document.getElementById('contentArea');
+                                        if (contentArea) {
+                                            const isNearBottom = contentArea.scrollHeight - contentArea.scrollTop - contentArea.clientHeight < 100;
+                                            if (isNearBottom) {
+                                                contentArea.scrollTop = contentArea.scrollHeight;
+                                            }
+                                        }
+                                    }
+                                }
+                                if (data.done) {
+                                    content.dataset.loaded = 'true';
+                                    
+                                    // 生成编辑按钮
+                                    const editBtn = document.createElement('button');
+                                    editBtn.className = 'edit-btn';
+                                    editBtn.innerHTML = '<i class="fas fa-edit fa-fw"></i> 编辑';
+                                    let isEditing = false;
+                                    let originalText = '';
+                                    
+                                    // 提取通用函数，退出编辑状态
+                                    function exitEditMode(textToShow) {
+                                        const textarea = content.querySelector('.edit-textarea');
+                                        if (textarea) {
+                                            // 创建新的文本div，显示指定内容
+                                            const newTextDiv = document.createElement('div');
+                                            newTextDiv.className = 'recommend-text';
+                                            newTextDiv.textContent = textToShow;
+                                            
+                                            // 替换textarea为文本div
+                                            textarea.replaceWith(newTextDiv);
+                                            
+                                            // 更改按钮文字为"编辑"
+                                            editBtn.innerHTML = '<i class="fas fa-edit fa-fw"></i> 编辑';
+                                            isEditing = false;
+                                            
+                                            // 恢复采纳按钮的功能
+                                            adoptBtn.onclick = function() {
+                                                const textDiv = content.querySelector('.recommend-text');
+                                                if (textDiv) {
+                                                    adoptRecommendation(textDiv.textContent);
+                                                }
+                                            };
+                                        }
+                                    }
+                                    
+                                    editBtn.onclick = function() {
+                                        if (!isEditing) {
+                                            // 进入编辑状态
+                                            const textDiv = content.querySelector('.recommend-text');
+                                            if (textDiv) {
+                                                originalText = textDiv.textContent;
+                                                
+                                                // 把推荐的话术变成可编辑状态
+                                                const textarea = document.createElement('textarea');
+                                                textarea.className = 'edit-textarea';
+                                                textarea.value = originalText;
+                                                
+                                                // 替换文本div为textarea
+                                                textDiv.replaceWith(textarea);
+                                                
+                                                // 自动调整高度函数
+                                                function autoResize() {
+                                                    textarea.style.height = 'auto';
+                                                    textarea.style.height = textarea.scrollHeight + 'px';
+                                                }
+                                                
+                                                // 初始化高度
+                                                autoResize();
+                                                
+                                                // 输入时自动调整高度
+                                                textarea.addEventListener('input', autoResize);
+                                                
+                                                textarea.focus();
+                                                
+                                                // 更新采纳按钮的功能，从textarea获取文本
+                                                adoptBtn.onclick = function() {
+                                                    const editedText = textarea.value.trim();
+                                                    if (editedText) {
+                                                        // 退出编辑状态，显示编辑后的内容
+                                                        exitEditMode(editedText);
+                                                        // 发送消息
+                                                        adoptRecommendation(editedText);
+                                                    }
+                                                };
+                                                
+                                                // 更改按钮文字为"取消"
+                                                editBtn.innerHTML = '<i class="fas fa-times fa-fw"></i> 取消';
+                                                isEditing = true;
+                                            }
+                                        } else {
+                                            // 退出编辑状态，恢复原始内容
+                                            exitEditMode(originalText);
+                                        }
+                                    };
+                                    content.appendChild(editBtn);
+                                    
+                                    // 生成采纳按钮
+                                    const adoptBtn = document.createElement('button');
+                                    adoptBtn.className = 'adopt-btn';
+                                    adoptBtn.innerHTML = '<i class="fas fa-check"></i> 采纳';
+                                    adoptBtn.onclick = function() {
+                                        const textDiv = content.querySelector('.recommend-text');
+                                        if (textDiv) {
+                                            adoptRecommendation(textDiv.textContent);
+                                        }
+                                    };
+                                    content.appendChild(adoptBtn);
+                                    
+                                    // 生成采纳按钮后，滚动到底部
+                                    const contentArea = document.getElementById('contentArea');
+                                    if (contentArea) {
+                                        const isNearBottom = contentArea.scrollHeight - contentArea.scrollTop - contentArea.clientHeight < 100;
+                                        if (isNearBottom) {
+                                            contentArea.scrollTop = contentArea.scrollHeight;
+                                        }
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+                        read();
+                    }).catch(error => {
+                        btn.classList.remove('loading');
+                        if (!content.textContent || content.textContent.includes('typing-indicator')) {
+                            content.textContent = '获取失败，请重试';
+                        }
+                    });
+                }
+                read();
+            })
+            .catch(error => {
+                content.textContent = '获取失败，请重试';
+                console.error('话术推荐接口错误:', error);
+            });
+        }
+
+        // 采纳推荐话术，直接发送消息
+        function adoptRecommendation(text) {
+            const input = document.getElementById('messageInput');
+            if (input) {
+                // 立即清空输入框，避免文字残留
+                input.value = '';
+            }
+            // 如果预缓存请求尚未完成，等待完成后再发送，避免同一会话并发请求冲突
+            if (firstPreSendMessageCalled && !apiRequestCompleted) {
+                const waitAndSend = () => {
+                    if (apiRequestCompleted) {
+                        sendMessage(text);
+                    } else {
+                        setTimeout(waitAndSend, 200);
+                    }
+                };
+                waitAndSend();
+                return;
+            }
+            sendMessage(text);
+        }
+
+        // 显示Toast提示
+        function showToast(message) {
+            const toast = document.getElementById('toastMessage');
+            if (toast) {
+                toast.textContent = message;
+                toast.style.display = 'block';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '100px';
+                toast.style.left = '50%';
+                toast.style.transform = 'translateX(-50%)';
+                toast.style.background = 'rgba(0, 0, 0, 0.7)';
+                toast.style.color = 'white';
+                toast.style.padding = '8px 16px';
+                toast.style.borderRadius = '20px';
+                toast.style.fontSize = '12px';
+                toast.style.zIndex = '10000';
+                
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+    </script>
+</body>
+</html>

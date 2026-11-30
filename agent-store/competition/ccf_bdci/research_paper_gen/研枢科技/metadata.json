@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "id": "scianchor-research-paper",
+  "name": "SciAnchor",
+  "version": "1.0.0",
+  "updated_at": "2026-11-25T00:00:00Z",
+  "description": "基于 JiuwenSwarm 的长程科研 Agent：多角色团队编排、关卡逐级推进、状态外置与结果数字可追溯，自动完成从研究题目到 ICLR 模板论文的全流程生成。CCF BDCI 2026 科研论文自动生成赛题一等奖作品（研枢科技）。",
+  "author": {
+    "name": "研枢科技（YanshuTech）",
+    "email": "jiabinzheng@pku.edu.cn",
+    "github": "https://github.com/Biajin-PKU/jiuwenswarm/tree/ccf-bdci-2026-yanshutech"
+  },
+  "license": "Apache License 2.0 AND AGPL-3.0",
+  "tags": ["research", "paper-generation", "multi-agent", "jiuwenswarm", "provenance", "ccf-bdci-2026"],
+  "category": "research"
+}

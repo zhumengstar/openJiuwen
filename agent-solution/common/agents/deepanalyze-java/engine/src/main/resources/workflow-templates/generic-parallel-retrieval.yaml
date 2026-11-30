@@ -1,0 +1,14 @@
+# 原版模板「通用并行检索」(mode=graph) —— 三路并行 → 汇总
+blueprint:
+  id: 通用并行检索
+  type: dag
+  members:
+    - {id: semantic-searcher, instruction: 作为语义检索员，收集语义相关证据}
+    - {id: exact-searcher, instruction: 作为精确检索员，收集精确匹配证据}
+    - {id: doc-browser, instruction: 作为文档浏览员，浏览文档结构收集线索}
+    - {id: summarizer, instruction: 作为汇总分析师，综合三路证据给出结论}
+  steps:
+    - {id: semantic, member: semantic-searcher}
+    - {id: exact, member: exact-searcher}
+    - {id: browse, member: doc-browser}
+    - {id: summary, member: summarizer, depends_on: [semantic, exact, browse]}

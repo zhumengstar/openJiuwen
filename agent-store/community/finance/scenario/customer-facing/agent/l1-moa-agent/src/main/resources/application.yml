@@ -1,0 +1,83 @@
+# =============================================================================
+# L1 MOA Agent 入口 —— 本工程配置（覆盖 moa-agent 基座默认值）
+#
+# L1 只做意图识别与分发：不启用本地 Skill，也不使用沙箱；
+# 理财购买诉求通过 A2A 委派给 L2 MOA Agent：
+#   - ./assets/config/pack.yaml          候选目录（kind: AGENT，adapter 指向 L2）
+#   - ./assets/config/remote-agents.yml  L2 远端地址与候选包位置
+#
+# 模型信息脱敏：只保留环境变量占位，真实值由 shell/start.ps1 或部署环境注入。
+# 相对路径以进程工作目录为基准，请从工程根目录启动（shell/start.ps1 已处理）。
+# =============================================================================
+server:
+  port: ${MOA_AGENT_PORT:18092}
+
+spring:
+  application:
+    name: l1-moa-agent
+  config:
+    # 下游子智能体地址缺失时启动失败，避免 L1 静默运行却没有可分发目标
+    import: file:./assets/config/remote-agents.yml
+
+openjiuwen:
+  service:
+    agent-id: ${MOA_AGENT_ID:l1-moa-agent}
+    agentcore:
+      response-metadata:
+        enabled: true
+      request-context:
+        enabled: true
+    llm:
+      provider: ${LLM_PROVIDER:}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      model-name: ${LLM_MODEL:}
+      temperature: 0.0
+      top-p: 0.8
+      timeout: 60s
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: todo_intent_delegate
+          name: 意图识别与分发
+          description: "识别用户诉求并委派给对应子智能体（理财购买 → L2 MOA Agent）"
+    a2a-gateway:
+      enabled: ${A2A_GATEWAY_ENABLED:false}
+      base-url: ${A2A_GATEWAY_BASE_URL:}
+      token: ${A2A_GATEWAY_TOKEN:}
+      json-rpc-path: /a2a/{agentCard}
+      userid-source-header: userid
+      call-timeout-seconds: 300
+    custom-rest:
+      query-path: /v1/{project_id}/agents/{agent_id}/conversations/{conversation_id}
+
+moa:
+  narration:
+    enabled: ${MOA_NARRATION_ENABLED:true}
+    max-requests: 256
+    request-lifetime: 5m
+  # L1 不承载本地 Skill
+  skill-agent:
+    enabled: false
+  orchestration:
+    workspace: ${MOA_WORKSPACE:./target/workspaces/${spring.application.name}/main}
+    analysis-timeout: ${MOA_ANALYSIS_TIMEOUT:15s}
+    arbitration-timeout: ${MOA_ARBITRATION_TIMEOUT:30s}
+    arbitration-max-tokens: ${MOA_ARBITRATION_MAX_TOKENS:1024}
+    cardinality-max-tokens: ${MOA_CARDINALITY_MAX_TOKENS:1024}
+    arbitration-thinking-enabled: ${MOA_ARBITRATION_THINKING_ENABLED:false}
+    cardinality-thinking-enabled: ${MOA_CARDINALITY_THINKING_ENABLED:false}
+    condition:
+      timeout: ${MOA_CONDITION_TIMEOUT:30s}
+      max-tokens: ${MOA_CONDITION_MAX_TOKENS:1024}
+      max-input-characters: ${MOA_CONDITION_MAX_INPUT_CHARACTERS:65536}
+      thinking-enabled: ${MOA_CONDITION_THINKING_ENABLED:false}
+    max-iterations: ${MOA_MAX_ITERATIONS:100}
+  llm:
+    # 网关使用 userId/token 鉴权时配置（空值不发送）
+    headers:
+      userId: ${LLM_HEADER_USERID:}
+      token: ${LLM_HEADER_TOKEN:}

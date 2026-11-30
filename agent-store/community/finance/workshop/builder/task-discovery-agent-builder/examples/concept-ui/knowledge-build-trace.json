@@ -1,0 +1,61 @@
+{
+  "schema_version": "knowledge-build-trace/v1",
+  "source": {
+    "workbook": "示例科技产品与技术中心人员组织关系_扩充版.xlsx",
+    "sheets": [
+      {"name": "使用说明", "role": "说明", "included": false},
+      {"name": "组织架构", "role": "组织层级与负责人校验", "included": true},
+      {"name": "部门表", "role": "部门主数据", "included": true},
+      {"name": "管理者表", "role": "管理关系", "included": true},
+      {"name": "小组表", "role": "小组主数据", "included": true},
+      {"name": "员工表", "role": "人员主数据与汇报关系", "included": true}
+    ]
+  },
+  "metrics": {
+    "nodes": 251,
+    "node_types": {"PERSON": 200, "ORG_UNIT": 51},
+    "edges": 679,
+    "edge_types": {"MEMBER_OF": 379, "REPORTS_TO": 199, "LEADS": 51, "PART_OF": 50}
+  },
+  "stages": [
+    {"id": "source", "label": "Source", "title": "发现工作簿与 Sheet", "summary": "识别 6 个 Sheet，5 个进入构建与校验。", "output": "6 Sheets · 5 business"},
+    {"id": "profile", "label": "Profile", "title": "分析表结构", "summary": "识别人员、部门、管理者、小组与层级字段。", "output": "32 fields profiled"},
+    {"id": "mapping", "label": "Mapping", "title": "建立图模型映射", "summary": "映射 2 类节点与 4 类关系。", "output": "6 mapping rules"},
+    {"id": "validation", "label": "Validation", "title": "执行跨表一致性校验", "summary": "身份、组织引用和关系端点校验通过。", "output": "1,128 checks passed"},
+    {"id": "materialization", "label": "Materialization", "title": "生成节点与关系", "summary": "按稳定标识去重并生成图投影。", "output": "251 nodes · 679 edges"},
+    {"id": "snapshot", "label": "Snapshot", "title": "冻结可复现快照", "summary": "记录完整统计与代表性子图。", "output": "snapshot kg-demo-001"},
+    {"id": "provenance", "label": "Provenance", "title": "绑定来源证据", "summary": "节点和关系绑定 Sheet、记录与规则。", "output": "930 evidence refs"},
+    {"id": "probe", "label": "Probe", "title": "验证图谱可用", "summary": "固定人物/组织问题返回可溯源答案。", "output": "2 probes ready"}
+  ],
+  "mappings": [
+    {"source": "员工表.员工编号/姓名/岗位", "target": "PERSON", "rule": "员工编号作为稳定键，保留姓名与岗位"},
+    {"source": "部门表/小组表.组织编号", "target": "ORG_UNIT", "rule": "统一为组织节点并保留层级类型"},
+    {"source": "员工表.所属部门/小组", "target": "MEMBER_OF", "rule": "人员稳定键连接组织稳定键"},
+    {"source": "员工表.直属上级", "target": "REPORTS_TO", "rule": "人员身份对齐后生成汇报关系"},
+    {"source": "管理者表.负责人", "target": "LEADS", "rule": "负责人连接其负责组织"},
+    {"source": "组织架构.上级组织", "target": "PART_OF", "rule": "子组织连接父组织"}
+  ],
+  "graph": {
+    "nodes": [
+      {"id": "P015", "type": "PERSON", "label": "员工014", "x": 470, "y": 210, "properties": {"岗位": "算法工程部负责人", "员工编号": "P015"}, "sources": [{"sheet": "员工表", "row": 15, "record": "P015", "fields": "姓名=员工014；岗位=算法工程部负责人", "rule": "员工编号映射 PERSON"}, {"sheet": "管理者表", "row": 15, "record": "M015", "fields": "负责人=员工014；负责组织=算法工程部", "rule": "负责人身份对齐"}]},
+      {"id": "P016", "type": "PERSON", "label": "员工016", "x": 210, "y": 365, "properties": {"岗位": "算法工程师"}, "sources": [{"sheet": "员工表", "row": 16, "record": "P016", "fields": "姓名=员工016；直属上级=员工014", "rule": "员工编号映射 PERSON"}]},
+      {"id": "P017", "type": "PERSON", "label": "员工017", "x": 470, "y": 420, "properties": {"岗位": "高级算法工程师"}, "sources": [{"sheet": "员工表", "row": 17, "record": "P017", "fields": "姓名=员工017；直属上级=员工014", "rule": "员工编号映射 PERSON"}]},
+      {"id": "P018", "type": "PERSON", "label": "员工018", "x": 730, "y": 365, "properties": {"岗位": "算法工程师"}, "sources": [{"sheet": "员工表", "row": 18, "record": "P018", "fields": "姓名=员工018；直属上级=员工014", "rule": "员工编号映射 PERSON"}]},
+      {"id": "O-ALG", "type": "ORG_UNIT", "label": "算法工程部", "x": 470, "y": 70, "properties": {"组织类型": "部门"}, "sources": [{"sheet": "部门表", "row": 9, "record": "D009", "fields": "部门名称=算法工程部", "rule": "组织编号映射 ORG_UNIT"}]},
+      {"id": "O-TECH", "type": "ORG_UNIT", "label": "产品与技术中心", "x": 170, "y": 70, "properties": {"组织类型": "中心"}, "sources": [{"sheet": "组织架构", "row": 18, "record": "O018", "fields": "组织名称=产品与技术中心", "rule": "组织层级映射 ORG_UNIT"}]}
+    ],
+    "edges": [
+      {"id": "E-LEADS", "type": "LEADS", "source": "P015", "target": "O-ALG", "sources": [{"sheet": "管理者表", "row": 15, "record": "M015", "fields": "负责人=员工014；负责组织=算法工程部", "rule": "负责人连接组织"}]},
+      {"id": "E-MEMBER", "type": "MEMBER_OF", "source": "P015", "target": "O-ALG", "sources": [{"sheet": "员工表", "row": 15, "record": "P015", "fields": "姓名=员工014；所属部门=算法工程部", "rule": "人员连接所属组织"}]},
+      {"id": "E-PART", "type": "PART_OF", "source": "O-ALG", "target": "O-TECH", "sources": [{"sheet": "组织架构", "row": 18, "record": "O018", "fields": "子组织=算法工程部；父组织=产品与技术中心", "rule": "组织层级连接"}, {"sheet": "部门表", "row": 9, "record": "D009", "fields": "部门名称=算法工程部；上级组织=产品与技术中心", "rule": "部门主数据交叉校验"}]},
+      {"id": "E-R1", "type": "REPORTS_TO", "source": "P016", "target": "P015", "sources": [{"sheet": "员工表", "row": 16, "record": "P016", "fields": "姓名=员工016；直属上级=员工014", "rule": "直属上级身份对齐"}]},
+      {"id": "E-R2", "type": "REPORTS_TO", "source": "P017", "target": "P015", "sources": [{"sheet": "员工表", "row": 17, "record": "P017", "fields": "姓名=员工017；直属上级=员工014", "rule": "直属上级身份对齐"}]},
+      {"id": "E-R3", "type": "REPORTS_TO", "source": "P018", "target": "P015", "sources": [{"sheet": "员工表", "row": 18, "record": "P018", "fields": "姓名=员工018；直属上级=员工014", "rule": "直属上级身份对齐"}]}
+    ]
+  },
+  "probes": [
+    {"question": "算法工程部负责人是谁？", "status": "ok", "answer": "员工014", "focus": ["P015", "O-ALG", "E-LEADS"]},
+    {"question": "量子计算部负责人是谁？", "status": "empty", "answer": "未找到匹配的组织或负责人。", "focus": []}
+  ],
+  "failure": {"stage": "validation", "message": "员工表记录 P042 的所属组织无法在部门表或小组表中定位。", "source": {"sheet": "员工表", "record": "P042", "rule": "组织引用必须存在"}}
+}

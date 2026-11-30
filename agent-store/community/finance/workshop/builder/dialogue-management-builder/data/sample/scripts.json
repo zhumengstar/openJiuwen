@@ -1,0 +1,263 @@
+{
+  "items": [
+    {
+      "script_id": "SK-REM-001",
+      "version": 1,
+      "cluster_id": "CL-REMINDER",
+      "action": "remind",
+      "status": "approved",
+      "text": "您好，这里是某银行的还款提醒电话，请问是{customer_name}本人吗？",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "template_ref": {
+        "asset_id": "TPL-REM-001",
+        "version": 1,
+        "kind": "template"
+      },
+      "voice": {
+        "voice_id": "V-REM-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-REM-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-REM-002",
+      "version": 1,
+      "cluster_id": "CL-REMINDER",
+      "action": "remind",
+      "status": "approved",
+      "text": "您的账户有一笔{due_amount}元欠款将于{due_date}到期，请及时处理。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "template_ref": {
+        "asset_id": "TPL-REM-002",
+        "version": 1,
+        "kind": "template"
+      },
+      "voice": {
+        "voice_id": "V-REM-002",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-REM-002",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-REM-003",
+      "version": 1,
+      "cluster_id": "CL-REMINDER",
+      "action": "remind",
+      "status": "approved",
+      "text": "您好，再次提醒：您承诺的还款安排请按时履行，如有变动请及时告知。",
+      "usage": "repeat",
+      "profile_tags": [
+        "cooperative"
+      ],
+      "voice": {
+        "voice_id": "V-REM-003",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-REM-003",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-REM-004",
+      "version": 1,
+      "cluster_id": "CL-REMINDER",
+      "action": "remind",
+      "status": "approved",
+      "text": "您好，再次提醒您关注账户欠款情况，避免影响个人信用记录。",
+      "usage": "repeat",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-REM-004",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-REM-004",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-CMP-001",
+      "version": 1,
+      "cluster_id": "CL-COMPLAINT",
+      "action": "handle_complaint",
+      "status": "approved",
+      "text": "非常抱歉给您带来了不好的体验，我行会认真记录您的反馈，并安排专人在{callback_hours}小时内与您联系。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "template_ref": {
+        "asset_id": "TPL-CMP-001",
+        "version": 1,
+        "kind": "template"
+      },
+      "voice": {
+        "voice_id": "V-CMP-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-CMP-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-NOT-001",
+      "version": 1,
+      "cluster_id": "CL-NOT-OWNER",
+      "action": "end_call",
+      "status": "approved",
+      "text": "好的，打扰您了，本次来电到此结束，祝您生活愉快。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-NOT-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-NOT-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-CLAR-001",
+      "version": 1,
+      "cluster_id": "CL-CLARIFY",
+      "action": "clarify",
+      "status": "approved",
+      "text": "抱歉我没有完全理解您的意思，请问您是想咨询还款安排，还是有其他需要？",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-CLAR-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-CLAR-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-CLAR-002",
+      "version": 1,
+      "cluster_id": "CL-CLARIFY",
+      "action": "clarify",
+      "status": "draft",
+      "text": "这条澄清话术尚在草稿状态，用于门禁反样本测试。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-END-001",
+      "version": 1,
+      "cluster_id": "CL-HANGUP",
+      "action": "hang_up",
+      "status": "approved",
+      "text": "感谢您的接听，本次外呼到此结束，如需服务请随时联系我行，再见。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-END-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-END-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-VM-001",
+      "version": 1,
+      "cluster_id": "CL-VOICEMAIL",
+      "action": "leave_message",
+      "status": "approved",
+      "text": "检测到您暂时无法接听，我们将为您留言，稍后会再次与您联系，再见。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-VM-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-VM-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-WRN-001",
+      "version": 1,
+      "cluster_id": "CL-WRONG-NUMBER",
+      "action": "wrong_number",
+      "status": "approved",
+      "text": "非常抱歉，我们的号码可能出现了错误，向您致歉，本次通话到此结束，再见。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-WRN-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-WRN-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    },
+    {
+      "script_id": "SK-IDU-001",
+      "version": 1,
+      "cluster_id": "CL-ID-UNCONFIRMED",
+      "action": "id_unconfirmed",
+      "status": "approved",
+      "text": "因暂时无法确认您的身份，本次通话先到这里；如需办理业务，请携带有效证件联系就近网点，再见。",
+      "usage": "first",
+      "profile_tags": [
+        "default"
+      ],
+      "voice": {
+        "voice_id": "V-IDU-001",
+        "version": 1,
+        "audio_format": "wav",
+        "matched_script_id": "SK-IDU-001",
+        "matched_script_version": 1,
+        "data_marker": "synthetic"
+      },
+      "data_marker": "synthetic"
+    }
+  ]
+}

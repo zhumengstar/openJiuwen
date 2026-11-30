@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "outline",
+    "based_on"
+  ],
+  "properties": {
+    "outline": {
+      "type": "array"
+    },
+    "based_on": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

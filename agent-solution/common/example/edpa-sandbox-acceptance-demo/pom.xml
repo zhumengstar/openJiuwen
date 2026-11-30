@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.7</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.openjiuwen.example</groupId>
+    <artifactId>edpa-sandbox-acceptance-demo</artifactId>
+    <version>0.1.2</version>
+    <packaging>pom</packaging>
+
+    <name>edpa-sandbox-acceptance-demo</name>
+    <description>
+        FEAT-049 EDPA 沙箱降级收口与自动重连 —— 黑盒验收 example。
+        acceptance-tests 模块以 SutStack 拉起 edp-agent-engine fat jar（SUT），
+        配合 FakeJiuwenBox（wiremock 沙箱后端桩）与 A2A 驱动真实 LLM 触发 call_mcp，
+        对 FEAT-049 契约（降级收口 F 族 / 自动重连 R 族 / 多实例 M/C 族 / 基线 G 族）
+        做黑盒端到端验证。P 族（沙箱多进程）依赖真实 jiuwenbox，标 manual。
+    </description>
+
+    <modules>
+        <module>acceptance-tests</module>
+    </modules>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <java.version>17</java.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <!-- SUT 与被测类版本（唯一事实源：被测代码所在 agent-solution revision 0.1.2） -->
+        <edp-agent-engine.version>0.1.2</edp-agent-engine.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>edp-agent-engine</artifactId>
+                <version>${edp-agent-engine.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>证券 QA 提示词优化工具</title>
+  <link rel="stylesheet" href="/static/core.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>证券 QA 提示词优化工具</h1>
+      <p class="subtitle">选择优化前提示词 → 一键优化 → 展示优化后提示词与优化点总结</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 左：输入区 -->
+    <section class="panel input-panel">
+      <h2>1. 输入优化前提示词</h2>
+
+      <div class="field">
+        <label>优化深度</label>
+        <div class="seg" id="modeSeg">
+          <button class="seg-btn active" data-mode="quick">单轮优化（quick）</button>
+          <button class="seg-btn" data-mode="deep">迭代闭环（deep）</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Badcase 数据集</label>
+        <select id="datasetSelect" class="select">
+          <option value="">加载中…</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="promptArea">优化前提示词（粘贴或上传 .txt/.md 文件）</label>
+        <textarea id="promptArea" class="textarea" rows="14"
+          placeholder="在此粘贴优化前的系统提示词，或点击下方按钮上传提示词文件…"></textarea>
+        <div class="field-actions">
+          <label class="btn btn-ghost">
+            上传提示词文件
+            <input type="file" id="fileInput" accept=".txt,.md,.markdown" hidden />
+          </label>
+          <span id="fileHint" class="file-hint"></span>
+        </div>
+      </div>
+
+      <div class="field actions">
+        <button id="startBtn" class="btn btn-primary">开始优化</button>
+        <button id="resetBtn" class="btn btn-ghost">重置</button>
+      </div>
+    </section>
+
+    <!-- 右：进度与结果区 -->
+    <section class="panel result-panel">
+      <div id="progressCard" class="progress-card hidden">
+        <h2>2. 优化进度</h2>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressPercent">0%</span>
+          <span id="progressStage">—</span>
+        </div>
+        <p id="progressMessage" class="progress-message">—</p>
+      </div>
+
+      <div id="errorCard" class="error-card hidden"></div>
+
+      <div id="resultCard" class="result-card hidden">
+        <h2>3. 优化结果</h2>
+
+        <div class="result-tabs" id="resultTabs">
+          <button class="tab-btn active" data-tab="summary">优化点总结</button>
+          <button class="tab-btn" data-tab="prompt">优化后提示词</button>
+          <button class="tab-btn" data-tab="report">完整报告</button>
+        </div>
+
+        <div class="tab-body active" id="tab-summary">
+          <div id="summaryContent" class="markdown-body"></div>
+        </div>
+
+        <div class="tab-body" id="tab-prompt">
+          <div class="result-toolbar">
+            <span>优化后系统提示词</span>
+            <button id="copyPromptBtn" class="btn btn-ghost btn-sm">复制</button>
+          </div>
+          <pre id="promptContent" class="prompt-content"></pre>
+        </div>
+
+        <div class="tab-body" id="tab-report">
+          <iframe id="reportFrame" class="report-frame" title="完整优化报告"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>仅供提示词优化演示与学习研究，示例数据为演示合成数据，不含真实客户资产或敏感信息。</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

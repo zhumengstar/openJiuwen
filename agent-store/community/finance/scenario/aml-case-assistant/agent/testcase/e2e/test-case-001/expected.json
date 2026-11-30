@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "structuring_complete": true,
+  "required_keys": [
+    "disclaimer",
+    "narrative",
+    "risk_tags"
+  ],
+  "skill_id": "aml-case-structurer"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "data_marker": "synthetic",
+  "channels": {
+    "safe": {
+      "budget_ms": null,
+      "phases": {
+        "segmentation": 100,
+        "playback_prep": 150
+      }
+    },
+    "regular": {
+      "budget_ms": 1500,
+      "phases": {
+        "segmentation": 120,
+        "asr": 200,
+        "situation": 150,
+        "policy": 100,
+        "script_selection": 130,
+        "playback_prep": 200
+      }
+    },
+    "complex": {
+      "budget_ms": 800,
+      "phases": {
+        "segmentation": 120,
+        "asr": 200,
+        "complex_understanding": 1000,
+        "situation": 150,
+        "policy": 100,
+        "script_selection": 130,
+        "playback_prep": 200
+      }
+    }
+  }
+}

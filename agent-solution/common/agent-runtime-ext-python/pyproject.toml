@@ -1,0 +1,298 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# agent-runtime · Python SDK
+#
+# 这份文件是 Feat-Func-000b（框架基座）里 D2「标准入口点 + 薄门面」与 D5「启动器式打包」
+# 两条决策的落脚点：扩展点发现依赖包元数据，包若不可安装，那套装配机制就无处生效。
+#
+# 包边界：只打 agent_runtime/。仓内 foundation/ server/ service/ management/ cli/ 是
+# 存量子系统各自独立发包，runtime/ 是已废止的早期 MVP，均不属本包。
+# ─────────────────────────────────────────────────────────────────────────────
+[project]
+name = "openjiuwen-agent-runtime"
+version = "0.1.0"
+description = "Agent 托管运行时 SDK：框架中立的执行契约、标准服务入口与异构智能体适配"
+requires-python = ">=3.11"
+readme = "agent_runtime/README.md"
+
+# **本文件是依赖声明的唯一来源**——曾经并存的 agent_runtime/requirements.txt
+# 已删除（依赖管理收敛到这一处），部署级端到端的镜像构建等脚本
+# 一律从这里装，不要再假设那份清单存在。
+# **声明范围，不钉死确切版本**——本件是嵌入宿主的 SDK，不是应用。
+#
+# 钉死的代价是实测过的：曾把三个传递依赖钉在预发布版上（一个 rc、一个 alpha），
+# 而协议库自己要的只是下界（`protobuf>=5.29.5`、`pydantic>=2.11.3`）——那两个预发布版
+# 不是任何依赖的要求，只是解析当天恰好装到的最新版。后果有两层：**已用稳定版的宿主
+# 装不上**；且与同一生态内另一个包的约束直接对撞（其向量存储扩展要求 `protobuf<7.0`）。
+#
+# 确切版本该由宿主的锁文件定，那是宿主的职责；SDK 的职责是如实声明**能工作的范围**。
+# 上界只在主版本处设，防的是不兼容的大版本；不设更细的上界——那等于替宿主做决定。
+#
+# **协议库是唯一的例外，按总纲 §2 的裁定精确锁定**：对外 wire 形态由它决定
+# （帧结构、错误码、分派方法面、版本头门槛皆然），且本设计多处援引其内部实现的位置，
+# 换版本即举证失效。这一项**不可放宽为范围**。
+dependencies = [
+    # **openjiuwen 是上一段「只在主版本处设上界」的例外，上界有实测依据**（2026-10-23，用户裁定
+    # 「先封顶再适配」）：它在小版本里改过对外行为。0.1.19 的 `register_rail` 改为按事件调
+    # `rail.callback_priority(event)`（本包按鸭子类型对接框架的 `ClientToolRail` 已补上这个成员）；
+    # 0.1.18 起取消一轮、护栏规则装配各有一处行为与本包现行判据不一致，适配完成再放开上界。
+    # 实测全量单测（filelock 3.32.7）：0.1.17.post1、0.1.17.post2 零失败；0.1.18.post1、0.1.19.post2 在
+    # 主干上零失败，在迭代 4 的合并请求上各 3 条失败（取消、护栏）。
+    "openjiuwen>=0.1.16,<0.1.18",
+    # **filelock 是 openjiuwen 的传递依赖（它只声明 `filelock>=3.25.0`），这里补上大版本上界**：
+    # filelock 4 的异步锁加了「只能由加锁的任务释放」的检查，openjiuwen 的文件读写锁管理件与之冲突，
+    # 技能安装读 `SKILL.md` 时报「Cannot release a lock … not held by this task through this wrapper」，
+    # 安装失败。新装环境不设这一条会拉到 4.x（2026-10-23 为 4.2.4）；3.32.5、3.32.7 实测正常。
+    "filelock>=3.25,<4",
+    "a2a-sdk==1.0.0",
+    # 出站接口选择（`adapters/outbound/security/interface_select.py`）直接导入它比较协议版本，与协议库同法；
+    # 直接导入的库要自己声明，不靠协议库传递（!881 检视 E10）。下界取协议库自己声明的同一个。
+    "packaging>=24.0",
+    # SDK传输子类显式使用override；Python下界3.11尚无typing.override，直接声明回补包。
+    # 官方4.4.0提供该装饰器；本轮运行环境实际为4.16.0，不声称低版本已实跑。
+    "typing-extensions>=4.4,<5",
+    # **两个下界随 multipart 接入一起定**：自定义 REST 入口解析 multipart 时直接构造
+    # starlette 的 `MultiPartParser` 并显式传单片段上限 `max_part_size`，该形参自 starlette
+    # 0.44.0 起才有（两版的发行包逐一读过：0.43.0 的 `MultiPartParser.__init__` 没有它，单片段
+    # 上限只是写死 1MB 的类属性；0.44.0 有），更旧的版本上每一次调用都抛类型错误，multipart
+    # 那条 MUST 不可达。入口也直接引用 starlette 的解析器与异常类型，故单独声明它。fastapi 的下界取「其自身约束第一个允许 starlette 0.44」的版本：2026-09-24 从
+    # PyPI 逐版读了 0.115.0 至 0.116.0 的包元数据，0.115.4 至 0.115.6 都限定
+    # `starlette<0.42.0,>=0.40.0`，0.115.7 起放宽为 `starlette<0.46.0,>=0.40.0`。
+    # 只核了依赖约束能否同时满足，没有在 0.115.7 上实跑本包的测试。
+    "fastapi>=0.115.7",
+    "starlette>=0.44.0",
+    # 自定义 REST 入口流式收尾的存储写入用 anyio 的屏蔽作用域挡住断连带来的取消
+    # （`router._write_through_disconnect`）。anyio 原是 starlette 的传递依赖，入口直接引用后单独声明。
+    # 下界取 starlette 0.44.0 自身的约束 `anyio<5,>=3.4.0`（2026-09-25 读其发行包元数据）；
+    # 3.4.0 发行包的 `CancelScope` 已带 `shield` 形参（同日读其源码）。本包只在 4.15.0 上实跑过。
+    "anyio>=3.4.0",
+    "uvicorn[standard]>=0.30",
+    "sse-starlette>=2.1",
+    "httpx>=0.27",
+    "redis>=5.0",
+    # 配置文件的 YAML 承载。权威 `FEAT-001:74` 那一行的载体栏逐字是「YAML 配置」——
+    # 只解析 JSON 时，按权威写配置的部署方在启动期就会拿到解析失败。
+    "pyyaml>=6.0",
+    # 下界取自协议库自身的要求；不设上界，交由宿主与其余依赖共同解析。
+    "protobuf>=5.29.5",
+    "pydantic>=2.11.3",
+    # multipart 表单解析。自定义 REST 入口的 multipart 兼容接入（FEAT-036 R-RT-4）
+    # 靠 ASGI 框架的表单解析，而那个解析器由本包提供——**不装它，该入口收到
+    # multipart 请求会在解析处失败**，而权威把 multipart 接入列为 MUST。
+    #
+    # **此前它在运行环境里可用，是别的包间接带进来的，本包没有声明**：
+    # 干净环境下宿主装配即缺，而缺的表现是一条 MUST 不可达。
+    # 能力所需的东西要自己声明，不靠环境恰好有。
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "fakeredis==2.37.0",
+    # `lupa`：两处都要它，理由不同、都要留着。
+    #
+    # 一、限流补丁复刻存量的 Redis Lua 脚本，判据要在本地跑 Lua 才验得了脚本语义，
+    #     **钉死版本是为了让逐字节金对照的结果可复现**——版本一浮动，
+    #     对照结果就不再是同一件事的证据。
+    # 二、fakeredis 执行服务端脚本（`eval`）要靠它。**缺它不报错，是整份判据静默跳过**——
+    #     而 `delete_if_equals` 的服务端脚本是全部 Redis 实现件里唯一有真实逻辑的一处，
+    #     脚本文本写错、`eval` 参数传反，内存替身一概照不出来。不写进这份清单，
+    #     换一台机器就只剩「跳过」两个字，看起来和「通过」一样绿。
+    #
+    # 取 `==2.8`：它满足另一侧的 `>=2.0`，两个要求同时成立。
+    "lupa==2.8",
+    # 轨迹特性（DFX-001）的测试链直接导入 OTel SDK 与 OTLP exporter——
+    # 不声明则干净环境下 test_trajectory_* 四个模块收集期 ModuleNotFoundError
+    # （PR !488 评审实证）。生产侧同组依赖见下方 otel extra。
+    # `opentelemetry.trace` 属 opentelemetry-api：测试直接导入它，不靠 SDK 顺带装进来（清单核查 A-02）。
+    "opentelemetry-api>=1.26",
+    "opentelemetry-sdk>=1.26",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.26",
+    "opentelemetry-exporter-otlp-proto-http>=1.26",
+    # OTLP HTTP 导出器自己的传输库。配置绑定判据（`test_config_mapping_binding.py`）直接导入它，
+    # 替掉它发请求的最后一跳，让导出器的真实请求走完请求头校验又不上网——测试直接用到的库
+    # 要自己声明，不靠它恰好是上面那个导出器的传递依赖。下界照该导出器自己的约束
+    # （1.44.0 的包元数据写着 `requests~=2.7`）；只在 2.34.2 上实跑过本包的测试。
+    "requests>=2.7",
+    # 出站 TLS（FEAT-043）的测试模块在模块顶部直接导入 `cryptography`，现场生成证书与 PKCS12 库。
+    # **测试直接导入的库要自己声明，不靠传递依赖**：此前它只是主依赖 openjiuwen 经 dashscope 顺带装进来的，
+    # 哪天那条链不再带它，这几份测试模块就在收集期 ModuleNotFoundError。与下方 tls extra 同一声明。
+    "cryptography>=43.0.0",
+]
+
+# **轨迹上报（DFX-001）是可选依赖**：生产代码把它包在装配期故障隔离里
+# （缺失则 WARN 降级为能力关闭，导入期不炸），故不进主依赖；宿主要开轨迹
+# 须显式装本组——与 agentscope 组同一裁定（没有声明入口，宿主就无从知道
+# 该装什么）。
+otel = [
+    "opentelemetry-api>=1.26",
+    "opentelemetry-sdk>=1.26",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.26",
+    "opentelemetry-exporter-otlp-proto-http>=1.26",
+]
+
+# **出站 TLS 读 PKCS12 库是可选依赖**（Feat-Func-043b §1.6、§3.1）：只有库类型为 PKCS12 的目标
+# 才惰性导入 `cryptography`，PEM 目标与不配目标 TLS 的部署用不到它，故不进主依赖。用 PKCS12 而
+# 没装时，启动期报 `tls_material/dependency_missing`（E08），文案「需要可选依赖 tls」点的就是本组名，
+# 改组名须同步改那句文案。下界与协议库 a2a-sdk 自己的 encryption extra 一致（`cryptography>=43.0.0`，
+# 读其 1.0.0 发行包元数据）；本包只在 50.0.1 上实跑过测试。
+tls = [
+    "cryptography>=43.0.0",
+]
+
+# **本地框架适配是可选依赖，不进 `requirements.txt`**。
+#
+# 装它会把一整棵推理栈拖进运行时环境（anthropic、openai、dashscope、mcp、
+# numpy、tree_sitter……），而本 runtime 只在宿主真的托管这个框架时才碰它。
+# 适配件在函数体内导入框架，正是为了让它在没装时也不影响导入期。
+#
+# 之前这一组根本不存在——**没有声明入口，宿主就无从知道该装什么、装哪一版**，
+# 只能去读适配件的源码，而版本约束在源码里没有。
+agentscope = [
+    "agentscope==2.0.6",
+]
+
+# ── 扩展点分组 ───────────────────────────────────────────────────────────────
+# 组名格式由 Feat-Func-000b 定死：openjiuwen.agent_runtime.{扩展点名}。
+# 本 SDK 只**定义**分组，不在此注册具体实现——适配器由宿主工程或独立适配器包各自注册，
+# 这正是入口点机制的用法：SDK 声明契约，实现方声明自己。宿主注册示例：
+#
+#   [project.entry-points."openjiuwen.agent_runtime.handler"]
+#   my-agent = "my_pkg.handler:MyAgentHandler"
+#
+# 装配时按名精确选取，未指定名则按 priority 数值选一并记告警（裁定 2026-08-03）。
+
+[tool.setuptools]
+# **用自动发现，不写显式清单**：显式清单被当作完整的包列表、不展开子包——
+# 只写顶层包时，构建出的分发件里只有那一个 `__init__.py`（实测 wheel 里 `.py` 文件数为 1，
+# 而源码树有 21 个子包）。装进干净环境后 `import agent_runtime.bootstrap` 即失败，
+# 而本仓的两条验证路径都绕开了安装产物：容器拷源码树、本地是可编辑安装。
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["agent_runtime*"]
+# **兼容外观不进发行包**。它按存量的符号名把我方实现装配出来，只服务于
+# 跑权威白盒用例与迁移期并存，**不是交付面**：
+#   · 根设计的同形态裁定（`L2-overview.md` §7 卡片端点那条）——
+#     存量没有的东西若要提供，须作为新交付面单独立项；本外观未立项
+#   · 权威 L1 逻辑视图界定了 SPI 边界，明写不把具体客户端与协议对象提升为 SPI
+#   · 上游 Java 无同类设施
+# 留在发行包里，集成方 import 得到存量符号名，它就成了我方要维护的对外契约。
+exclude = ["agent_runtime.bootstrap.legacy_compat*"]
+
+[tool.setuptools.package-data]
+# *.yaml：几处从 .py 字面量挪到 YAML 的 sidecar 文件必须显式收进发行包——
+# setuptools 默认只打包 .py，遗漏会让 pip 安装出的包在 import 时因找不到 sidecar
+# 文件而崩。
+agent_runtime = [
+    "py.typed", "requirements*.txt",
+    "adapters/inbound/a2a/*.yaml",
+    "tests/*.yaml",
+]
+
+# **`include-package-data = true` 会把 legacy_compat/env_mapping.yaml 也带进发行包**，
+# 不管上面 package-data 列不列它、也不管 packages.find 的 exclude——实测确认：
+# `include-package-data=true` 走的是 git 跟踪文件自动发现，与 packages.find 的
+# exclude（只管哪些是可 import 的包）和 package-data 的显式列表（只管加什么）
+# 是三条独立路径，任何一条都拦不住它。真正能拦的是这里，显式排除：
+[tool.setuptools.exclude-package-data]
+agent_runtime = ["bootstrap/legacy_compat/*"]
+
+# ── 测试配置 ────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+# **两处都要收**：`upgrade/legacy_compat_patch/tests` 2026-09-06 补入（「判据在仓里、却不在默认收集面」这个形状
+# 此前已出现过两次）。24 条补丁判据
+# 此前只有显式点名才跑，默认收集面下一条不收——实测 `pytest --collect-only` 在 `upgrade/` 下零命中。
+# 它比前两次更要命：用户 2026-09-06 裁定（台账 `D-4b`）把**对外兼容的全部义务从本体移到了补丁**，
+# 本体不再承担原则一、合体才承担。承担义务的那一侧，判据却不在收集面里——那不是少跑几条，
+# 是这条裁定在机器层面完全无人看守。
+testpaths = [
+    "agent_runtime/tests",
+    "upgrade/legacy_compat_patch/tests",
+]
+# 黄金基线的快照判据（转录件 vs 存量代码）与存量差分判据 2026-10-26 迁到仓外的自测工程，本仓只留单元测试。
+# STRICT 模式下漏标 @pytest.mark.asyncio 的异步用例会**静默不执行**——曾实测收集数
+# 因依赖缺失从 325 掉到 187 而无人发觉。auto 模式让异步用例无需逐个标注即被执行。
+asyncio_mode = "auto"
+# 未注册的 marker 一律判错，避免拼错的 marker 让整组用例被静默跳过。
+#
+# **不开 --strict-config**：本节的 asyncio_mode 由 pytest-asyncio 提供，未装该插件时
+# 严格模式会把它判成「未知配置项」并以退出码 4 中止——报的是配置错误，而真实原因是
+# 缺依赖，排查方向被带偏。实测这条让 CI 上只装裸 pytest 的那一步连续两次失败。
+# 需要跑本仓测试的场景都会经 requirements-dev.txt 装齐插件；不需要的场景（如守门
+# 自身的测试）应显式 -c /dev/null 不读本配置，而不是靠严格模式去拦。
+addopts = "--strict-markers -q"
+markers = [
+    "slow: 耗时用例（容器或网络往返）",
+    "requires_llm: 需要真实 LLM 网关凭据，无凭据时跳过",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:pydantic.*",
+    # openjiuwen 与存量副本（openjiuwen_runtime）用的是 pydantic v1 写法，弃用告警在它们的模块里发出；
+    # 不是我方代码、也改不了，按来源模块过滤，不整体关掉 DeprecationWarning
+    "ignore::DeprecationWarning:openjiuwen.*",
+    "ignore::DeprecationWarning:openjiuwen_runtime.*",
+]
+
+[tool.mypy]
+# 检查版本取**实际运行版本**，不是 requires-python 的下界。
+# 原因：传递依赖（numpy 等）的类型存根按 3.12 语法编写，用 3.11 解析会在第一个第三方
+# 文件上语法报错并中止全部检查——报的还不是我方代码的问题。
+# 3.11 兼容性由 CI 上用 3.11 跑测试来保证，不靠这个参数。
+python_version = "3.12"
+# **部署侧目录必须在扫描面内**：`deploy/` 是参考宿主装配，部署级验证跑的就是它，
+# 写错了验证的就是错的东西。而全量单测跑不到它——实测代价见 ISSUE-LEDGER 的 V-6：
+# 一处「给 keyword-only 参数传位置实参」的静态可查错误，只有真跑 E2E 才暴露，
+# 而那条 E2E 当时还没有执行点。
+files = ["agent_runtime", "deploy"]
+# **模块名按仓根解析**，否则 `deploy/host_app.py` 会被同时认成顶层 `host_app`
+# 与 `deploy.host_app`，mypy 报「Source file found twice」并**中止全部检查**——
+# 报的还不是任何一处真实类型问题，整道门禁因此形同虚设。
+# `deploy/` 是部署脚本目录，不加 `__init__.py`（那会改变它在镜像里的形态）。
+explicit_package_bases = true
+namespace_packages = true
+mypy_path = "."
+ignore_missing_imports = true
+# 内圈（领域与契约）要求完整标注；适配器层与第三方交界处放宽。
+[[tool.mypy.overrides]]
+module = ["agent_runtime.domain.*", "agent_runtime.ports.*"]
+disallow_untyped_defs = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["applications", "runtime", "foundation", "server", "service", "management", "cli", ".venv"]
+
+[tool.ruff.lint]
+# 只选真能抓缺陷的规则族。刻意不开 UP（pyupgrade）——仓内统一带 `# coding: utf-8`
+# 声明、统一从 typing 导入容器类型，那是既有约定不是缺陷；开了它全仓 200+ 告警，
+# 而一个永远红的检查等于没有检查，团队第一天就会学会忽略它。
+select = ["E", "F", "W", "I", "B"]
+ignore = [
+    "E501",  # 行长由 formatter 保证；中文文档串按显示宽度算常超 100，硬卡会逼人写坏注释
+]
+
+[tool.ruff.lint.isort]
+# `demo_support` 是 `docs/ops/redis-demos/` 里的同目录模块，供各份 demo 共用。
+# 不声明时 ruff 按「不认识的名字 = 第三方库」归类，要求它排在 `agent_runtime` **之前**——
+# 那样排出来的导入块与事实相反（本仓的模块反而排在后面），且每份 demo 都会红一条。
+# 声明为 first-party 才是照实说，而不是顺着工具的错误分类改代码。
+known-first-party = ["agent_runtime", "demo_support"]
+# `common` 归本仓组、排在最后，同样是为了与社区门禁一致：上游仓的顶层就有一个
+# `common/` 目录（我方代码正落在 `common/agent-runtime-ext-python/` 下），
+# 那边的检查因此判它是本仓模块、要求其余导入统统排在它之前。ruff 默认判它三方、
+# 排在最前——两边恰好相反，无论怎么排都有一侧红。
+known-local-folder = ["common"]
+
+[tool.ruff.lint.per-file-ignores]
+# 测试树豁免两类**误报**，生产代码不放宽：
+#   F811：`import fakeredis` 后再 `import fakeredis.aioredis` 是导入子模块的标准写法，
+#         ruff 判成重定义。全部 12 处都是这一个形态。
+#   E402：测试中途导入是常见模式（先判是否跳过、再导入重依赖），不是缺陷。
+"agent_runtime/tests/*" = ["F811", "E402"]

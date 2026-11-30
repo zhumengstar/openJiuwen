@@ -1,0 +1,110 @@
+/**
+ * CSS 变量 - 和 tokens.js 保持同步
+ * 供非 Tailwind 场景使用（如内联 style、第三方组件等）
+ */
+
+:root {
+  /* 全局背景 */
+  --global-bg-page: #F8F9FC;
+  --global-bg-white: #FFFFFF;
+
+  /* 主题主色 - 主按钮、强调元素等复用 */
+  --primary-color: #1A56F8;
+  --primary-gradient: linear-gradient(93.91deg, #1A56F8 0%, #691CFF 100%);
+
+  /* 文字颜色 */
+  --text-black: #000000;
+  --text-gray: #777777;
+  --text-blue: #0A59F7;
+
+  /* 菜单 */
+  --menu-hover-bg: #F3F3F3;
+  --menu-hover-text: #767676;
+  --menu-section-text: #AEAEAE;
+
+  /* 表格 */
+  --table-bg-container: #F8F9FC;
+  --table-bg-cell: #F8F9FC;
+  --table-bg-cell-hover: #EFF6F9;
+  --table-text-head: #6B7280;
+  --table-row-height: 56px;
+  --table-font-size: 14px;
+
+  /* 卡片阴影 */
+  --shadow-card: 0 1px 4px 0 rgb(0 0 0 / 4%);
+  --shadow-card-hover: 0 4px 12px -2px rgb(0 0 0 / 8%), 0 2px 4px -1px rgb(0 0 0 / 4%);
+
+  /* 普通按钮（供 components.css 使用） */
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-border: #c9c9c9;
+  --btn-secondary-hover: #f9fafb;
+  --btn-secondary-color: #191919;
+}
+
+/* 暗色主题：覆盖上述变量 */
+[data-theme="dark"] {
+  --global-bg-page: #0f172a;
+  --global-bg-white: #1e293b;
+
+  --primary-color: #60a5fa;
+  --primary-gradient: linear-gradient(93.91deg, #60a5fa 0%, #a78bfa 100%);
+
+  --text-black: #f1f5f9;
+  --text-gray: #94a3b8;
+  --text-blue: #60a5fa;
+
+  --menu-hover-bg: #334155;
+  --menu-hover-text: #e2e8f0;
+  --menu-section-text: #64748b;
+
+  --table-bg-container: #0f172a;
+  --table-bg-cell: #1e293b;
+  --table-bg-cell-hover: #334155;
+  --table-text-head: #94a3b8;
+
+  --shadow-card: 0 1px 4px 0 rgb(0 0 0 / 20%);
+  --shadow-card-hover: 0 4px 12px -2px rgb(0 0 0 / 30%), 0 2px 4px -1px rgb(0 0 0 / 20%);
+
+  --btn-secondary-bg: #1e293b;
+  --btn-secondary-border: #475569;
+  --btn-secondary-hover: #334155;
+  --btn-secondary-color: #e2e8f0;
+}
+
+/* =========================================================
+   DARK THEME - Professional Dark Mode
+   ========================================================= */
+
+.dark {
+  /* Backgrounds */
+  --global-bg-page: #0F1115;
+  --global-bg-white: #151922;
+
+  /* Borders */
+  --border-subtle: #232A3A;
+  --border-default: #2A3245;
+
+  /* Text */
+  --text-black: #E6EAF2;
+  --text-gray: #9AA4B2;
+  --text-blue: #5B8CFF;
+
+  /* Menu */
+  --menu-hover-bg: #1B2130;
+  --menu-hover-text: #E6EAF2;
+  --menu-section-text: #6F7A8C;
+
+  /* Table */
+  --table-bg-container: #0F1115;
+  --table-bg-cell: #151922;
+  --table-bg-cell-hover: #1B2130;
+  --table-text-head: #9AA4B2;
+
+  /* Card shadows */
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.35);
+
+  /* Primary colors for dark mode */
+  --primary-color: #5B8CFF;
+  --primary-gradient: linear-gradient(93.91deg, #5B8CFF 0%, #7B61FF 100%);
+}

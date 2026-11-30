@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": [
+    "finding_count",
+    "findings",
+    "summary",
+    "disclaimer"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "finding_count": {
+      "type": "integer"
+    },
+    "findings": {
+      "type": "array"
+    },
+    "forbidden_hits": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "recommendations": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

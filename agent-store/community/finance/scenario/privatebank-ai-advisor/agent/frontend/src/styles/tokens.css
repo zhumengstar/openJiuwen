@@ -1,0 +1,181 @@
+/* FEAT-20261023-24（CR-PBA-UI-20261023-01 / REQ-0031@r2）：
+   历史私银驾驶舱设计 Token——值直接采用 CR §4.1（源自 2026-09-14 原型 styles.css）。
+   这些是 UI 设计值，不是银行业务政策；颜色可为对比度微调。 */
+
+:root {
+  /* 品牌色 */
+  --pba-ink: #15221F;            /* 主文字、关键金额 */
+  --pba-muted: #68736F;          /* 次要说明 */
+  --pba-paper: #F5F6F2;          /* 暖白底 */
+  --pba-panel: #FFFFFF;          /* 内容卡 */
+  --pba-line: #DFE5E1;           /* 细分隔 */
+  --pba-navy: #102C28;           /* 左导航 */
+  --pba-navy-2: #183D36;         /* 重点决策面板 */
+  --pba-emerald: #0E755F;        /* 主操作、正常状态（不代表证据成立） */
+  --pba-emerald-soft: #E5F4EE;
+  --pba-gold: #C79A45;           /* 品牌强调、待人工决定 */
+  --pba-gold-soft: #F7EFD9;
+  --pba-red: #B84E43;            /* 失败/风险 */
+  --pba-red-soft: #FBE9E6;
+  --pba-orange: #A96928;         /* 警示 */
+  --pba-orange-soft: #FCF0DF;
+  --pba-blue: #397B94;           /* 辅助（信息类） */
+  --pba-blue-soft: #E9F2F5;
+  --pba-purple: #6F5AA4;         /* 辅助（评测/版本类） */
+  --pba-purple-soft: #F0ECF8;
+
+  /* 形状与阴影 */
+  --pba-radius: 16px;            /* 主要卡片 */
+  --pba-radius-sm: 10px;         /* 表格/输入（更紧凑） */
+  --pba-shadow: 0 12px 32px rgba(25, 45, 39, .07);
+  --pba-shadow-sm: 0 5px 18px rgba(18, 45, 39, .035);
+
+  /* 排版：标题可衬线增强品牌感，正文用可靠本地字体；不依赖远程字体 */
+  --pba-font-body: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', Arial, sans-serif;
+  --pba-font-title: Georgia, 'Songti SC', 'SimSun', serif;
+  --pba-font-mono: 'Consolas', 'Courier New', monospace;
+
+  /* 布局节奏 */
+  --pba-page-pad: 28px;
+  --pba-card-gap: 16px;
+  --pba-nav-w: 232px;
+}
+
+/* 全局基础（品牌化） */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--pba-ink);
+  background: var(--pba-paper);
+  font-family: var(--pba-font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+a:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(199, 154, 69, .35);
+  outline-offset: 2px;
+}
+/* 数字等宽对齐（金额/指标） */
+.num, td.num, .metric-val { font-variant-numeric: tabular-nums; }
+
+/* ---- 通用组件类（跨视图统一，REQ-0031@r2 全路由同 Token/图标/排版） ---- */
+
+/* 页面骨架 */
+.pba-page { display: flex; flex-direction: column; gap: var(--pba-card-gap); max-width: 1280px; }
+.pba-card {
+  background: var(--pba-panel);
+  border: 1px solid var(--pba-line);
+  border-radius: var(--pba-radius);
+  box-shadow: var(--pba-shadow);
+  padding: 20px;
+  min-width: 0;
+}
+.pba-card-tight { border-radius: var(--pba-radius-sm); box-shadow: var(--pba-shadow-sm); padding: 14px 16px; }
+
+/* 页标题：eyebrow + 衬线大标题 + 一句业务问题 */
+.pba-eyebrow {
+  color: var(--pba-emerald);
+  font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+}
+.pba-h1 {
+  margin: 6px 0 4px;
+  font-family: var(--pba-font-title);
+  font-size: 26px; font-weight: 600; color: var(--pba-ink); letter-spacing: -.3px;
+}
+.pba-sub { margin: 0; color: var(--pba-muted); font-size: 13px; line-height: 1.65; max-width: 760px; }
+.pba-h2 {
+  margin: 0 0 10px;
+  font-family: var(--pba-font-title);
+  font-size: 19px; font-weight: 600; color: var(--pba-ink);
+}
+.pba-h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--pba-ink); }
+.pba-h4 { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--pba-ink); }
+
+/* 按钮体系 */
+.pba-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid transparent; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: .18s ease; text-decoration: none;
+}
+.pba-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(18, 45, 39, .12); }
+.pba-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.pba-btn-primary { color: #fff; background: var(--pba-emerald); }
+.pba-btn-secondary { color: var(--pba-ink); background: var(--pba-panel); border-color: #CAD3CF; }
+.pba-btn-gold { color: #142B27; background: #D5AE60; }
+.pba-btn-danger { color: var(--pba-red); background: var(--pba-panel); border-color: #E2C1BC; }
+.pba-link { color: var(--pba-emerald); font-weight: 700; font-size: 12px; text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
+.pba-link:hover { text-decoration: underline; }
+
+/* 徽章/状态芯片 */
+.pba-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 10px;
+  font-size: 11px; font-weight: 700; white-space: nowrap; line-height: 1.7;
+}
+.pba-chip-stable { color: var(--pba-emerald); background: var(--pba-emerald-soft); }
+.pba-chip-warn { color: var(--pba-orange); background: var(--pba-orange-soft); }
+.pba-chip-risk { color: var(--pba-red); background: var(--pba-red-soft); }
+.pba-chip-gold { color: #8A6D2A; background: var(--pba-gold-soft); }
+.pba-chip-muted { color: var(--pba-muted); background: #EEF1EE; }
+.pba-chip-blue { color: var(--pba-blue); background: var(--pba-blue-soft); }
+.pba-chip-purple { color: var(--pba-purple); background: var(--pba-purple-soft); }
+
+/* 表格 */
+.pba-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.pba-table th, .pba-table td { border: 1px solid var(--pba-line); padding: 7px 10px; text-align: right; }
+.pba-table th { background: #FAFBF9; color: var(--pba-muted); font-weight: 700; font-size: 12px; }
+.pba-table th:first-child, .pba-table td:first-child { text-align: left; }
+.pba-table-wrap { overflow-x: auto; } /* 宽表仅局部水平滚动（REQ-0039@r2） */
+
+/* 表单 */
+.pba-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--pba-ink); min-width: 0; }
+.pba-field input, .pba-field select, .pba-field textarea {
+  width: 100%; min-width: 0; padding: 7px 9px;
+  border: 1px solid var(--pba-line); border-radius: 7px;
+  font-size: 13px; background: var(--pba-panel); color: var(--pba-ink);
+}
+.pba-grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+/* 事实条（客户/资产画像横向条，REQ-0032@r2） */
+.pba-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: 1px solid var(--pba-line); border-radius: var(--pba-radius-sm);
+  background: var(--pba-panel); overflow: hidden;
+}
+.pba-facts > div { min-height: 60px; padding: 12px 16px; border-right: 1px solid var(--pba-line); min-width: 0; }
+.pba-facts > div:last-child { border-right: 0; }
+.pba-facts small { display: block; color: var(--pba-muted); font-size: 11px; }
+.pba-facts strong { display: block; margin-top: 5px; font-size: 14px; color: var(--pba-ink); }
+
+/* 决策面板（深绿主卡，REQ-0032@r2 决策卡主位） */
+.pba-decision {
+  color: #F5FAF8; border: 0; border-radius: var(--pba-radius);
+  background:
+    radial-gradient(circle at 88% 20%, rgba(218, 177, 94, .20), transparent 30%),
+    linear-gradient(140deg, var(--pba-navy-2), #16463D);
+  box-shadow: var(--pba-shadow);
+}
+.pba-decision .pba-eyebrow { color: #D8B66C; }
+.pba-decision .pba-h2 { color: #fff; }
+
+/* 时间线 */
+.pba-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pba-tl-item {
+  display: flex; align-items: baseline; gap: 10px;
+  border-left: 3px solid var(--pba-gold); border-radius: 6px;
+  background: var(--pba-gold-soft); padding: 8px 12px; font-size: 13px;
+}
+.pba-tl-item.lv-high { border-left-color: var(--pba-red); background: var(--pba-red-soft); }
+
+/* 响应式（REQ-0031@r2：1280/1440/1920 桌面 + 中窄容器不重叠） */
+@media (max-width: 1279.98px) {
+  .pba-page { max-width: none; }
+}
+@media (max-width: 900px) {
+  :root { --pba-page-pad: 16px; }
+}

@@ -1,0 +1,6 @@
+# AG-UI 对话组件构建产物（由 agui-bridge 源码工程构建生成，构建方式见 README.md）
+# 单文件超过 10MB，不入库，运行前请先自行构建
+agui/mba-copilot.js
+
+# 源码工程的依赖目录
+agui-bridge/node_modules/

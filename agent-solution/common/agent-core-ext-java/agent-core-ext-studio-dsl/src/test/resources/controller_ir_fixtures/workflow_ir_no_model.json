@@ -1,0 +1,13 @@
+{
+  "workflowId": "wf-no-model",
+  "workflowName": "无模型流程",
+  "schemaVersion": "0.6.0",
+  "workflowVersion": "0.6.0",
+  "components": [
+    {"id": "start", "name": "start", "type": "jiuwen.start", "configs": {}},
+    {"id": "end", "name": "end", "type": "jiuwen.end", "configs": {}}
+  ],
+  "connections": [
+    {"source": {"componentId": "start"}, "target": {"componentId": "end"}}
+  ]
+}

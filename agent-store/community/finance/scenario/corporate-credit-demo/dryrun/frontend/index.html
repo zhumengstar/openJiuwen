@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 原生对公信贷系统 Demo</title>
+  <link rel="stylesheet" href="/static/core.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">授</span>
+      <div>
+        <h1>AI 原生对公信贷系统</h1>
+        <p>元调度智能体 + 8 类专业智能体协同 · openJiuwen 场景范例</p>
+      </div>
+    </div>
+    <nav class="role-nav" id="role-nav">
+      <button class="role-btn active" data-role="manager">客户经理工作台</button>
+      <button class="role-btn" data-role="risk">风控审批工作台</button>
+      <button class="role-btn" data-role="finance">财务工作台</button>
+      <button class="role-btn" data-role="monitor">智能体监控台</button>
+    </nav>
+    <a href="/wiki" target="_blank" style="font-size:12px;color:#fff;text-decoration:none;padding:5px 12px;border-radius:14px;background:rgba(255,255,255,.15);">📖 业务逻辑说明</a>
+    <div class="status-pill" id="health-pill">服务检测中…</div>
+  </header>
+
+  <main class="layout" id="view-manager">
+    <!-- 左侧控制区 -->
+    <aside class="panel control">
+      <section class="card">
+        <h2>发起授信申请</h2>
+        <form id="apply-form" autocomplete="off">
+          <label for="company">模拟企业</label>
+          <select id="company" required>
+            <option value="">加载中…</option>
+          </select>
+
+          <label for="amount">贷款金额（万元）</label>
+          <input id="amount" type="number" min="100" max="10000" step="100"
+                 placeholder="例如 1000" required>
+
+          <label for="purpose">贷款用途</label>
+          <select id="purpose">
+            <option value="流动资金贷款">流动资金贷款</option>
+            <option value="固定资产贷款">固定资产贷款</option>
+            <option value="供应链融资">供应链融资</option>
+            <option value="票据贴现">票据贴现</option>
+          </select>
+
+          <label for="term">贷款期限（月）</label>
+          <select id="term">
+            <option value="6">6 个月</option>
+            <option value="12" selected>12 个月</option>
+            <option value="24">24 个月</option>
+            <option value="36">36 个月</option>
+            <option value="60">60 个月</option>
+          </select>
+
+          <button type="submit" id="submit-btn" class="btn primary">一键发起申请</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>我的申请</h2>
+          <button class="btn small primary" id="manager-refresh-btn">刷新</button>
+        </div>
+        <ul class="task-list" id="manager-job-list"></ul>
+        <p class="list-empty" id="manager-empty" hidden>暂无申请记录</p>
+      </section>
+
+      <section class="card" id="progress-card" hidden>
+        <h2>执行进度</h2>
+        <div class="progressbar">
+          <div class="progressbar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-stage">初始化</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <p class="progress-msg" id="progress-msg"></p>
+      </section>
+
+      <section class="card" id="flow-card" hidden>
+        <h2>业务流转</h2>
+        <p class="hint" id="flow-hint">该笔申请按「客户经理 → 风控审批 → 财务放款」三岗流转，报告在流程最后生成。</p>
+        <ol class="flow-steps" id="flow-board"></ol>
+      </section>
+
+      <section class="card" id="error-card" hidden>
+        <h2>处理异常</h2>
+        <pre class="error" id="error-text"></pre>
+      </section>
+    </aside>
+
+    <!-- 右侧报告区 -->
+    <section class="panel report">
+      <div class="report-tabs">
+        <button class="tab active" data-tab="report">审批报告</button>
+        <button class="tab" data-tab="letter">审批意见书</button>
+        <button class="tab" data-tab="sim">仿真数据</button>
+        <button class="tab" data-tab="calc">计算过程</button>
+        <button class="tab" data-tab="logic">逻辑处理</button>
+      </div>
+      <div class="report-body">
+        <iframe id="report-frame" title="审批报告"></iframe>
+        <pre id="letter-view" class="letter" hidden></pre>
+        <div id="sim-view" class="report-scroll" hidden></div>
+        <div id="calc-view" class="report-scroll" hidden></div>
+        <div id="logic-view" class="report-scroll" hidden></div>
+        <div id="empty-view" class="empty">
+          <p>发起授信申请后，业务将按「客户经理 → 风控审批 → 财务放款」三岗流转，最终在此生成审批报告与溯源。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 风控审批工作台 -->
+  <main class="layout" id="view-risk" hidden>
+    <aside class="panel control">
+      <section class="card">
+        <div class="card-head">
+          <h2>待风控审批</h2>
+          <button class="btn small primary" id="risk-refresh-btn">刷新待办</button>
+        </div>
+        <p class="hint">关注风险等级、信用评分、合规红线与押品缓释，作出审批决策。</p>
+        <ul class="task-list" id="risk-task-list"></ul>
+        <p class="list-empty" id="risk-empty" hidden>暂无待风控审批任务</p>
+      </section>
+    </aside>
+    <section class="panel report">
+      <div class="detail-scroll" id="risk-detail">
+        <div class="detail-empty">
+          <p>选择左侧待风控审批任务，查看风险全景、五维评分与押品缓释后作出审批决策。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 智能体监控台 -->
+  <main class="layout" id="view-monitor" hidden>
+    <aside class="panel control">
+      <section class="card">
+        <div class="card-head">
+          <h2>业务列表</h2>
+          <button class="btn small primary" id="monitor-refresh-btn">刷新业务</button>
+        </div>
+        <ul class="task-list" id="monitor-job-list"></ul>
+        <p class="list-empty" id="monitor-empty" hidden>暂无业务记录</p>
+      </section>
+    </aside>
+    <section class="panel report">
+      <div class="detail-scroll" id="monitor-detail">
+        <div class="detail-empty">
+          <p>选择左侧业务查看全链路执行拓扑与溯源。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 财务工作台 -->
+  <main class="layout" id="view-finance" hidden>
+    <aside class="panel control">
+      <section class="card">
+        <div class="card-head">
+          <h2>待财务放款核验</h2>
+          <button class="btn small primary" id="finance-refresh-btn">刷新待办</button>
+        </div>
+        <p class="hint">关注转移定价与放款流动性，作出放款决策。</p>
+        <ul class="task-list" id="finance-task-list"></ul>
+        <p class="list-empty" id="finance-empty" hidden>暂无待放款核验任务</p>
+      </section>
+    </aside>
+    <section class="panel report">
+      <div class="detail-scroll" id="finance-detail">
+        <div class="detail-empty">
+          <p>选择左侧待核验任务，查看转移定价明细与放款流动性评估，并作出放款决策。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+schemaVersion: cce-endpoints/v1
+endpoints:
+- id: auth
+  serviceNameSuffix: auth
+  port: 5056
+  protocol: HTTP
+  visibility: internal
+  apiVersion: v1
+  healthPath: /health
+- id: consumer-api
+  serviceNameSuffix: backend
+  port: 5055
+  protocol: HTTP
+  visibility: internal
+  apiVersion: v1
+  healthPath: /health
+- id: frontend
+  serviceNameSuffix: frontend
+  port: 80
+  protocol: HTTP
+  visibility: external
+  apiVersion: v1
+  healthPath: /
+- id: mcp
+  serviceNameSuffix: mcp
+  port: 7488
+  protocol: HTTP
+  visibility: external
+  apiVersion: v1
+  healthPath: /health

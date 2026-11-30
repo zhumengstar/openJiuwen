@@ -1,0 +1,251 @@
+spring:
+  application:
+    name: deepanalyze-agent        # 必须显式配置且多实例可区分（FEAT-027）
+  mvc:
+    async:
+      request-timeout: ${DA_SSE_REQUEST_TIMEOUT:33m} # SSE 长连接：缺省 30 秒到点即断流；刷新开关见 spring.properties。10-20 实测多成员会商单轮超 10 分钟被截断，放到单轮上限（DA_RUN_TIMEOUT_SECONDS，缺省 32 分钟）再加 1 分钟，让超时的失败结果推得出去（短于单轮 + 60 秒时启动告警）
+  task:
+    execution:
+      pool:
+        core-size: ${DA_SSE_MAX_STREAMS:128} # SSE 推送线程数（10-22 E12）：每条 SSE（run-stream、断线重连、push-stream）整段占一个
+                                   # Spring 异步线程，Boot 缺省只有 8 个、多余的排队——第 9 路起事件要等前面的流结束才推出去。
+                                   # 取任务池上限 deepanalyze.compat.max-concurrent-tasks（64）的两倍，空闲 60 秒回收
+server:
+  port: 8192
+
+logging:
+  config: classpath:logback-da.xml   # 显式指定（绕开 agent-core-java jar 内 logback.xml 的自初始化扫描）
+
+openjiuwen:
+  service:
+    handler: agentcore-ext         # ext Handler 链路（skillhub/远程工具安装）
+    version: 0.1.1
+    a2a:
+      agent-description: DeepAnalyze Agent
+      streaming: true
+      push-notifications: false    # 未启用 callback 链路前不得声明 true
+      skills:                      # 真实性义务：只声明真实可调用能力
+        - id: da-analysis
+          name: Deep Analysis
+          description: DA 场景深度分析能力
+          tags: [deepanalyze]
+      remote-agents: []            # FEAT-004 静态下游接入（启用远程编排时配置）
+      remote-invocation:
+        max-concurrency: 16
+        max-queue-size: 256
+        queue-timeout-seconds: 30
+    concurrency:
+      # 任务级并发上限采用 DFX-002 默认值（本特性不另设；需要时在部署面显式配置
+      # max-concurrent-tasks，gate.limit > 线程池容量拒绝启动）
+    middleware:
+      checkpointer:
+        type: redis                # in_memory（默认）| redis；redis 时 A2A TaskStore 同步切换
+        redis-ref: default
+        ttl-seconds: 604800
+      redis:
+        default:
+          type: standalone
+          host: ${REDIS_HOST:redis}
+          port: ${REDIS_PORT:6379}
+          database: 0              # 多实例共库时按 database/部署隔离 keyspace（部署文档义务）
+          encrypted-password: ${REDIS_PASSWORD:}
+      skillhub:
+        enabled: false             # DA 不激活启动期声明式拉取；本配置树同时供运行期访问组件使用
+        # 技能中心地址：缺省 openJiuwen 社区官方托管（匿名可检索、下载公开技能）；自建技能中心填其地址。
+        # 引擎须能出网访问该地址和技能包的下载地址（官方托管的技能包在华为云 OBS）
+        endpoint: ${SKILLHUB_ENDPOINT:https://agentichub.openjiuwen.com}
+        auth-type: ${SKILLHUB_AUTH_TYPE:bearer}   # bearer（GitCode OAuth 令牌）| system-token（自建中心的系统令牌）
+        encrypted-token: ${SKILLHUB_TOKEN:}       # 可空=匿名；经 CredentialDecryptor 解密（缺省直通），只经环境变量传入
+        local-dir: ${SKILLHUB_LOCAL_DIR:./skills/hub}   # 下载暂存目录；安装后的技能拷到 deepanalyze.skills.local-fallback-dir
+        runtime-access:
+          enabled: ${SKILLHUB_RUNTIME_ACCESS_ENABLED:true}   # 运行期访问（skill_hub_search / skill_hub_install）；false=两件报未配置
+    otel:
+      enabled: false               # DFX-001：默认关闭，开启前无可观测行为变化
+      service-name: deepanalyze-agent   # 全链路一致；缺省对齐 spring.application.name
+    external:
+      sandbox:
+        # 文件与命令类工具（read/write/edit/list_files、glob、grep、bash、push_file 等）的执行去处：
+        #   开关关闭（缺省）→ 在引擎本地的会话工作区执行；
+        #   开关打开且设了 JIUWENBOX_URL → 全部经沙箱执行，会话文件只在沙箱里一份（对话附件等执行前同步进去）；
+        #   开关打开但没设 JIUWENBOX_URL → 这些工具不执行，返回未配置的提示（/ready 的 sandbox 为 not_configured）
+        enabled: false             # 默认本地执行；需要 Jiuwenbox 隔离时显式开启
+        servers:
+          - server-id: jiuwenbox
+            service-url: ${JIUWENBOX_URL:}
+            sandbox-type: jiuwenbox
+            launcher-type: pre_deploy
+            container-scope: SESSION
+
+deepanalyze:
+  prompt-assembly:
+    compression:
+      enabled: false               # 压缩提示词装配线开关，默认关闭（逐字节红线）
+      template: classpath:prompt-assets/templates/compression/default-compression-prompt.en.txt
+      clauses:
+        - compression-integrity
+    system-prompt:
+      enabled: false               # 系统提示词装配线开关，默认关闭
+      anti-hallucination-tier: auto # 反幻觉档位：auto=按角色映射（FEAT-054 §3.4），
+                                    # 可显式覆盖 basic/standard/strict；none=不装配
+      tier-mapping:                # 角色默认档位映射（通用→基础、分析/研究→标准、核验/审计→严格）
+        general: basic
+        analysis: standard
+        research: standard
+        audit: strict
+      clauses: []                  # 其他条款（反幻觉条款经档位解析，不在此列）
+  model:
+    model:                       # -> DeepAgentConfig.model：map 分支消费键以 core applyModelConfig 为准
+      # 不放连接参数；可选采样键 temperature/top_p/max_tokens（成员工厂单源供值，硬约束端点经此兼容）
+      # 注意：同键亦被主 agent 消费——core 侧缺席缺省不同（主 0.7/1.0、成员 0.3/0.1）
+      model: ${DA_MODEL_NAME:deepanalyze-model}
+    backend:                     # -> DeepAgentConfig.backend：连接参数消费面（snake_case 三键齐备，缺一 core 静默丢弃）
+      client_provider: ${DA_MODEL_PROVIDER:openai}
+      api_key: ${LLM_API_KEY:}
+      base_url: ${DA_MODEL_BASE_URL:https://model.example.com}
+    max-iterations: 60           # DeepAgentConfig.maxIterations；硬截断语义不动（弹性预算走下行）。10-20 实测 15 轮不够：多步任务在第 15 轮被强制收尾，写库/推送/取子任务结果丢失；与复杂档建议轮次对齐（DA 原版 maxTurns 200 为软上限）
+    timeout:                       # core 超时分层配置接线（前置：core 特性合入，前置未满足不生效）
+      connect-seconds: 10
+      stream-idle-seconds: 600
+                                 # 模型分类重试：retry.max-retries 经 backend map 透传
+                                 # （缺省不声明取 core 默认 2，需要时取消下行注释）；
+                                 # retry_on_rate_limit/retry_on_temporary core 默认 true，
+                                 # 不经 backend map 消费，无宿主配置面
+      # retry:
+      #   max-retries: 2
+  turn-budget:                     # core 弹性轮次预算配置接线（前置：core 特性合入）
+    elastic-enabled: false         # 弹性预算开关。仲裁铁律：deepanalyze.model.max-iterations 被显式
+                                 # 设置（含本文件上行基线值）时弹性不生效——启用弹性的部署须移除该键
+    suggested-rounds: 0            # 建议轮数（0=未声明，回落 default-guaranteed-rounds）
+    default-guaranteed-rounds: 30  # 兜底保底轮数
+    hard-limit: 0                  # 预算硬上限（0=未声明，按 max(保底x2, 200) 推导）；
+                                 # 弹性生效时 maxIterations 兜底包络=硬上限+1
+    first-checkpoint: 0            # 首个检查点轮次（0=未声明，按 max(10, 保底) 推导）
+    estimation:                    # 宿主侧复杂度估算（core 不接收该能力）
+      enabled: true
+      simple-rounds: 15            # 三档建议轮次，可覆盖
+      medium-rounds: 30
+      complex-rounds: 60
+      thresholds:                  # 档位阈值（打分总分边界），可覆盖
+        score-medium: 2
+        score-complex: 4
+      # 容量边界：估算输入文本最大长度固定为 10000 字符（DaComplexityEstimator
+      # MAX_INPUT_LENGTH），超出截断不参与打分；不开放配置。
+  subagents:
+    enabled: true                  # 子 Agent 提示词资产目录开关（FEAT-054 §3.5；消费通道为
+                                   # 工具团队 delegate_task/workflow_run 交付后接线）
+  skills:
+    local-fallback-dir: ${DA_SKILLS_LOCAL_DIR:./skills/local}
+    registration-timeout-seconds: ${DA_SKILLS_REGISTRATION_TIMEOUT_SECONDS:10}   # 装配期等待 core 技能注册的上限（#472 有界等待）
+  tools:
+    metadata: classpath:tools/tool-metadata.yaml   # 工具元数据总表（工具团队交付，装配面消费）
+  mcps: []                         # MCP/OpenAPI 外部工具服务清单（FEAT-054 §4.7 通道分流②③，
+                                   # 绑定 DeepAgentConfig.mcps；条目键 server-id/server-name/
+                                   # server-path/client-type/params。OpenAPI 外部服务形态：
+                                   # client-type=openapi、server-path=spec URL；MCP 形态
+                                   # client-type=sse/stdio。注意：core 以 mcp_{服务名}_{工具名}
+                                   # 暴露这里的工具；工具组服务、知识服务走下面的 tool-services
+  tool-services:                   # 服务化工具（DaServiceTools）：按 OpenAPI 描述文件把工具以原名
+                                   # 挂成 DA 工具，调用带 X-Session-Id/X-Tenant-Id/X-Kb-Scope/
+                                   # X-Request-Id 四个上下文头；base_url 为空的服务不挂载；与 DA 已有
+                                   # 工具同名的接口跳过；多个服务提供同名工具时取靠前的服务。
+                                   # reprocess_document 只由知识服务提供（2026-10-15 起工具组服务
+                                   # 的转发版已删除），不配知识服务就没有这个工具。
+                                   # 工具名须在 actrule.yaml 与 tool-metadata.yaml 登记
+    - server-id: knowledge-service
+      server-name: knowledge-service
+      server-path: ${DA_KNOWLEDGE_SERVICE_SPEC:classpath:tools/openapi/knowledge-service.engine.json}
+      client-type: openapi-da
+      call-timeout-seconds: 60     # reprocess_document 即发即忘，只等入队
+      params:
+        "[base_url]": ${DA_KNOWLEDGE_SERVICE_URL:}
+    - server-id: tool-platform
+      server-name: tool-platform
+      server-path: ${DA_TOOL_PLATFORM_SPEC:classpath:tools/openapi/tool-platform.engine.json}
+                                   # 工具服务平台仓 catalog 生成；部署可指向本地文件更新而不重打包
+      client-type: openapi-da
+      call-timeout-seconds: 180    # 平台 x-max-duration 120 秒，留出网络余量
+      params:
+        "[base_url]": ${DA_TOOL_PLATFORM_URL:}
+  security:
+    file-whitelist: [pdf, docx, doc, txt, md, xlsx, csv, png, jpg]   # FEAT-036 业务层白名单
+  task-loop:
+    enabled: true                  # 真实执行链路前提（core 侧默认 false，DA 侧默认开是有意差异）
+    planning-enabled: true         # Todolist 前提
+    todo-storage: file             # FEAT-069：file | da_own_pg（D1 生效条件：数据源启用）
+    todo-ttl-seconds: 0            # FEAT-069：>0 透传 core（要求 expires_at 承载）
+    run-timeout-seconds: ${DA_RUN_TIMEOUT_SECONDS:1920}  # 单轮运行时长上限（10-22 E16）：core 等一轮完成的总时长，
+                                   # 不设时 core 按 600 秒截断；core 流式帧间隔上限（-Dopenjiuwen.timeout.blocking-queue-ms）
+                                   # 由启动监听器取本值加 60 秒写入。缺省 = sleep 单次上限 1800 秒 + 模型收尾 120 秒（10-22
+                                   # 部署复测：两者相等时最长的一次等待永远做不完）。调大时 SSE 上限 DA_SSE_REQUEST_TIMEOUT
+                                   # 要同步调到本值 + 1 分钟以上
+  loop-guard:
+    enabled: true                  # DA 循环收敛护栏（停滞/饱和/循环检测提示 + 到限强制作答过渡安全阀；
+                                   # 安全阀随 core 弹性预算 FEAT-057 落地退役，保底/检查点不驻留宿主）
+  tool-context:
+    enabled: true                  # 请求级工具上下文链路（会话/租户/KB 作用域 → OpenAPI 四必需头；
+                                   # core OpenApiClient 头缺口修复前由 openapi-da 客户端承载）
+    conditional-tools: [kb_search, expand, doc_grep, wiki_browse, db_query, timeline_build, graph_build]
+                                   # 无 KB 作用域时对模型隐藏的工具（DA requiresKbScope 五件 +
+                                   # 需要知识库的两件；须先在 tool-metadata.yaml 与 actrule.yaml 登记）
+    web-tools: [web_search, web_fetch, wikipedia, scholar_search, archive_org_lookup, pubchem_query]
+                                   # 请求 scope.webSearch 显式为 false 时隐藏的联网工具
+                                   # （DA requiresWebScope 工具，tool-registry.ts:562；pubchem_query 是 10-20 复测补的：
+                                   # DA 漏标，联网关闭时它仍访问 PubChem）
+  workspace:
+    root: ${DA_WORKSPACE_ROOT:}    # 会话工作区基础根（部署对齐 TS dataDir 下 sessions/）；生效根
+                                   # = {root}/{sessionId}/；空 = 沿用 agent 工作目录为基础根
+                                   # （会话段仍按开关与会话身份挂载）
+    session-segment-enabled: true  # 会话段开关（false 不挂段——逐字节基线）
+  push:
+    download-url-template: /api/sessions/{sessionId}/output/{fileName}
+                                   # push_file 下载链接模板（{sessionId}/{fileName} 占位，
+                                   # fileName 按 encodeURIComponent 编码；路由格式由部署注入）
+    max-file-bytes: 104857600      # push_file 与 push_content 文件模式的单文件上限（默认 100 MB，超限返回 error）
+  compression:
+    enable-reload: true            # 压缩取回开关（DA context_expand 的 openJiuwen 承接）：true = 注册 core
+                                   # reload_original_context_messages + 追加 ToolResultBudgetProcessor
+                                   # （工具结果累计超 5 万 token 时把超 1 万 token 的结果换成句柄，可取回）；
+                                   # false = 工具不注册且系统提示不引用 reload
+    structured:                    # 结构化压缩（锚点审计路线）：与压缩提示词装配线互斥，
+      enabled: false               # 开启后压缩处理器整体切换为 StructuredCompactProcessor
+                                   # （自带摘要章节模板），提示词装配线不再生效；默认关
+      trigger-total-tokens: 180000 # 触发压缩的上下文总 token 阈值
+      compression-call-max-tokens: 200000 # 单次压缩调用输入 token 上限（估值口径）
+      messages-to-keep: 10         # 压缩后保留的尾部消息条数
+      identifier-limit: 300        # 锚点保护限额（超限锚点仅计数不保护）
+      min-middle-retention-ratio: 0.10 # 中段内容最低保留比例，(0, 1) 开区间
+  compat:                          # DA 兼容适配层（FEAT-054 §3.2，2026-09-18 特性刷新补入）
+    enabled: true                  # 总开关；false 时不暴露 DA 形态端点、不挂 ToolTrackingRail
+    heartbeat-ms: 15000            # SSE 心跳间隔（: keepalive 注释行，DA 同源）
+    max-events-per-task: 5000      # 事件缓冲容量（超限逐出策略见 L2 §2.11）
+    completed-ttl-ms: 1800000      # 已完成任务缓冲保留 30 分钟（DA 同源）
+    require-session-binding: true  # 重放属主绑定（安全默认）：重放必须携带匹配 sessionId
+                                   # （X-Da-Session-Id header 或 query），缺失即拒绝；false 为
+                                   # 宽松过渡模式（携带才校验、缺失放行），启动期输出告警
+    max-concurrent-tasks: 64       # 任务执行池在途上限（有界池）；饱和拒绝受理返回 503
+  auth:                            # 服务间认证（FEAT-054 §3.2 服务入口行 MUST）
+    enabled: false                 # 部署面义务：对外暴露前必须置 true（验收 #15）；
+                                   # false 时启动期输出告警
+    engine-secret: ${DA_ENGINE_SECRET:}   # 共享密钥，经环境变量注入；启用而缺失即启动失败
+  data:                            # 共享数据面（FEAT-054 §3.2 共享 PG 数据面 MUST）
+    media-dir: ${DA_DATA_DIR:}     # DA 数据目录共享卷挂点（媒体 meta.json 读面）；
+                                   # 不配置则不装配媒体库访问
+    pg:                            # 共享 PostgreSQL（FEAT-069 起 agent 账号读写：
+      enabled: false               # session_memory 自写自读＋写机制；settings/sessions 读已退役）
+      jdbc-url: ${DA_PG_JDBC_URL:} # 启用而缺失即启动失败
+      username: ${DA_PG_USER:}
+      password: ${DA_PG_PASSWORD:}
+      query-timeout-ms: 5000
+  record:                          # FEAT-069 写机制（执行记录/会话记忆/报告产出＋保留期自洁）
+    enabled: true
+    session-memory-enabled: true
+    reports-enabled: true
+    queue-capacity: 5000           # 单队列总容量（满则可丢弃类按偏好淘汰：delta 先逐、
+                                   # 终态/产物类受保护；租户×类×workflow 计数＋WARN）
+    protected-queue-capacity: 2000 # 免丢弃类内上界（击穿 ERROR＋放弃＋计数，不回压执行线程）
+    flush-batch-size: 50
+    flush-interval-ms: 200
+    retention-days: 30             # <=0 关闭自洁
+    purge-interval-ms: 3600000     # 自洁执行节拍
+    skills-sync-interval-ms: 300000 # 技能物化对账节拍（启动期另执行一次全量）
+  providers: []                    # FEAT-069 provider 探测宿主配置面（原 settings 表读已退役）

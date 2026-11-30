@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "category": "系统故障",
+  "required_keys": [
+    "disclaimer",
+    "category",
+    "urgency"
+  ],
+  "skill_id": "complaint-intent-triage"
+}

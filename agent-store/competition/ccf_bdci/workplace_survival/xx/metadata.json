@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "id": "xx",
+  "version": "0.78.0",
+  "updated_at": "2026-11-11T00:00:00Z",
+  "description": "CCF BDCI 2026职场长程生存与晋升挑战xx队原始v0.78作品：单Skill、公开反馈容量学习、季度可行组合与分阶段风险义务。",
+  "author": {
+    "name": "xx"
+  },
+  "licence": "Apache 2.0",
+  "tags": [
+    "ccf-bdci",
+    "career-simulation",
+    "jiuwenswarm",
+    "agent-skills",
+    "long-horizon-planning",
+    "risk-management"
+  ],
+  "category": "automation"
+}

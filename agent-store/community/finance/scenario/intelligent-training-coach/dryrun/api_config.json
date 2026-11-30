@@ -1,0 +1,14 @@
+{
+  "active": "agent-studio",
+  "environments": {
+    "agent-studio": {
+      "desc":"对接openJiuwen agent-studio平台",
+      "auth_required": false,
+      "iam_auth_url": "",
+      "learn_api_url": "",
+      "exam_api_url": "",
+      "recommend_api_url": "",
+      "stage_feedback_api_url": ""
+    }
+  }
+}

@@ -1,0 +1,57 @@
+"""research-compliance-desk 场景本地路由（仅本包技能，不混入其他场景规则）。"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+
+def _load_run(run_py: Path):
+    spec = importlib.util.spec_from_file_location(run_py.parent.parent.name + "_run", run_py)
+    if not spec or not spec.loader:
+        raise RuntimeError(f"cannot load module from {run_py}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.run
+
+
+def route_skill(query: str, skill_ids: list[str]) -> str:
+    q = query or ""
+    rules = [
+        ("research-compliance-scan", ["禁语", "研报合规", "保证收益", "保证一年"]),
+        ("announcement-element-check", ["公告", "要素", "对外投资"]),
+        ("reg-rule-brief", ["新规", "监管", "留痕"]),
+    ]
+    for sid, keys in rules:
+        if sid in skill_ids and any(k in q for k in keys):
+            return sid
+    return skill_ids[0] if skill_ids else ""
+
+
+def extract_payload(query: str, skill_id: str) -> dict[str, Any]:
+    m = re.search(r"\{[\s\S]*\}", query)
+    if m:
+        try:
+            return json.loads(m.group(0))
+        except Exception as ex:
+            logger.debug("json payload parse failed: %s", ex)
+
+    if skill_id == "announcement-element-check":
+        return {
+            "text": query,
+            "announcement_type": "对外投资" if "投资" in query else "通用",
+        }
+    return {"text": query, "body": query}
+
+
+def run_skill(pack_dir: Path, skill_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    run_py = pack_dir / skill_id / "scripts" / "run.py"
+    if not run_py.is_file():
+        raise FileNotFoundError(str(run_py))
+    return _load_run(run_py)(payload)

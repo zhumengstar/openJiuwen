@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/faq-mining-pipeline
+kind: workshop-skill
+name: faq-mining-pipeline
+source:
+  path: community/finance/workshop/skills/faq-mining-pipeline

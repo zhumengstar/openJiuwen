@@ -1,0 +1,4 @@
+# Keep secrets, runtime data and templates out of the image build context.
+**
+!Dockerfile
+!app.jar

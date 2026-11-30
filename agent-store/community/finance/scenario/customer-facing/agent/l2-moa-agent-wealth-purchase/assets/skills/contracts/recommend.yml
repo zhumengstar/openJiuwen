@@ -1,0 +1,43 @@
+input:
+  type: object
+  properties:
+    action: {type: string, enum: [recommend]}
+  required: [action]
+  additionalProperties: false
+
+result:
+  type: object
+  properties:
+    products:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          product_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+          min_amount: {type: string, maxLength: 32}
+        required: [product_id, name, min_amount]
+        additionalProperties: false
+    bank_card: {type: string, maxLength: 32}
+    source_version: {type: integer, minimum: 0}
+  required: [products, bank_card, source_version]
+  additionalProperties: false
+
+summary:
+  type: object
+  properties:
+    products:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          product_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+          min_amount: {type: string, maxLength: 32}
+        required: [product_id, name, min_amount]
+        additionalProperties: false
+    card_tail: {type: string, maxLength: 4}
+  required: [products, card_tail]
+  additionalProperties: false

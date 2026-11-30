@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} - 批改报告</title>
+<style>
+:root{
+  --bg-primary:#f6f8fb;--bg-card:#ffffff;--bg-card-hover:#f0f4fa;
+  --bg-elevated:#eef2f8;
+  --text-primary:#1c2433;--text-secondary:#4a5568;--text-muted:#8a94a6;
+  --accent:#3b6fe0;--accent-hover:#2f5cc7;--accent-light:rgba(59,111,224,.08);--accent-ring:rgba(59,111,224,.18);
+  --success:#0f9d6e;--success-bg:rgba(15,157,110,.1);--warning:#d98324;--warning-bg:rgba(217,131,36,.1);
+  --error:#d64550;--error-bg:rgba(214,69,80,.1);
+  --border:#e3e8f0;--border-light:#edf1f7;
+  --shadow-sm:0 1px 2px rgba(28,36,51,.06);--shadow-md:0 4px 14px rgba(28,36,51,.08);
+  --radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:18px;--radius-full:9999px;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --max-width:1000px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{
+  font-family:var(--font-sans);font-size:14px;font-weight:400;line-height:1.7;
+  color:var(--text-primary);background:var(--bg-primary);overflow-x:hidden;
+  background-image:radial-gradient(ellipse 70% 50% at 50% -5%,rgba(59,111,224,.05) 0%,transparent 70%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{color:var(--text-primary);font-weight:600;line-height:1.35;letter-spacing:-0.01em}
+.container{max-width:var(--max-width);margin:0 auto;padding:2.2rem 1.25rem}
+.header{text-align:center;padding-bottom:1.6rem;margin-bottom:1.6rem;border-bottom:1px solid var(--border)}
+.header .eyebrow{font-size:.72rem;color:var(--text-muted);letter-spacing:4px;text-transform:uppercase;margin-bottom:.6rem;font-weight:500}
+.header .badge-line{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:.5rem}
+.header .badge-line .line{width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--accent-ring),transparent)}
+.header .badge-line .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent-ring)}
+.header h1{
+  font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;
+  background:linear-gradient(135deg,var(--text-primary) 0%,var(--accent) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.header .subtitle{font-size:.8rem;color:var(--text-muted);letter-spacing:2px;margin-top:.4rem;font-weight:400}
+.info-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.15rem 1.5rem;margin-bottom:1.4rem}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.4rem 1.5rem}
+.info-item .label{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.info-item .value{font-size:.95rem;font-weight:600;color:var(--text-primary);margin-top:.1rem}
+.info-item .value .highlight{color:var(--accent)}
+.section-title{
+  font-size:1.05rem;font-weight:600;color:var(--text-primary);
+  margin:1.8rem 0 .8rem 0;padding-left:1rem;padding-bottom:.45rem;
+  border-left:4px solid var(--accent);letter-spacing:-0.01em;
+  display:flex;align-items:center;gap:.5rem;
+}
+.section-title .num{font-size:.72rem;color:var(--text-muted);font-weight:400}
+.score-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin-bottom:.5rem}
+.score-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:1.05rem 1rem;text-align:center;box-shadow:var(--shadow-sm);
+}
+.score-card .label{font-size:.7rem;color:var(--text-muted);letter-spacing:1.2px;font-weight:600}
+.score-card .number{font-size:1.7rem;font-weight:700;margin:.25rem 0 .05rem 0;letter-spacing:-0.02em;color:var(--accent)}
+.score-card .number.good{color:var(--success)}
+.score-card .number.warn{color:var(--warning)}
+.score-card .number.bad{color:var(--error)}
+.score-card .unit{font-size:.72rem;color:var(--text-muted)}
+.detail-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:.5rem;background:var(--bg-card);box-shadow:var(--shadow-sm)}
+.detail-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.detail-table thead{background:var(--bg-elevated)}
+.detail-table th{
+  color:var(--text-primary);font-weight:600;text-align:left;padding:.55rem .8rem;
+  font-size:.7rem;letter-spacing:.03em;text-transform:uppercase;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.detail-table td{
+  padding:.55rem .8rem;border-bottom:1px solid var(--border-light);
+  vertical-align:top;line-height:1.55;color:var(--text-secondary);
+}
+.detail-table tr:last-child td{border-bottom:none}
+.detail-table tr:hover td{background:var(--bg-card-hover)}
+.detail-table .name-col{font-weight:600;color:var(--text-primary);white-space:nowrap}
+.detail-table .score-cell{font-weight:600;white-space:nowrap}
+.score-badge{
+  display:inline-block;padding:.08rem .55rem;border-radius:var(--radius-full);
+  font-weight:600;font-size:.72rem;
+}
+.score-badge.s-good{background:var(--success-bg);color:var(--success)}
+.score-badge.s-mid{background:var(--warning-bg);color:var(--warning)}
+.score-badge.s-bad{background:var(--error-bg);color:var(--error)}
+.score-badge.s-na{background:var(--bg-elevated);color:var(--text-muted)}
+.student-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:1rem 1.2rem;margin-bottom:.9rem;box-shadow:var(--shadow-sm);
+}
+.student-card .head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.45rem}
+.student-card .head .sname{font-size:.95rem;font-weight:700;color:var(--text-primary)}
+.student-card .head .rank{font-size:.72rem;color:var(--text-muted);background:var(--bg-elevated);padding:.1rem .5rem;border-radius:var(--radius-full)}
+.student-card .head .total{font-size:.82rem;color:var(--accent);font-weight:600;margin-left:auto}
+.student-card .comment{font-size:.85rem;color:var(--text-secondary);white-space:pre-wrap}
+.student-card .comment strong{color:var(--text-primary);font-weight:600}
+.student-card .per-asg{margin-top:.55rem;padding-top:.5rem;border-top:1px dashed var(--border-light);font-size:.8rem;color:var(--text-muted)}
+.student-card .per-asg .asg-name{color:var(--accent);font-weight:600}
+.suggestion-box{
+  background:var(--warning-bg);border:1px solid rgba(217,131,36,.2);
+  border-left:4px solid var(--warning);border-radius:var(--radius-md);
+  padding:1.1rem 1.4rem;margin-bottom:.5rem;
+}
+.suggestion-box .text{color:var(--text-secondary);line-height:1.85;font-size:.88rem}
+.suggestion-box .text strong{color:var(--text-primary);font-weight:600}
+.footer{text-align:center;border-top:1px solid var(--border);padding-top:1.2rem;margin-top:2rem;font-size:.72rem;color:var(--text-muted);letter-spacing:1px;font-weight:400}
+@media(max-width:640px){
+  .container{padding:1.4rem .9rem}
+  .header h1{font-size:1.3rem}
+  .info-grid{grid-template-columns:1fr 1fr}
+  .score-summary{grid-template-columns:1fr 1fr}
+  .detail-table{font-size:.76rem}
+  .detail-table th,.detail-table td{padding:.45rem .55rem}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .container{box-shadow:none;border:none;border-radius:0;padding:1rem}
+  .score-card,.student-card,.detail-table-wrap{box-shadow:none}
+  .header h1{-webkit-text-fill-color:var(--text-primary);background:none}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="eyebrow">AI 教师团队 · 作业批改报告</div>
+    <div class="badge-line"><span class="line"></span><span class="dot"></span><span class="line"></span></div>
+    <h1>{{TITLE}}</h1>
+    <div class="subtitle">{{CLASS_NAME}} · {{CLASSROOM_NAME}}</div>
+  </div>
+
+  <div class="info-section">
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="label">班级</div>
+        <div class="value">{{CLASS_NAME}}</div>
+      </div>
+      <div class="info-item">
+        <div class="label">课堂</div>
+        <div class="value"><span class="highlight">{{CLASSROOM_NAME}}</span></div>
+      </div>
+      <div class="info-item">
+        <div class="label">作业数量</div>
+        <div class="value">{{ASSIGNMENT_COUNT}}</div>
+      </div>
+      <div class="info-item">
+        <div class="label">学生人数</div>
+        <div class="value">{{STUDENT_COUNT}}</div>
+      </div>
+      <div class="info-item">
+        <div class="label">报告生成时间</div>
+        <div class="value">{{GENERATED_AT}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <span class="num">01</span> 整体概览
+  </div>
+  <div class="score-summary">
+    {{SUMMARY_CARDS}}
+  </div>
+
+  <div class="section-title">
+    <span class="num">02</span> 各作业完成情况
+  </div>
+  <div class="detail-table-wrap">
+    <table class="detail-table">
+      <thead>
+        <tr>
+          <th style="width:30%;">作业名称</th>
+          <th style="width:14%;">已提交</th>
+          <th style="width:14%;">平均分</th>
+          <th style="width:14%;">满分</th>
+          <th style="width:14%;">及格率</th>
+          <th style="width:14%;">完成度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ASSIGNMENT_TABLE}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">
+    <span class="num">03</span> 学生成绩一览
+  </div>
+  <div class="detail-table-wrap">
+    <table class="detail-table">
+      <thead>
+        <tr>
+          <th style="width:12%;">学生</th>
+          {{SCORE_MATRIX_HEAD}}
+        </tr>
+      </thead>
+      <tbody>
+        {{SCORE_MATRIX_ROWS}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">
+    <span class="num">04</span> 学生批注明细
+  </div>
+  {{STUDENT_DETAILS}}
+
+  <div class="section-title">
+    <span class="num">05</span> 教学建议
+  </div>
+  <div class="suggestion-box">
+    <div class="text">{{TEACHING_SUGGESTIONS}}</div>
+  </div>
+
+  <div class="footer">本报告由 AI 批改教师（edu_grader）自动生成 &nbsp;|&nbsp; 仅供教学参考</div>
+
+</div>
+</body>
+</html>

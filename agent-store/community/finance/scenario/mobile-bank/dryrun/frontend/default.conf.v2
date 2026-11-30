@@ -1,0 +1,44 @@
+server {
+    listen 80;
+    add_header Access-Control-Allow-Origin http://localhost:8080;
+    add_header Access-Control-Allow-Methods GET,POST,PUT,DELETE;
+    add_header Access-Control-Allow-Headers Content-Type;    
+    server_name __YOUR_IP_ADDRESS__;
+    charset utf-8;
+
+    # 根目录指向容器内的静态资源目录
+    root /usr/share/nginx/html;
+    index index.html index.htm;
+	
+    # 开启gzip压缩（可选）
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json;
+
+    
+    # 处理静态资源请求
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    
+    location /api/ {
+        proxy_pass http://<backend-host>:<backend-port>/; # 注意末尾的/，会去掉/api前缀转发
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        add_header Access-Control-Allow-Origin *;
+        add_header Access-Control-Allow-Methods 'GET, POST, PUT, DELETE, OPTIONS';
+        add_header Access-Control-Allow-Headers 'Content-Type, Authorization';
+    }
+
+    if ($request_method = OPTIONS) {
+        return 204;
+    }	
+
+    # 禁止访问隐藏文件
+    location ~ /\. {
+        deny all;
+    }
+}

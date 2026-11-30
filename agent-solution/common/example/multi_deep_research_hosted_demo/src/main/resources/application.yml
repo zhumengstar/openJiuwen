@@ -1,0 +1,57 @@
+server:
+  port: ${HOSTED_DEEP_PORT:18097}
+
+spring:
+  application:
+    name: multi-deep-research-hosted-demo
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+openjiuwen:
+  demo:
+    hosted:
+      agent-a-id: ${HOSTED_AGENT_A_ID:agent-a}
+      agent-b-id: ${HOSTED_AGENT_B_ID:agent-b}
+      default-agent: ${HOSTED_DEFAULT_AGENT:}
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      model-name: ${LLM_MODEL:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      max-iterations: ${LLM_MAX_ITERATIONS:4}
+      completion-timeout-seconds: ${HOSTED_DEEP_COMPLETION_TIMEOUT:180}
+      workspace-path: ${HOSTED_DEEP_WORKSPACE:target/hosted-deep-workspaces}
+  service:
+    service-id: multi-deep-research-hosted-demo
+    query:
+      webflux:
+        enabled: true
+    a2a:
+      agent-description: "Two DeepAgent instances hosted by one Runtime process"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      agents:
+        agent-a:
+          agent-name: "hosted-deep-agent-a"
+          agent-description: "Hosted deep research DeepAgent A"
+          skills:
+            - id: "hosted_deep_a"
+              name: "Hosted Deep Research A"
+              description: "Answers research requests as instance A"
+              tags: ["research", "hosted", "agent-a"]
+        agent-b:
+          agent-name: "hosted-deep-agent-b"
+          agent-description: "Hosted deep research DeepAgent B"
+          skills:
+            - id: "hosted_deep_b"
+              name: "Hosted Deep Research B"
+              description: "Answers research requests as instance B"
+              tags: ["research", "hosted", "agent-b"]
+
+logging:
+  file:
+    name: logs/multi-deep-research-hosted-demo.log

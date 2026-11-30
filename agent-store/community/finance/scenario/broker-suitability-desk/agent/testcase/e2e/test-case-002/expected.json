@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "item_count": 5,
+  "required_keys": [
+    "disclaimer",
+    "product_name",
+    "checklist"
+  ],
+  "skill_id": "dual-record-checklist"
+}

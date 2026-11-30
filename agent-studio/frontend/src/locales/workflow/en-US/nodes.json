@@ -1,0 +1,619 @@
+{
+  "nodes": {
+    "llm": {
+      "titlePrefix": "LLM",
+      "description": "Call and use variables and prompts to generate responses.",
+      "outputFormat": {
+        "label": "Output Format",
+        "placeholder": "Please select output format",
+        "text": "Text",
+        "markdown": "Markdown",
+        "json": "JSON"
+      }
+    },
+    "code": {
+      "titlePrefix": "Code",
+      "description": "Code node for running custom JavaScript or Python code.",
+      "outputDescription": "Code execution result"
+    },
+    "plugin": {
+      "description": "Tool node for calling specific plugin tools to perform tasks."
+    },
+    "httpRequest": {
+      "titlePrefix": "HTTP Request",
+      "description": "Make HTTP/HTTPS requests to external APIs with authentication, retry logic, and response handling.",
+      "urlSection": {
+        "title": "URL Configuration",
+        "description": "Configure the request URL and HTTP method"
+      },
+      "headersSection": {
+        "title": "Headers"
+      },
+      "queryParamsSection": {
+        "title": "Query Parameters"
+      },
+      "bodySection": {
+        "title": "Request Body"
+      },
+      "authSection": {
+        "title": "Authentication"
+      },
+      "responseSection": {
+        "title": "Response Handling"
+      },
+      "advancedSection": {
+        "title": "Advanced Options"
+      },
+      "errorSection": {
+        "title": "Error Handling"
+      },
+      "url": {
+        "label": "URL"
+      },
+      "method": {
+        "label": "HTTP Method"
+      },
+      "body": {
+        "contentType": "Content Type",
+        "content": "Body Content"
+      },
+      "auth": {
+        "type": "Authentication Type",
+        "username": "Username",
+        "password": "Password",
+        "token": "Bearer Token",
+        "apiKey": "API Key",
+        "location": "API Key Location",
+        "paramName": "Parameter Name"
+      },
+      "response": {
+        "format": "Response Format",
+        "mode": "Response Mode"
+      },
+      "advanced": {
+        "timeout": "Timeout (seconds)",
+        "followRedirects": "Follow Redirects",
+        "ignoreSsl": "Ignore SSL Issues",
+        "retry": {
+          "enabled": "Enable Retry",
+          "maxRetries": "Max Retries",
+          "backoffType": "Backoff Strategy"
+        },
+        "rateLimit": {
+          "enabled": "Enable Rate Limiting",
+          "requestsPerUnit": "Requests Per Unit",
+          "unit": "Time Unit"
+        }
+      },
+      "error": {
+        "processType": "Error Handling Type",
+        "timeout": "Timeout"
+      },
+      "output": {
+        "errorCode": "Error code (0 for success)",
+        "errorMsg": "Error message (empty for success)",
+        "data": "Response data (JSON object for 200 OK)"
+      }
+    },
+    "reactAgent": {
+      "ReactAgent": "ReAct Agent",
+      "titlePrefix": "React Agent",
+      "description": "A ReAct agent node.",
+      "maxIterations": "Max Iterations",
+      "maxIterationsDescription": "Set maximum number of iterations for the agent, range 1-20",
+      "skills": "Skills",
+      "skillsDescription": "Select plugins and workflows as tools for the ReAct agent",
+      "plugins": "Plugins",
+      "pluginsPlaceholder": "Select plugins",
+      "workflows": "Workflows",
+      "workflowsPlaceholder": "Select workflows"
+    },
+    "knowledgeRetrieval": {
+      "titlePrefix": "Knowledge Retrieval",
+      "description": "Retrieve relevant documents from knowledge bases based on input queries.",
+      "knowledge": "Knowledge",
+      "targetKnowledge": "Knowledge base",
+      "addKnowledgeBase": "Add Knowledge Base",
+      "noKnowledgeBase": "No knowledge base selected",
+      "selectKnowledgeBase": "Select Knowledge Base",
+      "cancel": "Cancel",
+      "save": "Save",
+      "retrievalSettings": "Retrieval Settings",
+      "knowledgeCannotBeEmpty": "Knowledge base cannot be empty",
+      "maxRecallCount": "Maximum recall count",
+      "maxRecallTooltip": "Controls the maximum number of document chunks returned from the knowledge base. Higher values return more results for broader coverage, lower values return fewer but more focused results. Range: 1-20.",
+      "minMatchScore": "Minimum Match Score",
+      "minScoreTooltip": "Sets the similarity threshold for filtering retrieved results. Only document chunks with a similarity score above this value will be returned. Higher values yield more precise but fewer results. Range: 0-1.",
+      "minScoreWarning": "Setting the minimum match score to 1 may result in no matching results.",
+      "useGraphRetrieval": "Graph Retrieval",
+      "graphRetrievalHelpText": "When enabled, performs graph expansion which discovers multi-hop connections in a single step.",
+      "agenticRetrieval": "Agentic Retrieval",
+      "agenticRetrievalHelpText": "Optimize retrieval effectiveness through multi-round retrieval and query rewriting using an LLM Agent.",
+      "tooltipQuestion": "❓ Question",
+      "tooltipDescription": "📋 Description",
+      "tooltipGraphExpansion": "🔗 Graph Expansion",
+      "tooltipStep1": "🔍 Step 1: Initial Retrieval",
+      "tooltipStep2": "✏️ Step 2: Query Rewrite & Re-retrieve",
+      "tooltipAnswer": "✅ Answer",
+      "graphExampleQuestion": "Where did the researcher who won the 2024 Nobel Prize in Physics study his PhD?",
+      "graphExampleExpansion": "Discovers: (Geoffrey Hinton → awarded → 2024 Nobel Prize in Physics) and (Geoffrey Hinton → PhD → University of Edinburgh) in a single step.",
+      "graphExampleAnswer": "University of Edinburgh — found via multi-hop graph connections in one retrieval step.",
+      "agenticExampleQuestion": "Where did the British-Canadian researcher awarded the 2024 Nobel Prize in Physics study his PhD?",
+      "agenticExampleStep1": "Retrieves Nobel Prize documents → identifies Geoffrey Hinton as the target researcher.",
+      "agenticExampleStep2": "Rewrites query to \"Geoffrey Hinton PhD education\" → retrieves university records and biography.",
+      "agenticExampleAnswer": "University of Edinburgh — cross-verified across 3 sources with 98.7% confidence.",
+      "agenticModel": "Model",
+      "sampleReference": "Sample Reference",
+      "noGraphEnhancement": "The selected knowledge base does not support graph retrieval.",
+      "queryLabel": "Query"
+    },
+    "condition": {
+      "titlePrefix": "Selector",
+      "description": "Connect multiple downstream branches. Only the branch that meets the set condition will be executed.",
+      "typeMismatch": "Expected {{expectedType}} type, but got {{actualType}} type",
+      "type": {
+        "array": "array",
+        "object": "object",
+        "string": "string",
+        "number": "number",
+        "integer": "integer",
+        "boolean": "boolean"
+      },
+      "invalidDateTimeFormat": "Expected date-time format (ISO 8601), e.g.: 2026-01-09T15:44:53.043Z",
+      "conditionValueCannotBeEmpty": "Condition value cannot be empty",
+      "conditionValueRequired": "Condition value is required",
+      "pleaseSelectVariableToCheck": "Please select a variable to check",
+      "pleaseSelectLeftValue": "Please select left value",
+      "pleaseSelectRightValue": "Please select right value",
+      "ifBranchMustBeConnected": "\"If\" branch must be connected to a node",
+      "elseBranchMustBeConnected": "\"Else\" branch must be connected to a node",
+      "elseIfBranchMustBeConnected": "\"Else If\" branch must be connected to a node",
+      "branchType": {
+        "if": "If",
+        "else": "Else",
+        "elseIf": "Else If"
+      },
+      "branchesMustBeConnected": "The following branches must be connected to nodes: {{types}}",
+      "branchLabel": "Condition Branch",
+      "operators": {
+        "eq": "Equal",
+        "neq": "Not Equal",
+        "gt": "Greater Than",
+        "gte": "Greater Than or Equal",
+        "lt": "Less Than",
+        "lte": "Less Than or Equal",
+        "contains": "Contains",
+        "notContains": "Does Not Contain",
+        "isEmpty": "Is Empty",
+        "isNotEmpty": "Is Not Empty"
+      },
+      "unconditional": "Unconditional",
+      "logic": {
+        "and": "And",
+        "or": "Or"
+      }
+    },
+    "loop": {
+      "titlePrefix": "Loop",
+      "description": "Repeat a series of tasks by setting iteration count and logic.",
+      "loopCountCannotBeEmpty": "Loop count cannot be empty",
+      "loopCountVariableNotFound": "Loop count referenced variable not found",
+      "loopCountMustBePositive": "Loop count must be greater than 0",
+      "loopCountExceedsLimit": "Loop count cannot exceed 1000",
+      "loopCountMustBeNumber": "Loop count must be a number",
+      "loopArrayConfigCannotBeEmpty": "Loop array configuration cannot be empty",
+      "atLeastOneArrayVariable": "At least one array variable is required",
+      "arrayVariableNameCannotBeEmpty": "Array variable name cannot be empty",
+      "intermediateVarCannotBeEmpty": "Intermediate variable \"{{field}}\" cannot be empty",
+      "intermediateVarNotFound": "Intermediate variable \"{{field}}\" referenced variable not found",
+      "arrayVariableValueCannotBeEmpty": "Array variable \"{{field}}\" value cannot be empty",
+      "arrayVariableCannotBeEmpty": "Array variable \"{{field}}\" cannot be empty",
+      "arrayVariableNotFound": "Array variable \"{{field}}\" referenced variable not found",
+      "arrayVariableMustBeArray": "Array variable \"{{field}}\" must be an array type",
+      "arrayVariableCannotBeEmptyArray": "Array variable \"{{field}}\" cannot be an empty array",
+      "loopBodyMustContainStartAndEnd": "Loop body must contain start and end nodes",
+      "loopBodyMustHaveCompletePath": "Loop body must have a complete path from start to end"
+    },
+    "input": {
+      "titlePrefix": "Input",
+      "description": "Input node for pausing during workflow execution and waiting for user input.",
+      "output": "Output"
+    },
+    "output": {
+      "titlePrefix": "Output",
+      "description": "Output node for outputting intermediate or final results during workflow execution."
+    },
+    "start": {
+      "description": "Starting node of the workflow, used to set the information needed to start the workflow."
+    },
+    "end": {
+      "description": "Final node of the workflow, used to return the result information after the workflow runs.",
+      "outputConfiguredNote": "Output Content is configured. The workflow will only return the response field. To return output variables, please clear the Output Content configuration."
+    },
+    "questioner": {
+      "titlePrefix": "Questioner",
+      "description": "Questioner node for asking questions to users and collecting answers.",
+      "maxQuestions": "Max Questions",
+      "maxQuestionsDescription": "Set maximum number of questions, range 1-10",
+      "userResponseOutput": "User response output variable",
+      "maxResponseRequired": "Max response count cannot be empty",
+      "mustBeInteger": "Must be an integer",
+      "mustBePositiveInteger": "Must be an integer greater than 0 and not greater than 10"
+    },
+    "intent": {
+      "titlePrefix": "Intent",
+      "description": "Intent recognition node for matching different intents based on different user inputs.",
+      "atLeastOneIntent": "At least one intent is required",
+      "intentNameCannotBeEmpty": "Intent {{index}} name cannot be empty",
+      "intentNameTooLong": "Intent {{index}} name cannot exceed 50 characters",
+      "intentMustBeConnected": "Intent \"{{name}}\" must be connected to a node",
+      "intentsMustBeConnected": "The following intents must be connected to nodes: {{names}}",
+      "otherIntentMustBeConnected": "Other intent port must be connected to a node"
+    },
+    "textEditor": {
+      "titlePrefix": "Text_Editor",
+      "description": "Text editor node for processing and transforming text content in workflows."
+    },
+    "variableMerge": {
+      "titlePrefix": "Variable_Merge",
+      "description": "Workflow variable aggregation node for aggregating variables from multiple groups.",
+      "configCannotBeEmpty": "Variable merge configuration cannot be empty",
+      "atLeastOneGroup": "At least one variable group must be added",
+      "groupNameRequired": "Group {{index}} name cannot be empty",
+      "groupAtLeastOneVariable": "Group \"{{name}}\" must contain at least one variable",
+      "output": "Output",
+      "aggregationStrategy": "Aggregation Strategy",
+      "firstNonNull": "Return the first non-null value from each group",
+      "mode": "Mode",
+      "modeFirstNonNull": "Return first non-null value",
+      "modeAppend": "Append",
+      "numberOfInputs": "Number of inputs",
+      "input": "Input",
+      "modeCombine": "Combine",
+      "modeChooseBranch": "Choose Branch",
+      "modeSqlQuery": "SQL Query",
+      "sqlQuery": "SQL Query",
+      "sqlQueryPlaceholder": "SELECT * FROM input1 JOIN input2 ON input1.id = input2.id",
+      "combineBy": "Combine By",
+      "combineByMatchingFields": "Matching Fields",
+      "combineByPosition": "Position",
+      "combineByAllCombinations": "All Possible Combinations",
+      "matchField1": "Input 1 Field",
+      "matchField2": "Input 2 Field",
+      "matchFieldPlaceholder": "e.g. id",
+      "outputType": "Output Type",
+      "outputTypeKeepMatches": "Keep Matches",
+      "outputTypeEnrichInput1": "Enrich Input 1",
+      "outputTypeKeepEverything": "Keep Everything",
+      "inputField": "Input field",
+      "addInput": "Add input",
+      "keepUnpaired": "Include Any Unpaired Items",
+      "fuzzyCompare": "Fuzzy Compare",
+      "clashHandling": "Clash Handling",
+      "clashWhenClash": "When Field Values Clash",
+      "clashAddInputNumber": "Always Add Input Number to Field Names",
+      "clashPreferInput1": "Prefer Input 1 Version",
+      "clashPreferInput2": "Prefer Input 2 Version",
+      "clashMergingNested": "Merging Nested Fields",
+      "clashShallowMerge": "Shallow Merge",
+      "clashDeepMerge": "Deep Merge",
+      "clashMinimizeEmptyFields": "Minimize Empty Fields",
+      "chooseBranchInput": "Output",
+      "chooseBranchEmpty": "A single, empty item",
+      "sqlQueryLabel": "Query",
+      "sqlQueryPlaceholder": "SELECT * FROM input1 JOIN input2 ON input1.id = input2.id",
+"unknownMode": "Unknown mode: {{mode}}",
+      "unknownCombineBy": "Unknown combine by: {{combineBy}}",
+      "unknownOutputType": "Unknown output type: {{outputType}}",
+      "matchFieldRequired": "Group \"{{name}}\" requires a field to match on",
+      "chooseIndexInvalid": "Group \"{{name}}\" branch index is out of range",
+      "sqlQueryRequired": "Group \"{{name}}\" requires a SQL query",
+      "tooltipType": "Variable type defaults to the first variable's type in the group",
+      "noVariables": "No variables, click the button above to add",
+      "noGroups": "No groups, click the button below to add",
+      "addGroup": "Add Group"
+    },
+    "subWorkflow": {
+      "title": "Workflow",
+      "description": "Execute nested sub-workflows",
+      "workflowFallback": "Workflow"
+    },
+    "continue": {
+      "titlePrefix": "Continue",
+      "title": "Continue",
+      "description": "Continue node for skipping the current iteration and continuing to the next iteration in a loop."
+    },
+    "break": {
+      "titlePrefix": "Break",
+      "title": "Break",
+      "description": "Break node for immediately exiting a loop."
+    },
+    "blockStart": {
+      "title": "Start",
+      "description": "Start node of a block."
+    },
+    "blockEnd": {
+      "title": "End",
+      "description": "End node of a block."
+    },
+    "variable": {
+      "titlePrefix": "Variable",
+      "description": "Used to reset the value of a loop variable for the next iteration",
+      "title": "Variable",
+      "settings": "Settings",
+      "notConfigured": "Not configured",
+      "assignmentConfigEmpty": "Assignment config cannot be empty",
+      "atLeastOneAssignment": "At least one assignment operation is required",
+      "operatorEmpty": "Operator cannot be empty",
+      "onlyAssignSupported": "Only assignment operation is supported",
+      "leftVariableEmpty": "Left variable cannot be empty",
+      "leftVariableTypeEmpty": "Left variable type cannot be empty",
+      "leftVariableMustBeRef": "Left variable must be a reference type",
+      "leftRefPathEmpty": "Left variable reference path cannot be empty",
+      "leftRefPathMustContain": "Left variable reference path must contain node and variable name",
+      "leftRefPathNoEmpty": "Left variable reference path cannot contain empty values",
+      "rightValueEmpty": "Right value cannot be empty",
+      "rightValueTypeEmpty": "Right value type cannot be empty",
+      "rightValueTypeInvalid": "Right value type is invalid",
+      "typeMismatch": "Type mismatch: left is {{leftType}}, right is {{rightType}}",
+      "duplicateVariableName": "Duplicate variable name: {{name}}"
+    }
+  },
+  "editorStates": {
+    "loadingWorkflow": "Loading workflow canvas...",
+    "loadFailed": "Failed to load workflow canvas",
+    "cannotGetWorkflowData": "Cannot get workflow data",
+    "retry": "Retry",
+    "backToList": "Back to Workflow List"
+  },
+  "formMaterials": {
+    "validate": {
+      "variableNameEmpty": "Variable name cannot be empty",
+      "variableNamePattern": "Variable name can only contain letters, numbers, underscores, and must start with a letter",
+      "fieldRequired": "Field is required",
+      "unknownVariable": "Unknown Variable"
+    },
+    "common": {
+      "selectVariable": "Select Variable",
+      "pressAtToSelectVariable": "Press '@' to Select variable",
+      "add": "Add",
+      "empty": "Empty",
+      "inputKey": "Input Key",
+      "configureViaChildFields": "Configure via child fields"
+    },
+    "fileType": {
+      "default": "Default",
+      "image": "Image",
+      "svg": "SVG",
+      "audio": "Audio",
+      "video": "Video",
+      "voice": "Voice",
+      "doc": "Document",
+      "ppt": "Presentation",
+      "excel": "Spreadsheet",
+      "txt": "Text",
+      "code": "Code",
+      "zip": "Archive"
+    },
+    "input": {
+      "pleaseInputArray": "Please Input Array",
+      "pleaseSelectBoolean": "Please Select Boolean",
+      "true": "True",
+      "false": "False",
+      "pleaseInputInteger": "Please Input Integer",
+      "pleaseInputMap": "Please Input Map",
+      "pleaseInputNumber": "Please Input Number",
+      "pleaseInputObject": "Please Input Object",
+      "pleaseInputString": "Please Input String",
+      "uploadFile": "Upload File",
+      "uploadMode": "Upload",
+      "urlMode": "URL",
+      "enterFileUrl": "Enter file URL",
+      "dragUploadText": "Drag to upload or click to browse",
+      "dragUploadSubText": "Maximum file size: 500 MB",
+      "fileUploadError": "Please upload a file",
+      "fileUrlError": "Please enter a file URL",
+      "uploading": "Uploading",
+      "uploadSuccess": "File uploaded successfully",
+      "fileWillUploadAtRuntime": "File will be uploaded when workflow runs"
+    },
+    "editor": {
+      "noDefaultValue": "No default value",
+      "defaultValueLocked": "Default value is locked",
+      "defaultValueIfNotProvided": "Default value if parameter is not provided",
+      "inputVariableName": "Input Variable Name",
+      "description": "Description",
+      "helpLLMUnderstandProperty": "Help LLM to understand the property",
+      "defaultValue": "Default Value",
+      "duplicateParameterName": "Duplicate parameter name",
+      "completeCurrentParameterFirst": "Please complete the current parameter settings before adding a new one",
+      "parameterNameAlreadyExists": "Parameter name \"{{name}}\" already exists, please use a different name"
+    },
+    "promptEditor": {
+      "placeholder": "Use {{variable}} to reference input parameters"
+    }
+  },
+  "historyPanel": {
+    "title": "History Versions",
+    "subtitle": "View and manage workflow versions",
+    "createCopyFailed": "Failed to create copy:",
+    "versionContentNotFound": "Version content not found",
+    "restoreVersionFailed": "Failed to restore version:",
+    "deleteVersionFailed": "Failed to delete version:",
+    "invalidTime": "Invalid time",
+    "timeFormatError": "Time format error",
+    "noVersionDescription": "No version description",
+    "fetchVersionHistoryFailed": "Failed to fetch version history",
+    "selectWorkflowPrompt": "Please select a workflow to view version history.",
+    "loadFailed": "Load failed",
+    "loading": "Loading...",
+    "noVersionData": "No version data",
+    "restoreToThisVersion": "Restore to this version",
+    "restoreConfirmMessage": "Restoring will overwrite the latest workflow content",
+    "confirm": "Confirm",
+    "deleteVersion": "Delete Version",
+    "deleteConfirmMessage": "Are you sure you want to delete version {{version}}? This cannot be undone",
+    "delete": "Delete",
+    "switching": "Switching...",
+    "versionDescription": "Version Description",
+    "createCopy": "Create Copy",
+    "deleting": "Deleting..."
+  },
+  "publishDialog": {
+    "fetchVersionListFailed": "Failed to fetch version list:",
+    "enterPublishVersion": "Please enter publish version",
+    "versionFormatIncorrect": "Version format is incorrect, please use v1.2.3 format",
+    "enterPublishDescription": "Please enter publish description",
+    "descriptionMinLength": "Description must be at least 5 characters",
+    "descriptionMaxLength": "Description cannot exceed 200 characters",
+    "workflowInfoNotFound": "Workflow information not found",
+    "publishSuccess": "Workflow published successfully",
+    "publishFailed": "Publish failed",
+    "publishWorkflowFailed": "Failed to publish workflow:",
+    "publishFailedRetry": "Publish failed, please try again later",
+    "publishWorkflow": "Publish Workflow",
+    "publishVersion": "Publish Version",
+    "versionPlaceholder": "Enter version number, e.g.: v0.0.1",
+    "publishDescription": "Publish Description",
+    "descriptionPlaceholder": "Enter description for this publish...",
+    "cancel": "Cancel",
+    "publishing": "Publishing...",
+    "confirmPublish": "Confirm Publish"
+  },
+  "testrun": {
+    "saving": "Saving...",
+    "testRun": "Test Run"
+  },
+  "testrunPanel": {
+    "fillRequiredFields": "Please fill required fields",
+    "running": "Running...",
+    "testRunInput": "Test Run Input",
+    "completeInputToContinue": "Complete the following input to continue test run",
+    "continueRunning": "Continue Running",
+    "continueRunningWithCount": "Continue ({{count}} more pending)",
+    "cancel": "Cancel",
+    "run": "Run",
+    "testRun": "Test Run"
+  },
+  "testdebug": {
+    "testNode": "Test Node"
+  },
+  "testDebugPanel": {
+    "nodeDataNotLoaded": "Node data not loaded",
+    "missingSpaceId": "Missing space ID, please ensure workspace information is correct",
+    "missingNodeId": "Missing node ID, please select the node again",
+    "unknownError": "Unknown error occurred during execution",
+    "running": "Running...",
+    "completeInputToContinue": "Complete the following input to continue test run",
+    "cancel": "Cancel",
+    "run": "Run",
+    "testRun": "Test Run"
+  },
+  "nodeInputPanel": {
+    "inputParams": "Input Parameters",
+    "jsonMode": "JSON Mode",
+    "output": "Output",
+    "completeInputToContinue": "Complete the following input to continue execution"
+  },
+  "debug": {
+    "debug": "Debug"
+  },
+  "debugPanel": {
+    "debug": "Debug",
+    "noInputOutputData": "This component has no input/output data",
+    "componentInfo": "Component Info",
+    "status": "Status",
+    "executionTime": "Execution Time",
+    "model": "Model",
+    "items": "items",
+    "invalidDate": "Invalid date",
+    "timeFormatError": "Time format error",
+    "loadingDebugData": "Loading debug data for {{nodeName}}...",
+    "missingWorkflowOrSpaceId": "Missing workflow or space ID",
+    "loadedExecutionLogDetails": "Loaded execution log details for {{nodeName}}",
+    "executionLogDetailsEmpty": "Execution log details are empty",
+    "unknownError": "Unknown error",
+    "loadDebugDataFailed": "Failed to load debug data",
+    "loadFailed": "Load failed",
+    "fetchingData": "Fetching data...",
+    "noExecutionLogs": "No execution logs",
+    "executionLogs": "Execution Logs",
+    "reloadingExecutionLogs": "Reloading execution log list...",
+    "retry": "Retry",
+    "clearedSelection": "Selection cleared, please select execution time again",
+    "selectExecutionLog": "Please select execution log",
+    "fetchingLatestLogs": "Fetching latest execution logs...",
+    "refreshExecutionLogs": "Refresh Execution Logs",
+    "currentExecutionTime": "Current execution time",
+    "missingLogSummaryData": "Missing LogSummary Data",
+    "missingLogSummaryDescription": "The debug tree requires logSummary data to display component execution information, but none was found.",
+    "unknownComponent": "Unknown Component",
+    "name": "Name"
+  },
+  "formModel": {
+    "model": "Model",
+    "loadingModels": "Loading models...",
+    "loadFailed": "Failed to load models, please retry",
+    "notSelected": "Not selected",
+    "modelDisabled": "Model disabled, please reselect",
+    "enableHistory": "Enable conversation history",
+    "modelNotExists": "Model does not exist, please reselect"
+  },
+  "formInput": {
+    "input": "Input",
+    "method": "Method"
+  },
+  "formOutput": {
+    "output": "Output"
+  },
+  "formVersion": {
+    "version": "Version"
+  },
+  "formPrompt": {
+    "userPrompt": "User Prompt",
+    "systemPrompt": "System Prompt",
+    "unlink": "Unlink",
+    "unlinkConfirm": "Confirm to unlink prompt \"{{promptName}}-{{version}}\" from workflow node? This action cannot be undone.",
+    "confirm": "Confirm"
+  },
+  "formContentEditor": {
+    "outputContent": "Output Content",
+    "streamingOutput": "Streaming Output"
+  },
+  "pluginSelector": {
+    "selectPluginTools": "Select Plugin Tools",
+    "selectPlugins": "Select Plugins",
+    "supportMultipleSelection": "Support selecting multiple tools from multiple plugins",
+    "supportPluginSelection": "Plugin-level selection only; selecting a plugin includes all its tools",
+    "searchPlaceholder": "Search plugin name",
+    "noSearchResults": "No matching plugins found",
+    "noAvailablePlugins": "No available plugins",
+    "plugin": "Plugin",
+    "noDescription": "No description",
+    "draftVersion": "Draft version",
+    "version": "Version",
+    "draft": "Draft",
+    "selectVersion": "Please select plugin version",
+    "toolList": "Tool list",
+    "pluginIncluded": "Included tools",
+    "loadingTools": "Loading tool list...",
+    "noTools": "No tools available",
+    "selectPlugin": "Select plugin",
+    "selectedPlugin": "Plugin selected",
+    "selectedToolCount": "{{count}} tool(s) selected",
+    "selectedPluginCount": "{{count}} plugin(s) selected",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "workflowSelector": {
+    "selectWorkflow": "Select Existing Workflow",
+    "loadingWorkflows": "Loading workflow list...",
+    "noAvailableWorkflows": "No available workflows",
+    "selected": "Selected",
+    "createdAt": "Created at",
+    "pagination": "Total {{total}} workflows, Page {{current}} / {{total}}",
+    "selectedCount": "Selected {{count}} workflow(s)",
+    "cancel": "Cancel",
+    "confirmAdd": "Confirm Add"
+  }
+}

@@ -1,0 +1,14 @@
+line_id,product_id,design_line_id,reason,required_qty,old_state,old_qty,disposition,approved_at,approval_recorded_at,cancelled_at,cancellation_recorded_at,quality_id,recorded_at
+PM-P01-D01,P01,D01,design,2,installed,2,scrap,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P01-D02,P01,D02,design,0,installed,1,scrap,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P01-D03,P01,D03,design,1,none,0,none,,,,,,2026-09-12T08:00:00Z
+PM-P02-D01,P02,D01,design,2,staged,2,return,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P02-D02,P02,D02,design,0,staged,1,return,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P02-D03,P02,D03,design,1,none,0,none,,,,,,2026-09-12T08:00:00Z
+PM-P03-D01,P03,D01,design,2,unissued,2,cancel,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,2026-09-18T10:00:00Z,2026-09-18T14:00:00Z,,2026-09-12T08:00:00Z
+PM-P03-D02,P03,D02,design,0,unissued,1,cancel,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,2026-09-18T10:00:00Z,2026-09-18T14:00:00Z,,2026-09-12T08:00:00Z
+PM-P03-D03,P03,D03,design,1,none,0,none,,,,,,2026-09-12T08:00:00Z
+PM-P04-D01,P04,D01,design,2,installed,2,scrap,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P04-D02,P04,D02,design,0,staged,1,return,2026-09-17T09:00:00Z,2026-09-17T09:00:00Z,,,,2026-09-12T08:00:00Z
+PM-P04-D03,P04,D03,design,1,none,0,none,,,,,,2026-09-12T08:00:00Z
+PM-P01-R1,P01,D01,rework,1,none,0,replace,2026-09-21T10:00:00Z,2026-09-21T10:00:00Z,,,Q01,2026-09-21T10:00:00Z

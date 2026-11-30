@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen.example</groupId>
+        <artifactId>concurrency-throttling-acceptance-demo</artifactId>
+        <version>0.1.2</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>concurrency-demo-common</artifactId>
+    <description>
+        DFX-002 并发限流验收 demo 的语义层：Agent 定义、4 个确定性工具（echo/slow/confirm/fail）、
+        确认型中断 Rail、ConcurrencyDemoAgentFactory（HarnessFactory）。纯 Java，零 Spring 依赖。
+    </description>
+
+    <dependencies>
+        <!-- DeepAgent 基础（HarnessFactory / DeepAgent / Tool / Rail） -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-core-java</artifactId>
+            <version>${agent-core-java.version}</version>
+        </dependency>
+        <!-- 仅用于 @ConfigurationProperties 绑定（ConcurrencyRuntimeProperties），不放任何 Spring 类型进 agent/ 语义层 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

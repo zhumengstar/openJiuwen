@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "complete": false,
+  "required_keys": [
+    "summary",
+    "disclaimer",
+    "required_docs"
+  ],
+  "skill_id": "lc-document-checklist"
+}

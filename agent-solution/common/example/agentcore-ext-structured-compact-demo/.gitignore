@@ -1,0 +1,3 @@
+# Local credentials must never be committed.
+application-local.yml
+model-config.local.json

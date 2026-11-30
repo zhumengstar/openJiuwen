@@ -1,0 +1,17 @@
+openjiuwen:
+  service:
+    a2a:
+      task-store-write-throttle-ms: 0
+    middleware:
+      checkpointer:
+        type: redis
+        redis-ref: ma-state
+        ttl-seconds: ${SIT_REDIS_TTL_SECONDS:86400}
+      redis:
+        ma-state:
+          type: standalone
+          host: ${SIT_REDIS_HOST:127.0.0.1}
+          port: ${SIT_REDIS_PORT:6379}
+          database: ${SIT_REDIS_DATABASE:0}
+          timeout-ms: ${SIT_REDIS_TIMEOUT_MS:3000}
+          encrypted-password: ${SIT_REDIS_PASSWORD:}

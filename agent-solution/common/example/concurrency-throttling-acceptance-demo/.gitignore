@@ -1,0 +1,6 @@
+application-*local*.yml
+application-*local.yml
+target/
+*.log
+.idea/
+*.iml

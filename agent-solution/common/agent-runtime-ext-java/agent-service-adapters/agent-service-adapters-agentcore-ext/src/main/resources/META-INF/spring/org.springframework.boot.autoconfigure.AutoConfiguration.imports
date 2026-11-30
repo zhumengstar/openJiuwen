@@ -1,0 +1,13 @@
+com.openjiuwen.service.adapters.agentcore.ext.autoconfigure.AgentCoreExtAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.autoconfigure.IntentAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.autoconfigure.ConcurrencyAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.guardrail.GuardrailAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.guardrail.GuardrailDisabledNotice
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.SkillHubMiddlewareAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.SkillHubRuntimeAccessAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.invocation.SkillSysOpAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.otel.OtelAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.trajectory.TrajectoryLinkAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.sync.SkillSyncAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.sync.SkillSyncManagementAutoConfiguration
+com.openjiuwen.service.adapters.agentcore.ext.middleware.skillhub.sync.SkillSyncConfigGuard

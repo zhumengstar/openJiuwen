@@ -1,0 +1,37 @@
+actrule:
+  max_subtasks: 10
+  max_steps: 12
+  enable_task_loop: true
+  skill_mode: none
+  allowed_tools:
+    - tscript_probe
+    - tscript_intent_number
+    - tscript_intent_boolean
+    - tscript_runtime_properties
+    - tscript_no_scripts
+    - tscript_invalid_intent
+    - tscript_invalid_notice
+    - tscript_invalid_default
+    - tscript_empty_intent
+    - tscript_empty_all
+    - tscript_aux
+    - tscript_tail
+    - call_mcp
+    - call_versatile
+    - call_subagent
+  tool_limits:
+    tscript_probe: 4
+    tscript_intent_number: 2
+    tscript_intent_boolean: 2
+    tscript_runtime_properties: 2
+    tscript_no_scripts: 2
+    tscript_invalid_intent: 2
+    tscript_invalid_notice: 2
+    tscript_invalid_default: 2
+    tscript_empty_intent: 2
+    tscript_empty_all: 2
+    tscript_aux: 2
+    tscript_tail: 2
+    call_mcp: 2
+    call_versatile: 2
+    call_subagent: 2

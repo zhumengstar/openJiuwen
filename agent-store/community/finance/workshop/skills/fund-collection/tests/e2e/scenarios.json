@@ -1,0 +1,198 @@
+{
+  "source": "tests/e2e/testcases/testcase-*/case.json",
+  "scenarios": [
+    {
+      "id": "T1",
+      "testcaseId": "testcase-01",
+      "category": "happy-path",
+      "description": "推荐方案单笔归集",
+      "userId": "U10001",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "minCollectedAmount": 5000
+      }
+    },
+    {
+      "id": "T2",
+      "testcaseId": "testcase-02",
+      "category": "sufficient-balance",
+      "description": "余额充足无需归集",
+      "userId": "U10002",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "needed": false
+      }
+    },
+    {
+      "id": "T3",
+      "testcaseId": "testcase-03",
+      "category": "transfer-recovery",
+      "description": "拒绝首笔后更改方案",
+      "userId": "U10001",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "plan1",
+        "no",
+        "change",
+        "yes",
+        "yes"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "maxRejectionPhraseCount": 1
+      }
+    },
+    {
+      "id": "T4",
+      "testcaseId": "testcase-04",
+      "category": "cancel",
+      "description": "PLAN 暂不归集",
+      "userId": "U10001",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "no"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_CANCELLED",
+        "handoff": false
+      }
+    },
+    {
+      "id": "T5",
+      "testcaseId": "testcase-05",
+      "category": "multi-transfer",
+      "description": "客户丙两笔归集",
+      "userId": "U10003",
+      "amount": 5000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "minTransferCount": 2
+      }
+    },
+    {
+      "id": "T6",
+      "testcaseId": "testcase-06",
+      "category": "cancel",
+      "description": "拒绝第二笔后彻底取消",
+      "userId": "U10001",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "plan1",
+        "yes",
+        "no",
+        "cancel"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_CANCELLED",
+        "handoff": false
+      }
+    },
+    {
+      "id": "T7",
+      "testcaseId": "testcase-07",
+      "category": "failure",
+      "description": "更改方案后仍不足",
+      "userId": "U10003",
+      "amount": 5000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "plan1",
+        "no",
+        "change"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_FAILED",
+        "handoff": false
+      }
+    },
+    {
+      "id": "T8",
+      "testcaseId": "testcase-08",
+      "category": "multi-transfer",
+      "description": "备选两笔全部确认",
+      "userId": "U10001",
+      "amount": 10000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "plan1",
+        "yes",
+        "yes"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "minTransferCount": 2
+      }
+    },
+    {
+      "id": "T9",
+      "testcaseId": "testcase-09",
+      "category": "amount-adjust",
+      "description": "可用资金不足后修改金额并成功",
+      "userId": "U10001",
+      "amount": 20000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "10000",
+        "yes",
+        "yes"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_SUCCESS",
+        "handoff": true,
+        "minCollectedAmount": 5000,
+        "amountModifyCount": 1
+      }
+    },
+    {
+      "id": "T10",
+      "testcaseId": "testcase-10",
+      "category": "amount-adjust",
+      "description": "修改购买金额 2 次仍不足",
+      "userId": "U10001",
+      "amount": 20000,
+      "productId": "PRODUCT_A",
+      "confirmations": [
+        "yes",
+        "19000",
+        "19500"
+      ],
+      "expect": {
+        "resultStatus": "COLLECTION_FAILED",
+        "handoff": false,
+        "failureReason": "INSUFFICIENT_FUNDS",
+        "amountModifyCount": 2
+      }
+    }
+  ]
+}

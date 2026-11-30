@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "id": "corporate-credit-demo-agent",
+  "version": "0.1.0",
+  "updated_at": "2026-11-05T00:00:00Z",
+  "description": "AI 原生对公信贷多智能体协同引擎：元调度 + 尽调/进件/风控/财务/放款智能体集群，全链路可审计溯源",
+  "author": {
+    "name": "openJiuwen community",
+    "github": "https://github.com/openJiuwen"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "corporate-credit", "multi-agent", "loan-origination"],
+  "category": "financial"
+}

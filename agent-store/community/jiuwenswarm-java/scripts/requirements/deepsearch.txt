@@ -1,0 +1,5 @@
+Markdown
+pypandoc
+python-dotenv
+requests
+# openjiuwen_deepsearch must be installed from its project distribution separately.

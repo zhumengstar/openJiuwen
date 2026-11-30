@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 场景选择</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 底部Home条 */
+        .home-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: #C8D8FF; /* 装饰浅色系 */
+            border-radius: 2px;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 页眉样式 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加margin-top以适应页眉高度 */
+            height: calc(100% - 100px); /* 调整高度计算以适应页眉 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 标题 */
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 场景列表 */
+        .scene-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 场景项 */
+        .scene-item {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+            position: relative;
+        }
+
+        .scene-item:hover {
+            background-color: #f5f0ff;
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.25);
+            transform: translateY(-2px);
+            border-color: #7B61FF;
+        }
+
+        .scene-item.selected {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+            border-color: #6C56EE; /* 更深的边框色 */
+        }
+
+        .scene-item.selected .scene-name {
+            color: white;
+        }
+
+        .scene-item.selected .scene-description {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .scene-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+            margin-bottom: 5px;
+        }
+
+        .scene-description {
+            font-size: 14px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        /* 开始按钮 */
+        .start-button {
+            position: absolute;
+            bottom: 30px;  /* 从30px改为120px，向上移动90px */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            padding: 13px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .start-button:hover {
+            opacity: 0.9;
+        }
+
+        .start-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 手机顶部细节 -->
+            <div class="phone-top">
+                <div class="earpiece"></div>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time">9:30</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">场景选择</div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">   
+                <div class="scene-list">
+                    <!-- 场景项 -->
+                    <div class="scene-item" onclick="selectScene('约访')" data-scene="约访">
+                        <div class="scene-name">约访</div>
+                        <div class="scene-description">通过电话等方式邀请客户面谈，明确客户需求</div>
+                    </div>
+                    
+                    <div class="scene-item" onclick="selectScene('寒暄')" data-scene="寒暄">
+                        <div class="scene-name">寒暄</div>
+                        <div class="scene-description">与客户建立良好的沟通氛围，降低客户心理防线</div>
+                    </div>
+                    
+                    <div class="scene-item" onclick="selectScene('事实发现')" data-scene="事实发现">
+                        <div class="scene-name">事实发现</div>
+                        <div class="scene-description">深入了解客户的家庭结构、财务状况和保障需求</div>
+                    </div>
+                    
+                    <div class="scene-item" onclick="selectScene('产服讲解')" data-scene="产服讲解">
+                        <div class="scene-name">产服讲解</div>
+                        <div class="scene-description">针对客户需求推荐合适的保险产品并进行介绍</div>
+                    </div>
+                    
+                    <div class="scene-item" onclick="selectScene('异议话题处理')" data-scene="异议话题处理">
+                        <div class="scene-name">异议话题处理</div>
+                        <div class="scene-description">应对客户提出的疑虑和反对意见，消除购买障碍</div>
+                    </div>
+                    
+                    <div class="scene-item" onclick="selectScene('成交')" data-scene="成交">
+                        <div class="scene-name">成交</div>
+                        <div class="scene-description">促成客户签单，完成销售流程</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 开始按钮 -->
+            <button class="start-button" id="startButton" disabled onclick="startExam()">开始考试</button>
+
+            <!-- 底部Home条 -->
+            <div class="home-bar"></div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 当前选中的场景
+        let selectedScene = null;
+
+        // 返回上一页
+        function goBack() {
+            window.location.href = '/exam/select_customer.html';
+        }
+
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+
+        // 选择场景
+        function selectScene(sceneName) {
+            // 高亮选中的场景
+            const sceneItems = document.querySelectorAll('.scene-item');
+            sceneItems.forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 正确的事件处理程序
+            event.currentTarget.classList.add('selected');
+            
+            // 保存选中的场景
+            selectedScene = sceneName;
+            
+            // 设置练习类型
+            practiceType = 'ai';
+            
+            // 保存练习类型到localStorage
+            localStorage.setItem('selectedPracticeType', practiceType);
+            
+            // 同时保存选中的阶段
+            localStorage.setItem('currentRoundStage', sceneName);
+            // 同时保存初始场景（用于阶段判断）
+            localStorage.setItem('initialRoundStage', sceneName);
+            
+            console.log('已保存初始场景:', sceneName);
+            
+            // 启用开始按钮
+            const startButton = document.getElementById('startButton');
+            if (startButton) {
+                startButton.disabled = false;
+            }
+        }
+
+        // 开始考试
+        function startExam() {
+            if (selectedScene) {
+                // 清理旧的考试数据
+                localStorage.removeItem('currentRoundStage');
+                localStorage.removeItem('initialRoundStage');
+                localStorage.removeItem('isAllStageFinished');
+                localStorage.removeItem('currentConversationId');
+                
+                // 保存选中的场景到localStorage
+                localStorage.setItem('selectedScene', selectedScene);
+                // 重新保存初始场景
+                localStorage.setItem('currentRoundStage', selectedScene);
+                localStorage.setItem('initialRoundStage', selectedScene);
+                
+                console.log('开始新考试，初始场景:', selectedScene);
+                
+                // 获取当前选中的客户
+                const selectedCustomer = localStorage.getItem('selectedCustomer') || '学员甲';
+                
+                // 获取客户详细信息
+                fetch('/api/customer_profiles')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const customerConfig = data.profiles;
+                            const customerData = customerConfig[selectedCustomer];
+                            
+                            if (customerData) {
+                                // 保存客户信息到examCustomerInfo
+                                const customerInfo = {
+                                    name: customerData.name,
+                                    age: customerData.age,
+                                    priceSensitivity: customerData.priceSensitivity,
+                                    occupation: customerData.occupation,
+                                    personality: customerData.personality
+                                };
+
+                                localStorage.setItem('examCustomerInfo', JSON.stringify(customerInfo));
+                            }
+                        }
+                        
+                        // 检查是否已经有对话ID，如果没有则恢复或生成新的
+                        let conversationId = localStorage.getItem('currentConversationId');
+                        if (!conversationId) {
+                            // 尝试从客户特定的存储中恢复对话ID
+                            conversationId = localStorage.getItem(`${selectedCustomer}_conversationId`);
+                            
+                            // 如果还是没有，则生成新的
+                            if (!conversationId) {
+                                conversationId = generateUUIDv4();
+                                localStorage.setItem(`${selectedCustomer}_conversationId`, conversationId);
+                            }
+                            
+                            // 设置当前对话ID
+                            localStorage.setItem('currentConversationId', conversationId);
+                        }
+                        
+                        // 添加：确保考试科目信息传递到communication_exam页面
+                        const selectedExamSubject = localStorage.getItem('selectedExamSubject');
+                        if (selectedExamSubject) {
+                            localStorage.setItem('selectedExamSubject', selectedExamSubject);
+                        }
+                        
+                        // 跳转到沟通考试界面
+                        window.location.href = '/exam/communication_exam.html';
+                    })
+                    .catch(error => {
+                        console.error('获取客户信息失败:', error);
+                        
+                        // 即使API失败，也继续跳转
+                        const selectedCustomer = localStorage.getItem('selectedCustomer') || '学员甲';
+                        
+                        // 检查是否已经有对话ID，如果没有则恢复或生成新的
+                        let conversationId = localStorage.getItem('currentConversationId');
+                        if (!conversationId) {
+                            // 尝试从客户特定的存储中恢复对话ID
+                            conversationId = localStorage.getItem(`${selectedCustomer}_conversationId`);
+                            
+                            // 如果还是没有，则生成新的
+                            if (!conversationId) {
+                                conversationId = generateUUIDv4();
+                                localStorage.setItem(`${selectedCustomer}_conversationId`, conversationId);
+                            }
+                            
+                            // 设置当前对话ID
+                            localStorage.setItem('currentConversationId', conversationId);
+                        }
+                        
+                        // 添加：确保考试科目信息传递到communication_exam页面
+                        const selectedExamSubject = localStorage.getItem('selectedExamSubject');
+                        if (selectedExamSubject) {
+                            localStorage.setItem('selectedExamSubject', selectedExamSubject);
+                        }
+                        
+                        // 跳转到沟通考试界面
+                        window.location.href = '/exam/communication_exam.html';
+                    });
+            }
+        }
+
+        // 生成UUIDv4的函数
+        function generateUUIDv4() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            const timeElement = document.querySelector('.time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 清除旧的对话ID，确保每次选择新的场景时都生成新的conversationId
+            localStorage.removeItem('currentConversationId');
+            console.log('已清除旧的对话ID');
+            
+            // 更新时间显示
+            updateTime();
+            
+            // 每秒更新时间
+            setInterval(updateTime, 1000);
+            
+            // 获取选中的客户并显示
+            const selectedCustomer = localStorage.getItem('selectedCustomer') || '学员甲';
+            
+            // 通过API从后端获取客户配置信息
+            fetch('/api/customer_profiles')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const customerConfig = data.profiles;
+                        
+                        // 更新客户姓名
+                        const customerNameElement = document.getElementById('customerName');
+                        if (customerNameElement) {
+                            customerNameElement.textContent = selectedCustomer;
+                        }
+                        
+                        // 更新客户详细信息
+                        const customerDetailsElement = document.getElementById('customerDetails');
+                        if (customerDetailsElement) {
+                            const customer = customerConfig[selectedCustomer];
+                            if (customer) {
+                                customerDetailsElement.textContent = 
+                                    `${customer.age} · ${customer.occupation} · ${customer.personality}`;
+                            } else {
+                                // 默认回退到学员甲的信息
+                                const defaultCustomer = customerConfig['学员甲'];
+                                if (defaultCustomer) {
+                                    customerDetailsElement.textContent = 
+                                        `${defaultCustomer.age} · ${defaultCustomer.occupation} · ${defaultCustomer.personality}`;
+                                }
+                            }
+                        }
+                    } else {
+                        console.error('获取客户配置失败:', data.error);
+                        useDefaultCustomerInfo(selectedCustomer);
+                    }
+                })
+                .catch(error => {
+                    console.error('加载客户配置失败:', error);
+                });
+        });
+    </script>
+</body>
+</html>

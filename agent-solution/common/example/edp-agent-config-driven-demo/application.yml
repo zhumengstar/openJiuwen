@@ -1,0 +1,182 @@
+## ================================================================
+## application.yml - 基础设施配置
+## ================================================================
+## 配置 Spring Boot 基础设施：服务端口、模型、Redis、沙箱等
+## 所有参数均支持环境变量覆盖
+## ================================================================
+
+server:
+  port: ${SERVER_PORT:8190}
+  tomcat:
+    max-swallow-size: 2MB              # 限制请求体最大吞咽大小（Tomcat 层硬限制，对 JSON 请求体生效）
+    max-http-form-post-size: 2MB      # 限制表单 POST 大小
+  max-http-request-header-size: 8KB   # 限制 HTTP 请求头大小
+
+spring:
+  application:
+    name: edp-agent-engine
+
+deep-agent:
+  # 输入安全配置（/a2a、/v1 入口 Filter 层校验：请求体大小、文本长度和 parts 数量限制）
+  input-security:
+    enabled: ${EDPA_INPUT_SECURITY_ENABLED:true}        # 输入安全 Filter 总开关
+    max-text-length: ${EDPA_MAX_TEXT_LENGTH:100000}     # 单条文本最大长度
+    max-parts-count: ${EDPA_MAX_PARTS_COUNT:100}        # parts 数组最大元素数
+    max-body-size: ${EDPA_MAX_BODY_SIZE:2097152}        # HTTP 请求体最大字节数（默认 2MB，超限返回 413）
+
+  # 模型配置（backend 定义服务端连接，model 定义模型参数）
+  # 与 DeepAgent Starter 标准一致，放在 deep-agent 顶层
+  backend:
+    # 模型提供商名称（如 openai、anthropic、deepseek 等）
+    client_provider: ${EDP_AGENT_MODEL_PROVIDER:openai}
+    # API 密钥
+    api_key: ${DEEPSEEK_API_KEY}
+    # API 基础地址
+    api_base: ${EDP_AGENT_MODEL_BASE_URL:}
+    # 请求超时时间（秒），必须 > 0
+    timeout: 120.0
+    # 最大重试次数
+    max_retries: 5
+    # 是否验证 SSL 证书
+    verify_ssl: false
+
+  model:
+    # 模型名称
+    model: ${EDP_AGENT_MODEL_NAME:deepseek-v4-pro}
+    thinking:
+      type: disabled
+
+  ## --- 场景路径 ---
+  ## 指向自定义场景目录，包含 governance/ 和 skills/
+  scenario-home: ${EDP_AGENT_SCENARIO_HOME:./scenarios/smart-customer-service}
+
+  ## --- Redis 配置 ---
+  ## Redis 用于 Todo 持久化和会话中断恢复（Checkpoint）
+  ## 版本要求 >= 6.2，启动时自动健康检查
+  redis:
+    mode: ${EDPA_REDIS_MODE:single}
+    # 多实例部署必须通过 EDPA_REDIS_HOST 配置共享 Redis 地址，切勿使用 localhost
+    host: ${EDPA_REDIS_HOST:localhost}
+    port: ${EDPA_REDIS_PORT:6379}
+    password: ${EDPA_REDIS_PASSWORD:}
+    database: ${EDPA_REDIS_DB:0}
+    connect-timeout-ms: ${EDPA_REDIS_CONNECT_TIMEOUT:5000}
+    socket-timeout-ms: ${EDPA_REDIS_SOCKET_TIMEOUT:10000}
+    checkpointer-ttl-minutes: ${EDPA_REDIS_CHECKPOINTER_TTL:60}
+
+  ## --- Versatile 配置（可选，用于委托外部业务系统） ---
+  ## Versatile 远端调用已改为 A2A remote-agents（见下方 openjiuwen.service.a2a.remote-agents）。
+  ## circuit-breaker 仍由 VersatileDelegateRail 使用（熔断器前置检查 + 后置记录）。
+  versatile:
+    circuit-breaker:
+      enabled: ${EDP_AGENT_VERSATILE_CB_ENABLED:true}
+      failure-threshold: ${EDP_AGENT_VERSATILE_CB_FAILURE_THRESHOLD:5}
+      reset-timeout-ms: ${EDP_AGENT_VERSATILE_CB_RESET_TIMEOUT_MS:30000}
+
+  ## --- MCP SSE 配置（可选，用于 MCP 脚本工具调用） ---
+  mcpsse:
+    master-url: ${EDP_MCP_MASTER_URL:}
+    standby-url: ${EDP_MCP_STANDBY_URL:}
+    access-token: ${EDP_MCP_ACCESS_TOKEN:}
+    app-name: ${EDP_MCP_APP_NAME:test_app}
+
+  ## --- 沙箱配置（可选，用于 MCP 脚本安全执行） ---
+  ## enabled=false 时 MCP 脚本在本地直接执行
+  ## enabled=true 时 MCP 脚本在沙箱中安全执行
+  sandbox:
+    enabled: ${EDPA_SANDBOX_ENABLED:false}
+    service-url: ${EDPA_SANDBOX_SERVICE_URL:}
+    sandbox-id-prefix: ${EDPA_SANDBOX_ID_PREFIX:edp}
+    exec-timeout-seconds: ${EDPA_SANDBOX_EXEC_TIMEOUT:60}
+    skill-deploy-path: ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+    auto-create-on-startup: ${EDPA_SANDBOX_AUTO_CREATE:true}
+    on-stop: ${EDPA_SANDBOX_ON_STOP:delete}
+    fallback-on-failure: ${EDPA_SANDBOX_FALLBACK_ON_FAILURE:true}
+    excluded-commands: ${EDPA_SANDBOX_EXCLUDED_COMMANDS:whoami,hostname}
+    container-scope: ${EDPA_SANDBOX_CONTAINER_SCOPE:SESSION}
+
+## ================================================================
+## 以下为 agent-runtime 框架配置（通常不需要修改）
+## ================================================================
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    a2a:
+      agent-name: "智能客服助手"
+      agent-description: "智能客服助手 — 提供产品咨询、业务办理、问题解答等一站式客服服务"
+      provider-organization: "Huawei"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      # 远端 A2A agent 声明：框架在 ApplicationReadyEvent 时自动拉取 AgentCard 并注册到
+      # A2ARemoteAgentCardRegistry；JiuwenCoreAgentExtHandler.streamQuery 执行前会调用
+      # RemoteA2aToolInstaller.install() 自动注入 RemoteA2aInterruptRail（工具名 = name）。
+      # LLM 调用该工具时触发 _interrupt_kind=a2a_delegate 中断，由 A2AEnabledServeOrchestrator
+      # + RemoteInvocationBatchCoordinator + A2ARemoteAgentClient 接管远端调用与续传。
+      remote-invocation:
+        max-concurrency: 16
+        max-queue-size: 256
+        queue-timeout-seconds: 30
+      remote-agents:
+        - name: versatile-agent
+          url: ${EDP_AGENT_VERSATILE_A2A_URL:}
+          streaming: true
+      skills:
+        - id: "smart_customer_service"
+          name: "Smart Customer Service"
+          description: "提供产品咨询、业务办理、订单查询、账单查询、投诉建议等客服服务"
+          tags: ["customer-service", "faq"]
+          examples: ["你们有哪些产品套餐？", "如何查询我的账单？"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+    external:
+      sandbox:
+        enabled: ${EDPA_SANDBOX_GOVERNED_ENABLED:false}   # 治理装饰层开关，true 触发 AgentCoreSandboxClientFactory Bean 创建
+        timeout-ms: 60000                                  # 装饰层全局超时（毫秒），与 deep-agent.sandbox.exec-timeout-seconds 取较短者生效
+        retry:
+          max: 2                                           # 失败重试次数（0=不重试）
+          backoff-ms: 1000                                 # 重试退避间隔（毫秒）
+        circuit-breaker:
+          enabled: true                                    # 启用熔断器
+          failure-threshold: 5                             # 连续失败达到此阈值后熔断器打开
+          reset-timeout-ms: 30000                          # 熔断打开后经过此时间进入半开状态（毫秒）
+        audit:
+          enabled: true                                    # 启用审计日志（EXTERNAL_CALL_AUDIT 标记）
+        servers:
+          - server-id: default                             # 服务器标识，factory.create() 无参版本默认查找 "default"
+            service-url: ${EDPA_SANDBOX_SERVICE_URL:}  # 沙箱服务地址，必须与 deep-agent.sandbox.service-url 一致
+            sandbox-type: jiuwenbox                        # 沙箱类型
+            launcher-type: pre_deploy                      # 启动器类型
+            on-stop: delete                                # 停止时行为
+            root-path: .                                   # 沙箱根路径
+            idle-ttl-seconds: 300                          # 空闲存活秒数
+            extra-params:                                  # DecoratingSandboxClient 的 filesystem_policy 注入
+              policy:
+                filesystem_policy:
+                  read_write:
+                    - ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+                  directories:
+                    - path: ${EDPA_SANDBOX_SKILL_DEPLOY_PATH:/app/skills}
+                      permissions: "0755"
+              policy_mode: append
+
+## ================================================================
+## 日志配置
+## ================================================================
+logging:
+  file:
+    name: logs/run/run.log
+  logback:
+    rollingpolicy:
+      # 单个日志文件最大大小，超过后触发滚动
+      max-file-size: 100MB
+      # 保留的历史日志文件最大天数
+      max-history: 30
+      # 日志文件总大小上限，防止磁盘空间耗尽
+      total-size-cap: 10GB
+      # 启动时清理过期归档日志，确保策略即时生效
+      clean-history-on-start: true
+  level:
+    com.openjiuwen.edp: DEBUG
+    com.openjiuwen.service.adapters.agentcore.ext: DEBUG
+    com.openjiuwen.service.app.orchestrator: DEBUG

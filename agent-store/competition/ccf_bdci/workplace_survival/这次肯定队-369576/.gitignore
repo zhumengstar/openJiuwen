@@ -1,0 +1,24 @@
+# 密钥与本地配置（严禁提交）
+.env
+.env.*
+!.env.example
+*.secrets.yaml
+config.local.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# 运行产物与日志
+logs/
+*.log
+*.jsonl
+.career_sim_runner/
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/smart-audit/audit-credit-smart-credit-transaction-report
+kind: workshop-skill
+name: audit-credit-smart-credit-transaction-report
+source:
+  path: community/finance/workshop/skills/smart-audit/audit-credit-smart-credit-transaction-report

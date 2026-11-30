@@ -1,0 +1,242 @@
+.module-card {
+  border: 1px solid var(--border-color, #e0e0e0);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 8px 0;
+  background: var(--bg-card, #fff);
+}
+
+.module-card--running { border-color: #22c55e; }
+.module-card--installing { border-color: #eab308; }
+.module-card--error { border-color: #ef4444; }
+.module-card--disabled { border-color: #d1d5db; }
+
+.module-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.module-card__title { margin: 0; font-size: 16px; font-weight: 600; }
+
+.module-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.module-card__badge--green { background: #dcfce7; color: #166534; }
+.module-card__badge--yellow { background: #fef3c7; color: #854d0e; }
+.module-card__badge--red { background: #fee2e2; color: #991b1b; }
+.module-card__badge--gray { background: #f3f4f6; color: #4b5563; }
+
+.module-card__mode-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-color, #e0e0e0);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+}
+.module-card__mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-muted, #6b7280);
+}
+.module-card__mode-btn.active {
+  background: var(--accent-soft, #dbeafe);
+  color: var(--accent-strong, #1e40af);
+}
+
+.module-card__info-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.module-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.module-card__field {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.module-card__field span { display: block; margin-bottom: 4px; color: var(--text-muted, #6b7280); }
+.module-card__field input,
+.module-card__field select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 4px;
+  font-size: 13px;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary, #111827);
+}
+
+.module-card__error {
+  color: #ef4444;
+  font-size: 13px;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: #3b82f6; color: white; }
+.btn-primary:hover:not(:disabled) { background: #2563eb; }
+.btn-stop { background: #ef4444; color: white; }
+.btn-secondary { background: transparent; color: var(--text-muted, #6b7280); border: 1px solid var(--border-color, #d1d5db); }
+
+/* ---------------------------------------------------------------------------
+ * Shared status rows used by ModuleCard, MinerUConfig
+ * ------------------------------------------------------------------------ */
+
+.module-card__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted, #6b7280);
+  margin: 4px 0;
+}
+
+.module-card__error-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #ef4444;
+  margin: 4px 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * MinerU backend selector — three-button radio group
+ * Used in MinerUConfig.tsx for Hybrid / Pipeline / VLM backend choice
+ * ------------------------------------------------------------------------ */
+
+.mineru-backend-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mineru-backend-btn {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 4px;
+  background: var(--bg-card, #fff);
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  font-family: inherit;
+}
+
+.mineru-backend-btn:hover:not(.active) {
+  border-color: var(--accent-strong, #1e40af);
+  color: var(--text-primary, #111827);
+}
+
+.mineru-backend-btn.active {
+  border-color: var(--accent-strong, #1e40af);
+  background: var(--accent-soft, #dbeafe);
+  color: var(--accent-strong, #1e40af);
+}
+
+.mineru-backend-btn strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mineru-backend-btn small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+  opacity: 0.75;
+  font-weight: normal;
+}
+
+/* ---------------------------------------------------------------------------
+ * MinerU inline toggle row — formula / table / image analysis checkboxes
+ * ------------------------------------------------------------------------ */
+
+.mineru-toggles {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mineru-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-primary, #111827);
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.mineru-toggles input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent-strong, #1e40af);
+  cursor: pointer;
+}
+.module-card__manual-hint { padding: var(--space-2) var(--space-3); background: var(--bg-tertiary); border-radius: var(--radius-md); margin: var(--space-2) 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6; }
+.module-card__manual-hint code { display: block; padding: var(--space-1) var(--space-2); background: var(--bg-primary); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); margin: var(--space-1) 0; font-size: var(--text-xs); word-break: break-all; }
+.module-card__manual-hint p { margin: var(--space-1) 0; }
+
+/* GPU toggle button */
+.module-card .btn-gpu-active {
+  background: var(--success-light, #e8f5e9);
+  color: var(--success, #10b981);
+  border: 1px solid var(--success, #10b981);
+}
+.module-card .btn-gpu-inactive {
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-primary);
+}
+.module-card .btn-sm {
+  padding: 2px 8px;
+  font-size: 0.85em;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.openjiuwen</groupId>
+    <artifactId>edp-agent-java</artifactId>
+    <version>${revision}</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  <artifactId>edp-agent-engine</artifactId>
+  <name>edp-agent-engine</name>
+  <description>Production EDPAgent engine powered by OpenJiuwen DeepAgent and agent-runtime.</description>
+  <dependencies>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-core-ext-react-rails</artifactId>
+      <version>${revision}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.openjiuwen</groupId>
+          <artifactId>agent-core-java</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-service-app</artifactId>
+      <version>${agent-runtime-java.version}</version>
+    </dependency>
+    <!-- FEAT-053：五条存储路径面向 RuntimeRedisClient SPI 编码，显式声明 SPI 工件（经 agent-runtime-java BOM 对齐版本） -->
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-service-spec</artifactId>
+      <version>${agent-runtime-java.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-service-spec-ext</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-service-adapters-agentcore-ext</artifactId>
+      <version>${revision}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.openjiuwen</groupId>
+          <artifactId>agent-core-java</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-service-app-custom-rest</artifactId>
+      <version>${revision}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.openjiuwen</groupId>
+      <artifactId>agent-core-java</artifactId>
+      <version>${agent-core-java.version}</version>
+      <exclusions>
+        <!-- This executable does not enable Core's Pulsar, gRPC, PostgreSQL, SQLite, or built-in OpenAI clients. -->
+        <exclusion>
+          <groupId>org.apache.pulsar</groupId>
+          <artifactId>pulsar-client</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.grpc</groupId>
+          <artifactId>grpc-netty-shaded</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.postgresql</groupId>
+          <artifactId>postgresql</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.xerial</groupId>
+          <artifactId>sqlite-jdbc</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>com.openai</groupId>
+          <artifactId>openai-java</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-exporter-sender-jdk</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>io.opentelemetry</groupId>
+          <artifactId>opentelemetry-exporter-sender-grpc-managed-channel</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- DFX-001 OTel 轨迹上报（runtime ext middleware/otel）运行时必需。
+         禁止排除/删除：缺失时 otel.enabled=true 启动即 NoClassDefFoundError。
+         opentelemetry-exporter-sender-jdk / sender-grpc-managed-channel 由本依赖传递引入，无需单独声明。 -->
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-exporter-otlp</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <!--
+      FEAT-053：EDPA 不再自建 Redis 客户端，spring-boot-starter-data-redis（Lettuce）已移除，
+      五条存储路径经 RuntimeRedisClient SPI 由 agent-runtime 适配层建连。
+      agent-core-java 0.1.16 的发布 POM 声明 jedis 7.0.0 为 compile 依赖（与 agent-runtime-java
+      严格对齐：spring-boot 4.0.7 管理 jedis 7.0.0），未在上方 exclusion 列表中排除，
+      会通过传递依赖正常引入，无需显式补充；根 pom jedis.version 已同步对齐 7.0.0。
+      agent-core 的 RedisKVStoreProvider 经 conf.redis_client 注入统一实例（FEAT-053 §5.1）。
+    -->
+    <!--
+      agent-core-java 的发布 POM 已声明 okhttp 4.12.0 为 compile 依赖，
+      且未在上方 exclusion 列表中排除，会通过传递依赖正常引入，无需显式补充。
+      agent-core-java 的 LLM 客户端（OpenAiCompatibleModelClient 等）通过 OkHttp 调用 LLM。
+    -->
+    <!-- milvus 链路把 okio 拉到 3.6.0，与 otlp okhttp sender 所需的 3.16+ API 冲突，显式 pin -->
+    <dependency>
+      <groupId>com.squareup.okio</groupId>
+      <artifactId>okio-jvm</artifactId>
+      <version>${okio.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.squareup.okio</groupId>
+      <artifactId>okio</artifactId>
+      <version>${okio.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-yaml</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <version>${commons-compress.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-codec</groupId>
+      <artifactId>commons-codec</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <version>${wiremock.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.openjiuwen.edp.EdpApplication</mainClass>
+          <classifier>exec</classifier>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

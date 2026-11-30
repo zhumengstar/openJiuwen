@@ -1,0 +1,5 @@
+scriptconfig:
+  general_scripts:
+    tool_start: "DEDUP_GENERAL_START {tool_name}"
+    tool_end: "DEDUP_GENERAL_END {tool_name}"
+

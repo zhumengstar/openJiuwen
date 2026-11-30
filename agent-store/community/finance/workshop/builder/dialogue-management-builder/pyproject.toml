@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openjiuwen-finance-dialogue-management-builder"
+version = "0.2.1"
+description = "Synthetic-data outbound dialogue management concept demonstration"
+requires-python = ">=3.11.4,<3.14"
+dependencies = [
+  "openjiuwen-finance-builder-base>=0.1.1,<0.2",
+  "openjiuwen==0.1.19.post3",
+  "fastmcp>=3.2,<4",
+  "pydantic>=2.10,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.3,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["dialogue_management_builder*"]
+
+[tool.setuptools.package-data]
+dialogue_management_builder = ["data/*.json"]

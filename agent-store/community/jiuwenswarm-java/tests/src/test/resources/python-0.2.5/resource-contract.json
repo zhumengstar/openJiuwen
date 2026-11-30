@@ -1,0 +1,7 @@
+{
+  "sourceBranch": "0.2.5",
+  "sourceProjectVersion": "0.2.5.beta1",
+  "upstreamResourceFiles": 274,
+  "excludedSkills": ["project-maintainer"],
+  "workspaceTemplates": ["AGENT", "HEARTBEAT", "IDENTITY", "SOUL", "MEMORY"]
+}

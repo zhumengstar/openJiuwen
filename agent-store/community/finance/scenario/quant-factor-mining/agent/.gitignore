@@ -1,0 +1,9 @@
+.env
+__pycache__/
+.venv/
+.venv-agent/
+*.pyc
+*.egg-info/
+.quant-factor-agent.pid
+logs/
+.pytest_cache/

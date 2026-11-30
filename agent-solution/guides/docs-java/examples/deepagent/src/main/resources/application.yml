@@ -1,0 +1,24 @@
+server:
+  port: ${DEEP_PORT:18092}
+
+spring:
+  application:
+    name: notes-deep
+
+openjiuwen:
+  service:
+    agent-id: notes-deep
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: maintain-artifacts
+          name: maintain-artifacts
+          description: "Maintain and verify Markdown artifacts in a restricted workspace"
+
+deep:
+  api-key: ${LLM_API_KEY:}
+  api-base: ${LLM_API_BASE:}
+  model-name: ${LLM_MODEL:gpt-4o-mini}
+  workspace-path: ${DEEP_WORKSPACE:./data/deep-workspace}

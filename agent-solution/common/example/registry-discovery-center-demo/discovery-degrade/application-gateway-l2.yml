@@ -1,0 +1,18 @@
+# Gateway DIRECT config for L2 degrade smoke (fake RDC + fake runtime).
+server:
+  port: ${GATEWAY_PORT:8080}
+
+# FEAT-048 v2: the gateway calls the RDC unified API v2 face with its own client
+# (no registry SPI artifact on the classpath); token feeds the Bearer credential.
+gateway:
+  path-mode: direct
+  default-agent-id: smoke-agent
+  test-credential:
+    token: mock-token
+    principalId: test-principal
+    tenantId: tenant-1
+  rdc:
+    v2-base-url: ${GATEWAY_RDC_BASE_URL:http://127.0.0.1:18092}
+    token: ${GATEWAY_RDC_TOKEN:}
+  discovery:
+    card-cache-ttl-ms: 30000

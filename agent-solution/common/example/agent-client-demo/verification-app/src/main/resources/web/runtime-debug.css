@@ -1,0 +1,118 @@
+#runtime-debug {
+  color-scheme: light;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #1d252c;
+  background: #edf0f2;
+  letter-spacing: 0;
+  --line: #ccd3d8;
+  --muted: #68747d;
+  --ink: #1d252c;
+  --green: #147d64;
+  --red: #b23a3a;
+  --blue: #236a98;
+  --amber: #9b6512;
+}
+#runtime-debug * { box-sizing: border-box; }
+#runtime-debug [hidden] { display: none !important; }
+#runtime-debug { margin: 0; min-height: 100vh; }
+#runtime-debug button, #runtime-debug input, #runtime-debug select, #runtime-debug textarea { font: inherit; letter-spacing: 0; }
+#runtime-debug code { background: #eef2f4; color: var(--ink); }
+#runtime-debug .topbar {
+  min-height: 68px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+  background: #20282e; color: white; border-bottom: 3px solid #147d64;
+}
+#runtime-debug .topbar h1 { margin: 0; font-size: 18px; font-weight: 650; }
+#runtime-debug .topbar p { margin: 4px 0 0; color: #aeb9c0; font-size: 12px; }
+#runtime-debug .runtime-state { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+#runtime-debug #healthDot { width: 9px; height: 9px; border-radius: 50%; background: #7a858d; }
+#runtime-debug #healthDot.ok { background: #29b487; box-shadow: 0 0 0 3px #29b48733; }
+#runtime-debug #healthDot.bad { background: #e45b5b; }
+#runtime-debug .workspace { min-height: calc(100vh - 68px); display: grid; grid-template-columns: 290px minmax(520px, 1fr) 310px; }
+#runtime-debug .control-pane, #runtime-debug .diagnostic-pane { padding: 16px; background: #f7f8f9; overflow: auto; }
+#runtime-debug .control-pane { border-right: 1px solid var(--line); }
+#runtime-debug .diagnostic-pane { border-left: 1px solid var(--line); }
+#runtime-debug form { display: grid; gap: 13px; }
+#runtime-debug label { display: grid; gap: 5px; color: #4c5962; font-size: 12px; font-weight: 600; }
+#runtime-debug input, #runtime-debug select, #runtime-debug textarea {
+  width: 100%; border: 1px solid #b8c1c7; border-radius: 4px; background: white; color: var(--ink); padding: 8px 9px;
+  outline: none;
+}
+#runtime-debug input:focus, #runtime-debug select:focus, #runtime-debug textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 2px #236a9818; }
+#runtime-debug textarea { resize: vertical; min-height: 86px; }
+#runtime-debug .field-row { display: grid; grid-template-columns: 105px 1fr; gap: 10px; }
+#runtime-debug .scenario-copy { margin: -6px 0 0; min-height: 30px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+#runtime-debug #runButton {
+  border: 0; border-radius: 4px; background: var(--green); color: white; padding: 10px 12px; cursor: pointer; font-weight: 650;
+}
+#runtime-debug #runButton:disabled { opacity: .55; cursor: wait; }
+#runtime-debug .play { margin-right: 7px; font-size: 10px; }
+#runtime-debug .run-meta { margin: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#runtime-debug .run-meta div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; min-height: 37px; border-bottom: 1px solid #e1e5e8; font-size: 12px; }
+#runtime-debug .run-meta div:last-child { border-bottom: 0; }
+#runtime-debug .run-meta span, #runtime-debug .tree-summary dt { color: var(--muted); }
+#runtime-debug .run-meta code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+#runtime-debug .section-title { display: flex; justify-content: space-between; align-items: center; }
+#runtime-debug .section-title h2 { margin: 0; font-size: 13px; }
+#runtime-debug .section-title span { color: var(--muted); font: 11px ui-monospace, Consolas, monospace; }
+#runtime-debug .tree-summary { margin: 8px 0 0; }
+#runtime-debug .tree-summary div { display: grid; grid-template-columns: 92px 1fr; padding: 5px 0; font-size: 11px; }
+#runtime-debug .tree-summary dt, #runtime-debug .tree-summary dd { margin: 0; overflow-wrap: anywhere; }
+#runtime-debug .main-pane { min-width: 0; background: white; }
+#runtime-debug .tabs { height: 45px; display: flex; align-items: end; border-bottom: 1px solid var(--line); padding: 0 14px; gap: 4px; }
+#runtime-debug .tab { height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #52606a; cursor: pointer; padding: 0 13px; }
+#runtime-debug .tab.active { color: var(--ink); border-bottom-color: var(--green); font-weight: 650; }
+#runtime-debug .tab span { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 4px; border-radius: 8px; background: #e5eaed; font-size: 10px; }
+#runtime-debug .view { display: none; height: calc(100vh - 113px); overflow: auto; }
+#runtime-debug .view.active { display: block; }
+#runtime-debug .tree-canvas, #runtime-debug .timeline, #runtime-debug .wire-list { padding: 18px; }
+#runtime-debug .empty-state { display: grid; place-items: center; min-height: 180px; color: #7a858d; font-size: 13px; }
+#runtime-debug .tree-node { margin-left: 22px; padding-left: 18px; border-left: 1px solid #b9c7cf; position: relative; }
+#runtime-debug .tree-node::before { content: ""; position: absolute; left: 0; top: 20px; width: 16px; border-top: 1px solid #b9c7cf; }
+#runtime-debug .tree-root { margin-left: 0; padding-left: 0; border-left: 0; }
+#runtime-debug .tree-root::before { display: none; }
+#runtime-debug .node-head { margin: 8px 0; padding: 9px 10px; border: 1px solid #c8d1d6; border-radius: 5px; background: #fbfcfc; display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; }
+#runtime-debug .node-head.current { border-color: var(--green); box-shadow: inset 3px 0 var(--green); }
+#runtime-debug .node-id { font: 12px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+#runtime-debug .node-agent { color: var(--blue); font-size: 11px; font-weight: 650; }
+#runtime-debug .node-state { color: var(--muted); font-size: 10px; text-transform: uppercase; }
+#runtime-debug .node-intent { grid-column: 1 / -1; color: #59666e; font-size: 11px; }
+#runtime-debug .artifact { margin: 5px 0 8px 12px; padding: 6px 8px; border-left: 2px solid #b6c2c8; background: #f3f6f7; font-size: 11px; }
+#runtime-debug .artifact strong { font: 10px ui-monospace, Consolas, monospace; color: #61707a; }
+#runtime-debug .artifact pre { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#runtime-debug .timeline { display: grid; gap: 8px; }
+#runtime-debug .event { display: grid; grid-template-columns: 80px 130px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e3e7e9; font-size: 11px; }
+#runtime-debug .event time { color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+#runtime-debug .event-type { color: var(--blue); font-weight: 650; }
+#runtime-debug .event pre, #runtime-debug pre { margin: 0; font: 11px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#runtime-debug #snapshotJson { padding: 18px; }
+#runtime-debug .wire-toolbar { height: 46px; padding: 8px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+#runtime-debug .wire-toolbar button { border: 1px solid #b9c2c8; border-radius: 4px; background: white; padding: 5px 9px; cursor: pointer; }
+#runtime-debug .wire-item { border: 1px solid #d0d7db; border-radius: 5px; margin-bottom: 10px; overflow: hidden; }
+#runtime-debug .wire-head { padding: 7px 9px; display: flex; justify-content: space-between; background: #f1f4f5; font-size: 11px; }
+#runtime-debug .wire-head strong { color: var(--blue); }
+#runtime-debug .wire-item pre { padding: 10px; max-height: 280px; overflow: auto; }
+#runtime-debug .diagnostics { margin-top: 8px; display: grid; gap: 7px; min-height: 70px; }
+#runtime-debug .diag { padding: 7px 8px; border-left: 2px solid var(--amber); background: #fffaf0; font-size: 11px; }
+#runtime-debug .diag time { display: block; color: var(--muted); font-family: ui-monospace, Consolas, monospace; margin-bottom: 3px; }
+#runtime-debug .history-title { margin-top: 20px; }
+#runtime-debug .revision-list { margin-top: 8px; display: grid; gap: 5px; min-height: 70px; }
+#runtime-debug .revision { display: grid; grid-template-columns: 42px 1fr; gap: 7px; padding: 6px 7px; background: #eef2f4; font-size: 10px; }
+#runtime-debug .revision strong { color: var(--green); }
+@media (max-width: 1100px) {
+  #runtime-debug .workspace { grid-template-columns: 270px minmax(450px, 1fr); }
+  #runtime-debug .diagnostic-pane { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #runtime-debug .history-title { margin-top: 0; }
+}
+@media (max-width: 720px) {
+  #runtime-debug .topbar { padding: 10px 12px; }
+  #runtime-debug .topbar h1 { font-size: 15px; }
+  #runtime-debug .workspace { display: block; }
+  #runtime-debug .control-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+  #runtime-debug .view { height: auto; min-height: 440px; }
+  #runtime-debug .tabs { overflow-x: auto; }
+  #runtime-debug .tab { flex: 0 0 auto; padding: 0 9px; }
+  #runtime-debug .diagnostic-pane { display: block; }
+  #runtime-debug .history-title { margin-top: 20px; }
+  #runtime-debug .event { grid-template-columns: 70px 1fr; }
+  #runtime-debug .event pre { grid-column: 1 / -1; }
+}

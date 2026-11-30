@@ -1,0 +1,89 @@
+{
+  "name": "fraud-pattern-mining",
+  "version": "1.0.0",
+  "description": "银行风控个人反欺诈涉案模式自动挖掘工具。基于黑样本交易数据的 feature_trade 预计算特征，通过 HDBSCAN 密度聚类自动发现涉案模式，并生成可视化看板和风控规则建议。",
+  "description_en": "Banking anti-fraud pattern mining tool. Analyzes black-sample transaction data via feature_trade vectors, applies HDBSCAN clustering to discover fraud patterns, and generates visual dashboards with risk control rule recommendations.",
+  "author": "openJiuwen",
+  "license": "MIT",
+  "tags": [
+    "anti-fraud",
+    "risk-control",
+    "banking",
+    "pattern-mining",
+    "hdbscan",
+    "clustering",
+    "financial-security",
+    "反欺诈",
+    "风控",
+    "银行"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://gitcode.com/openJiuwen/agent-store-skill-fraud-pattern-mining"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["input_path"],
+    "properties": {
+      "input_path": {
+        "type": "string",
+        "description": "输入数据文件路径（CSV 或 XLSX 格式），需包含 customerid、timestamp、feature_trade 等字段",
+        "description_en": "Path to input data file (CSV or XLSX), must contain customerid, timestamp, feature_trade columns"
+      },
+      "output_dir": {
+        "type": "string",
+        "description": "输出目录路径（默认: ./output）",
+        "description_en": "Output directory path (default: ./output)"
+      },
+      "min_cluster_size": {
+        "type": "integer",
+        "default": 5,
+        "description": "HDBSCAN 最小簇大小（默认: 5，值越小发现越细粒度模式）",
+        "description_en": "HDBSCAN min cluster size (default: 5, smaller values find finer patterns)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": ["completed", "partial"]
+      },
+      "n_accounts": {
+        "type": "integer",
+        "description": "分析的账户总数"
+      },
+      "n_clusters": {
+        "type": "integer",
+        "description": "发现的涉案模式数"
+      },
+      "output_dir": {
+        "type": "string",
+        "description": "输出目录路径"
+      },
+      "files": {
+        "type": "object",
+        "properties": {
+          "features": {"type": "string"},
+          "cluster_result": {"type": "string"},
+          "cluster_signatures": {"type": "string"},
+          "dashboard": {"type": "string"}
+        }
+      }
+    }
+  },
+  "entry_point": "src/run.py",
+  "entry_function": "run",
+  "dependencies": {
+    "python": ">=3.10",
+    "packages": [
+      "numpy>=1.24",
+      "pandas>=1.5",
+      "scikit-learn>=1.2",
+      "hdbscan>=0.8.33",
+      "umap-learn>=0.5.5",
+      "openpyxl>=3.1"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/investment-reconciliation
+kind: workshop-skill
+name: investment-reconciliation
+source:
+  path: community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/investment-reconciliation

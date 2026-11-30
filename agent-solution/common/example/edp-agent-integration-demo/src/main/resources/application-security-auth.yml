@@ -1,0 +1,7 @@
+# D3：同时开启总开关与 auth 子开关，细粒度鉴权生效
+openjiuwen:
+  service:
+    security:
+      enabled: true
+      auth:
+        enabled: true

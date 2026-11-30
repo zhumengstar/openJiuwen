@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.openjiuwen.example</groupId>
+        <artifactId>edpa-sandbox-acceptance-demo</artifactId>
+        <version>0.1.2</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <artifactId>edpa-sandbox-acceptance-tests</artifactId>
+    <description>
+        FEAT-049 黑盒验收测试：SutStack 拉起 edp-agent-engine fat jar 后，经其公开 A2A 面
+        驱动真实 LLM 触发 call_mcp，配合 FakeJiuwenBox（wiremock 沙箱后端桩）对降级收口
+        （F 族）、自动重连（R 族）、多实例隔离（M/C 族）、基线（G 族）做黑盒验证。
+        P 族（沙箱多进程）依赖真实 jiuwenbox，标 manual，默认跳过。不依赖 Spring 容器（纯 JUnit）。
+    </description>
+    <properties>
+        <example.acceptance.skip>true</example.acceptance.skip>
+    </properties>
+    <dependencies>
+        <!-- SUT 被测类 + core/runtime 传递依赖（提供 com.openjiuwen.edp.*、JiuwenBoxClient 等） -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>edp-agent-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.0.3</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.27.7</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.14.2</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- FakeJiuwenBox 沙箱后端桩 -->
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock-standalone</artifactId>
+            <version>3.9.1</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>${example.acceptance.skip}</skipTests>
+                    <!-- 默认跑 feat-049、跳过 manual（P 族真实 jiuwenbox）；-DexcludedGroups= 可放开 -->
+                    <groups>${groups:feat-049}</groups>
+                    <excludedGroups>${excludedGroups:manual}</excludedGroups>
+                    <properties>
+                        <excludegroups>${excludedGroups:manual}</excludegroups>
+                    </properties>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+    <profiles>
+        <profile>
+            <id>example-acceptance</id>
+            <properties><example.acceptance.skip>false</example.acceptance.skip></properties>
+        </profile>
+    </profiles>
+</project>

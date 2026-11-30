@@ -1,0 +1,7 @@
+[
+  {"name":"智能投顾系统","dims":{"scenario":"L3","scale":"L2","impact":"L3","dependency":"L3","complexity":"L3"}},
+  {"name":"智能审批助手","dims":{"scenario":"L2","scale":"L3","impact":"L2","dependency":"L2","complexity":"L3"}},
+  {"name":"反洗钱监测","dims":{"scenario":"L2","scale":"L3","impact":"L2","dependency":"L3","complexity":"L2"}},
+  {"name":"OCR证件识别","dims":{"scenario":"L2","scale":"L3","impact":"L2","dependency":"L2","complexity":"L2"}},
+  {"name":"会议助手","dims":{"scenario":"L1","scale":"L1","impact":"L1","dependency":"L1","complexity":"L3"}}
+]

@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "id": "library-extension-demo-1",
+  "method": "SendStreamingMessage",
+  "params": {
+    "message": {
+      "messageId": "library-extension-message-1",
+      "role": "ROLE_USER",
+      "contextId": "library-extension-context-1",
+      "parts": [
+        {"text": "请按 customer-quote 技能的完整工作流，为商品 DEMO-001 生成客户报价。先阅读对应的 SKILL.md，再调用所需工具，最后按技能要求给出结果。"}
+      ]
+    }
+  }
+}

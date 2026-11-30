@@ -1,0 +1,45 @@
+# AgentOS 集群配置文件（单机模板）
+# up 前请将下面的 127.0.0.1 替换为本机实际部署 IP；ADX 不从网卡列表猜测节点地址。
+# cluster_nodes 可选：存在时按名单选择本机地址；缺省时取到 master/etcd 的路由源 IP。
+# --ip / BIND_IP 必须是本机非回环、非通配地址；有 cluster_nodes 时还须属于该名单。
+#
+# 此配置随 deploy 目录一起持久化到 ~/.agentos/deploy/config.yaml
+# ansible 部署时会修改此文件后再执行 install
+# 安装后仅修改本文件时，init/up/restart 会校验并同步到持久配置；
+# 仅修改持久配置时保留该修改，两份均修改且不一致时需先手动统一。
+#
+# 配置格式说明：
+#   etcd_nodes: etcd 集群节点列表（单机 1 节点 / 4 机 HA 3 节点）
+#   master_nodes: master 节点列表（单机 1 节点 / 4 机 HA 2 节点）
+#   cluster_nodes: 可选，整个集群的全部节点列表（workspace 亲和 HRW 候选集 / 数据迁移节点来源）
+#   ingress_virtual_ip: 统一入口虚拟 IP，抢占到 VIP 的节点部署 gateway/registry/web-server
+#   trace_otlp_endpoints: AgentGateway、AgentRuntime、JiuwenSwarm 统一 tracing 配置
+#     （host:port 形式，不要带 http:// 前缀；支持多项主备）。空列表/缺省关闭各组件配置开关。
+#     取第一个地址注入全部组件（部署级主备）；主地址不可达时修改本列表后重新 up 切换。
+#     AgentRuntime（ADX）只支持 OTLP/HTTP：列表中的 4317（OTLP/gRPC 默认端口）
+#     会自动映射为同地址的 4318（OTLP/HTTP 默认端口），其他端口保持不变；
+#     地址必须是沙箱内 Execd 可达的节点/Collector 地址，不能写 127.0.0.1/localhost。
+
+cluster:
+  # etcd 集群节点（奇数节点保证 raft 共识）
+  etcd_nodes:
+    - "127.0.0.1"
+
+  # master 节点（主备）
+  master_nodes:
+    - "127.0.0.1"
+
+  # 整个集群的全部节点（workspace 亲和 HRW 候选集；数据迁移按此列表计算归属）
+  cluster_nodes:
+    - "127.0.0.1"
+
+  # 统一入口虚拟 IP（抢占成功后启动 gateway/registry/web-server）
+  ingress_virtual_ip: "127.0.0.1"
+
+# 非空时统一开启现有 tracing 开关并使用 OTLP gRPC；空列表关闭这些开关，修改后执行 up。
+# JiuwenSwarm 的演进、轨迹 UI 和调试采集继续遵循各自已有规则。
+# AgentGateway / JiuwenSwarm 使用 OTLP gRPC，ADX 使用 OTLP/HTTP（见上方 4317→4318 映射）。
+# ADX 开关只对之后启动的进程/沙箱生效；默认 shutdown_mode=preserve 下已有沙箱
+# 内的 Execd 保持启动时环境，需重建 Environment 才能切换。
+# 示例：trace_otlp_endpoints: ["10.0.0.1:4317", "10.0.0.2:4317"]
+trace_otlp_endpoints: []

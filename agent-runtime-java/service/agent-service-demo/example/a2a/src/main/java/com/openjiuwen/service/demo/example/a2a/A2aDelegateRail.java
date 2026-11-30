@@ -1,0 +1,70 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+ */
+
+package com.openjiuwen.service.demo.example.a2a;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.reflect.TypeToken;
+import com.openjiuwen.core.foundation.llm.schema.ToolCall;
+import com.openjiuwen.core.foundation.tool.ToolCard;
+import com.openjiuwen.core.singleagent.rail.AgentCallbackContext;
+import com.openjiuwen.harness.rails.interrupt.InterruptDecision;
+
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Rail for Agent A: intercepts {@code delegate_to_agentb} tool calls and triggers an A2A
+ * delegation interrupt. The agentName in the interrupt context is sufficient — the
+ * Orchestrator resolves the URL from the remote agent registry.
+ *
+ * @since 0.1.0
+ */
+public class A2aDelegateRail extends A2aInterruptRail {
+    private static final Gson GSON = new Gson();
+
+    private static final Type MAP_TYPE = new TypeToken<Map<String, Object>>() {
+    }.getType();
+
+    private static final String TOOL_NAME = "delegate_to_agentb";
+
+    private static final String AGENT_NAME = "agentb";
+
+    public A2aDelegateRail() {
+        super(List.of(TOOL_NAME), List.of(delegateCard(TOOL_NAME,
+            "Delegate a task to the configured Agent B route")));
+    }
+
+    @Override
+    protected InterruptDecision resolveInterrupt(AgentCallbackContext ctx, ToolCall toolCall, Object resumeInput) {
+        if (resumeInput != null) {
+            // Resume: skip the empty tool and return the remote result directly.
+            return reject(resumeInput);
+        }
+        // Extract the user's real query from the tool call arguments.
+        String userQuery = null;
+        try {
+            Map<String, Object> args = GSON.fromJson(toolCall.getArguments(), MAP_TYPE);
+            Object msg = args.get("message");
+            if (msg instanceof String s && !s.isBlank()) {
+                userQuery = s;
+            }
+        } catch (JsonSyntaxException ignored) {
+            // arguments parse failed; fall through to AGENT_NAME
+        }
+        return interrupt(buildInterruptRequest(userQuery != null ? userQuery : AGENT_NAME,
+                Map.of("agentName", AGENT_NAME, "_interrupt_kind", "a2a_delegate")));
+    }
+
+    private static ToolCard delegateCard(String toolName, String description) {
+        return ToolCard.builder().id(toolName).name(toolName).description(description)
+                .inputParams(Map.of("type", "object", "properties",
+                        Map.of("message",
+                                Map.of("type", "string", "description", "The request to forward to Agent B's LLM")),
+                        "required", List.of("message")))
+                .build();
+    }
+}

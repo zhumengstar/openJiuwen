@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "credit-case-agent",
+  "version": "1.1.0",
+  "updated_at": "2026-11-02T00:00:00Z",
+  "description": "信贷案件智能体：openJiuwen DeepAgent 主控 + 5 个领域子代理 + 15 个专业 Skill，覆盖对公信贷持续调查、七因子风险评级、版本报告回溯、审批放款门禁与贷后监测",
+  "author": {
+    "name": "credit-case-agent 维护团队"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "credit-risk", "corporate-lending", "agent", "approval"],
+  "category": "financial"
+}

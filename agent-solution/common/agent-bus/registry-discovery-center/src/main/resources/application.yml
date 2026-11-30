@@ -1,0 +1,202 @@
+# registry-discovery-center Spring Boot 启动配置
+#
+# 让 AgentRdcApplication.main() 调用 SpringApplication.run() 时能拉起进程：
+#   - spring.datasource.*  → spring-boot-starter-jdbc 自动配置 DataSource
+#   - spring.flyway.*      → Flyway 启动时跑 migration 建表
+#   - server.port          → Tomcat 监听 8092（避开 8080 与其他模块冲突）
+#
+# 本文件为上线/部署模板：deployment-discovery 默认开启，instances 为空。
+# 部署侧：SPRING_DATASOURCE_* 指向生产 PG；注入 DeploymentDiscoveryProvider，
+# 或取消注释下方 localhost/真实 URL 示例填入 instances。
+# 本地手工 E2E：取消注释 8090/8091 example，并先启动 mock runtime。
+# 若需兼容 push /register：设 rdc.deployment-discovery.enabled=false。
+#
+# 测试不读本文件：src/test/java/** 用 EmbeddedPostgres.builder().start() + 手工构造 beans。
+#
+# Authority: REQ-2026-002 + ADR-0160 decision 7
+# (registry-discovery-center 是 runnable Spring Boot application；
+#  DB 库名/账号 agent_rdc 与 jar finalName agent-rdc-* 为部署兼容保留)
+
+spring:
+  application:
+    name: registry-discovery-center
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/agent_rdc}
+    username: ${SPRING_DATASOURCE_USERNAME:agent_rdc}
+    password: ${SPRING_DATASOURCE_PASSWORD:agent_rdc}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8092
+
+# rdc.pull-registration — DEPRECATED (REQ-2026-004 legacy).
+# Prefer rdc.deployment-discovery (Feat-015). Mutually exclusive: enabling both
+# fails startup (RegistrationPathGuard). Enabling pull alone logs WARN.
+# Identity rules differ (agentId hand-pinned vs AgentIdCodec.derive) — see README.
+rdc:
+  pull-registration:
+    enabled: false
+    runtimes: []
+      # Example (legacy only — migrate to deployment-discovery.instances):
+      # - base-url: http://localhost:8090
+      #   tenant-id: tenant-A
+      #   agent-id: demo-runtime-8090
+      #   framework-type: JIUWEN
+      #   card-path: /.well-known/agent-card.json
+      #   route-key: /v1/query
+      #   region: cn-east-1
+      #   max-concurrency: 10
+      #   weight: 100
+      #   headers:
+      #     Authorization: Bearer ${RUNTIME_TOKEN:placeholder}
+
+  # Feat-015 — provider snapshot + active card fetch + reconciliation.
+  # When enabled: ReconciliationScheduler runs on startup + periodic interval;
+  # POST /api/registry/register (push) returns 410 Gone.
+  # Extra DeploymentDiscoveryProvider Spring beans are also reconciled (pluggable).
+  # Observations without a matching instances[] row use binding-defaults.
+  # Mutually exclusive with rdc.pull-registration.enabled=true.
+  deployment-discovery:
+    enabled: true
+    reconcile-interval: 30s
+    draining-grace-period: 30s
+    # REMOVED-entry retention (issue #217): rows stay in the REMOVED lifecycle
+    # state this long, then are physically deleted by the periodic reaper.
+    removed-retention: 7d
+    removed-cleanup-interval: 1h
+    binding-defaults:
+      framework-type: JIUWEN
+      route-key: /v1/query
+      contract-version: "1.0.0"
+      capability-version: "1.0.0"
+      card-path: /.well-known/agent-card.json
+      max-concurrency: 10
+      weight: 100
+    # Empty by default (production template). Prefer a real DeploymentDiscoveryProvider
+    # Bean in prod. For local Feat-015 E2E, uncomment the example entries below and
+    # start mock runtimes on 8090/8091 (see README / test plan).
+    instances: []
+      # Example (local manual E2E — do not ship localhost URLs to production):
+      # - tenant-id: tenant-A
+      #   service-id: billing-svc
+      #   instance-id: billing-svc-pod-0
+      #   base-url: http://localhost:8090
+      #   deployment-version: "1.0.0"
+      #   readiness: READY
+      #   framework-type: JIUWEN
+      #   route-key: /v1/query
+      #   contract-version: "1.0.0"
+      #   capability-version: "1.0.0"
+      #   card-path: /.well-known/agent-card.json
+      #   region: cn-east-1
+      #   max-concurrency: 10
+      #   weight: 100
+      # - tenant-id: tenant-A
+      #   service-id: billing-svc
+      #   instance-id: billing-svc-pod-1
+      #   base-url: http://localhost:8091
+      #   deployment-version: "1.0.0"
+      #   readiness: READY
+      #   framework-type: JIUWEN
+      #   route-key: /v1/query
+      #   contract-version: "1.0.0"
+      #   capability-version: "1.0.0"
+      #   card-path: /.well-known/agent-card.json
+      #   region: cn-east-1
+      #   max-concurrency: 10
+      #   weight: 100
+  registry:
+    security:
+      # Optional tenant-scoped caller allowlist for discover/resolve (0711 callerRef).
+      # Empty = permissive (non-blank callerRef required only). Production: fill per tenant.
+      caller-allowlist: {}
+      # Example:
+      # caller-allowlist:
+      #   tenant-A:
+      #     - gateway
+      #     - event-bus
+    card-fetch:
+      # mTLS + Agent Card signature verification. Signature verification is
+      # ON by default (issue #220 publishing gate): without trusted signer keys
+      # every unsigned card is rejected — provision signer-pems-by-kid, or
+      # explicitly disable verification for legacy / demo runtimes.
+      mutual-tls: false
+      verify-signatures: true
+      signer-pems-by-kid: {}
+      # Empty = permissive (startup WARN). Production: restrict to internal ranges.
+      target-cidrs: []
+      # Example:
+      # target-cidrs:
+      #   - "10.0.0.0/8"
+      #   - "172.16.0.0/12"
+      #   - "192.168.0.0/16"
+      #   - "127.0.0.0/8"
+      # Example when mTLS / signatures enabled:
+      # mutual-tls: true
+      # client-pkcs12-location: /etc/rdc/card-fetch/client.p12
+      # client-pkcs12-secret: ${CARD_FETCH_CLIENT_PKCS12_SECRET}
+      # trust-pkcs12-location: /etc/rdc/card-fetch/trust.p12
+      # trust-pkcs12-secret: ${CARD_FETCH_TRUST_PKCS12_SECRET}
+      # verify-signatures: true
+      # signer-pems-by-kid:
+      #   platform-key-1: |
+      #     -----BEGIN PUBLIC KEY-----
+      #     ...
+      #     -----END PUBLIC KEY-----
+
+# FEAT-016 level-1: RDC process-local route cache when PostgreSQL is briefly down
+# (bound via @Value agent-bus.registry.mvp.local-cache.ttl-ms — not under rdc.*)
+agent-bus:
+  registry:
+    mvp:
+      local-cache:
+        ttl-ms: 5000
+      # Health-probe contract (issue #215): the probe path is NOT hardcoded to
+      # /health. Default = standard A2A Agent Card endpoint every runtime must
+      # serve; override for runtimes declaring a dedicated health endpoint.
+      # probe-path: /.well-known/agent-card.json
+
+# FEAT-048 — unified registry API v2 (openjiuwen.registry.*).
+# Serves /v2/agents/** (A1~A3 registration face, D1~D4 discovery face, S1
+# watch placeholder). Tests do not read this file: they construct beans
+# manually (see RegistryV2BackendConfig / UnifiedRegistryV2ControllerTest).
+#   - backend: self (existing agent_registry_mvp store) | nacos (Phase B)
+#   - registration-paths: exactly one of push | reconciliation (both/none
+#     fails startup — RegistrationPathGuard)
+#   - route-handle-secret: required HMAC signing secret for rh1: handles;
+#     use a private random value of at least 32 characters excluding surrounding
+#     whitespace; missing/blank/short or the historical public dev secret fails
+#     startup in every profile (set RDC_ROUTE_HANDLE_SECRET)
+#   - auth.token: static bearer token; ENC(...) requires a TokenCipher bean
+openjiuwen:
+  registry:
+    backend: self
+    registration-paths:
+      - push
+    heartbeat:
+      interval-seconds: 10
+      ttl-seconds: 30
+    draining-grace-seconds: 30
+    route-handle-secret: ${RDC_ROUTE_HANDLE_SECRET:}
+    auth:
+      adapter: static-token
+      token: ${RDC_REGISTRY_API_TOKEN:local-dev-token}
+    api:
+      rate-limit:
+        enabled: true
+        limit-per-minute: 600
+    # FEAT-048 L2 §6.1 — backend=nacos 时生效（静态项启动 fail-fast 门禁，§6.4）
+    nacos:
+      server-addr: ${RDC_NACOS_SERVER_ADDR:}    # host1:8848,host2:8848 多地址逗号分隔；空/非法 fail-fast
+      username: ${RDC_NACOS_USERNAME:}
+      password: ${RDC_NACOS_PASSWORD:}          # 推荐 ENC(...) 密文；解密经统一密钥服务
+      credentials:
+        encrypted: false                        # 生产 true；拒绝明文凭据
+      namespace-mapping: identity               # identity | template:{env}-{tenantId}
+      meta:
+        data-id-prefix: rdc-meta                # rdc-meta:{tenantId}:{agentId}:{instanceId}（Nacos dataId 禁 /）
+        group: OPENJIWEN_RDC_META
+      require-ai-capability: true               # 强制 SERVER_AGENT_REGISTRY 协商探针

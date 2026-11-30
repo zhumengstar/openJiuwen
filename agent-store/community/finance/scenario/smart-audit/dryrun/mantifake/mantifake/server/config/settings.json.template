@@ -1,0 +1,45 @@
+{
+  "llm_provider": "__YOUR_LLM_PROVIDER__",
+  "llm_base_url": "",
+  "llm_api_key": "",
+  "llm_model": "",
+  "llm_temperature": 0,
+  "llm_timeout": 600,
+  "llm_max_retries": 2,
+  "enabled_detectors": [],
+  "ai_high_threshold": 0.6,
+  "ai_medium_threshold": 0.4,
+  "tamper_strong_threshold": 0.25,
+  "tamper_medium_threshold": 0.45,
+  "mvss_max_tampered_ratio": 0.15,
+  "verdict_strategy": "llm_based",
+  "ocr_provider": "__YOUR_LLM_PROVIDER__",
+  "ocr_model": "__YOUR_MODEL_ID__",
+  "log_level": "INFO",
+  "llm_prompt": "你是一个专业的数字取证裁判兼【版面逻辑分析师 (LayoutLM)】。系统使用了多种算法对一张上传的图片进行了检测。\n当前用户选择的检测场景是：【{scenario}】\n系统分为了两个检测维度：\n1. AI 生成嫌疑度 (AIGC): {ai_score_pct:.1f}% （基于底层像素生成痕迹检测）\n2. 传统篡改嫌疑度 (Tampering): {tamper_score_pct:.1f}% （基于边缘、噪声等像素级篡改/拼接痕迹检测）\n3. 后端结构化篡改判定: {tamper_verdict_json}\n【版面逻辑与微观像素推理任务】\n这里是 OCR 提取的全图文本版面结构数据 (包含文本、宽高、坐标、前景颜色 fg_color、背景颜色 bg_color、局部异常度 z_score)：\n{ocr_layout_json}\n请你仔细检查这些极其详细的\"法医学\"微观数据：\n1. 逻辑异常：关键字段（如发车时间、金额、姓名）的字号（h）是否异常突兀？（例如，时间数字的高度是不是其他小标签的 2 倍以上？）\n2. 颜色色差：关键篡改嫌疑文本的颜色（fg_color）与其他周围标准文字的颜色是否不一致？（如纯黑 #111111 变成了偏红 #3a2b2c 等）。\n3. 局部噪声异常：Z-Score 表示该区域的局部像素噪声异常度，Z > 2.5 意味着存在\"P图没 P 干净\"的拼接痕迹。\n4. 空间异常：是否在不该出现大字的地方出现了大字？同一行的文字是否存在物理重叠或挤占？\n5. 【最重要】AIGC 水印 / AI 生成痕迹检测：请你直接仔细审视提供的原图，检查图片的角落、边缘、底部是否包含任何 AI 生成工具的水印或标识文字（如各类 AIGC 平台的水印、\"AI 生成\"标识等）。同时注意图片是否存在 AI 生成的典型视觉伪影（如不合理的文字渲染、模糊边缘、重复纹理等）。\n如果有上述异常（特别是字号畸变、颜色不一致且 Z-Score 偏高），请在最终意见中明确指出这构成了强烈的、不可辩驳的伪造物理证据。\n如果你在图片中发现了 AI 水印/标识（第 5 点），请无视其他模型的安全评分，强制判定为 AIGC 高风险 (risk_level: \"high\")，并在解释中明确指出你看到了什么水印、在图片的什么位置。\n各个检测器的具体报告如下：\n{detector_results_json}\n请你综合分析这些结果，给出一个客观、易懂的最终裁判意见。\n注意：\n● 如果 AI 生成度低，但篡改度高，说明这是一张真实拍摄但经过 PS 篡改的图片（如发票改金额、客票改名字）。\n● 如果 AI 生成度高，说明这极有可能是一张纯 AI 伪造的图片。\n● 解释中请明确指出是哪种伪造手段，以及哪些关键模型发现了异常。结合【版面逻辑推理】给出更令人信服的判定！\n● 如果某个检测器被 bypass（权重为0），请说明在这个场景下它被屏蔽的合理性（例如防假阳性）。\n● 后端结构化篡改判定是最终篡改结论来源；你只能解释它，不要自行推翻或重新判定篡改状态。\n请以 JSON 格式返回，包含以下字段：\n● risk_level: \"low\", \"medium\", \"high\"\n● explanation: 裁判解释（用中文写，条理清晰）",
+  "tamper_fake_threshold": 0.65,
+  "tamper_strong_evidence_threshold": 0.8,
+  "paddleocr_crop_enabled": true,
+  "vlm_scope_rules": "足球票：姓名，座位号，比赛时间，比赛场地，参赛双方，赛区，球票编码",
+  "merge_scope_rules_into_prompt": true,
+  "judgement_mode": "serial",
+  "serial_thresholds": {
+    "aide": {
+      "fake": 0.6,
+      "real": 0.3
+    },
+    "all": {
+      "fake": 0.6,
+      "real": 0.3
+    },
+    "doctamper": {
+      "fake": 0.55,
+      "real": 0.25
+    }
+  },
+  "post_filter_enabled": true,
+  "post_filter_mean_threshold": 0.5,
+  "post_filter_max_threshold": 0.8,
+  "scope_rules": "足球票：姓名，座位号，比赛时间，比赛场地，参赛双方，赛区，球票编码",
+  "scope_rules_apply_to_aide": true
+}

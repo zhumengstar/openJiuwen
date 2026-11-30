@@ -1,0 +1,7 @@
+{
+  "name": "trade-finance-doc-check",
+  "title": "贸易融资单据审单助手",
+  "title_en": "trade-finance-doc-check",
+  "port": 8150,
+  "demo_mode": true
+}

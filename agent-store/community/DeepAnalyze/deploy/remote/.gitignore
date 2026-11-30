@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.m2/
+backups/
+
+java-build-receipt.json
+release-manifest.json
+
+.execution-resume-required
+.tmp-tests/
+docker-compose.mineru-npu.yml

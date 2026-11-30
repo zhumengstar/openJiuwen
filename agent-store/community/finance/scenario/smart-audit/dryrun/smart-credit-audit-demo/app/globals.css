@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+/* Tailwind v4 主题配置 - 遵循 MASTER.md 设计规范 */
+@theme {
+  /* 主色调 - 完整色阶 */
+  --color-primary-50: hsl(217 91% 95%);
+  --color-primary-100: hsl(217 91% 90%);
+  --color-primary-200: hsl(217 91% 80%);
+  --color-primary-500: hsl(217 91% 60%);
+  --color-primary-600: hsl(217 91% 55%);
+  --color-primary-700: hsl(217 91% 50%);
+  --color-primary-900: hsl(217 91% 25%);
+}
+
+@layer base {
+  :root {
+    /* ========== 基础色彩 - 专业蓝灰色调（金融行业信赖感） ========== */
+    --background: 0 0% 100%;          /* 纯白背景 */
+    --foreground: 222 47% 11%;        /* 深灰文字，高对比度 */
+
+    /* 卡片色彩 - 层次分明 */
+    --card: 0 0% 100%;                /* 纯白卡片，清晰突出 */
+    --card-foreground: 222 47% 11%;   /* 卡片深色文字 */
+    --card-hover: 210 20% 96%;        /* 卡片悬停，微妙的交互反馈 */
+
+    /* 弹窗/浮层色彩 - 清晰可见 */
+    --popover: 0 0% 100%;             /* 纯白弹窗背景 */
+    --popover-foreground: 222 47% 11%; /* 弹窗深色文字 */
+
+    /* ========== 主色调 - 专业蓝（科技感 + 信赖感） ========== */
+    /* 完整色阶 - 遵循 MASTER.md 设计规范 */
+    --color-primary-50: 217 91% 95%;        /* 背景高亮 */
+    --color-primary-100: 217 91% 90%;       /* Hover 背景 */
+    --color-primary-200: 217 91% 80%;       /* 辅助元素 */
+    --color-primary-500: 217 91% 60%;       /* 主按钮、链接 */
+    --color-primary-600: 217 91% 55%;       /* Hover 状态 */
+    --color-primary-700: 217 91% 50%;       /* Active 状态 */
+    --color-primary-900: 217 91% 25%;       /* 深色文本 */
+
+    /* 主色变量（向后兼容） */
+    --primary: var(--color-primary-500);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: var(--color-primary-600);
+    --primary-active: var(--color-primary-700);
+
+    /* 次要色彩 - 柔和辅助 */
+    --secondary: 215 20% 85%;         /* 浅蓝灰，次要背景 */
+    --secondary-foreground: 222 47% 11%; /* 次要背景上的深色文字 */
+
+    /* 静音色彩 - 低优先级信息 */
+    --muted: 214 32% 91%;             /* 浅灰背景，低对比度 */
+    --muted-foreground: 215 16% 47%;  /* 灰色文字，弱化显示 */
+
+    /* 边框和分隔线 */
+    --border: 214 32% 91%;            /* 浅灰边框，精致不突兀 */
+    --border-strong: 214 32% 80%;     /* 深灰边框，强调分隔 */
+
+    /* 状态色彩 - 语义明确 */
+
+    /* 成功状态 - 绿色系（审核通过） */
+    --success: 160 84% 39%;           /* 深绿，专业稳重 */
+    --success-hover: 160 84% 44%;     /* 悬停更亮 */
+    --success-light: 160 60% 90%;     /* 浅绿背景 */
+
+    /* 警告状态 - 橙色系（需要关注） */
+    --warning: 38 92% 50%;            /* 鲜艳橙，吸引注意 */
+    --warning-hover: 38 92% 55%;      /* 悬停更亮 */
+    --warning-light: 38 60% 92%;      /* 浅橙背景 */
+
+    /* 危险/拒绝状态 - 红色系（审核拒绝） */
+    --destructive: 0 84% 60%;         /* 鲜红，警示明确 */
+    --destructive-hover: 0 84% 65%;   /* 悬停更亮 */
+    --destructive-light: 0 60% 92%;   /* 浅红背景 */
+
+    /* 审核状态 - 业务特定 */
+
+    /* 待审核 - 蓝灰色（中性等待） */
+    --pending: 215 25% 65%;
+    --pending-hover: 215 25% 70%;
+    --pending-light: 215 20% 92%;
+
+    /* 审核中 - 蓝色（处理中） */
+    --processing: 217 91% 55%;
+    --processing-hover: 217 91% 60%;
+    --processing-light: 217 60% 93%;
+
+    /* 已打回 - 橙红色（需要修改） */
+    --rejected: 15 85% 55%;
+    --rejected-hover: 15 85% 60%;
+    --rejected-light: 15 40% 94%;
+
+    /* 已完成 - 绿色（流程结束） */
+    --completed: 160 70% 45%;
+    --completed-hover: 160 70% 50%;
+    --completed-light: 160 50% 92%;
+
+    /* 信息提示 - 青色（补充说明） */
+    --info: 195 85% 50%;
+    --info-hover: 195 85% 55%;
+    --info-light: 195 50% 93%;
+
+    /* 输入组件 */
+    --input: 214 32% 91%;             /* 输入框边框 */
+    --input-bg: 0 0% 100%;            /* 输入框背景 */
+    --ring: 217 91% 60%;              /* 焦点环，与主色一致 */
+
+    /* 阴影 - 增加层次感 */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    /* 圆角 - 专业规范 */
+    --radius: 0.5rem;                 /* 8px，平衡美观与效率 */
+    --radius-sm: 0.375rem;            /* 6px，小元素 */
+    --radius-md: 0.75rem;             /* 12px，卡片 */
+    --radius-lg: 1rem;                /* 16px，对话框 */
+  }
+
+  /* 暗色模式支持（可选，未来扩展） */
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 20% 98%;
+    --card: 222 47% 15%;
+    --card-foreground: 210 20% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --border: 217 33% 17%;
+    --success: 160 84% 45%;
+    --warning: 38 92% 55%;
+    --destructive: 0 84% 65%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+                 "Noto Color Emoji";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 标题层级清晰 */
+  h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  h4 {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  h5, h6 {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  /* 代码块样式 */
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                 "Liberation Mono", monospace;
+    font-size: 0.875rem;
+  }
+
+  code {
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.25rem;
+    background-color: hsl(var(--muted));
+    color: hsl(var(--foreground));
+  }
+
+  pre {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    background-color: hsl(var(--muted));
+    border: 1px solid hsl(var(--border));
+  }
+
+  pre code {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+  }
+
+  /* 链接样式 */
+  a {
+    color: hsl(var(--primary));
+    text-underline-offset: 4px;
+    transition: color 150ms ease-in-out;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  /* 选中文本样式 */
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+  }
+
+  /* 滚动条样式（Webkit） */
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: hsl(var(--muted));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  /* 焦点可见性（辅助功能） */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--ring)), 0 0 0 4px hsl(var(--background));
+  }
+}
+
+/* 实用工具类 */
+@layer utilities {
+  /* 文本渐变 */
+  .text-gradient {
+    background: linear-gradient(to right, hsl(var(--primary)), rgb(37 99 235));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  /* 状态徽章基础样式 */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .badge-success {
+    background-color: hsl(var(--success-light));
+    color: hsl(var(--success));
+    border: 1px solid hsl(var(--success) / 0.2);
+  }
+
+  .badge-warning {
+    background-color: hsl(var(--warning-light));
+    color: hsl(var(--warning));
+    border: 1px solid hsl(var(--warning) / 0.2);
+  }
+
+  .badge-destructive {
+    background-color: hsl(var(--destructive-light));
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.2);
+  }
+
+  .badge-pending {
+    background-color: hsl(var(--pending-light));
+    color: hsl(var(--pending));
+    border: 1px solid hsl(var(--pending) / 0.2);
+  }
+
+  .badge-processing {
+    background-color: hsl(var(--processing-light));
+    color: hsl(var(--processing));
+    border: 1px solid hsl(var(--processing) / 0.2);
+  }
+
+  .badge-rejected {
+    background-color: hsl(var(--rejected-light));
+    color: hsl(var(--rejected));
+    border: 1px solid hsl(var(--rejected) / 0.2);
+  }
+
+  .badge-completed {
+    background-color: hsl(var(--completed-light));
+    color: hsl(var(--completed));
+    border: 1px solid hsl(var(--completed) / 0.2);
+  }
+
+  .badge-info {
+    background-color: hsl(var(--info-light));
+    color: hsl(var(--info));
+    border: 1px solid hsl(var(--info) / 0.2);
+  }
+
+  /* 卡片悬停效果 */
+  .card-hover {
+    transition: all 200ms ease-in-out;
+  }
+
+  .card-hover:hover {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    border-color: hsl(var(--border-strong));
+  }
+
+  /* 玻璃态效果（可选） */
+  .glass {
+    background-color: rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 0.2);
+  }
+}

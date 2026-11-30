@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>外呼工作台 · Dialogue Studio</title><link rel="stylesheet" href="/dual-mode.css"><script src="/dual-mode.js" defer></script></head>
+<body><div class="shell">
+<aside><div class="brand"><span class="mark">言</span><div>外呼工作台<div class="sub">Dialogue Studio</div></div></div>
+<nav aria-label="工作区"><button class="active" data-view="live">◫　场景演练</button><button data-view="history">◷　会话记录</button><button data-view="compare">⇄　对照验收</button></nav>
+<div class="aside-label">当前场景</div><div class="session"><b id="sidebar-scenario">尚未加载</b><div class="sub">本机合成业务演练</div></div>
+<div class="aside-label">最近会话</div><div id="sidebar-sessions"></div><div class="bottom-note">Finance Harness 视觉语言<br>合成资料 · 本机单活运行</div></aside>
+<main><div class="crumb" id="breadcrumb">场景演练 / 外呼对话管理</div>
+<div class="heading"><div><h1>外呼对话工作台</h1><p class="hint">输入客户发言，查看真实对话、推进依据和待确认事项。</p></div><div class="meta-controls"><select id="scenario" aria-label="演练场景"></select><button class="new" id="new-session">＋ 新建会话</button></div></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<div id="live-view"><div class="topline"><div class="segments" aria-label="选择新会话模式"><button id="strict-mode" aria-pressed="true" class="selected">严格模式</button><button id="autonomous-mode" aria-pressed="false">自主模式</button></div><div class="hint"><span id="model-label">正在读取模型配置</span>　·　<span id="status-badge" class="badge">尚未开始</span></div></div>
+<div class="content"><section class="panel conversation"><div class="panel-head"><h2>对话演练</h2><span class="hint">你正在扮演客户</span></div><div id="messages" class="messages" aria-live="polite"><div class="empty-message">选择模式并新建会话后开始演练。</div></div>
+<form id="turn-form" class="composer"><label class="composer-label" for="utterance">客户发言</label><textarea id="utterance" maxlength="4000" placeholder="输入客户的回答…" disabled></textarea><div class="send-row"><div><button type="button" class="example" id="example-one">本人确认</button> <button type="button" class="example" id="example-two">提前回答</button> <button type="button" class="example" id="example-three">客户改口</button></div><button class="send" id="send" disabled>发送 ↑</button></div><div id="send-status" class="footnote" role="status"></div></form></section>
+<div class="side"><section class="panel"><div class="panel-head"><h2 id="progress-title">流程进度</h2><span class="hint" id="progress-count">尚未开始</span></div><div class="side-body" id="progress"><p class="hint">创建会话后展示实际状态。</p></div></section>
+<section class="panel"><div class="panel-head"><h2>事实与待确认信息</h2><span class="hint">按客户轮次追溯</span></div><div class="side-body" id="facts"><p class="hint">尚无客户事实。</p></div></section><button class="detail" id="details">查看运行详情 <span>↗</span></button></div></div></div>
+<section id="history-view" hidden><div class="topline"><h2>会话记录</h2><button class="new" id="refresh-history">刷新记录</button></div><p class="hint">模式和场景快照随会话保存，刷新页面后可继续读取。</p><div id="history-list" class="history-grid"></div></section>
+<section id="compare-view" hidden><div class="topline"><h2>双模式对照</h2></div><p class="hint">选择同一场景的两个独立会话；输入不同时仅展示各自结果。</p><div class="topline"><select id="compare-left" class="compare-select" aria-label="左侧会话"></select><select id="compare-right" class="compare-select" aria-label="右侧会话"></select><button class="new" id="compare">查看对照</button></div><div id="compare-note" class="notice" hidden></div><div id="compare-results" class="compare-columns"></div></section>
+<div class="foot"><span>合成仿真 · 目标完成需有客户回答或工具证据支持。</span><span id="session-meta">尚未创建会话</span></div></main></div>
+<section class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-label="运行详情"><button id="close-details">关闭</button><h2>运行详情</h2><p class="hint">实际执行步骤与模型调用回执。</p><div id="detail-content"></div></section>
+</body></html>

@@ -1,0 +1,9 @@
+# E2E：MCP 工具链 + golden 回归（001~010）
+pytest>=8.0
+pandas>=2.0
+openpyxl>=3.1
+requests>=2.28
+python-dotenv>=1.0
+mcp>=1.4.0
+openjiuwen==0.1.12
+

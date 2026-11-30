@@ -1,0 +1,30 @@
+# SearXNG settings for the optional searxng service (docker-compose.yml, profile searxng).
+# Everything not listed here keeps the image defaults.
+use_default_settings: true
+server:
+  # secret_key comes from the SEARXNG_SECRET environment variable
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  # web_search queries /search?format=json
+  formats:
+    - html
+    - json
+outgoing:
+  request_timeout: 6.0
+  # When the server can only reach the internet through a proxy, uncomment and set it here:
+  # proxies:
+  #   all://:
+  #     - http://proxy.example.com:8080
+# The default general engines (brave, duckduckgo, wikipedia, ...) are often unreachable from
+# networks in mainland China, so these engines, disabled by default, are turned on as well.
+engines:
+  - name: bing
+    disabled: false
+  - name: baidu
+    disabled: false
+  - name: sogou
+    disabled: false
+  - name: 360search
+    disabled: false

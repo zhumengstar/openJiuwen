@@ -1,0 +1,93 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1180" width="960" height="1180">
+  <style>text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","SimHei",sans-serif;}</style>
+  <defs>
+    <marker id="fa" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#2563eb"/></marker>
+  </defs>
+  <rect width="960" height="1180" fill="#ffffff"/>
+  <text x="480" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="#111827">智能陪练 - 业务流程图</text>
+  <rect x="350" y="56" width="260" height="50" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="480.0" y="77.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">上传知识文件</text>
+  <text x="480.0" y="95.0" text-anchor="middle" font-size="11" fill="#6b7280">upload_file.html</text>
+  <line x1="480" y1="106" x2="480" y2="130" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="350" y="132" width="260" height="50" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="480.0" y="153.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">生成知识点</text>
+  <text x="480.0" y="171.0" text-anchor="middle" font-size="11" fill="#6b7280">generate_points API</text>
+  <line x1="480" y1="182" x2="480" y2="206" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="350" y="208" width="260" height="50" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="480.0" y="229.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">选择客户画像</text>
+  <text x="480.0" y="247.0" text-anchor="middle" font-size="11" fill="#6b7280">select_customer.html</text>
+  <line x1="480" y1="258" x2="480" y2="282" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="350" y="284" width="260" height="50" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="480.0" y="305.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">开始沟通考试</text>
+  <text x="480.0" y="323.0" text-anchor="middle" font-size="11" fill="#6b7280">communication_exam.html</text>
+  <line x1="480" y1="334" x2="480" y2="358" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="100" y="360" width="760" height="150" rx="8" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="120" y="382" font-size="12" font-weight="600" fill="#7c3aed">AI 对话循环</text>
+  <rect x="120" y="392" width="150" height="44" rx="8" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="195.0" y="410.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">发送消息</text>
+  <text x="195.0" y="428.0" text-anchor="middle" font-size="11" fill="#6b7280">用户输入</text>
+  <line x1="270" y1="414" x2="300" y2="414" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="300" y="392" width="150" height="44" rx="8" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="375.0" y="410.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">AI回复</text>
+  <text x="375.0" y="428.0" text-anchor="middle" font-size="11" fill="#6b7280">exam_chat API</text>
+  <line x1="450" y1="414" x2="480" y2="414" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="480" y="392" width="150" height="44" rx="8" fill="#ddd6fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="555.0" y="410.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">话术推荐</text>
+  <text x="555.0" y="428.0" text-anchor="middle" font-size="11" fill="#6b7280">recommend_chat API</text>
+  <line x1="630" y1="414" x2="660" y2="414" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="660" y="392" width="150" height="44" rx="8" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="735.0" y="410.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">保存记录</text>
+  <text x="735.0" y="428.0" text-anchor="middle" font-size="11" fill="#6b7280">save_chat_history</text>
+  <path d="M 735,436 L 735,470 L 195,470 L 195,436" stroke="#7c3aed" stroke-width="1.5" fill="none" marker-end="url(#fa)" stroke-dasharray="5,3"/>
+  <text x="430" y="486" font-size="10" fill="#7c3aed">循环 (next_rule引导下一话题)</text>
+  <line x1="480" y1="510" x2="480" y2="534" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <path d="M 480.0,536 L 580,564.0 L 480.0,592 L 380,564.0 Z" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="480.0" y="568.0" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">阶段是否结束?</text>
+  <path d="M 380,564 L 80,564 L 80,414 L 120,414" stroke="#dc2626" stroke-width="1.5" fill="none" marker-end="url(#fa)"/>
+  <text x="90" y="558" font-size="11" fill="#dc2626">否</text>
+  <line x1="480" y1="592" x2="480" y2="618" stroke="#16a34a" stroke-width="1.5" marker-end="url(#fa)"/>
+  <text x="486" y="605.0" font-size="11" fill="#6b7280">是</text>
+  <rect x="350" y="620" width="260" height="50" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="480.0" y="641.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">阶段点评</text>
+  <text x="480.0" y="659.0" text-anchor="middle" font-size="11" fill="#6b7280">stage_feedback API (异步)</text>
+  <line x1="480" y1="670" x2="480" y2="694" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <path d="M 480.0,696 L 580,724.0 L 480.0,752 L 380,724.0 Z" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="480.0" y="728.0" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">对话是否结束?</text>
+  <path d="M 380,724 L 60,724 L 60,414 L 120,414" stroke="#dc2626" stroke-width="1.5" fill="none" marker-end="url(#fa)"/>
+  <text x="70" y="718" font-size="11" fill="#dc2626">否</text>
+  <line x1="480" y1="752" x2="480" y2="776" stroke="#16a34a" stroke-width="1.5" marker-end="url(#fa)"/>
+  <text x="486" y="764.0" font-size="11" fill="#6b7280">是</text>
+  <rect x="350" y="778" width="260" height="50" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="480.0" y="799.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">对话分析</text>
+  <text x="480.0" y="817.0" text-anchor="middle" font-size="11" fill="#6b7280">analyze_dialogue API</text>
+  <line x1="480" y1="828" x2="480" y2="852" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <path d="M 480.0,854 L 580,882.0 L 480.0,910 L 380,882.0 Z" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="480.0" y="886.0" text-anchor="middle" font-size="12" font-weight="600" fill="#111827">话术分类</text>
+  <line x1="380" y1="882" x2="280" y2="882" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <text x="336.0" y="878" font-size="11" fill="#6b7280">goodcase</text>
+  <rect x="120" y="858" width="160" height="48" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="200.0" y="878.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">金牌话术</text>
+  <text x="200.0" y="896.0" text-anchor="middle" font-size="11" fill="#6b7280">goodcase</text>
+  <line x1="580" y1="882" x2="680" y2="882" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <text x="636.0" y="878" font-size="11" fill="#6b7280">badcase</text>
+  <rect x="680" y="858" width="160" height="48" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="760.0" y="878.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">负面话术</text>
+  <text x="760.0" y="896.0" text-anchor="middle" font-size="11" fill="#6b7280">badcase</text>
+  <line x1="200" y1="906" x2="200" y2="932" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <line x1="760" y1="906" x2="760" y2="932" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="120" y="934" width="160" height="44" rx="8" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="200.0" y="952.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">保存飞轮库</text>
+  <text x="200.0" y="970.0" text-anchor="middle" font-size="11" fill="#6b7280">save_flywheel</text>
+  <rect x="680" y="934" width="160" height="44" rx="8" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="760.0" y="952.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">保存飞轮库</text>
+  <text x="760.0" y="970.0" text-anchor="middle" font-size="11" fill="#6b7280">save_flywheel</text>
+  <path d="M 200,978 L 200,1004 L 760,1004 L 760,978" stroke="#2563eb" stroke-width="1.5" fill="none"/>
+  <line x1="480" y1="1004" x2="480" y2="1028" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="350" y="1030" width="260" height="50" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="480.0" y="1051.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">综合点评</text>
+  <text x="480.0" y="1069.0" text-anchor="middle" font-size="11" fill="#6b7280">comprehensive_feedback API</text>
+  <line x1="480" y1="1080" x2="480" y2="1104" stroke="#2563eb" stroke-width="1.5" marker-end="url(#fa)"/>
+  <rect x="350" y="1106" width="260" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="480.0" y="1124.0" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">查看评估结果</text>
+  <text x="480.0" y="1142.0" text-anchor="middle" font-size="11" fill="#6b7280">exam_record_detail.html</text>
+</svg>

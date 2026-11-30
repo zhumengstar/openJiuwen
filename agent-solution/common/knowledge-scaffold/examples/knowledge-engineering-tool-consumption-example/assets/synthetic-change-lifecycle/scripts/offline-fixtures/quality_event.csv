@@ -1,0 +1,7 @@
+quality_id,subject_type,lot_id,task_id,result,reason,event_at,recorded_at,defect_lot_id,defect_quantity,check_item,measured_value,measurement_unit,acceptance_min,acceptance_max,criterion_ref
+Q01,task,,T04,fail,其中1件升级接口模块输出间歇不稳，要求单件更换与复验,2026-09-21T09:00:00Z,2026-09-21T10:00:00Z,LOT-IOB-INIT,1,max_signal_interruptions,3,次/100周期,0,0,SYN-FUNC-01@1
+QL1,lot,LOT-IOB-PO05-Q,,pass,孔距复测在装配公差内，准予解除批次隔离,2026-09-21T10:30:00Z,2026-09-21T10:30:00Z,,0,mounting_hole_pitch,10.04,mm,9.95,10.05,SYN-DIM-01@1
+Q02,task,,T06,pass,更换件安装及信号稳定性复验通过,2026-09-21T14:00:00Z,2026-09-21T14:00:00Z,,0,max_signal_interruptions,0,次/100周期,0,0,SYN-FUNC-01@1
+Q03,task,,T09,pass,新接口连接与信号回路复验通过,2026-09-22T09:00:00Z,2026-09-22T09:00:00Z,,0,max_signal_interruptions,0,次/100周期,0,0,SYN-FUNC-01@1
+Q04,task,,T11,pass,升级模块功能及线束固定状态复验通过,2026-09-22T14:00:00Z,2026-09-22T14:30:00Z,,0,max_signal_interruptions,0,次/100周期,0,0,SYN-FUNC-01@1
+Q05,task,,T14,pass,批次件装配后的信号与固定状态复验通过,2026-09-24T15:00:00Z,2026-09-24T15:00:00Z,,0,max_signal_interruptions,0,次/100周期,0,0,SYN-FUNC-01@1

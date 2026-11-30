@@ -1,0 +1,343 @@
+[
+  {
+    "username": "User-01",
+    "password": "",
+    "display_name": "User-01",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX1",
+      "信托XX2",
+      "信托XX3",
+      "信托XX4",
+      "信托XX5",
+      "信托XX6",
+      "信托XX7",
+      "信托XX8",
+      "信托XX9",
+      "信托XX10",
+      "信托XX11",
+      "信托XX12",
+      "信托XX13",
+      "信托XX14",
+      "信托XX15",
+      "信托XX16",
+      "信托XX17"
+    ]
+  },
+  {
+    "username": "User-02",
+    "password": "",
+    "display_name": "User-02",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX18",
+      "信托XX19",
+      "信托XX20",
+      "信托XX21",
+      "信托XX22",
+      "信托XX23",
+      "信托XX24",
+      "信托XX25",
+      "信托XX26",
+      "信托XX27"
+    ]
+  },
+  {
+    "username": "User-03",
+    "password": "",
+    "display_name": "User-03",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX28"
+    ]
+  },
+  {
+    "username": "User-04",
+    "password": "",
+    "display_name": "User-04",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX29",
+      "信托XX30",
+      "信托XX31",
+      "信托XX32",
+      "信托XX33",
+      "信托XX34",
+      "信托XX35",
+      "信托XX36",
+      "信托XX37",
+      "信托XX38",
+      "信托XX39",
+      "信托XX40",
+      "信托XX41"
+    ]
+  },
+  {
+    "username": "User-05",
+    "password": "",
+    "display_name": "User-05",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX42",
+      "信托XX43",
+      "信托XX44",
+      "信托XX45",
+      "信托XX46",
+      "信托XX47",
+      "信托XX48",
+      "信托XX49",
+      "信托XX50",
+      "信托XX51",
+      "信托XX52",
+      "信托XX53"
+    ]
+  },
+  {
+    "username": "User-06",
+    "password": "",
+    "display_name": "User-06",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX54",
+      "信托XX55",
+      "信托XX56",
+      "信托XX57",
+      "信托XX58",
+      "信托XX59",
+      "信托XX60",
+      "信托XX61",
+      "信托XX62",
+      "信托XX63"
+    ]
+  },
+  {
+    "username": "User-07",
+    "password": "",
+    "display_name": "User-07",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX64",
+      "信托XX65",
+      "信托XX66",
+      "信托XX67",
+      "信托XX68",
+      "信托XX69",
+      "信托XX70",
+      "信托XX71",
+      "信托XX72",
+      "信托XX73",
+      "信托XX74",
+      "信托XX75",
+      "信托XX76",
+      "信托XX77"
+    ]
+  },
+  {
+    "username": "User-08",
+    "password": "",
+    "display_name": "User-08",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX78",
+      "信托XX79",
+      "信托XX80",
+      "信托XX81",
+      "信托XX82",
+      "信托XX83",
+      "信托XX84",
+      "信托XX85",
+      "信托XX86",
+      "信托XX87",
+      "信托XX88",
+      "信托XX89",
+      "信托XX90",
+      "信托XX91",
+      "信托XX92"
+    ]
+  },
+  {
+    "username": "User-09",
+    "password": "",
+    "display_name": "User-09",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX93",
+      "信托XX94"
+    ]
+  },
+  {
+    "username": "User-10",
+    "password": "",
+    "display_name": "User-10",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX95",
+      "信托XX96",
+      "信托XX97",
+      "信托XX98",
+      "信托XX99",
+      "信托XX100",
+      "信托XX101",
+      "信托XX102",
+      "信托XX103",
+      "信托XX104",
+      "信托XX105",
+      "信托XX106",
+      "信托XX107",
+      "信托XX108",
+      "信托XX109",
+      "信托XX110"
+    ]
+  },
+  {
+    "username": "User-11",
+    "password": "",
+    "display_name": "User-11",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX111",
+      "信托XX112",
+      "信托XX113",
+      "信托XX114",
+      "信托XX115",
+      "信托XX116",
+      "信托XX117",
+      "信托XX118",
+      "信托XX119",
+      "信托XX120",
+      "信托XX121",
+      "信托XX122",
+      "信托XX123",
+      "信托XX124",
+      "信托XX125",
+      "信托XX126",
+      "信托XX127",
+      "信托XX128",
+      "信托XX129",
+      "信托XX130"
+    ]
+  },
+  {
+    "username": "User-12",
+    "password": "",
+    "display_name": "User-12",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX131",
+      "信托XX132",
+      "信托XX133",
+      "信托XX134",
+      "信托XX135",
+      "信托XX136",
+      "信托XX137",
+      "信托XX138",
+      "信托XX139",
+      "信托XX140"
+    ]
+  },
+  {
+    "username": "User-13",
+    "password": "",
+    "display_name": "User-13",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX141",
+      "信托XX142",
+      "信托XX143",
+      "信托XX144",
+      "信托XX145",
+      "信托XX146",
+      "信托XX147",
+      "信托XX148",
+      "信托XX149",
+      "信托XX150"
+    ]
+  },
+  {
+    "username": "User-14",
+    "password": "",
+    "display_name": "User-14",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX151",
+      "信托XX152",
+      "信托XX153",
+      "信托XX154",
+      "信托XX155",
+      "信托XX156",
+      "信托XX157",
+      "信托XX158",
+      "信托XX159",
+      "信托XX160"
+    ]
+  },
+  {
+    "username": "User-15",
+    "password": "",
+    "display_name": "User-15",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX161",
+      "信托XX162",
+      "信托XX163",
+      "信托XX164",
+      "信托XX165",
+      "信托XX166",
+      "信托XX167",
+      "信托XX168",
+      "信托XX169"
+    ]
+  },
+  {
+    "username": "User-16",
+    "password": "",
+    "display_name": "User-16",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX170",
+      "信托XX171",
+      "信托XX172",
+      "信托XX173",
+      "信托XX174",
+      "信托XX175",
+      "信托XX176",
+      "信托XX177",
+      "信托XX178",
+      "信托XX179",
+      "信托XX180",
+      "信托XX181",
+      "信托XX182"
+    ]
+  },
+  {
+    "username": "User-17",
+    "password": "",
+    "display_name": "User-17",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX183",
+      "信托XX190",
+      "信托XX185"
+    ]
+  },
+  {
+    "username": "User-18",
+    "password": "",
+    "display_name": "User-18",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX186",
+      "信托XX187",
+      "信托XX188"
+    ]
+  },
+  {
+    "username": "User-19",
+    "password": "",
+    "display_name": "User-19",
+    "role": "会计经办员",
+    "portfolios": [
+      "信托XX189"
+    ]
+  }
+]

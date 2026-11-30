@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen</groupId>
+        <artifactId>fin-agent-framework</artifactId>
+        <version>${revision}</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>model-gateway</artifactId>
+    <!-- 独立版本线：不随父 POM ${revision}（0.2.0）走 —— frc-sdk 的 standalone-mvp 以
+         com.openjiuwen:model-gateway:<version> 跨仓依赖本模块，版本号即「TokenRecorder 契约版本」。
+         0.2.1 = 记账签名收敛为 record(TokenUsage)/recordFailure(TokenFailure)（旧签名保留为 @Deprecated
+         default 转发，frc-sdk 0.3.1 及更早仍可解析）。
+         0.2.2 = 删除 0.2.1 的 @Deprecated 9 参/8 参转发（frc-sdk 0.3.2 已改调单参签名）
+         ⇒ 不再兼容 frc-sdk ≤ 0.3.1，换网关必须同步升 jar。只有改契约才动此号。 -->
+    <version>0.2.2</version>
+    <packaging>jar</packaging>
+
+    <name>model-gateway</name>
+    <description>模型网关（M1 纯搬家）：config 域（模型配置/Token 记账）+ route 域（路由表/ModelRouter）+ client 域（ModelFactory 连接构造收编）</description>
+
+    <dependencies>
+        <!-- agent-core 内核：client 域 Model/ModelClientConfig/ModelRequestConfig 构造 -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-core-java</artifactId>
+        </dependency>
+
+        <!-- client 域 HTTP 转发/解析（LlmGatewayClient/ModelValidator/ProxyModelClientFactory） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- config 域持久化：model_config / model_route_config / token_usage。
+             行内交付形态要求摘掉 spring-boot-starter-data-jpa（见《data-jpa 改造专项方案》），
+             改 spring-boot-starter-jdbc + JdbcTemplate 手写 DAO：
+             连库能力（DataSource / HikariCP / 驱动）与 data-jpa 时代完全一致（两者都含 starter-jdbc），
+             变的只是「谁执行 SQL」——Hibernate 生成 SQL → JdbcTemplate 执行手写 SQL。
+             optional：远程子智能体只用 client 域时不被拖入 spring-jdbc（lead/standalone-mvp 自带）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

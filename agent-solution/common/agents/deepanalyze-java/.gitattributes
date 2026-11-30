@@ -1,0 +1,4 @@
+# 漂移检出要求受控模板副本与 core 常量逐字节一致——prompt-assets 强制 LF 行尾，
+# 防止 Windows 下 core.autocrlf 把工作区转成 CRLF 导致 TemplateDriftChecker 误报漂移。
+* text=auto
+engine/src/main/resources/prompt-assets/** text eol=lf

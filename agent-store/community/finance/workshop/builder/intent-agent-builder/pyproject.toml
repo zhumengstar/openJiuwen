@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openjiuwen-finance-intent-agent-builder"
+version = "0.1.1"
+description = "Tools for building Intent Agents with openJiuwen."
+requires-python = ">=3.11.4,<3.14"
+dependencies = [
+    "openjiuwen-finance-builder-base>=0.1.0,<0.2",
+    "openjiuwen==0.1.16",
+    "openjiuwen-runtime-service==0.1.0",
+    "openpyxl>=3.1,<4",
+    "PyYAML>=6,<7",
+    "jsonschema>=4.23,<5",
+    "httpx>=0.28.0",
+]
+
+[tool.uv.sources]
+openjiuwen-finance-builder-base = { workspace = true }
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["transport_policy"]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+]
+runtime = [
+    "openjiuwen-runtime-service==0.1.0",
+]
+evaluation = [
+    "openjiuwen[all-a2a]==0.1.16",
+    "a2a-sdk[http-server]==1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.28.0",
+]
+orchestrator = [
+    "openjiuwen[all-a2a]==0.1.16",
+    "a2a-sdk[http-server]==1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.28.0",
+]
+data-factory = [
+    "openjiuwen[all-a2a]==0.1.16",
+    "a2a-sdk[http-server]==1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "requests>=2.28.0",
+]
+webui = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.28.0",
+]
+
+dev = [
+    "build>=1.2,<2",
+    "mypy>=1.15,<2",
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+    "ruff==0.9.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src", "src/intent-agent-developer"]
+include = ["intent_ingestion*", "intent_agent*", "developer*", "data_factory*", "evaluation_agent*", "orchestrator*", "deployment*", "webui*"]
+
+[tool.setuptools.package-data]
+intent_ingestion = ["defaults/*.md"]
+webui = ["frontend/*"]
+"intent_agent.routers.vector_similarity" = ["*.json", "*.yaml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# 禁用 cacheprovider：不在项目目录生成 .pytest_cache（本仓库各文档示例本就统一带 -p no:cacheprovider）。
+addopts = "-p no:cacheprovider"
+# Standard src covers intent_ingestion and data_factory. Developer keeps its
+# existing nested source root for compatibility with its generated artifacts.
+pythonpath = ["src", "src/intent-agent-developer"]
+testpaths = ["tests"]
+markers = [
+    "integration: opt-in remote LLM/embedding tests (set DF_REMOTE_LLM=1)",
+    "fake_llm: uses fake/mock LLM providers (no real API calls, offline-safe)",
+    "remote_llm: requires real remote LLM/embedding API access (set DF_REMOTE_LLM=1)",
+    "offline: fully offline-deterministic tests (no network, no API calls)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/intent-agent-developer/intent_agent", "src/intent-agent-developer/developer"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true

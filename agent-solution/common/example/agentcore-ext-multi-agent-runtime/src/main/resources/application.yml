@@ -1,0 +1,53 @@
+server:
+  port: ${MULTI_AGENT_PORT:18192}
+spring:
+  application:
+    name: deepagent-multi-instance-demo
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    agentcore:
+      request-context:
+        enabled: ${AGENT_REQUEST_CONTEXT_ENABLED:true}
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: true
+    a2a:
+      public-url: ${MULTI_AGENT_PUBLIC_URL:http://127.0.0.1:18192}
+      provider-organization: OpenJiuwen
+      streaming: true
+      default-input-modes: [text, text/plain]
+      default-output-modes: [text, text/plain]
+      agents:
+        deepagent-workflow:
+          agent-name: AgentADeepAgent
+          agent-description: Three-round workflow delegated to DeepAgent Agent B
+          remote-agents:
+            - name: agent-b
+              url: ${DEEPAGENT_B_CARD_URL:http://127.0.0.1:18194}
+          skills:
+            - id: delegate_agent_b
+              name: Delegate Agent B
+              description: Delegate the workflow to remote DeepAgent Agent B
+              tags: [a2a, deepagent]
+        data-assistant:
+          agent-name: DataAnalyst
+          agent-description: Analyze user-supplied numeric data
+          skills:
+            - id: analyze_data
+              name: Analyze Data
+              description: Compute totals, averages and trends
+              tags: [data, analysis]
+        banking-assistant:
+          agent-name: AgentCoreExtDeepAgent
+          agent-description: DeepAgent runtime with remote A2A tool injection
+          remote-agents:
+            - name: versatile-agent
+              url: ${REMOTE_A2A_CARD_URL:http://127.0.0.1:18191}
+              streaming: ${REMOTE_A2A_STREAMING:true}
+          skills:
+            - id: remote_delegate
+              name: Remote Delegate
+              description: Use the injected remote A2A tool to delegate work to the Versatile runtime
+              tags: [a2a, remote, versatile]

@@ -1,0 +1,7 @@
+{
+  "id": "quant-factor-mining",
+  "name": "量化因子挖掘",
+  "name_en": "quant-factor-mining",
+  "category": "finance",
+  "tags": ["factor", "quant", "backtest", "openjiuwen"]
+}

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.openjiuwen</groupId>
+        <artifactId>fin-agent-framework</artifactId>
+        <version>${revision}</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>lead-agent</artifactId>
+    <packaging>jar</packaging>
+    <name>lead-agent</name>
+    <description>编排调度中心 — 意图识别 / Agent 路由 / 注册中心 / 健康监控 / 兜底处理 / 会话管理</description>
+
+    <dependencies>
+        <!-- SDK 单坐标（R5 单 jar 化 2026-10-26）：framework 六域 + standalone-mvp
+             已聚合为 frc-sdk ⇒ 原 7 个 <dependency> 收成 1 个。lead 是平台宿主，全量消费。 -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>frc-sdk</artifactId>
+        </dependency>
+        <!-- snakeyaml：DatabaseConfigController/McpServiceRegistry/FallbackHandler 等 7 类直用
+             org.yaml.snakeyaml.Yaml，按仓库「直接引用必显式声明」规约声明（版本由 Boot BOM 管理） -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+
+        <!-- agent-core-java：意图识别 IntentRecognizer / TaskManager / DefaultResponse -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-core-java</artifactId>
+            <exclusions>
+                <!-- dashscope-sdk-java 会传递 slf4j-simple；与 spring-boot 的 logback 同时在场时
+                     Spring Boot 启动直接报 "LoggerFactory is not a Logback LoggerContext"。
+                     上游 730 分支已加同款排除，这里再兜一层：消费方 m2 里若是旧版 upstream POM，
+                     仍会被打进 fat jar ⇒ 交付 jar 启动即挂。 -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 模型网关（M1 搬家）：ModelRouter/RouteService/TokenRecorder 收口
+             （版本由父 POM depMgmt ${revision} 供给，不写硬编码——bump 只动父 POM 一处） -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>model-gateway</artifactId>
+        </dependency>
+
+        <!-- E4：standalone-mvp 已并入单 jar frc-sdk（见上方依赖），此处不再单列；
+             原先的 <exclusions> 通配排除随之作废——jar 内零第三方包，第三方依赖由 reduced pom 传递。 -->
+
+        <!-- agent-runtime-java：A2A 客户端（调用子 Agent） -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-service-app</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>agent-service-spec</artifactId>
+        </dependency>
+
+        <!-- Project Reactor：agent-core-java 的 RunnerImpl/extractAgentCard 反射扫方法签名时
+             需要 reactor.core.publisher.Mono（ReAct 章节写作 streamExecute 路径）——
+             agent-core-java-0.1.14 的 pom 为零依赖 stub，agent-service-app 又把
+             spring-boot-starter-webflux 标为 optional（不传递），故必须在此显式声明，
+             否则运行时 NoClassDefFoundError: reactor/core/publisher/Mono。
+             版本由 spring-boot-starter-parent 4.0.6 的 reactor-bom 2025.0.5 供给，不写硬编码。 -->
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-core</artifactId>
+        </dependency>
+
+        <!-- Spring Boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- 持久化（行内降级适配）：原 spring-boot-starter-data-jpa 已摘除，改 starter-jdbc + JdbcTemplate 手写 DAO。
+             见《data-jpa 改造专项方案》——连库能力（DataSource / HikariCP / 驱动 / spring.datasource.* 配置）
+             与 data-jpa 时代完全一致，变的只是「谁执行 SQL」。
+             ⚠️ 摘掉 data-jpa 后 spring.jpa.hibernate.ddl-auto 自动建表同时失效 ⇒ 改由
+             src/main/resources/schema.sql 的 CREATE TABLE IF NOT EXISTS 建表（见 application.yml 的 spring.sql.init）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- H2 内存库兜底：未配 MySQL 时框架仍能启动（配好 MySQL 重启生效） -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- MinIO（Skill 文件存储，S3 兼容）
+             行内降级适配：8.5.12 → 8.4.3（行内白名单版本）。
+             ⚠️ 8.4.3 自带的 okhttp 是 4.8.1，而 8.5.12 带的是 4.12.0；行内白名单 OkHttp = 4.12.0
+             ⇒ 根 pom 的 dependencyManagement 已全局锁 okhttp = 4.12.0（实测：不锁版时因
+               agent-core 声明在本依赖之前、Maven 同深度「先声明者胜」而恰好也是 4.12.0，
+               锁版是为了消除对声明顺序的隐式依赖，见根 pom properties 注释）。
+             验收：mvn dependency:tree -Dincludes=com.squareup.okhttp3 ⇒ 必须 4.12.0。 -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>8.4.3</version>
+        </dependency>
+
+        <!-- Markdown → HTML（flexmark，支持表格/代码块等扩展）
+             行内降级适配：0.64.8 → 0.62.2（行内白名单版本）。
+             调用面 = ReportExportService 单文件 + 7 个扩展（含 SuperscriptExtension＝角标链路主角）
+             ⇒ 降级后必须回归「含角标报告导出 PDF」。 -->
+        <dependency>
+            <groupId>com.vladsch.flexmark</groupId>
+            <artifactId>flexmark-all</artifactId>
+            <version>0.62.2</version>
+        </dependency>
+
+        <!-- HTML → PDF（openhtmltopdf + PDFBox，支持 HTML5/CSS3/中文） -->
+        <dependency>
+            <groupId>com.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <version>1.0.10</version>
+        </dependency>
+
+        <!-- HTML 清洗（JSoup，修复 Markdown→HTML 中的非标准标签）
+             行内降级适配：1.17.2 → 1.15.4（行内白名单版本；1.15.4 已含 CVE-2022-36033 修复，安全不倒退）。
+             调用面 = ReportExportService 单文件、仅 Jsoup + Document 两个类，风险极低。 -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.15.4</version>
+        </dependency>
+
+
+        <!-- JWT 签发/校验（统一登录会话凭证，无状态） -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.12.6</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.12.6</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- BCrypt 密码哈希（只引 crypto 单 jar，不带完整 Spring Security 自动配置） -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.4.1</version>
+                <executions>
+                    <execution>
+                        <id>ban-slf4j-simple</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <!-- 同事 2026-10-30 纯脚本冒烟实测：agent-core-java →
+                                     dashscope-sdk-java 传递 slf4j-simple 进 fat jar，与
+                                     Spring Boot logback 双 provider，启动即报
+                                     "LoggerFactory is not a Logback LoggerContext"。
+                                     上面 agent-core-java 的 <exclusion> 只堵已知这条链；
+                                     本禁令让任何路径（换依赖、换上游 POM）再带进来都在
+                                     构建期报错，而不是部署期起不来。 -->
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>org.slf4j:slf4j-simple</exclude>
+                                    </excludes>
+                                    <message>lead-agent 运行时禁止 slf4j-simple：日志 provider 是 Boot logback，双 provider 启动即崩（"LoggerFactory is not a Logback LoggerContext"）。请在引入它的依赖上加 &lt;exclusion&gt;org.slf4j:slf4j-simple&lt;/exclusion&gt;。</message>
+                                </bannedDependencies>
+                            </rules>
+                            <fail>true</fail>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

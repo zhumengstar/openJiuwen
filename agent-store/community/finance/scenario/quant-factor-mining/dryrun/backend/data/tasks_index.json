@@ -1,0 +1,46 @@
+{
+  "tasks": [
+    {
+      "id": "9625d9d7-45db-4a91-88bc-e8d5ba7a5dfb",
+      "created_at": "2026-07-27T17:55:33",
+      "prompt": "E2E 演示：短期价格动量因子",
+      "status": "ok",
+      "message": "ok",
+      "pool_id": "hs300",
+      "universe": "演示合成面板（48 只股票）",
+      "summary": {
+        "total_return": 0.10041911119853286,
+        "sharpe": 3.632129570092193,
+        "max_drawdown": 0.034185800875437655
+      }
+    },
+    {
+      "id": "d52baeda-69b9-4ab1-936b-d3b7a20e5530",
+      "created_at": "2026-07-27T17:55:31",
+      "prompt": "E2E 演示：短期价格动量因子",
+      "status": "ok",
+      "message": "ok",
+      "pool_id": "hs300",
+      "universe": "演示合成面板（48 只股票）",
+      "summary": {
+        "total_return": 0.10041911119853286,
+        "sharpe": 3.632129570092193,
+        "max_drawdown": 0.034185800875437655
+      }
+    },
+    {
+      "id": "ad4bced0-1d29-4a81-9217-e1f3c78c452f",
+      "created_at": "2026-07-27T17:53:51",
+      "prompt": "E2E 演示：短期价格动量因子",
+      "status": "ok",
+      "message": "ok",
+      "pool_id": "hs300",
+      "universe": "演示合成面板（48 只股票）",
+      "summary": {
+        "total_return": 0.10041911119853286,
+        "sharpe": 3.632129570092193,
+        "max_drawdown": 0.034185800875437655
+      }
+    }
+  ]
+}

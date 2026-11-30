@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ismygo",
+  "name": "IsMyGo Agent",
+  "version": "1.0.0",
+  "updated_at": "2026-11-24T10:40:00Z",
+  "description": "面向 CCF BDCI 2026 华为 openJiuwen 赛题三「Agent 科研论文自动生成」的两段式科研流水线：LongMemEval-S 上六种记忆策略同预算受控实验（12,500 条逐题记录）+ 零幻觉论文生成，论文数字全量溯源到落盘记录。",
+  "author": {
+    "name": "hesheng4",
+    "email": "yangyilin_8@qq.com",
+    "github": "https://atomgit.com/gcw_sZpSWqT4"
+  },
+  "license": "Apache License 2.0",
+  "tags": [
+    "agent",
+    "research paper generation",
+    "memory",
+    "longmemeval",
+    "openjiuwen"
+  ],
+  "category": "research"
+}

@@ -1,0 +1,97 @@
+spring:
+  profiles:
+    default: static
+  application:
+    name: travel-hotel
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+  flyway:
+    enabled: false
+
+server:
+  port: ${TRAVEL_HOTEL_PORT:18093}
+
+# Persist all logs (incl. [A2A-GetTask] request/response) to a file for debugging.
+logging:
+  file:
+    name: logs/travel-hotel.log
+
+openjiuwen:
+  travel:
+    hotel:
+      llm:
+        provider: ${LLM_PROVIDER:OpenAI}
+        api-key: ${LLM_API_KEY:}
+        api-base: ${LLM_API_BASE:}
+        model-name: ${LLM_MODEL:}
+        ssl-verify: ${LLM_SSL_VERIFY:true}
+        max-iterations: ${LLM_MAX_ITERATIONS:6}
+  service:
+    service-id: ${RUNTIME_SERVICE_ID:travel-hotel}
+    a2a:
+      public-url: ${TRAVEL_HOTEL_PUBLIC_URL:http://127.0.0.1:${server.port}}
+      remote-catalog:
+        refresh-ttl-ms: ${REMOTE_CATALOG_TTL_MS:5000}
+      registry:
+        base-url: ${RDC_BASE_URL:http://127.0.0.1:8092}
+        token: ${RDC_TOKEN:}
+        tenant-id: ${RDC_TENANT_ID:travel-demo-static}
+        discovery:
+          enabled: false
+          call-address-policy: resolve
+        registration:
+          enabled: false
+          address: ${TRAVEL_HOTEL_REGISTER_ADDRESS:127.0.0.1}
+          port: ${TRAVEL_HOTEL_REGISTER_PORT:${server.port}}
+      # --- Agent Card ---
+      agent-name: "travel-hotel"
+      agent-description: "差旅酒店规划智能体（叶子）"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      # --- Skills ---
+      skills:
+        - id: "hotel_search_skill"
+          name: "Hotel Search"
+          description: "按城市+日期+差标过滤查询候选酒店，返回 ≤6 条"
+          tags: ["travel", "hotel"]
+          examples: ["北京有什么酒店"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+      remote-agents: []
+      agents:
+        travel-hotel:
+          agent-name: travel-hotel
+          agent-description: "酒店查询实例 A，独立会话和本地库存工具"
+          skills:
+            - id: hotel_search_skill
+              name: Hotel Search
+              description: "根据城市、日期和差标查询酒店及房型"
+              tags: [travel, hotel, hosted]
+              input-modes: [text, text/plain]
+              output-modes: [text, text/plain]
+        travel-hotel-alt:
+          agent-name: travel-hotel-alt
+          agent-description: "酒店查询实例 B，独立会话和本地库存工具"
+          skills:
+            - id: hotel_search_skill
+              name: Hotel Search
+              description: "根据城市、日期和差标查询酒店及房型"
+              tags: [travel, hotel, hosted]
+              input-modes: [text, text/plain]
+              output-modes: [text, text/plain]
+
+---
+# Suppress agent-core logs that can expose SKILL.md content in the FEAT-005 scenario.
+spring:
+  config:
+    activate:
+      on-profile: skillhub-remote
+
+logging:
+  level:
+    tool: WARN
+    llm: WARN

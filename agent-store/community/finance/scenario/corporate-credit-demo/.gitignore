@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# 环境与密钥（含大模型 API Key，禁止提交）
+.env
+*.local
+
+# 运行产物
+outputs/
+dryrun/outputs/
+*.log
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 测试缓存
+.pytest_cache/
+.mypy_cache/
+
+# 代码自检产物（可能含密钥摘录，勿提交）
+.finance-code-check*.md

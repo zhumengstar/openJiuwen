@@ -1,0 +1,21 @@
+{
+  "schemaVersion" : "1",
+  "workflowId" : "test_llm_id",
+  "componentIds" : [ "node_end", "node_llm", "node_start" ],
+  "startId" : "node_start",
+  "endId" : "node_end",
+  "edges" : [ [ "node_llm", "node_end" ], [ "node_start", "node_llm" ] ],
+  "streamEdges" : [ ],
+  "workflowStreaming" : true,
+  "crossCutting" : {
+    "workflowIoLogLevel" : null,
+    "workflowStreamEnabled" : null,
+    "nodes" : {
+      "node_end" : {
+        "ioLogLevel" : null,
+        "streamEnabled" : true
+      }
+    }
+  },
+  "modelNames" : [ "010ec6c0-e00f-42e6-aaa6-3f41169a9ee5" ]
+}

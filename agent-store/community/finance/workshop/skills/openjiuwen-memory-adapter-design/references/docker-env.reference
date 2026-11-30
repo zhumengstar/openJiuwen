@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------
+# Docker 部署 .env 参考样例（JiuwenMemory 2.0）
+# ---------------------------------------------------------------
+# 源码真源：https://atomgit.com/openJiuwen/agent-memory（mem2.0 分支）
+# 源码锚点：deploy/docker/local/.env.example
+# 用途：compose 通过 env_file 注入应用容器，config.yml 里的 ${VAR} 据此展开。
+# 复制为 .env 后填入真实值：  cp .env.example .env
+# 严禁直接填入真实密钥后提交——仅供本地调试参考。
+
+# —— LLM：OpenAI 兼容端点（厂商无关占位） ——
+# 必填：你的 API Key（留空可启动，但 LLM 相关算子调用时会失败）
+LLM_API_KEY=
+# 选填：填入你的厂商 API Base URL 和模型 ID
+LLM_BASE_URL=__YOUR_BASE_URL__
+LLM_MODEL=__YOUR_MODEL_ID__
+# false（默认）关闭思考；true 开启；null 不传厂商字段
+LLM_ENABLE_THINKING=false
+
+# —— 本地嵌入/精排模型（进程内 bge） ——
+# 须先通过 ModelScope 预下载到 deploy/docker/models，
+# compose 将该目录挂载到容器 /models-local。此处为容器内目录路径 → 直接离线加载。
+EMBED_MODEL=/models-local/bge-m3
+RERANK_MODEL=/models-local/bge-reranker-v2-m3
+
+# —— 适配连接串（默认即 compose 内部服务名，一般无需改） ——
+REDIS_URL=redis://redis:6379/0
+ES_HOSTS=http://elasticsearch:9200
+MILVUS_URI=http://milvus:19530
+MILVUS_COLLECTION=agent_memory_vectors
+
+# —— MCP 传输（可选） ——
+# 端口 8138 与主机 127.0.0.1 为 JiuwenMemory 2.0 源码默认值（见 config.py DEFAULTS），
+# 如需自定义，取消注释并改为 __YOUR_MCP_PORT__ / __YOUR_MCP_HOST__。
+# MCP_TRANSPORT=http
+# MCP_PORT=__YOUR_MCP_PORT__
+# MCP_HOST=__YOUR_MCP_HOST__
+
+# —— HTTP 服务（可选；启动脚本默认值） ——
+# 端口 8137 与主机 0.0.0.0 为 JiuwenMemory 2.0 源码默认值（见 config.py DEFAULTS），
+# 如需自定义，取消注释并改为 __YOUR_HTTP_PORT__ / __YOUR_HTTP_HOST__。
+# MEMORY_HOST=__YOUR_HTTP_HOST__
+# MEMORY_PORT=__YOUR_HTTP_PORT__

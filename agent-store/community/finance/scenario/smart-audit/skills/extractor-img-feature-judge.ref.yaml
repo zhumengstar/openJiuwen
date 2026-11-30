@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/smart-audit/extractor-img-feature-judge
+kind: workshop-skill
+name: extractor-img-feature-judge
+source:
+  path: community/finance/workshop/skills/smart-audit/extractor-img-feature-judge

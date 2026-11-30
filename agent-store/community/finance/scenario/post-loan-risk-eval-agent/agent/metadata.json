@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "id": "post-loan-risk-eval-agent",
+  "version": "1.0.0",
+  "updated_at": "2026-09-14T00:00:00Z",
+  "description": "企业贷后风险评估智能体：通过三层算法（一票否决+多维打分+专家规则）评估企业未来3个月违约风险",
+  "author": {
+    "name": "post-loan-risk-eval-agent contributors"
+  },
+  "licence": "Apache 2.0",
+  "tags": ["finance", "risk", "loan", "post-loan"],
+  "category": "financial"
+}

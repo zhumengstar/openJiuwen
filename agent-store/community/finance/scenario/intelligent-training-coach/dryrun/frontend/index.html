@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #E6F3FF; /* 基底主色 */
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #FFFFFF; /* 白色背景 */
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 主内容区下方的背景区域 */
+        .content-bottom-area {
+            position: absolute;
+            bottom: 100px; /* 调整以避免与底部导航栏重叠 */
+            left: 0;
+            right: 0;
+            top: 50px; /* 等于状态栏高度，确保状态栏下方无间隙 */
+            background-color: transparent; /* 透明背景 */
+            z-index: -1; /* 放置在底层 */
+        }
+
+
+        /* 状态栏 */
+        .status-bar {
+            height: 60px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 统一渐变背景色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: flex-start;
+            margin-top: -20px;
+        }
+        
+        #time {
+            margin-top: -20px;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px;
+            height: calc(100% - 140px);
+            box-sizing: border-box;
+            overflow-y: auto;
+            background-color: #fffdfd; /* 白色背景 */
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #7B61FF; /* 强调主色 */
+            position: relative;
+        }
+
+        /* 欢迎区域 */
+        .welcome-section {
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #B0A8C8; /* 文本辅助色 */
+            margin-bottom: 8px;
+        }
+
+        /* 用户信息卡片 */
+        .user-card {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(138, 117, 255, 0.3);
+        }
+
+        .user-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .user-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+        }
+
+        .user-info p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .user-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 推荐学习 */
+        .recommend-section {
+            background-color: #F0E6FF; /* 基底渐变色 */
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(138, 117, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #7B61FF; /* 强调主色 */
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 推荐学习卡片 */
+        .recommendation-card {
+            background: #FAFBFF; /* 基底辅助色 */
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #D8C8FF; /* 装饰浅色系 */
+        }
+
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .course-info {
+            flex: 1;
+        }
+
+        .course-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .course-duration {
+            font-size: 13px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        .start-learning-btn {
+            background-color: #7B61FF; /* 强调主色 */
+            color: white;
+            border: none;
+            border-radius: 18px;
+            padding: 6px 12px; /* 缩小30% */
+            font-size: 13px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: auto;
+            display: block;
+            margin-left: auto;
+        }
+
+        .start-learning-btn:hover {
+            background-color: #6C56EE; /* 强调渐变色的深色端 */
+        }
+
+        .course-item:last-child {
+            border-bottom: none;
+        }
+
+        .course-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .course-meta {
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        .course-progress {
+            font-size: 13px;
+            color: #7B61FF; /* 强调主色 */
+            font-weight: 500;
+        }
+
+        /* 最近考试 */
+        .exam-section {
+            background-color: #F0E6FF; /* 基底渐变色 */
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(138, 117, 255, 0.1);
+        }
+        
+        .exam-card {
+            background: #FAFBFF; /* 基底辅助色 */
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #D8C8FF; /* 装饰浅色系 */
+        }
+        
+        .exam-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .exam-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .exam-info {
+            flex: 1;
+        }
+        
+        .exam-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .exam-date {
+            font-size: 13px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+        
+        .exam-score {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .passed-score {
+            color: #FFD700; /* 亮点装饰色 */
+        }
+        
+        .failed-score {
+            color: #f44336;
+        }
+
+        /* 学习计划 */
+        .plan-section {
+            background-color: #F0E6FF; /* 基底渐变色 */
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(138, 117, 255, 0.1);
+        }
+
+        .plan-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .plan-item:last-child {
+            border-bottom: none;
+        }
+
+        .plan-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #7B61FF; /* 强调主色 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin-right: 15px;
+        }
+
+        .plan-details {
+            flex: 1;
+        }
+
+        .plan-details h4 {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .plan-details p {
+            margin: 0;
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+
+        .plan-status {
+            font-size: 13px;
+            color: #7B61FF; /* 强调主色 */
+            font-weight: 500;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+
+        /* IAM配置弹框 */
+        .iam-modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .iam-modal-overlay.active { display: flex; }
+
+        .iam-modal {
+            background: #fff;
+            border-radius: 16px;
+            width: 320px;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .iam-modal-header {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE);
+            color: #fff;
+            padding: 16px 20px;
+            border-radius: 16px 16px 0 0;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .iam-modal-body { padding: 20px; }
+        .iam-modal-body .form-group { margin-bottom: 14px; }
+        .iam-modal-body .form-label {
+            display: block;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .iam-modal-body .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .iam-modal-body .form-input:focus {
+            border-color: #7B61FF;
+            outline: none;
+        }
+        .iam-modal-body .form-input.input-error,
+        .iam-modal-body .form-input.input-error:focus {
+            border-color: #f44336;
+            outline: none;
+        }
+        .iam-save-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #8A75FF, #6C56EE);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .iam-save-btn:active { opacity: 0.85; }
+
+        /* Toast 提示 */
+        .toast {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 2000;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div id="time" class="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <div class="page-title">
+                    智能陪练
+                </div>
+                
+                <!-- 欢迎区域 -->
+                <div class="welcome-section">
+                    <div class="welcome-subtitle">让我们一起提升保险销售技能</div>
+                </div>
+                
+                <!-- 用户信息卡片 -->
+                <div class="user-card">
+                    <div class="user-header">
+                        <img class="user-avatar" src="images/agent_avatar.png" alt="学员甲头像" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-right: 15px;">
+                        <div class="user-info">
+                            <h3>学员甲</h3>
+                            <p>高级保险顾问</p>
+                        </div>
+                    </div>
+                    <div class="user-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">85</div>
+                            <div class="stat-label">平均分</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">4</div>
+                            <div class="stat-label">部门排名</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 推荐学习 -->
+                <div class="recommend-section">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <span>AI推荐考试</span>
+                        <span id="newTag" style="display: none; color: #ff7875; font-size: 12px; margin-left: 5px; background-color: #fff; padding: 2px 6px; border-radius: 10px;">NEW</span>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="course-item">
+                            <div class="course-info">
+                                <div class="course-name" id="courseName">保险产品考试</div>
+                                <div class="course-duration" id="courseDuration">全面了解保险各类产品及销售要点</div>
+                            </div>
+                        </div>
+                        <button class="start-learning-btn" id="startExamBtn" onclick="location.href='./exam/index.html'">
+                            开始考试
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 最近考试 -->
+                <div class="exam-section">
+                    <div class="section-title">
+                        <i class="fas fa-pen-alt"></i>
+                        <span>最近考试</span>
+                    </div>
+                    <div class="exam-card">
+                        <div class="exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">示例寿险A考试</div>
+                                <div class="exam-date">2025-12-15</div>
+                            </div>
+                            <div class="exam-score passed-score">78分</div>
+                        </div>
+                        <div class="exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">示例寿险B考试</div>
+                                <div class="exam-date">2025-12-12</div>
+                            </div>
+                            <div class="exam-score passed-score">82分</div>
+                        </div>
+                        <div class="exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">年金保险考试</div>
+                                <div class="exam-date">2025-12-10</div>
+                            </div>
+                            <div class="exam-score passed-score">75分</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 学习计划 -->
+                <div class="plan-section">
+                    <div class="section-title">
+                        <i class="fas fa-tasks"></i>
+                        <span>学习计划</span>
+                    </div>
+                    <div class="plan-item">
+                        <div class="plan-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="plan-details">
+                            <h4>产品知识学习</h4>
+                            <p>今日截止</p>
+                        </div>
+                        <div class="plan-status">已完成</div>
+                    </div>
+                    <div class="plan-item">
+                        <div class="plan-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="plan-details">
+                            <h4>参加模拟考试</h4>
+                            <p>明日截止</p>
+                        </div>
+                        <div class="plan-status">进行中</div>
+                    </div>
+                    <div class="plan-item">
+                        <div class="plan-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="plan-details">
+                            <h4>完成能力评估</h4>
+                            <p>本周内</p>
+                        </div>
+                        <div class="plan-status">待开始</div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- 主内容区下方的白色背景区域 -->
+            <div class="content-bottom-area"></div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="navigateTo('home')">
+                    <i class="fas fa-home"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="location.href='./learn/'">
+                    <i class="fas fa-book"></i>
+                    <span>学</span>
+                </div>
+                <div class="nav-item" onclick="location.href='./exam/index.html'">
+                    <i class="fas fa-pen-alt"></i>
+                    <span>考</span>
+                </div>
+                <div class="nav-item" onclick="location.href='./evaluate/index.html'">
+                    <i class="fas fa-star"></i>
+                    <span>评</span>
+                </div>
+                <div class="nav-item" onclick="location.href='./manage/index.html'">
+                    <i class="fas fa-cog"></i>
+                    <span>管</span>
+                </div>
+            </div>
+
+            <!-- IAM配置弹框 -->
+            <div class="iam-modal-overlay" id="iamModalOverlay">
+                <div class="iam-modal">
+                    <div class="iam-modal-header">IAM 鉴权配置</div>
+                    <div class="iam-modal-body">
+                        <div class="form-group">
+                            <label class="form-label">租户名</label>
+                            <input type="text" id="modalIamDomainName" class="form-input" placeholder="请输入租户名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">IAM用户名</label>
+                            <input type="text" id="modalIamUsername" class="form-input" placeholder="请输入IAM用户名">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <input type="password" id="modalIamPassword" class="form-input" placeholder="请输入IAM密码">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Region</label>
+                            <input type="text" id="modalIamProjectName" class="form-input" value="cn-north-4">
+                        </div>
+                        <button class="iam-save-btn" onclick="saveIAMConfigModal()">保存配置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toast -->
+            <div class="toast" id="toastMessage"></div>
+
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        window.onload = function() {
+            updateCourseContentBasedOnSource();
+            checkIAMConfig();
+        };
+
+        // 检查是否需要配置IAM
+        function checkIAMConfig() {
+            fetch('/api/get_iam_config')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.needsIAM) {
+                        if (data.domainName) document.getElementById('modalIamDomainName').value = data.domainName;
+                        if (data.username) document.getElementById('modalIamUsername').value = data.username;
+                        if (data.projectName) document.getElementById('modalIamProjectName').value = data.projectName;
+                        document.getElementById('iamModalOverlay').classList.add('active');
+                        // 密码为空时聚焦并标红
+                        if (!data.hasPassword) {
+                            const passwordInput = document.getElementById('modalIamPassword');
+                            passwordInput.classList.add('input-error');
+                            setTimeout(() => {
+                                passwordInput.focus();
+                            }, 100);
+                            passwordInput.addEventListener('input', function handler() {
+                                if (this.value.trim()) {
+                                    this.classList.remove('input-error');
+                                    this.removeEventListener('input', handler);
+                                }
+                            });
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // 保存IAM配置（弹框）
+        function saveIAMConfigModal() {
+            const domainName = document.getElementById('modalIamDomainName').value.trim();
+            const username = document.getElementById('modalIamUsername').value.trim();
+            const password = document.getElementById('modalIamPassword').value.trim();
+            const projectName = document.getElementById('modalIamProjectName').value.trim();
+
+            if (!domainName || !username || !password) {
+                showToast('请填写完整配置信息');
+                return;
+            }
+
+            fetch('/api/save_iam_config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ domainName, username, password, projectName })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('iamModalOverlay').classList.remove('active');
+                    showToast('IAM配置保存成功');
+                } else {
+                    showToast('保存失败：' + (data.error || '未知错误'));
+                }
+            })
+            .catch(() => showToast('网络错误，保存失败'));
+        }
+
+        // Toast提示
+        function showToast(message, duration) {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, duration || 2000);
+        }
+
+        // 根据来源更新课程内容
+        function updateCourseContentBasedOnSource() {
+            // 检查URL参数是否包含来源信息
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromPush = urlParams.get('from') === 'push';
+            
+            if (fromPush) {
+                // 从推送考试跳转过来，更新内容
+                document.getElementById('courseName').textContent = '高级产品知识强化考试';
+                document.getElementById('courseDuration').textContent = '基于学员产品知识短板（当前得分：72/100），AI自动生成了产品知识学习考试。';
+                document.getElementById('newTag').style.display = 'inline';
+                
+                // 清除URL参数，这样刷新页面时不会保留特殊内容
+                const newURL = window.location.pathname;
+                window.history.replaceState({}, document.title, newURL);
+            } else {
+                // 默认内容，不显示NEW标签
+                document.getElementById('courseName').textContent = '保险产品考试';
+                document.getElementById('courseDuration').textContent = '全面了解保险各类产品及销售要点';
+                document.getElementById('newTag').style.display = 'none';
+            }
+        }
+
+        // 导航函数
+        function navigateTo(page) {
+            // 移除所有活动状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 根据页面设置活动状态
+            switch(page) {
+                case 'home':
+                    event.currentTarget.classList.add('active');
+                    break;
+            }
+        }
+        
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            document.getElementById('time').textContent = timeString;
+        }
+
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

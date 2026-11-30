@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🤖</text></svg>" />
+  <title>信贷评估 · openJiuwen</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <!--
+    评审标注（v3 调整）：
+    - 信贷评估：工作流主区 + 右栏单「对话」tab（每个智能体右栏都有对话，同款）
+    - 底部轻输入已并入右栏对话；主区专注工作流
+    - 右栏只显对话（无溯源/COT，仅投价报告有溯源/COT）
+    - ?stage=setup → 滚到 workflow 顶部高亮第 1 步（评审 #3 配置页状态强化）
+  -->
+</head>
+<body>
+  <div id="mismatchWrap"></div>
+  <div class="agent-colorbar" data-family="credit"></div>
+  <div id="intentBannerWrap"></div>
+  <div class="workbench fade-in">
+    <div id="sidebar" class="panel-left" style="border-right:1px solid var(--sidebar-border);"></div>
+    <div class="resizer"></div>
+
+    <div class="panel-center">
+      <div class="workbench-header">
+        <div style="display:flex;align-items:center;gap:0.5rem;" id="workbenchHeader">
+          <span class="agent-badge" data-family="credit"><span class="agent-dot" style="background:var(--credit)"></span>信贷评估</span>
+          <span style="font-weight:600;" id="workbenchTitle">信贷工作台</span>
+          <span class="text-xs text-muted" id="workbenchAgentId">· credit_report_v1</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn" onclick="openCmdk()" title="命令面板"><span class="kbd">⌘K</span></button>
+          <button class="btn">⬇ 导出</button>
+          <button class="btn btn-primary">提交审批</button>
+        </div>
+      </div>
+
+      <div class="workbench-body">
+        <div style="max-width:48rem;margin:0 auto;">
+          <!-- 思考区 -->
+          <div style="padding:0.5rem 0;">
+            <span class="text-sm" style="color:var(--muted-foreground);">💡 思考</span>
+          </div>
+
+          <!-- 竖向状态轨（通用竖向 stepper）：①公司信息→②财务分析→③风险评级 -->
+          <div class="workflow-rail">
+
+          <!-- 任务 1：公司基本信息（已完成） -->
+          <div class="workflow-step done">
+            <div class="workflow-step-header">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span>📄</span>
+                <span class="font-medium text-sm">示例家电公司公司基本信息与实控人背景</span>
+                <span class="text-xs text-muted">实控人背景</span>
+              </div>
+            </div>
+            <div class="workflow-step-body">
+              <div class="text-sm" style="margin-top:0.75rem;color:var(--muted-foreground);">
+                请对示例家电公司（Example Corp，A股 DEMO000.SH）进行公司基本信息和实控人背景调查，用于贷前评估：
+              </div>
+              <ol>
+                <li><strong>公司概况</strong>：全称、注册地、成立时间、上市时间、主营业务、员工规模</li>
+                <li><strong>股权结构</strong>：前十大股东、实际控制人及一致行动人</li>
+                <li><strong>实控人背景</strong>：示例实控人（创始人/CEO）履历、持股比例、负面舆情</li>
+                <li><strong>关联方</strong>：主要子公司、关联交易情况</li>
+                <li><strong>公司治理</strong>：董事会结构、近期重大人事变动</li>
+                <li><strong>近期重大事项</strong>：并购、重组、重大合同、监管处罚</li>
+              </ol>
+              <div class="text-xs text-muted" style="margin-top:0.5rem;">使用联网搜索获取最新信息（优先 2025-2026 数据），所有信息标注来源。</div>
+            </div>
+          </div>
+
+          <!-- 任务 2：财务分析（运行中 + indeterminate 进度条） -->
+          <div class="workflow-step running">
+            <div class="workflow-step-header">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span>📄</span>
+                <span class="font-medium text-sm">示例家电公司财务分析与关键指标</span>
+              </div>
+            </div>
+            <div class="workflow-step-body">
+              <div class="text-sm" style="margin-top:0.75rem;color:var(--muted-foreground);">
+                拉取近 3 年财报，计算：营收/净利 CAGR、毛利率、资产负债率、流动比率、速动比率、ROE、经营性现金流。与同行业（示例清洁电器品牌、示例智能硬件品牌）对比。
+              </div>
+              <div class="progress-indeterminate"></div>
+              <div class="text-xs" style="margin-top:0.5rem;color:var(--info);">正在解析 2024 年报…</div>
+            </div>
+          </div>
+
+          <!-- 任务 3：风险评级（待执行） -->
+          <div class="workflow-step pending">
+            <div class="workflow-step-header">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span>📄</span>
+                <span class="font-medium text-sm">综合风险评级与授信建议</span>
+              </div>
+            </div>
+          </div>
+
+          </div><!-- /workflow-rail -->
+
+          <!-- token 统计（弱化） -->
+          <div style="font-size:0.7rem;color:var(--muted-foreground);margin-top:0.75rem;">本次任务 3 步 · 已用 11.5K tokens</div>
+
+          <!-- to-dos（可勾选，区分 待澄清/待执行） -->
+          <div class="todos-card">
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+              <span>✓</span><span class="font-medium text-sm">To-dos</span>
+            </div>
+            <div class="todo-list">
+              <div class="todo-item clarify" onclick="this.classList.toggle('checked')"><span class="todo-check">✓</span><span class="todo-label">需要包含哪些财务指标和风险维度？</span><span class="todo-badge">待澄清</span></div>
+              <div class="todo-item clarify" onclick="this.classList.toggle('checked')"><span class="todo-check">✓</span><span class="todo-label">报告用途是内部审批还是外部报送？</span><span class="todo-badge">待澄清</span></div>
+              <div class="todo-item execute" onclick="this.classList.toggle('checked')"><span class="todo-check">✓</span><span class="todo-label">对比同行业公司数据</span><span class="todo-badge">待执行</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer"></div>
+    <!-- 右：对话栏（v3：每个智能体右栏都有对话，信贷=单「对话」tab，无溯源/COT） -->
+    <div class="panel-right" style="border-left:1px solid var(--border);">
+      <div class="chat-panel">
+        <div class="panel-tabs"><div class="panel-tab active main">对话</div></div>
+        <div class="chat-split" id="chatLayer">
+          <div class="chat-messages" id="msgList"></div>
+          <div id="inputBoxWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js?v=3"></script>
+  <script>
+    // session 校验：未登录直接访问 URL → 跳 login（防止绕过登录）
+    if (!getSession()) { location.replace("login.html"); }
+    const EXPECTED = "credit_report_v1"; // DB agentId
+    const threadId = getQueryThread();
+    let thread = threadId ? getThread(threadId) : null;
+    if (!thread) { thread = createThread(); thread.agent_type = EXPECTED; upsertThread(thread); }
+
+    // DB 数据加载完成后渲染（ROLES/AGENTS 就绪，agent_name 取 DB displayName）
+    initAppData().then(() => renderPage());
+
+    function renderPage() {
+      if (!thread.agent_name && AGENTS[EXPECTED]) thread.agent_name = AGENTS[EXPECTED].display_name;
+      upsertThread(thread);
+      // 顶部标题用 DB agent displayName
+      const titleEl = document.getElementById("workbenchTitle");
+      const idEl = document.getElementById("workbenchAgentId");
+      if (AGENTS[EXPECTED]) { if (titleEl) titleEl.textContent = AGENTS[EXPECTED].display_name; }
+      if (idEl) idEl.textContent = "· " + EXPECTED;
+
+      const mismatch = checkMismatch(EXPECTED, thread.id);
+      if (mismatch) document.getElementById("mismatchWrap").innerHTML = renderMismatchBanner(mismatch);
+      document.getElementById("intentBannerWrap").innerHTML = renderIntentBanner(thread, getQueryAgent());
+      if (getQueryThread() && thread.agent_type) renderUndoBanner(thread, thread.agent_type);
+
+      document.getElementById("sidebar").innerHTML = renderSidebar("credit.html", thread.id);
+      document.getElementById("msgList").innerHTML = renderSkeleton(3);
+      document.getElementById("inputBoxWrap").innerHTML = renderInputBox({ placeholder: "问 agent 任何问题…", showAgentChips: false });
+
+      // 已有会话加载完整消息历史；新建会话直接渲染（空）
+      if (threadId) loadThreadMessages(thread.id).then(() => rerender());
+      else rerender();
+      bindInputBox(onSend);
+    }
+    window.renderPage = renderPage;
+    function rerender() {
+      const ml = document.getElementById("msgList");
+      ml.innerHTML = renderMessages(thread.messages);
+      ml.scrollTop = ml.scrollHeight;
+    }
+    function onSend(text, override) {
+      if (override && override !== EXPECTED) { const nxt = AGENTS[override]; appendMessage(thread.id, "user", text); appendMessage(thread.id, "assistant", `这是信贷评估工作台。要切换到「${nxt.display_name}」请新建会话或点侧边栏。`, "system"); rerender(); return; }
+      appendMessage(thread.id, "user", text);
+      rerender();
+      const ml = document.getElementById("msgList");
+      const bubble = document.createElement("div");
+      bubble.className = "msg assistant";
+      bubble.innerHTML = `<div class="msg-bubble"><span class="text-muted">思考中…</span></div>`;
+      ml.appendChild(bubble);
+      ml.scrollTop = ml.scrollHeight;
+      const bubbleText = bubble.querySelector(".msg-bubble");
+      streamChat(
+        thread.id, text, thread.agent_type,
+        (token, fullText) => { bubbleText.textContent = fullText; ml.scrollTop = ml.scrollHeight; },
+        async () => { await refreshThread(thread.id); rerender(); },
+        (err) => { bubbleText.textContent = "（回复失败：" + err + "）"; }
+      );
+    }
+
+    // 溯源能力仅投价报告有（评审：信贷右栏只显对话，无溯源/COT）
+
+    // ?stage=setup → 滚到 workflow 顶部高亮第 1 步（评审 #3 配置页状态强化）
+    const stage = new URLSearchParams(location.search).get("stage");
+    if (stage === "setup") {
+      const rail = document.querySelector(".workflow-rail");
+      if (rail) { rail.scrollIntoView({ behavior: "smooth", block: "start" }); rail.style.boxShadow = "0 0 0 2px var(--ring)"; setTimeout(() => rail.style.boxShadow = "", 2000); }
+    }
+  </script>
+</body>
+</html>

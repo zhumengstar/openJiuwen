@@ -1,0 +1,36 @@
+# Explicit first-run control plane. No agent, tool worker, cron or knowledge containers.
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?required}
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-deepanalyze}
+      POSTGRES_USER: ${PG_USER:-deepanalyze}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?required}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  deepanalyze:
+    image: ${DEEPANALYZE_IMAGE:?required}
+    ports: ['${DEEPANALYZE_PORT:-21000}:21000']
+    environment:
+      DA_REMOTE_PROFILE: setup
+      DA_SCHEMA_MODE: verify
+      DA_SKIP_WIZARD: 'true'
+      DATA_DIR: /app/data
+      DA_DATA_DIR: /app/data
+      PORT: 21000
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE:-deepanalyze}
+      PG_USER: ${PG_USER:-deepanalyze}
+      PG_PASSWORD: ${PG_PASSWORD:?required}
+      DA_AUTH_MODE: ${DA_AUTH_MODE:-none}
+    volumes: [deepanalyze-data:/app/data]
+    depends_on:
+      postgres: {condition: service_healthy}
+volumes:
+  postgres-data: {name: '${POSTGRES_VOLUME_NAME:-deepanalyze-remote-pgdata}'}
+  deepanalyze-data: {name: '${DATA_VOLUME_NAME:-deepanalyze-remote-data}'}

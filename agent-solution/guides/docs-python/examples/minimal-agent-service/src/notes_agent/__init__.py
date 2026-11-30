@@ -1,0 +1,1 @@
+"""Minimal notes Agent service."""

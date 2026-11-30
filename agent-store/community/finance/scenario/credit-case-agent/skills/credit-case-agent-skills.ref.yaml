@@ -1,0 +1,44 @@
+# 场景 skills/ 引用声明
+# 规范出处：community/finance/README.md（scenario/*/skills 用 *.ref.yaml 指向 workshop/ 精品资产）
+# 本场景无跨场景可复用 Skill，精品真源即本仓 dryrun/backend/skills/，
+# 故显式声明不外引，避免被判定为「漏放 .ref.yaml」。
+name: credit-case-agent-skills
+zh_name: 信贷案件技能集
+no-external-ref: true
+reason: >-
+  15 个 Skill 均为场景专属业务规则，绑定本场景证据/假设/状态/审计权威链
+  与金额事实门（factRef HMAC、四态金额核验），脱离 dryrun/ 无法运行；
+  按规范场景内不应长期保留 workshop/ 精品资产的实现副本，因此不引用
+  workshop/，精品真源留在场景内。
+local_source: ../dryrun/backend/skills/
+skills:
+  - name: cashflow-analysis
+    zh_name: 现金流分析技能
+  - name: collateral-check
+    zh_name: 押品核查技能
+  - name: contract-read
+    zh_name: 合同审阅技能
+  - name: credit-report
+    zh_name: 征信报告技能
+  - name: financial-analysis
+    zh_name: 财务分析技能
+  - name: list-cases
+    zh_name: 案件清单技能
+  - name: litigation-check
+    zh_name: 涉诉核查技能
+  - name: memory-recall
+    zh_name: 记忆召回技能
+  - name: memory-save
+    zh_name: 记忆沉淀技能
+  - name: policy-check
+    zh_name: 政策合规检查技能
+  - name: record-finding
+    zh_name: 记录 Finding 技能
+  - name: related-party
+    zh_name: 关联交易核查技能
+  - name: repayment-capacity
+    zh_name: 偿债能力测算技能
+  - name: submit-anomaly
+    zh_name: 提交异常技能
+  - name: submit-hypothesis
+    zh_name: 提交假设技能

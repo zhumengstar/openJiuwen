@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "description": "资金归集 Skill 终态码（不含购买）",
+  "states": [
+    {
+      "code": "COLLECTION_SUCCESS",
+      "label": "归集成功或无需归集",
+      "userMessage": "资金归集完成，已为您准备好购买资金。",
+      "userMessageAlt": "理财账户余额充足，无需归集。",
+      "handoff": true,
+      "when": "wealthBalance >= targetAmount 或归集后余额达标"
+    },
+    {
+      "code": "COLLECTION_CANCELLED",
+      "label": "用户取消",
+      "userMessage": "您已取消本次资金归集。",
+      "userMessageAlt": "您已彻底取消本次资金归集。",
+      "handoff": false,
+      "when": "PLAN 暂不归集 / TRANSFER_RECOVERY 彻底取消"
+    },
+    {
+      "code": "COLLECTION_FAILED",
+      "label": "归集失败",
+      "userMessage": "资金归集未完成，请稍后重试或选择其他支付方式。",
+      "handoff": false,
+      "subcodes": [
+        {
+          "reason": "INSUFFICIENT_FUNDS",
+          "when": "无可归集卡或全卡仍不足"
+        },
+        {
+          "reason": "TRANSFER_FAILED",
+          "when": "转账执行失败"
+        },
+        {
+          "reason": "QUERY_FAILED",
+          "when": "查询余额或卡列表失败"
+        }
+      ]
+    }
+  ],
+  "replyOnly": {
+    "unsupported": "该功能尚不支持",
+    "invalid_amount": "该产品起步购买金额为100.00元，请重新修改购买金额（100~100000元）",
+    "invalid_product": "此产品无法进行受理，请重新选择产品",
+    "missing_info": "请说明要购买的产品名称和金额。"
+  }
+}

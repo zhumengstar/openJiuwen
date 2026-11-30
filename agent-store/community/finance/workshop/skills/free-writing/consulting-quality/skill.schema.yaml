@@ -1,0 +1,70 @@
+skill_id: "consulting-quality"
+scene: free-writing
+generation_mode: llm_write   # 公共质检 skill 不产章内容；对齐同场景 consulting-analysis 口径
+min_total_words: 0           # 零门槛：本 skill 是词典/规则载体，不做字数约束
+ref_density_min: 0.0
+light_check: false
+depends_on_chapters: []
+chapter_name: "自由写作报告 公共质检(机制)"
+
+# ── 跨章词典（公共质检规则）──────────────────────────────────────────────
+#
+# 顶层 cross_chapter_check: 是质检链消费的跨章词典配置键。
+# 本 skill 绑定为公共质检技能后，
+# 下面三节【整表替换】DD 尽调内置词典——自由写作不再借用尽调指标口径。
+# 运维改词典 = 改本文件，下次质检即按新词典生效（每轮现读，无需重启）。
+#
+# ① number_lexicon：归一名 → 别名组。跨章数字对账（块5）按指标捞起各章数值互查——
+#    同指标跨章数值冲突（5亿 vs 50亿）必报；单位换算同值（5亿 ≡ 50000万）不报。
+# ② topic_groups：主题名 → 触发词组。跨章语义对判（块6）按主题归拢两章叙述交 LLM 对判；
+#    同主题来源一致性（块8）按主题折叠检查来源族。
+# ③ source_aliases：同族域名折叠组——example-a.com 与 example-b.com 记为同供应商，不算跨源矛盾。
+#
+# 词典是声明不是法：删一条指标/主题 = 从下表删一行即可（整表替换语义，不与内置合并）。
+cross_chapter_check:
+  number_lexicon:
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    净利润:
+      - 净利润
+      - 归母净利润
+    总资产:
+      - 总资产
+    净资产:
+      - 净资产
+    注册资本:
+      - 注册资本
+    员工人数:
+      - 员工人数
+      - 员工总数
+    市场份额:
+      - 市场份额
+      - 市场占有率
+  topic_groups:
+    诉讼风险:
+      - 诉讼
+      - 涉诉
+      - 仲裁
+    处罚风险:
+      - 处罚
+      - 罚款
+      - 行政处罚
+    股权结构:
+      - 股权结构
+      - 持股比例
+      - 股权变动
+    融资进展:
+      - 融资
+      - 增资
+      - 投资轮次
+    竞争格局:
+      - 竞争对手
+      - 竞争格局
+      - 市场竞争
+  source_aliases:
+    - - example-vendor-a.com
+      - example-vendor-a-alt.com
+    - - example-vendor-b.com
+      - example-vendor-b-alt.com

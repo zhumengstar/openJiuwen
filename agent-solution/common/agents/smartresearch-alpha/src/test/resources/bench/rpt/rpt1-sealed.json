@@ -1,0 +1,24 @@
+{
+  "task": "rpt1",
+  "topic": "ARM 与 RISC-V 指令集架构对比（中文域·稳定知识事实）",
+  "outline": [
+    {"id": "H1", "title": "背景与核心问题", "minSentences": 3},
+    {"id": "H2", "title": "主体分析", "minSentences": 10},
+    {"id": "H3", "title": "对比结论", "minSentences": 3},
+    {"id": "H4", "title": "附录", "minRefs": 6}
+  ],
+  "facts": [
+    {"id": "F01", "hint": "ARM 起源（Acorn/1985）", "variants": ["1985", "Acorn"]},
+    {"id": "F02", "hint": "RISC-V 起源（伯克利/2010）", "variants": ["2010", "伯克利|Berkeley"]},
+    {"id": "F03", "hint": "ARM 商业授权模式（版税）", "variants": ["版税|授权费|商业授权|IP 授权"]},
+    {"id": "F04", "hint": "RISC-V 开放免版税", "variants": ["免版税|开放.*指令集|开源.*架构"]},
+    {"id": "F05", "hint": "RISC-V 国际基金会治理", "variants": ["RISC-V[^。]{0,30}(基金会|International|国际组织)"]},
+    {"id": "F06", "hint": "ARM 归属变更（软银收购）", "variants": ["软银|SoftBank"]},
+    {"id": "F07", "hint": "ARM 移动/手机主导地位", "variants": ["ARM[^。]{0,40}(手机|移动|mobile|智能手机)"]},
+    {"id": "F08", "hint": "RISC-V 嵌入式/IoT 采用", "variants": ["RISC-V[^。]{0,40}(嵌入式|IoT|物联网)"]},
+    {"id": "F09", "hint": "位宽/指令集版本演进", "variants": ["64.?位|ARMv8|ARMv9|RVA"]},
+    {"id": "F10", "hint": "工具链/编译器生态", "variants": ["工具链|编译器|GCC|LLVM"]},
+    {"id": "F11", "hint": "服务器/数据中心场景", "variants": ["服务器|Neoverse|数据中心"]},
+    {"id": "F12", "hint": "中国采用（玄铁/平头哥等）", "variants": ["玄铁|平头哥|中国[^。]{0,30}RISC-V"]}
+  ]
+}

@@ -1,0 +1,85 @@
+input:
+  type: object
+  properties:
+    filters:
+      type: object
+      properties:
+        filterConsignment: {type: string, minLength: 1, maxLength: 100}
+        filterLowestBuyAmt: {type: string, minLength: 1, maxLength: 100}
+        filterRiskLevel: {type: string, minLength: 1, maxLength: 100}
+        filterProdType: {type: string, minLength: 1, maxLength: 100}
+        filterCurrtype: {type: string, minLength: 1, maxLength: 100}
+        filterStatus: {type: string, minLength: 1, maxLength: 100}
+        filterOrganization: {type: string, minLength: 1, maxLength: 100}
+        filterFinanceChoice: {type: string, minLength: 1, maxLength: 100}
+        filterCurrentProd: {type: string, minLength: 1, maxLength: 100}
+        filterDayProd: {type: string, minLength: 1, maxLength: 100}
+        filter06FixProd: {type: string, minLength: 1, maxLength: 100}
+        filter612FixProd: {type: string, minLength: 1, maxLength: 100}
+        filter12FixProd: {type: string, minLength: 1, maxLength: 100}
+        QueryFundStatus: {type: string, minLength: 1, maxLength: 100}
+        sortType: {type: string, minLength: 1, maxLength: 100}
+      required: []
+      additionalProperties: false
+  required: [filters]
+  additionalProperties: false
+
+result:
+  type: object
+  properties:
+    products:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          product_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+          min_amount: {type: string, maxLength: 32}
+        required: [product_id, name, min_amount]
+        additionalProperties: false
+    filters:
+      type: object
+      properties:
+        filterConsignment: {type: string, minLength: 1, maxLength: 100}
+        filterLowestBuyAmt: {type: string, minLength: 1, maxLength: 100}
+        filterRiskLevel: {type: string, minLength: 1, maxLength: 100}
+        filterProdType: {type: string, minLength: 1, maxLength: 100}
+        filterCurrtype: {type: string, minLength: 1, maxLength: 100}
+        filterStatus: {type: string, minLength: 1, maxLength: 100}
+        filterOrganization: {type: string, minLength: 1, maxLength: 100}
+        filterFinanceChoice: {type: string, minLength: 1, maxLength: 100}
+        filterCurrentProd: {type: string, minLength: 1, maxLength: 100}
+        filterDayProd: {type: string, minLength: 1, maxLength: 100}
+        filter06FixProd: {type: string, minLength: 1, maxLength: 100}
+        filter612FixProd: {type: string, minLength: 1, maxLength: 100}
+        filter12FixProd: {type: string, minLength: 1, maxLength: 100}
+        QueryFundStatus: {type: string, minLength: 1, maxLength: 100}
+        sortType: {type: string, minLength: 1, maxLength: 100}
+      required: []
+      additionalProperties: false
+    history_product_ids:
+      type: array
+      maxItems: 200
+      items: {type: string, maxLength: 64}
+    query_payload: {type: string, maxLength: 8192}
+  required: [products, filters, history_product_ids, query_payload]
+  additionalProperties: false
+
+summary:
+  type: object
+  properties:
+    products:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        properties:
+          product_id: {type: string, maxLength: 64}
+          name: {type: string, maxLength: 200}
+          min_amount: {type: string, maxLength: 32}
+        required: [product_id, name, min_amount]
+        additionalProperties: false
+    card_tail: {type: string, maxLength: 4}
+  required: [products, card_tail]
+  additionalProperties: false

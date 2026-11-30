@@ -1,0 +1,1148 @@
+/**
+ * 量化因子挖掘 - 独立样式（与全局 core 并存）
+ */
+
+.fm-page {
+    min-height: 100vh;
+    background: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+}
+
+.fm-layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 左侧标签 */
+.fm-sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    padding: 1rem 0;
+    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.04);
+}
+
+.fm-sidebar-brand {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 1rem 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 0.5rem;
+}
+
+.fm-nav-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.95rem;
+    color: #475569;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s;
+}
+
+.fm-nav-item:hover {
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+.fm-nav-item.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left-color: #2563eb;
+    font-weight: 600;
+}
+
+.fm-compare-badge:empty {
+    display: none;
+}
+
+.fm-compare-badge:not(:empty) {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.08rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    background: #dc2626;
+    border-radius: 999px;
+    vertical-align: middle;
+}
+
+.fm-compare-root {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    max-height: calc(100vh - 210px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.fm-compare-scroll {
+    overflow-x: hidden;
+    margin: 0;
+}
+
+.fm-compare-table {
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.fm-compare-table th,
+.fm-compare-table td {
+    vertical-align: middle;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.fm-compare-table th.fm-compare-dim {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f8fafc;
+    width: 160px;
+    min-width: 160px;
+    box-shadow: 1px 0 0 #e5e7eb;
+}
+
+.fm-compare-table td.fm-compare-dim {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    font-weight: 500;
+    color: #475569;
+    box-shadow: 1px 0 0 #e5e7eb;
+}
+
+.fm-compare-table tbody tr:nth-child(even) td.fm-compare-dim {
+    background: #fafbfc;
+}
+
+.fm-compare-table tbody tr:nth-child(even) td:not(.fm-compare-dim) {
+    background: #fafbfc;
+}
+
+.fm-compare-col-head {
+    min-width: 0;
+}
+
+.fm-compare-head-title {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    word-break: break-all;
+    white-space: normal;
+}
+
+.fm-compare-head-meta {
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-top: 0.2rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.fm-compare-prompt-wrap {
+    display: block;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.fm-compare-remove {
+    width: auto;
+    display: inline-block;
+}
+
+.fm-compare-section td {
+    background: #eef2ff !important;
+    font-weight: 600;
+    color: #3730a3;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+}
+
+.fm-compare-best {
+    color: #b91c1c !important;
+    font-weight: 700;
+}
+
+.fm-task-item .fm-task-actions {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.fm-content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem 1.5rem 2rem;
+    overflow: auto;
+}
+
+.fm-pane {
+    display: none;
+}
+
+.fm-pane.active {
+    display: block;
+}
+
+.fm-example-offcanvas {
+    --bs-offcanvas-width: min(420px, 100vw);
+}
+
+.fm-pool-const-offcanvas {
+    --bs-offcanvas-width: min(520px, 100vw);
+}
+
+.fm-pool-const-scroll {
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+}
+
+.fm-pool-const-table-wrap thead.sticky-top th {
+    box-shadow: 0 1px 0 #dee2e6;
+}
+
+.fm-example-pick-list {
+    overflow-y: auto;
+    min-height: 120px;
+}
+
+.fm-example-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 0.65rem;
+    background: #fafbfc;
+}
+
+.fm-example-item:last-child {
+    margin-bottom: 0;
+}
+
+.fm-example-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.fm-example-item-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1e293b;
+    flex: 1;
+    min-width: 0;
+}
+
+.fm-example-item-pool {
+    font-size: 0.72rem;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.fm-example-item-body {
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 0.5rem;
+    max-height: 7.5rem;
+    overflow-y: auto;
+}
+
+.fm-example-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.fm-example-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.fm-section-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.fm-section-card .card-header-custom {
+    font-weight: 600;
+    color: #374151;
+    padding: 0.85rem 1.1rem;
+    border-bottom: 2px solid #e5e7eb;
+    background: #fafbfc;
+}
+
+.fm-section-card .card-body {
+    padding: 1.1rem 1.25rem;
+}
+
+/* 创建任务：表单分区 */
+.fm-task-param-card .card-body.fm-task-form-body {
+    padding: 1.25rem 1.35rem 1.35rem;
+    background: linear-gradient(180deg, #fafbfc 0%, #fff 48px);
+}
+
+.fm-form-section {
+    margin-bottom: 1.35rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.fm-form-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0;
+}
+
+.fm-form-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.85rem;
+}
+
+.fm-field {
+    margin-bottom: 1rem;
+}
+
+.fm-field:last-child {
+    margin-bottom: 0;
+}
+
+.fm-field .form-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+}
+
+.fm-field-hint {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.45;
+    margin: 0.4rem 0 0;
+}
+
+.fm-textarea-prompt {
+    border-radius: 10px;
+    border-color: #e2e8f0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    resize: vertical;
+    min-height: 108px;
+}
+
+.fm-textarea-prompt:focus {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.fm-control-tight {
+    border-radius: 8px;
+    border-color: #e2e8f0;
+}
+
+.fm-input-narrow {
+    max-width: 140px;
+}
+
+.fm-capital-input .input-group-text {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.fm-form-actions {
+    padding-top: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.fm-run-btn {
+    border-radius: 10px;
+    padding-left: 1.35rem;
+    padding-right: 1.35rem;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.fm-run-btn:hover {
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+}
+
+/* 成交明细整块：限制在父级宽度内，避免宽表把白底撑出 tab 边界（“穿了”） */
+.fm-account-fills-host {
+    clear: both;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    /* 勿设 overflow-y:hidden/auto，否则易与 tab 页签抢滚轮；横向在子级 .fm-account-fills 处理 */
+    overflow-x: visible;
+    overflow-y: visible;
+}
+
+.fm-account-fills {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1px solid #e8ecf1;
+    background: #fff;
+    padding: 0.65rem 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    /* 成交笔数极多时：仅在此白框内纵向滚动；横向过宽时框内横向滚动 */
+    max-height: min(56vh, 560px);
+    overflow-y: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.fm-account-fills .fm-fills-summary-responsive {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+    border: 1px solid #eef2f7;
+    background: #fafbfd;
+}
+
+.fm-account-fills .table {
+    font-size: 0.78rem;
+    margin-bottom: 0;
+}
+
+.fm-account-fills .table thead th {
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+
+/* 成交明细：年/月/日折叠 */
+.fm-fills-tree {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.5rem 0.65rem;
+    background: #fafbfc;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.fm-fills-tree details {
+    margin-bottom: 0.2rem;
+}
+
+.fm-fills-summary {
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #334155;
+    padding: 0.4rem 0.5rem;
+    border-radius: 8px;
+    user-select: none;
+}
+
+.fm-fills-summary::-webkit-details-marker {
+    display: none;
+}
+
+.fm-fills-summary::before {
+    content: '▸ ';
+    display: inline-block;
+    color: #94a3b8;
+    transition: transform 0.15s;
+}
+
+details[open] > .fm-fills-summary::before {
+    transform: rotate(90deg);
+}
+
+.fm-fills-summary:hover {
+    background: #f1f5f9;
+}
+
+.fm-fills-year > .fm-fills-summary {
+    font-size: 0.95rem;
+}
+
+.fm-fills-nested {
+    margin: 0.25rem 0 0.35rem 0.85rem;
+    padding-left: 0.35rem;
+    border-left: 2px solid #e2e8f0;
+}
+
+.fm-fills-day .table-responsive {
+    background: #fff;
+    border-radius: 8px;
+}
+
+.fm-fills-summary-table th,
+.fm-fills-summary-table td {
+    white-space: nowrap;
+    vertical-align: middle;
+    font-size: 0.78rem;
+}
+
+.fm-fills-detail-table th,
+.fm-fills-detail-table td {
+    vertical-align: middle;
+}
+
+.fm-fill-side {
+    display: inline-block;
+    min-width: 2.2rem;
+    text-align: center;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+}
+
+.fm-fill-side-buy {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+.fm-fill-side-sell {
+    color: #027a48;
+    background: #dcfae6;
+}
+
+.fm-fill-row-buy td {
+    background: rgba(244, 63, 94, 0.03);
+}
+
+.fm-fill-row-sell td {
+    background: rgba(16, 185, 129, 0.03);
+}
+
+.fm-fill-code {
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.2;
+}
+
+.fm-fill-name {
+    margin-top: 0.15rem;
+    font-size: 0.74rem;
+    color: #64748b;
+    line-height: 1.2;
+}
+
+.fm-fill-pnl-pos {
+    color: #027a48;
+    font-weight: 600;
+}
+
+.fm-fill-pnl-neg {
+    color: #b42318;
+    font-weight: 600;
+}
+
+.fm-code {
+    font-family: ui-monospace, Consolas, "SF Mono", monospace;
+    font-size: 0.85rem;
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow: auto;
+}
+
+.fm-metrics-table th,
+.fm-metrics-table td {
+    vertical-align: middle;
+}
+
+.fm-hint {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.fm-chart-wrap {
+    position: relative;
+    height: 280px;
+}
+
+@media (min-width: 992px) {
+    .fm-chart-wrap.tall {
+        height: 320px;
+    }
+}
+
+/* 历史任务列表 */
+.fm-task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.fm-task-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.65rem;
+    background: #fff;
+    cursor: pointer;
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.fm-task-item:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+}
+
+.fm-task-item.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.fm-task-meta {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.fm-task-delete {
+    padding: 0.1rem 0.45rem;
+    line-height: 1.2;
+}
+
+.fm-task-prompt {
+    font-size: 0.88rem;
+    color: #334155;
+    margin-top: 0.35rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fm-badge-ok {
+    font-size: 0.72rem;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.fm-badge-err {
+    font-size: 0.72rem;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.fm-empty-hint {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+/* 历史任务：固定可视高度，左右列各自内部滚动。
+ * 必须用 .fm-pane.active 限定 display，否则单独写 .fm-history-page { display:flex }
+ * 会覆盖前面的 .fm-pane { display:none }，导致历史区在所有页签下都显示。 */
+.fm-pane.active.fm-history-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 112px);
+    min-height: 320px;
+    overflow: hidden;
+}
+
+/* flex:1 子项默认 min-height:auto 会按内容撑开整页，必须用 flex-basis:0 + min-height:0 才能出现内部滚动条 */
+.fm-pane.active.fm-history-page > .fm-history-main.row {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    align-items: stretch;
+}
+
+.fm-history-main > [class*="col-"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.fm-history-list-card {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0 !important;
+    overflow: hidden;
+}
+
+.fm-history-list-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.fm-history-hint-card {
+    flex-shrink: 0;
+}
+
+.fm-history-detail-shell {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0 !important;
+}
+
+.fm-history-detail-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+}
+
+/* 模拟账户页签：防止宽表/明细把白底撑出边界 */
+#fmHBtBodyAcc,
+#fmBtBodyAcc {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fm-history-detail-scroll .fm-create-row:last-child .fm-section-card {
+    margin-bottom: 0;
+}
+
+/* 标的池配置 */
+.fm-pool-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 0.6rem;
+    background: #fff;
+}
+
+.fm-pool-item .name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.fm-pool-item .meta {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.fm-pool-item .ops {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fm-pool-tag {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.fm-pool-tag.custom {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* 创建任务：左右分栏 */
+@media (min-width: 992px) {
+    .fm-steps-card {
+        min-height: 420px;
+    }
+}
+
+.fm-step-list {
+    margin: 0;
+    padding: 0;
+}
+
+.fm-step-item {
+    display: block;
+    padding: 0.35rem 0.35rem;
+    border-radius: 8px;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    color: #475569;
+    border-left: 3px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.fm-step-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 0.35rem 0.25rem;
+    cursor: pointer;
+    border-radius: 6px;
+    color: inherit;
+}
+
+.fm-step-head:hover {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+.fm-step-chevron {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    transition: transform 0.15s ease;
+    width: 0.85rem;
+    flex-shrink: 0;
+    line-height: 1.5;
+    padding-top: 0.2rem;
+}
+
+.fm-step-item.fm-step-open .fm-step-chevron {
+    transform: rotate(90deg);
+}
+
+.fm-step-item .fm-step-title {
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+}
+
+.fm-step-item .fm-step-detail {
+    font-size: 0.78rem;
+    color: #64748b;
+    flex: 0 1 auto;
+    max-width: 48%;
+    text-align: right;
+    word-break: break-word;
+}
+
+.fm-step-panel {
+    display: none;
+    padding: 0.4rem 0.5rem 0.55rem 1.65rem;
+    border-top: 1px dashed #e2e8f0;
+    margin-top: 0.15rem;
+}
+
+.fm-step-item.fm-step-open .fm-step-panel {
+    display: block;
+}
+
+.fm-step-log {
+    font-family: ui-monospace, Consolas, "SF Mono", monospace;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #475569;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow: auto;
+    margin: 0;
+}
+
+.fm-step-item.fm-step-pending {
+    opacity: 0.75;
+    border-left-color: #cbd5e1;
+}
+
+.fm-step-item.fm-step-running {
+    border-left-color: #2563eb;
+    background: #eff6ff;
+}
+
+.fm-step-item.fm-step-done {
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.fm-step-item.fm-step-error {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+}
+
+@media (max-width: 767px) {
+    .fm-layout {
+        flex-direction: column;
+    }
+    .fm-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        padding: 0.5rem 0;
+    }
+    .fm-sidebar-brand {
+        display: none;
+    }
+    .fm-nav-item {
+        flex: 1;
+        text-align: center;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        padding: 0.6rem 0.5rem;
+    }
+    .fm-nav-item.active {
+        border-left-color: transparent;
+        border-bottom-color: #2563eb;
+    }
+}
+
+/* 创建任务页：上排表单尽量一屏内可见；结果区随主内容滚动，避免被父级裁切 */
+.fm-create-page {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.fm-create-hero {
+    padding: 0.35rem 0 0;
+}
+
+.fm-create-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.fm-create-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (max-width: 991px) {
+    .fm-create-top {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 卡片：不裁切子元素滚动条；略抬升层次 */
+.fm-panel-elevated {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 8px 28px rgba(15, 23, 42, 0.06);
+    border-color: #e8ecf1;
+    overflow: visible;
+}
+
+/* 勿对整卡 overflow:hidden：会裁切底部、且与 tab 子级滚动抢事件。
+ * 横向由 .fm-account-fills / 表格外层限制；见下方 .fm-backtest-tab-panes。 */
+.fm-backtest-card.fm-panel-elevated {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.fm-create-form-body {
+    padding: 1rem 1.25rem 1.2rem;
+}
+
+.fm-task-param-card .fm-create-form-body.fm-task-form-body {
+    padding: 1rem 1.25rem 1.2rem;
+    background: linear-gradient(180deg, #fafbfd 0%, #fff 56px);
+}
+
+.fm-create-form-body .fm-form-section {
+    margin-bottom: 0.95rem;
+    padding-bottom: 0.85rem;
+}
+
+.fm-create-form-body .fm-form-section:last-of-type {
+    margin-bottom: 0.55rem;
+    padding-bottom: 0;
+}
+
+.fm-create-form-body .fm-field {
+    margin-bottom: 0.65rem;
+}
+
+.fm-textarea-prompt {
+    min-height: 76px;
+}
+
+.fm-steps-inner {
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+    min-height: 200px;
+}
+
+.fm-factor-result-body {
+    padding-top: 0.65rem;
+}
+
+.fm-factor-cols {
+    margin: 0;
+}
+
+.fm-sub-block {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    border: 1px solid #e8ecf1;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fafbfd 0%, #fff 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.fm-sub-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+    padding: 0.45rem 0.7rem;
+    border-bottom: 1px solid #eef2f7;
+    flex-shrink: 0;
+}
+
+.fm-sub-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    max-height: 220px;
+    padding: 0.5rem 0.7rem;
+}
+
+.fm-code.fm-code-inline {
+    max-height: none;
+    font-size: 0.78rem;
+    padding: 0.55rem;
+}
+
+.fm-backtest-nav {
+    border-bottom: 1px solid #e8ecf1;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.fm-backtest-nav .nav-link {
+    font-size: 0.88rem;
+    padding: 0.5rem 1rem;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid transparent;
+    color: #64748b;
+    margin-bottom: -1px;
+}
+
+.fm-backtest-nav .nav-link:hover {
+    color: #334155;
+    background: #f8fafc;
+}
+
+.fm-backtest-nav .nav-link.active {
+    color: #1d4ed8;
+    font-weight: 600;
+    background: #fff;
+    border-color: #e8ecf1;
+    border-bottom-color: #fff;
+}
+
+/* 勿对 tab 容器设 overflow-x:auto：在 CSS2.1 下会把 overflow-y 算成 auto，页签变成「滚动层」拦截滚轮，
+ * 导致外层历史详情 / 创建页主区域无法向下滚动。横向溢出交给 min-width:0 + 内部 .fm-account-fills。 */
+.fm-backtest-tab-panes {
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+    padding-bottom: 0.5rem;
+}
+
+.fm-backtest-tab-panes .tab-pane {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+/* 创建页 fmBtBody* 与历史页 fmHBtBody* 均需收窄，否则 flex 子项默认 min-width:auto 会横向撑破 */
+.fm-backtest-tab-panes .tab-pane [id*="BtBody"] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fm-chart-tile {
+    border: 1px solid #eef2f7;
+    border-radius: 12px;
+    padding: 0.55rem 0.7rem 0.7rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.fm-chart-wrap-tab {
+    height: 210px;
+}
+
+.fm-chart-wrap-tab.tall {
+    height: 236px;
+}
+
+/* 模拟账户：年/月/日树区域；纵向滚动统一在 .fm-account-fills 上，此处勿再制造滚动层 */
+.fm-fills-scroll-area {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: visible;
+    border-radius: 10px;
+    border: 1px solid #eef2f7;
+    background: #fafbfd;
+    margin-top: 0.5rem;
+}
+
+.fm-fills-scroll-area .fm-fills-tree {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 0.5rem 0.65rem 0.65rem;
+}

@@ -1,0 +1,13 @@
+# 凭证（严禁提交）：真实 token 只放 .env
+.env
+
+# 行内 API 适配配置（含鉴权配置，由真实环境生成；样例见 scripts/bank_api_config.example.json）
+bank_api_config.json
+
+# 运行数据（make_templates.py 生成后填入脱敏数据）
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

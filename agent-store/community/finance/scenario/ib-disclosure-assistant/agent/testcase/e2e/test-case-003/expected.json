@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "item_count": 8,
+  "required_keys": [
+    "disclaimer",
+    "industry",
+    "deal_type"
+  ],
+  "skill_id": "dd-checklist-industry"
+}

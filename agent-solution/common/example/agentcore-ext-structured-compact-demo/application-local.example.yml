@@ -1,0 +1,30 @@
+# Copy to application-local.yml (ignored by Git). Standard Spring Boot overrides apply.
+# Runtime owns the model connection; both task and summary use this endpoint.
+openjiuwen:
+  service:
+    llm:
+      auto-discover: false
+      provider: OpenAI
+      api-base: https://your-model-service/v1
+      api-key: YOUR_API_KEY
+      model-name: your-model
+      ssl-verify: true
+      temperature: 0.0
+      top-p: 1.0
+      timeout: 60s
+      connect-timeout: 10s
+      stream-idle-seconds: 600s
+      max-iterations: 12
+
+# All example and compression settings are optional; these values reproduce the shopping scenario.
+demo:
+  workspace: target/structured-compact/workspace
+  diagnostics: false
+  task-max-tokens: 4096
+  summary-max-tokens: 12000
+  compression:
+    trigger-total-tokens: 22000
+    messages-to-keep: 10
+    compression-call-max-tokens: 200000
+    identifier-limit: 300
+    min-middle-retention-ratio: 0.10

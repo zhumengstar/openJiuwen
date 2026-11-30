@@ -1,0 +1,224 @@
+# =============================================================================
+# 流动性风险监管折算系数配置（教学示意口径）
+# =============================================================================
+# ⚠️ 重要声明：
+#   1. 本文件全部系数为**教学示意值**，参考《商业银行流动性风险管理办法》
+#      （2018 年修订）附件口径整理，**非监管正式阈值**；
+#   2. 正式计量请以国家金融监督管理总局正式文件为准，规则更新需人工同步；
+#   3. 系数外置于本配置文件，不与代码硬编码，便于监管规则更新与审计复现。
+#
+# 【版本管理】每次调整系数请递增 param_version，计算结果中记录该版本，
+# 保证可复现、可审计。
+# =============================================================================
+
+meta:
+  param_version: "2026.09-demo-v1"
+  regulation_ref: "《商业银行流动性风险管理办法》(2018) 附件 11/12（教学简化）"
+  description: "流动性风险计量监管折算系数（模拟演示）"
+
+# -----------------------------------------------------------------------------
+# 到期时间分桶（现金流缺口表时间维度）
+# -----------------------------------------------------------------------------
+buckets:
+  - name: "隔夜"
+    max_days: 1
+  - name: "1d-7d"
+    max_days: 7
+  - name: "7d-30d"
+    max_days: 30
+  - name: "30d-90d"
+    max_days: 90
+  - name: "90d-1Y"
+    max_days: 365
+  - name: ">1Y"
+    max_days: null            # 无上限桶；不定到期行为模型的沉淀部分也计入此桶
+
+# -----------------------------------------------------------------------------
+# HQLA 优质流动性资产（LCR 分子）
+# -----------------------------------------------------------------------------
+hqla:
+  # 各层级扣减系数（haircut）：合格资产价值 = 账面金额 × (1 − haircut)
+  haircut:
+    level1: 0.00              # 一级资产：现金、国债、央行准备金等
+    level2a: 0.15             # 2A 资产：政策性金融债等
+    level2b: 0.50             # 2B 资产：AA+ 及以上公司债等
+  # 额度上限（巴塞尔 III / 国内办法口径的简化瀑布）：
+  #   二级资产（2A+2B）合计 ≤ 40% × 扣减后 HQLA 总额（超出部分先扣 2B 再扣 2A）
+  #   2B 资产 ≤ 15% × 扣减后 HQLA 总额
+  level2_cap: 0.40
+  level2b_cap: 0.15
+  # 已质押 / 已抵押资产剔除标记
+  exclude_pledged: true
+
+# -----------------------------------------------------------------------------
+# LCR 流动性覆盖率（30 天压力情景）
+# -----------------------------------------------------------------------------
+lcr:
+  # 现金流入封顶：压力情景下现金流入最多按现金流出的 75% 计入
+  inflow_cap: 0.75
+  # 现金流出折算率（对 30 天内到期/可随时支取的负债余额）
+  outflow_rates:
+    retail_stable: 0.05           # 零售稳定存款
+    retail_other: 0.10            # 零售其他存款
+    corporate_operational: 0.25   # 对公运营性存款
+    corporate_other: 0.40         # 对公其他存款（含 30 天内到期定期）
+    interbank_30d: 1.00           # 30 天内到期同业负债
+    issued_bond_30d: 1.00         # 30 天内到期发行债券
+  # 现金流入折算率（对 30 天内到期的资产）
+  inflow_rates:
+    loan: 0.50                    # 30 天内到期贷款（教学简化，不区分零售/对公）
+    interbank: 1.00               # 30 天内到期同业资产
+    bond: 1.00                    # 30 天内到期非 HQLA 债券
+  # 表外项目现金流出折算率（表内外全覆盖，不可遗漏）
+  off_balance_outflow_rates:
+    loan_commitment: 0.10         # 不可撤销贷款承诺
+    guarantee: 0.05               # 担保/信用证类
+    unused_credit: 0.05           # 未使用授信额度
+
+# -----------------------------------------------------------------------------
+# 不定到期行为模型（现金流分桶 / 活期存款沉淀）
+# -----------------------------------------------------------------------------
+behavior:
+  # 活期存款沉淀率：核心（沉淀）部分计入 >1Y 桶，其余视为隔夜可支取
+  core_deposit_rate:
+    retail: 0.70
+    corporate: 0.55
+  # 无确定到期贷款的周转率：视为隔夜回流部分，其余计入 >1Y（持续业务关系假设）
+  loan_no_maturity_turnover: 0.50
+  # 循环授信/未使用额度预期支取率（计入 7d 桶流出）
+  revolving_drawdown_rate: 0.10
+
+# -----------------------------------------------------------------------------
+# NSFR 净稳定资金比例（1 年期维度）
+# -----------------------------------------------------------------------------
+nsfr:
+  # ASF 可用稳定资金系数（负债 + 权益）
+  asf_rates:
+    equity: 1.00                    # 权益类（核心一级资本等）
+    liability_ge_1y: 1.00           # 剩余期限 ≥1 年的负债（含发行债券/同业）
+    wholesale_lt_1y: 0.00           # 1 年以内同业负债/批发融资
+    retail_stable: 0.95             # 零售稳定存款
+    retail_other: 0.90              # 零售其他存款（含 1 年内定期）
+    corporate_operational: 0.50     # 对公运营性存款
+    corporate_other: 0.00           # 对公其他存款（1 年以内）
+  # RSF 所需稳定资金系数（资产 + 表外敞口）
+  rsf_rates:
+    cash: 0.00
+    central_bank_deposit: 0.00
+    hqla_level1: 0.00
+    hqla_level2a: 0.15
+    hqla_level2b: 0.50
+    loan_lt_6m: 0.50                # 剩余期限 <6 个月贷款
+    loan_6m_1y: 0.85                # 6 个月 ~ 1 年贷款
+    loan_ge_1y: 0.85                # >1 年贷款（教学简化，不分按揭/一般）
+    interbank_lt_1y: 0.15           # 1 年内同业资产
+    interbank_ge_1y: 1.00           # 1 年以上同业资产
+    bond_non_hqla_lt_1y: 0.50       # 非 HQLA 债券（1 年内）
+    bond_non_hqla_ge_1y: 1.00       # 非 HQLA 债券（1 年以上）
+    other_asset: 1.00
+    off_balance: 0.05               # 表外敞口 × 5% 所需稳定资金
+
+# -----------------------------------------------------------------------------
+# 辅助监管指标
+# -----------------------------------------------------------------------------
+liquidity_ratio:
+  threshold: 0.25                   # 流动性比例 ≥ 25%
+  current_max_days: 365             # 流动性资产/负债：剩余期限 ≤1 年（含无到期现金）
+
+hqla_adequacy:
+  threshold: 1.00                   # 优质流动性资产充足率 ≥ 100%（资产 <3000 亿银行口径，教学演示）
+
+liquidity_match_ratio:
+  threshold: 1.00                   # 流动性匹配率 ≥ 100%
+  # 教学简化：按剩余期限三档加权（正式办法按科目 × 期限细分）
+  source_weights:                   # 加权资金来源（负债 + 权益）
+    lt_3m: 0.30
+    m3_1y: 0.50
+    ge_1y: 0.80
+    equity: 1.00                    # 权益视为无限期稳定来源
+  use_weights:                      # 加权资金运用（资产）
+    lt_3m: 0.30
+    m3_1y: 0.60
+    ge_1y: 1.00
+    cash: 0.00                      # 现金不计入资金运用
+
+# -----------------------------------------------------------------------------
+# 监管阈值汇总（告警判定）
+# -----------------------------------------------------------------------------
+thresholds:
+  lcr: 1.00                         # LCR ≥ 100%
+  nsfr: 1.00                        # NSFR ≥ 100%
+  liquidity_ratio: 0.25             # 流动性比例 ≥ 25%
+  liquidity_match_ratio: 1.00       # 流动性匹配率 ≥ 100%
+  hqla_adequacy: 1.00               # 优质流动性资产充足率 ≥ 100%
+
+# -----------------------------------------------------------------------------
+# 压力测试情景参数（轻度 / 中度 / 重度 × 机构特有 / 市场系统性 / 混合）
+# -----------------------------------------------------------------------------
+stress_scenarios:
+  mild:
+    idiosyncratic:                  # 机构特有：存款流失、授信支取、批发融资收缩
+      retail_outflow_rate: 0.05
+      corporate_outflow_rate: 0.10
+      wholesale_cutoff_rate: 0.10
+      drawdown_rate: 0.20
+      hqla_discount: 0.00
+      inflow_reduction: 0.05
+    market:                         # 市场系统性：资产折价、流动性枯竭
+      retail_outflow_rate: 0.00
+      corporate_outflow_rate: 0.00
+      wholesale_cutoff_rate: 0.05
+      drawdown_rate: 0.05
+      hqla_discount: 0.05
+      inflow_reduction: 0.10
+    combined:                       # 混合情景
+      retail_outflow_rate: 0.03
+      corporate_outflow_rate: 0.05
+      wholesale_cutoff_rate: 0.08
+      drawdown_rate: 0.15
+      hqla_discount: 0.03
+      inflow_reduction: 0.08
+  moderate:
+    idiosyncratic:
+      retail_outflow_rate: 0.10
+      corporate_outflow_rate: 0.20
+      wholesale_cutoff_rate: 0.30
+      drawdown_rate: 0.40
+      hqla_discount: 0.00
+      inflow_reduction: 0.10
+    market:
+      retail_outflow_rate: 0.00
+      corporate_outflow_rate: 0.05
+      wholesale_cutoff_rate: 0.20
+      drawdown_rate: 0.10
+      hqla_discount: 0.15
+      inflow_reduction: 0.25
+    combined:
+      retail_outflow_rate: 0.08
+      corporate_outflow_rate: 0.15
+      wholesale_cutoff_rate: 0.30
+      drawdown_rate: 0.30
+      hqla_discount: 0.10
+      inflow_reduction: 0.20
+  severe:
+    idiosyncratic:
+      retail_outflow_rate: 0.20
+      corporate_outflow_rate: 0.35
+      wholesale_cutoff_rate: 0.60
+      drawdown_rate: 0.70
+      hqla_discount: 0.00
+      inflow_reduction: 0.20
+    market:
+      retail_outflow_rate: 0.05
+      corporate_outflow_rate: 0.10
+      wholesale_cutoff_rate: 0.40
+      drawdown_rate: 0.20
+      hqla_discount: 0.30
+      inflow_reduction: 0.40
+    combined:
+      retail_outflow_rate: 0.20
+      corporate_outflow_rate: 0.30
+      wholesale_cutoff_rate: 0.60
+      drawdown_rate: 0.60
+      hqla_discount: 0.20
+      inflow_reduction: 0.35

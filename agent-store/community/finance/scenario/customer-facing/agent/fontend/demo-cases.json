@@ -1,0 +1,95 @@
+{
+  "groups": [
+    {
+      "name": "理财购买（四步）",
+      "cases": [
+        { "title": "① 我要买理财", "query": "我要买理财" },
+        { "title": "② 直接换一批", "query": "直接换一批" },
+        { "title": "③ 选品并填写金额", "query": "理财产品3，5000 元" },
+        { "title": "④ 确认购买", "query": "确认" }
+      ]
+    },
+    {
+      "name": "换一批与调整",
+      "cases": [
+        { "title": "换一批/调整条件", "query": "换一批/调整条件" },
+        { "title": "按条件筛选", "query": "按条件筛选" },
+        { "title": "再换一批", "query": "再换一批" }
+      ]
+    }
+  ],
+  "maturityHome": {
+    "hint": "按四步完成一笔理财购买：选品 → 换一批 → 填写金额 → 确认。",
+    "events": [
+      {
+        "title": "第一步：挑选理财产品",
+        "amount": "¥1,000.00 起",
+        "meta": "稳盈财富1号 / 稳盈财富2号",
+        "insight": "根据您的偏好推荐两款稳健型产品，可先选产品，再补充购买金额。",
+        "label": "开始选品",
+        "query": "我要买理财",
+        "titleShort": "挑选产品",
+        "tone": "info"
+      },
+      {
+        "title": "第二步：换一批看看",
+        "amount": "¥1,000.00 起",
+        "meta": "理财产品3 / 理财产品4",
+        "insight": "对当前推荐不满意时，可直接换一批或按风险等级、期限筛选。",
+        "label": "换一批产品",
+        "query": "直接换一批",
+        "titleShort": "换一批",
+        "tone": "info"
+      },
+      {
+        "title": "第三步：填写购买金额",
+        "amount": "¥5,000.00",
+        "meta": "理财产品3 · 稳健型",
+        "insight": "提交产品与金额后，系统会校验起购金额与理财卡可用余额。",
+        "label": "购买并核对",
+        "query": "理财产品3，5000 元",
+        "titleShort": "填写金额",
+        "tone": "info"
+      },
+      {
+        "title": "第四步：确认购买",
+        "amount": "¥5,000.00",
+        "meta": "待确认 · 确认后执行申购",
+        "insight": "确认后才会真正提交购买；未确认前不会产生交易。",
+        "label": "确认购买",
+        "query": "确认",
+        "titleShort": "确认购买",
+        "tone": "warn"
+      }
+    ],
+    "quick": [
+      { "label": "理财", "icon": "deposit", "query": "我要买理财", "ai": true },
+      { "label": "换一批", "icon": "more", "query": "直接换一批" },
+      { "label": "确认", "icon": "more", "query": "确认" },
+      { "label": "更多", "icon": "more", "query": "换一批/调整条件" }
+    ],
+    "stats": [
+      {
+        "kind": "assets",
+        "label": "可用资金(元)",
+        "value": "¥128,650.32",
+        "hideable": true,
+        "query": "我要买理财"
+      },
+      {
+        "kind": "points",
+        "label": "办理",
+        "sub": "进度",
+        "value": "4 步",
+        "query": "我要买理财"
+      }
+    ],
+    "entries": [
+      { "label": "开始选品", "query": "我要买理财", "title": "挑选产品" },
+      { "label": "直接换一批", "query": "直接换一批", "title": "换一批" },
+      { "label": "换一批/调整条件", "query": "换一批/调整条件", "title": "调整条件" },
+      { "label": "选品并填金额", "query": "理财产品3，5000 元", "title": "填写金额" },
+      { "label": "确认购买", "query": "确认", "title": "确认购买" }
+    ]
+  }
+}

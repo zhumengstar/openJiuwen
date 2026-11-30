@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-10-01T00:00:00+08:00",
+  "note": "reference 模式固定参考告警（REQ-0015：reference = 显式标识的合成数据）",
+  "alerts": [
+    {
+      "id": "alert-ref-001",
+      "client_id": "synthetic-client-a",
+      "category": "liquidity_gap",
+      "severity": "high",
+      "state": "open",
+      "data_cutoff": "2026-10-01T00:00:00+08:00",
+      "rule_version": "ref-rules-1",
+      "summary": "第2月现金流缺口约40万元（刚性支出80+资本调用60，可用现金100）",
+      "evidence_ref": "reference/cashflow-a@1",
+      "owner": null
+    }
+  ]
+}

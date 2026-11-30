@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: tool-scripts-edpa-sit
+
+openjiuwen:
+  service:
+    handler: agentcore-ext
+    query:
+      legacy-path-enabled: true
+      webflux:
+        enabled: false
+    a2a:
+      # 卡片 name 只取自 spring.application.name（openjiuwen.service.a2a.agent-name 不受绑定，
+      # 见 docs-java how-to/a2a.md 坑位节）；本宿主身份即 spring.application.name。
+      agent-description: "SIT-only EDPA host for FEAT-038 and FEAT-039"
+      provider-organization: "Acceptance"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      remote-agents: []
+      skills:
+        - id: "tool_scripts_probe"
+          name: "Tool Scripts Probe"
+          description: "Execute the explicitly named SIT probe tool once"
+          tags: ["sit", "tool-scripts"]
+          examples: ["Call tscript_probe with mode plain"]
+          input-modes: ["text", "text/plain"]
+          output-modes: ["text", "text/plain"]
+
+deep-agent:
+  backend:
+    client_provider: ${EDP_AGENT_MODEL_PROVIDER:${LLM_PROVIDER:openai}}
+    api_key: ${EDP_AGENT_MODEL_API_KEY:${LLM_API_KEY:}}
+    api_base: ${EDP_AGENT_MODEL_BASE_URL:${LLM_API_BASE:}}
+    timeout: 120.0
+    max_retries: 1
+    llm_retry_max: 0
+    verify_ssl: ${EDP_AGENT_MODEL_VERIFY_SSL:${LLM_SSL_VERIFY:false}}
+  model:
+    model: ${EDP_AGENT_MODEL_NAME:${LLM_MODEL:deepseek-v4-pro}}
+    thinking:
+      type: disabled
+  scenario-home: ${EDP_AGENT_SCENARIO_HOME:}
+  sandbox:
+    enabled: false
+
+logging:
+  level:
+    com.openjiuwen.edp: DEBUG
+    com.openjiuwen.agents.reactrails.toolscripts: DEBUG
+    com.customer.toolscripts: DEBUG

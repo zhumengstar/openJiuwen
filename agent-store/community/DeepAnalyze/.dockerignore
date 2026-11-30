@@ -1,0 +1,12 @@
+node_modules
+frontend/node_modules
+.git
+.gitignore
+.env
+data/
+.claude/
+pip-wheels/
+tests/
+old_code/
+docs/
+__pycache__/

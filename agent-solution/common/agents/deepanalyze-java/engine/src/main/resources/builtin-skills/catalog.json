@@ -1,0 +1,451 @@
+{
+  "sourceCommit": "0134f3779836f8ed969bdf4c7210fee7ade59c6f",
+  "sourceFiles": {
+    "src/services/agent/builtin-skills.ts": "3175ae4f0060c2cd63f871ffc83bc1d243c5a31370ab91db52051462ff9b8b71",
+    "src/services/agent/anti-hallucination.ts": "58c1257a25c28f59fb9ef4f95bfb6e1ed7a598fe548298c4f1e9b7cdbb49a5db",
+    "src/services/agent/output-format.ts": "65ef0f3b69ea3cca892790cd59e8f3eeb72d450764e5e75798c34416c450e80b",
+    "src/services/agent/agent-definitions.ts": "dfe75f4da2bee9de433fcbfb5ef97bd76c0bcbc2d828a5ac70583a65e7aeda90"
+  },
+  "skills": [
+    {
+      "name": "deep-research",
+      "path": "deep-research/SKILL.md",
+      "description": "深度研究方法论——系统化的信息收集、多角度分析、自适应深度输出。当用户需要深度调研、竞品分析、技术评估、市场研究等多角度信息收集和分析时使用。",
+      "promptFunction": "getDeepResearchPrompt",
+      "tools": [
+        "kb_search",
+        "expand",
+        "wiki_browse",
+        "doc_grep",
+        "web_search",
+        "web_fetch",
+        "wikipedia",
+        "timeline_build",
+        "graph_build",
+        "push_content",
+        "agent_todo",
+        "think",
+        "finish",
+        "write_file"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "chunked-analysis",
+      "path": "chunked-analysis/SKILL.md",
+      "description": "分组分析方法论——对大量文档进行智能分组，逐组深入分析后综合输出。适用于文档数量较多、需要分批处理的复杂分析任务。",
+      "promptFunction": "getChunkedAnalysisPrompt",
+      "tools": [
+        "kb_search",
+        "expand",
+        "wiki_browse",
+        "doc_grep",
+        "glob",
+        "grep",
+        "read_file",
+        "push_content",
+        "agent_todo",
+        "think",
+        "finish",
+        "write_file"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "precise-qa",
+      "path": "precise-qa/SKILL.md",
+      "description": "精确问答方法论——针对需要精确答案的事实性问题，提供系统化的搜索、验证、提取流程。适用于知识问答、事实核查、数据查询等需要高精度答案的任务。",
+      "promptFunction": "getPreciseQAPrompt",
+      "tools": [
+        "web_search",
+        "web_fetch",
+        "wikipedia",
+        "pdf_read",
+        "youtube_transcript",
+        "bash",
+        "think",
+        "finish",
+        "tool_discover"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "全面知识库分析",
+      "path": "全面知识库分析/SKILL.md",
+      "description": "对知识库中的所有文档进行全面分类、并行分派子Agent深度分析、合成完整报告。适用于需要覆盖全部文档、不允许遗漏的大规模分析场景。",
+      "promptFunction": "getComprehensiveAnalysisPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "workflow_run",
+        "write_file",
+        "read_file",
+        "run_sql",
+        "agent_todo",
+        "push_content",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "深度检索",
+      "path": "深度检索/SKILL.md",
+      "description": "融合三层递进检索与跨模态搜索的深度检索方法论。从 L0 路由到 L1 精准检索再到 L2 校验，支持文档、图片、音频、视频、Excel 的跨模态搜索。",
+      "promptFunction": "getDeepSearchPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "doc_grep",
+        "grep",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "报告生成",
+      "path": "报告生成/SKILL.md",
+      "description": "基于知识库内容生成结构化分析报告，包含来源引用和多模态引用标注。仅在用户明确要求生成报告时使用。",
+      "promptFunction": "getReportGenerationPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "write_file",
+        "push_content",
+        "timeline_build",
+        "graph_build",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "长篇写作",
+      "path": "长篇写作/SKILL.md",
+      "description": "撰写超长文档（报告、文章、书籍章节等）。自动规划大纲，逐章分派子Agent串行写作，每章独立保存，强制字数验证与一致性审计，最终合并为完整文档。",
+      "promptFunction": "getLongFormWritingPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "workflow_run",
+        "write_file",
+        "read_file",
+        "edit_file",
+        "agent_todo",
+        "grep",
+        "bash",
+        "glob",
+        "doc_grep",
+        "delegate_task",
+        "push_content",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict",
+      "preFinishVerification": {
+        "auditSkill": "audit_long_form",
+        "minScore": 6.0,
+        "blockOnCritical": true
+      }
+    },
+    {
+      "name": "audit_long_form",
+      "path": "audit_long_form/SKILL.md",
+      "description": "长文本审计——独立上下文 + 数字化工具验证，审计长篇写作/研究报告等长输出。检查结构完整性、字数造假、机械重复、人物漂移、死亡角色复活等一致性 issues，输出 0-10 分和返工单。本 skill 禁止声明 preFinishVerification（防递归）。",
+      "promptFunction": "getAuditLongFormPrompt",
+      "tools": [
+        "read_file",
+        "grep",
+        "bash",
+        "glob",
+        "doc_grep",
+        "write_file",
+        "edit_file",
+        "delegate_task",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "文档摘要",
+      "path": "文档摘要/SKILL.md",
+      "description": "生成文档的简洁摘要，提取核心观点和关键信息。",
+      "promptFunction": "getDocSummaryPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "basic"
+    },
+    {
+      "name": "对比分析",
+      "path": "对比分析/SKILL.md",
+      "description": "对比分析两份或多份文档的异同点，使用表格清晰展示对比结果。",
+      "promptFunction": "getComparisonAnalysisPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "表格专项分析",
+      "path": "表格专项分析/SKILL.md",
+      "description": "定位并深度分析文档中的表格数据。支持 Excel 大表格的 bash+pandas 直接分析。",
+      "promptFunction": "getTableAnalysisPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "bash",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "cross-table-analysis",
+      "path": "cross-table-analysis/SKILL.md",
+      "description": "跨表格结构化数据分析——四阶段方法论（文档先行→原始精度→精确计算→反向验证）。适用于涉及多个 CSV/JSON/Excel 文件的复杂分析任务，特别是需要跨表关联、公式计算、统计分析的场景。核心能力：从文档提取公式和字段语义、正确处理 null 值、使用原始文件保证数据精度、python3 精确计算。",
+      "promptFunction": "getCrossTableAnalysisPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "doc_grep",
+        "bash",
+        "run_sql",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "实体提取",
+      "path": "实体提取/SKILL.md",
+      "description": "从文档中提取命名实体（人物、组织、地点、事件等），按类型分组展示。当用户需要提取人名、机构、地名等实体信息时使用。需要构建实体关系图谱时用 entity-network。",
+      "promptFunction": "getEntityExtractionPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "知识库预处理",
+      "path": "知识库预处理/SKILL.md",
+      "description": "[高成本/按需触发] 对指定知识库执行全量深度预处理：生成全局概览文档、多页表格智能还原、图片VLM内容质量校验与补全、手写批注/噪声图片二次校正。⚠️ 此技能运行时间长、资源消耗极大，仅在用户明确要求预处理时才能调用。用户如果说分析、总结、搜索等普通需求，绝对不要调用此技能。",
+      "promptFunction": "getKBPreprocessingPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "doc_grep",
+        "read_file",
+        "write_file",
+        "glob",
+        "grep",
+        "bash",
+        "run_sql",
+        "workflow_run",
+        "push_content",
+        "agent_todo",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "sql-query",
+      "path": "sql-query/SKILL.md",
+      "description": "SQL 查询最佳实践——系统化的 SQL 编写方法论，覆盖请求解析、方言识别、Schema 发现、查询优化和写入操作。适用于需要编写复杂 SQL 或操作数据库的任务。",
+      "promptFunction": "getSQLQuerySkillPrompt",
+      "tools": [
+        "run_sql",
+        "db_connect",
+        "db_query",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "strict"
+    },
+    {
+      "name": "skill-find",
+      "path": "skill-find/SKILL.md",
+      "description": "技能发现与使用指南——帮助你发现、选择和使用系统中的可用技能和工具。当你不确定有哪些技能可用，或需要找到适合当前任务的工具时使用。",
+      "promptFunction": "getSkillFindPrompt",
+      "tools": [
+        "skill_search",
+        "tool_discover",
+        "skill_invoke",
+        "skill_create",
+        "list_skills",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin"
+    },
+    {
+      "name": "progressive-report",
+      "path": "progressive-report/SKILL.md",
+      "description": "渐进式分析报告——对大量文档采用「先轻后重、边读边写、可编辑修订」的渐进式方法论，逐章节分析并即时保存，避免上下文溢出。适用于涉及大量文档（数十到数百份）的报告生成、全面分析、综合研究等场景。核心能力：L0 规划 → 逐章节 L1 展开 → 即时写入 → 回读编辑 → 最终提交。",
+      "promptFunction": "getProgressiveReportPrompt",
+      "tools": [
+        "kb_search",
+        "expand",
+        "wiki_browse",
+        "doc_grep",
+        "write_file",
+        "read_file",
+        "edit_file",
+        "workflow_run",
+        "push_content",
+        "agent_todo",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "coding-assistant",
+      "path": "coding-assistant/SKILL.md",
+      "description": "专业级代码编写助手——包含 Read-Before-Write 强制规则、系统化编码工作流、多角度代码审查、调试方法论。适用于代码编写、调试、重构等编程任务。",
+      "promptFunction": "getCodingAssistantPrompt",
+      "tools": [
+        "read_file",
+        "write_file",
+        "edit_file",
+        "bash",
+        "glob",
+        "grep",
+        "run_sql",
+        "think",
+        "finish",
+        "skill_invoke"
+      ],
+      "modelRole": "main",
+      "source": "builtin"
+    },
+    {
+      "name": "code-review",
+      "path": "code-review/SKILL.md",
+      "description": "多角度并行代码审查——正确性、代码质量、架构安全三个角度并行审查代码修改。",
+      "promptFunction": "getCodeReviewPrompt",
+      "tools": [
+        "read_file",
+        "bash",
+        "glob",
+        "grep",
+        "workflow_run",
+        "write_file",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    },
+    {
+      "name": "skillify",
+      "path": "skillify/SKILL.md",
+      "description": "过程捕获——将你刚完成的工作流提炼为可复用技能。",
+      "promptFunction": "getSkillifyPrompt",
+      "tools": [
+        "skill_create",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin"
+    },
+    {
+      "name": "systematic-debugging",
+      "path": "systematic-debugging/SKILL.md",
+      "description": "系统化调试方法论——七步法从定义问题到回归测试。当用户遇到 bug、测试失败或异常行为需要系统化排查时使用。",
+      "promptFunction": "getSystematicDebuggingPrompt",
+      "tools": [
+        "read_file",
+        "bash",
+        "glob",
+        "grep",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin"
+    },
+    {
+      "name": "PPT生成",
+      "path": "PPT生成/SKILL.md",
+      "description": "使用 python-pptx 库生成专业的 PowerPoint 演示文稿。当用户要求生成 PPT、演示文稿、幻灯片时使用。",
+      "promptFunction": "getPptGenerationPrompt",
+      "tools": [
+        "kb_search",
+        "wiki_browse",
+        "expand",
+        "doc_grep",
+        "web_search",
+        "web_fetch",
+        "write_file",
+        "push_content",
+        "push_file",
+        "bash",
+        "read_file",
+        "edit_file",
+        "think",
+        "finish"
+      ],
+      "modelRole": "main",
+      "source": "builtin",
+      "antiHallucinationLevel": "standard"
+    }
+  ]
+}

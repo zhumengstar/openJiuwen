@@ -1,0 +1,22 @@
+# 引用声明：app-risk-classifier 工具
+# 指向 workshop 精品真源，本目录不维护副本
+ref_type: tool
+name: app-risk-classifier
+source: ../../../../workshop/tools/app-risk-classifier
+description: 银行业保险业人工智能应用风险分类分级系统（Flask Web应用）
+capabilities:
+  - 五维风险因素评估（L1/L2/L3）
+  - 四级风险等级判定（高/中高/中/低）规则引擎
+  - 22条已知案例管理
+  - CSV/Excel批量导入
+  - 工作表监管报送Excel报表导出
+  - 风险管控矩阵查询
+  - ECharts雷达图与热力矩阵可视化
+key_files:
+  - app/engine.py
+  - app/routes.py
+  - app/state.py
+  - app/excel_builder.py
+  - config/dimensions.yaml
+  - config/control_matrix.yaml
+  - config/known_cases.yaml

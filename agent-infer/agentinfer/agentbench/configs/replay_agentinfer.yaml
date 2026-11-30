@@ -1,0 +1,50 @@
+# Token-ID Trace Replay defaults for AgentInfer requests.jsonl input.
+# The Backend must accept token-ID prompts and stream output token IDs and usage.
+
+experiment:
+  task_num: null  # required: set a positive integer in YAML or pass --task-num
+  max_concurrency: 1
+  task_timeout_seconds: 3600
+  run_timeout_seconds: null
+
+backend:
+  type: vllm
+  base_url: http://127.0.0.1:8000
+  metrics_url: null
+  tokenizer_base_url: null
+  model: Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8
+  # Configuration endpoint; token-ID requests are sent to /v1/completions.
+  endpoint: /v1/chat/completions
+  chat_template_kwargs: {}
+  api_key_env: null
+
+replay:
+  trace_type: agentinfer
+  trace_path: null
+  trace_same_agent_gap_scale: 1.0
+  trace_same_agent_gap_offset_seconds: 0.0
+  interval_mode: trace
+  sample_seed: 0
+  prompt_transport: completion_token_ids
+  tokenizer_max_concurrency: 16
+  lead_title_sys_shared_prefix: 296
+  lead_name_sys_shared_prefix: 105
+  # Synthetic prefix budgets; adjust them to fit the selected trace's input lengths.
+  lead_1st_sys_shared_prefix: 18
+  lead_1st_sys_session_prefix: 18
+  lead_1st_tool_shared_prefix: 2200
+  lead_1st_msg_shared_prefix: 74
+  lead_1st_trailing_system_prefix: 459
+  subagent_tool_1st_shared_prefix: 6900
+  subagent_1st_sys_shared_prefix: 18
+  subagent_1st_sys_session_prefix: 732
+  subagent_1st_msg_shared_prefix: 74
+  lead_continuation_extra_system_ratio: 0.2146
+  subagent_continuation_extra_system_ratio: 0.2344
+  lead_continuation_system_tokens: 64
+  subagent_continuation_system_tokens: 32
+  context_adjustment_mode: adaptive
+  context_micro_trim_max_tokens: 64
+  context_micro_trim_max_ratio: 0.005
+  prompt_calibration_tolerance_tokens: 0
+  request_timeout_seconds: 3600

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      独立多模块工程（无 parent），可脱离主 reactor 单独构建：
+        cd common/example/agent-client-demo
+        mvn -q clean package
+        java -cp "verification-app/target/verification-app.jar;verification-app/target/lib/*" com.openjiuwen.client.verify.VerificationApp
+
+      交付边界（这是本次需求的核心诉求之一）：
+        · agent-client-sdk-for-jvm —— ★ SDK 交付物（api / *.spi / internal / transport）。真实 SDK 只发布这一件。
+                                       命名说明：明确这是面向 JVM 环境的 SDK；未来 for-android / for-ios /
+                                       for-harmony 等多端 SDK 尚在建设中。
+        · mock-gateway             —— ◇ 仅用于 JVM 验证：用纯 JDK HttpServer 模拟 gateway+runtime 的 A2A 入口，
+                                       不在 SDK 交付范围内，物理上是独立 module，SDK 对它零依赖。
+        · verification-app         —— ◇ 仅用于 JVM 验证：共用一个页面和 CLI 验证 Runtime / Gateway，
+                                       保留本地工具、调用树和详细调试，不在 SDK 交付范围内。
+
+      目录说明：本 demo 工程位于 common/example/agent-client-demo/，其中 mock-gateway 与
+      verification-app 是本目录下的子模块；agent-client-sdk-for-jvm 物理上位于 common/agent-client/
+      下（SDK 本体归 agent-client 模块），由仓库根 reactor 一起构建；单独构建本示例前需先安装 SDK。
+
+      JDK 17 基线：以 <release>17</release> 约束 API 与字节码（本机可为更高 JDK，用 release=17 交叉编译）。
+    -->
+    <groupId>com.openjiuwen</groupId>
+    <artifactId>agent-client-demo-parent</artifactId>
+    <version>0.1.2</version>
+    <packaging>pom</packaging>
+
+    <name>agent-client-demo (multi-module)</name>
+    <description>
+        Runnable demo of the proposed agent-client SDK (JVM), aligned with
+        version-scope FEAT-006 / FEAT-007 and L2 Feat-Func-006 / Feat-Func-007
+        (wire aligned with runtime Feat-Func-009). Split into SDK deliverable
+        (agent-client-sdk-for-jvm, physically under common/agent-client/) +
+        verification-only mock gateway + verification-only self-check app.
+    </description>
+
+    <modules>
+        <module>mock-gateway</module>
+        <module>verification-app</module>
+        <module>mock-runtime</module>
+    </modules>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jackson.version>2.21.5</jackson.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-client-sdk-for-jvm</artifactId>
+                <version>0.1.2</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>mock-gateway</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>mock-runtime</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.4.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-assembly-plugin</artifactId>
+                    <version>3.7.1</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

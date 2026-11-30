@@ -1,0 +1,10 @@
+{
+  "disclaimer_required": true,
+  "discrepancy_count": 2,
+  "required_keys": [
+    "disclaimer",
+    "discrepancy_count",
+    "discrepancies"
+  ],
+  "skill_id": "trade-doc-discrepancy"
+}

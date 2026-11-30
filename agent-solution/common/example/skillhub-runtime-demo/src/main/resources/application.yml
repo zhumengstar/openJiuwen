@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: skillhub-runtime-demo
+
+openjiuwen:
+  service:
+    middleware:
+      skillhub:
+        enabled: ${SKILLHUB_ENABLED:true}
+        endpoint: ${SKILLHUB_ENDPOINT:https://agentichub.openjiuwen.com}
+        auth-type: ${SKILLHUB_AUTH_TYPE:bearer}
+        # 值交给 CredentialDecryptor 处理；runtime 默认装配 PassthroughCredentialDecryptor，
+        # 因此本地联调可直接放明文 bearer。真实凭据只经环境变量或 -D 注入，不写入仓库。
+        encrypted-token: ${SKILLHUB_ENCRYPTED_TOKEN:}
+        local-dir: ${SKILLHUB_LOCAL_DIR:./target/skillhub-skills}
+        # 可选：Hub 目录端点对失效 token 仍可能返回 200 公共目录；配置身份端点后，
+        # 同步前先校验凭据，401/403 或凭据缺失时保留本地 private skill。
+        identity-check-url: ${SKILLHUB_IDENTITY_CHECK_URL:}
+        # FEAT-072：只有 visible-skills(-file) 选中的技能进入受管发布；空列表表示全量目录。
+        visible-skills: []
+        visible-skills-file: ${SKILLHUB_VISIBLE_FILE:}
+        runtime-access:
+          enabled: false
+        sync:
+          # 手动/启动触发即可，联调不开轮询
+          poll-enabled: ${SKILLHUB_POLL_ENABLED:false}
+          encrypted-admin-token: ${SKILLHUB_ADMIN_TOKEN:}
+          version-rules: []
+          version-rules-file: ${SKILLHUB_VERSION_RULES_FILE:}
+          metadata-concurrency: 4
+          publication-drain-timeout: 15s
+          max-removals-per-sync: 10
+          sysop-fallback:
+            enabled: true
+    llm:
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      model-name: ${LLM_MODEL:deepseek-chat}
+      auto-discover: false
+      temperature: 0.2
+      max-iterations: 6

@@ -1,0 +1,34 @@
+# 理财购买场景：执行约束（安全验证 Demo 精简版）
+# 用途：为 openjiuwen.service.security 开关验证提供最小可用场景，
+#       不依赖 skills 目录（skill_mode: none），保证应用能正常启动。
+actrule:
+  # 单层最大子任务数
+  max_subtasks: 30
+
+  # 最大执行步数
+  max_steps: 15
+
+  # 启用任务循环（ReAct）
+  enable_task_loop: true
+
+  # 关闭 Skill 系统，避免 skills 目录依赖
+  skill_mode: none
+
+  # 允许调用的工具列表
+  allowed_tools:
+    - call_versatile
+    - call_subagent
+    - call_mcp
+    - ask_user
+    - cancel_task
+    - todo_create
+    - todo_modify
+    - todo_list
+    - todo_get
+
+  # 单个工具调用次数上限
+  tool_limits:
+    call_versatile: 20
+    call_subagent: 20
+    call_mcp: 20
+    ask_user: 10

@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/data-comparison
+kind: workshop-skill
+name: data-comparison
+source:
+  path: community/finance/workshop/skills/asset-custody-reconciliation-scene-demo/data-comparison

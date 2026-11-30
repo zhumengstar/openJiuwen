@@ -1,0 +1,18 @@
+{
+  "create": {
+    "status_code": 200,
+    "success": true
+  },
+  "get": {
+    "status_code": 200,
+    "success": true
+  },
+  "update": {
+    "status_code": 200,
+    "success": true
+  },
+  "delete": {
+    "status_code": 200,
+    "success": true
+  }
+}

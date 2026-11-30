@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  mantifake:
+    image: mantifake:latest
+    container_name: mantifake
+    ports:
+      - "8080:8080"
+    # 内存限制：Docker Desktop已设置到12GB，这里使用11GB
+    deploy:
+      resources:
+        limits:
+          memory: 11G
+        reservations:
+          memory: 4G
+    volumes:
+      # 模型权重映射到容器内
+      - .:/app
+      - ./models_backup:/app/models_backup
+      # HF 缓存映射到 models_backup，避免重启重复下载
+      - ./models_backup/huggingface:/root/.cache/huggingface
+      # CLIP 权重持久化
+      - ./clip_cache:/root/.cache/clip
+      # PaddleOCR PP-OCRv6 模型缓存持久化，避免每次重启重新下载
+      - ./models_backup/paddlex:/root/.paddlex
+      # 上传与检测结果持久化
+      - ./uploads:/app/uploads
+      - ./results:/app/results
+      # 评测集与 manifest 标注
+      - ./datasets:/app/datasets
+    restart: unless-stopped

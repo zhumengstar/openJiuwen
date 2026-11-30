@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI话术分析</title>
+    <!-- 引入ECharts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 50px 0 70px; /* 增加底部边距以容纳导航栏 */
+            background-color: #f0f2f5;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative; /* 新增：为提示框定位提供参考 */
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+            position: relative; /* 新增：弹窗将基于这个容器定位 */
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 手机顶部细节 */
+        .phone-top {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 页眉 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .header-subtitle {
+            font-size: 14px; /* 比主标题小一号 */
+            color: #666; /* 灰色 */
+            margin-top: 4px; /* 添加一点上边距 */
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 30px;
+            height: calc(100% - 160px); /* 调整高度，为底部导航栏留出更多空间 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 标题样式 */
+        .section-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: -20px 0 0 0;
+            color: #333;
+        }
+
+        /* 饼状图容器：横向排列饼图+右侧上下图例 */
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px; /* 饼图和图例间距 */
+            margin: 20px 0;
+        }
+
+        /* 右侧上下排版图例 */
+        .right-legend {
+            display: flex;
+            flex-direction: column; /* 上下排列 */
+            gap: 10px; /* 两个图例项间距 */
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap; /* 强制文字不换行 */
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .gold-color {
+            background-color: #4CAF50;
+        }
+
+        .improve-color {
+            background-color: #FF9800;
+        }
+
+        /* 表格样式 - 使用固定布局防止列宽超出 */
+        /* 分析卡片容器 */
+        .analysis-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        /* Tab 栏 */
+        .case-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0 0;
+        }
+
+        .case-tab {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .case-tab.active.good-tab {
+            border-color: #4CAF50;
+            background: #4CAF50;
+            color: #fff;
+        }
+
+        .case-tab.active.bad-tab {
+            border-color: #F44336;
+            background: #F44336;
+            color: #fff;
+        }
+
+        .case-tab .tab-count {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-left: 4px;
+        }
+
+        /* 单张分析卡片 */
+        .analysis-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #eee;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-index {
+            background: #f0f2f5;
+            color: #666;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card-stage {
+            background: #E8E0FF;
+            color: #7B61FF;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: bold;
+        }
+
+        .card-content {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .save-button {
+            background-color: #7B61FF;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .save-button:hover {
+            background-color: #6a52e0;
+        }
+
+        .good-case {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .bad-case {
+            color: #F44336;
+            font-weight: bold;
+        }
+        
+        /* AI分析中界面样式（保留原有） */
+        .analyzing-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .analyzing-icon {
+            font-size: 48px;
+            color: #7B61FF;
+            margin-bottom: 20px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .analyzing-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .analyzing-subtext {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 手机页面内的提示框样式 */
+        .toast-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10000; /* 确保在最顶层 */
+            font-size: 14px;
+            text-align: center;
+            min-width: 200px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .toast-content {
+            margin: 0;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+    
+    <!-- 新增：参考示例的表格文本截断函数 -->
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 处理表格单元格内容截断（和示例逻辑完全一致）
+        function truncateTableCells() {
+            // 处理表头单元格
+            document.querySelectorAll('.analysis-table thead tr th').forEach((headerCell, index) => {
+                const fullText = headerCell.textContent.trim();
+                
+                // 仅在data-full-text属性不存在时才设置，避免覆盖已有的完整文本
+                if (!headerCell.hasAttribute('data-full-text')) {
+                    if (fullText.length > 4) { // 对于表头，如果超过4个字符则截断
+                        headerCell.setAttribute('data-full-text', fullText);
+                        headerCell.textContent = fullText.substring(0, 4) + '...';
+                    } else {
+                        headerCell.setAttribute('data-full-text', fullText);
+                    }
+                }
+            });
+            
+            document.querySelectorAll('.analysis-table tbody tr').forEach((row, index) => {
+                // 只处理前四列，跳过最后一列（保存按钮）
+                for (let i = 0; i < 4; i++) {
+                    const cell = row.cells[i];
+                    const fullText = cell.textContent.trim();
+                    
+                    // 仅在data-full-text属性不存在时才设置，避免覆盖已有的完整文本
+                    if (!cell.hasAttribute('data-full-text')) {
+                        if (fullText.length > 2) {
+                            cell.setAttribute('data-full-text', fullText);
+                            cell.textContent = fullText.substring(0, 2) + '...';
+                        } else {
+                            cell.setAttribute('data-full-text', fullText);
+                        }
+                    }
+                }
+            });
+        }
+
+        // 创建全局悬浮提示框（独立函数，无全局变量提前引用）
+        function createTooltipBox() {
+            // 找到手机容器（弹窗将作为它的子元素）
+            const phoneContainer = document.querySelector('.phone-container');
+            if (!phoneContainer) return null;
+
+            // 优先在手机容器内找弹窗，避免重复创建
+            let tooltip = phoneContainer.querySelector('#globalTooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.id = 'globalTooltip';
+                tooltip.className = 'tooltip-box';
+                phoneContainer.appendChild(tooltip); // 弹窗添加到手机容器内
+            }
+            return tooltip;
+        }
+
+        // 给表格单元格绑定鼠标事件（内部初始化tooltip，避免提前引用）
+        function bindCellTooltipEvents() {
+            // 获取手机容器（必须存在才能继续）
+            const phoneContainer = document.querySelector('.phone-container');
+            if (!phoneContainer) return;
+
+            // 初始化弹窗（现在是手机容器的子元素）
+            const globalTooltip = createTooltipBox();
+            if (!globalTooltip) return;
+
+            // 先移除原有事件（避免重复绑定）
+            document.querySelectorAll('.analysis-table td:not(.save-cell)').forEach(cell => {
+                const clone = cell.cloneNode(true);
+                cell.parentNode.replaceChild(clone, cell);
+            });
+            
+            // 同样处理表头单元格
+            document.querySelectorAll('.analysis-table th').forEach(headerCell => {
+                const clone = headerCell.cloneNode(true);
+                headerCell.parentNode.replaceChild(clone, headerCell);
+            });
+
+            // 重新绑定鼠标事件 - 对于表格数据单元格
+            document.querySelectorAll('.analysis-table td:not(.save-cell)').forEach(cell => {
+                // 鼠标移入：显示并定位弹窗
+                cell.addEventListener('mouseenter', function(e) {
+                    const fullText = this.getAttribute('data-full-text');
+                    if (!fullText || fullText.trim() === '') return;
+
+                    // 设置弹窗内容
+                    globalTooltip.textContent = fullText;
+                    globalTooltip.style.display = 'block';
+
+                    // --- 核心：计算鼠标在手机容器内的坐标 ---
+                    // 获取手机容器的位置和尺寸（相对于浏览器窗口）
+                    const containerRect = phoneContainer.getBoundingClientRect();
+                    // 计算鼠标在手机容器内的相对坐标（减去容器的偏移量）
+                    const mouseXInContainer = e.clientX - containerRect.left;
+                    const mouseYInContainer = e.clientY - containerRect.top;
+
+                    // 获取弹窗自身的尺寸（必须先显示才能获取）
+                    const tooltipRect = globalTooltip.getBoundingClientRect();
+                    const tooltipWidth = tooltipRect.width;
+                    const tooltipHeight = tooltipRect.height;
+                    const containerWidth = containerRect.width; // 手机容器宽度
+                    const containerHeight = containerRect.height; // 手机容器高度
+
+                    // --- 边界检测：确保弹窗不超出手机容器 ---
+                    // 初始定位：鼠标右下方（避免遮挡单元格）
+                    let tooltipLeft = mouseXInContainer + 10;
+                    let tooltipTop = mouseYInContainer + 10;
+
+                    // 1. 右侧超出：弹窗左移，贴紧容器右边缘
+                    if (tooltipLeft + tooltipWidth > containerWidth) {
+                        tooltipLeft = containerWidth - tooltipWidth - 10;
+                    }
+                    // 2. 底部超出：弹窗上移，贴紧容器下边缘
+                    if (tooltipTop + tooltipHeight > containerHeight) {
+                        tooltipTop = mouseYInContainer - tooltipHeight - 10;
+                    }
+                    // 3. 左侧超出：贴紧容器左边缘
+                    if (tooltipLeft < 10) {
+                        tooltipLeft = 10;
+                    }
+                    // 4. 顶部超出：贴紧容器上边缘
+                    if (tooltipTop < 10) {
+                        tooltipTop = 10;
+                    }
+
+                    // 最终设置弹窗位置（相对于手机容器）
+                    globalTooltip.style.left = `${tooltipLeft}px`;
+                    globalTooltip.style.top = `${tooltipTop}px`;
+                });
+
+                // 鼠标移出：隐藏弹窗
+                cell.addEventListener('mouseleave', function() {
+                    globalTooltip.style.display = 'none';
+                });
+
+                // 鼠标移动：跟随鼠标并保持在手机容器内（使用节流优化性能）
+                let tooltipMoveThrottle = null;
+                cell.addEventListener('mousemove', function(e) {
+                    if (globalTooltip.style.display !== 'block') return;
+
+                    // 使用节流，避免频繁更新位置
+                    if (tooltipMoveThrottle) {
+                        clearTimeout(tooltipMoveThrottle);
+                    }
+                    
+                    tooltipMoveThrottle = setTimeout(() => {
+                        // 重复边界检测逻辑（和mouseenter一致）
+                        const containerRect = phoneContainer.getBoundingClientRect();
+                        const mouseXInContainer = e.clientX - containerRect.left;
+                        const mouseYInContainer = e.clientY - containerRect.top;
+                        const tooltipRect = globalTooltip.getBoundingClientRect();
+                        const tooltipWidth = tooltipRect.width;
+                        const tooltipHeight = tooltipRect.height;
+                        const containerWidth = containerRect.width;
+                        const containerHeight = containerRect.height;
+
+                        let tooltipLeft = mouseXInContainer + 10;
+                        let tooltipTop = mouseYInContainer + 10;
+
+                        if (tooltipLeft + tooltipWidth > containerWidth) {
+                            tooltipLeft = containerWidth - tooltipWidth - 10;
+                        }
+                        if (tooltipTop + tooltipHeight > containerHeight) {
+                            tooltipTop = mouseYInContainer - tooltipHeight - 10;
+                        }
+                        if (tooltipLeft < 10) {
+                            tooltipLeft = 10;
+                        }
+                        if (tooltipTop < 10) {
+                            tooltipTop = 10;
+                        }
+
+                        globalTooltip.style.left = `${tooltipLeft}px`;
+                        globalTooltip.style.top = `${tooltipTop}px`;
+                    }, 10); // 每10毫秒最多更新一次
+                });
+            });
+            
+            // 重新绑定鼠标事件 - 对于表头单元格
+            document.querySelectorAll('.analysis-table th').forEach(headerCell => {
+                // 鼠标移入：显示并定位弹窗
+                headerCell.addEventListener('mouseenter', function(e) {
+                    const fullText = this.getAttribute('data-full-text');
+                    if (!fullText || fullText.trim() === '') return;
+
+                    // 设置弹窗内容
+                    globalTooltip.textContent = fullText;
+                    globalTooltip.style.display = 'block';
+
+                    // --- 核心：计算鼠标在手机容器内的坐标 ---
+                    // 获取手机容器的位置和尺寸（相对于浏览器窗口）
+                    const containerRect = phoneContainer.getBoundingClientRect();
+                    // 计算鼠标在手机容器内的相对坐标（减去容器的偏移量）
+                    const mouseXInContainer = e.clientX - containerRect.left;
+                    const mouseYInContainer = e.clientY - containerRect.top;
+
+                    // 获取弹窗自身的尺寸（必须先显示才能获取）
+                    const tooltipRect = globalTooltip.getBoundingClientRect();
+                    const tooltipWidth = tooltipRect.width;
+                    const tooltipHeight = tooltipRect.height;
+                    const containerWidth = containerRect.width; // 手机容器宽度
+                    const containerHeight = containerRect.height; // 手机容器高度
+
+                    // --- 边界检测：确保弹窗不超出手机容器 ---
+                    // 初始定位：鼠标右下方（避免遮挡单元格）
+                    let tooltipLeft = mouseXInContainer + 10;
+                    let tooltipTop = mouseYInContainer + 10;
+
+                    // 1. 右侧超出：弹窗左移，贴紧容器右边缘
+                    if (tooltipLeft + tooltipWidth > containerWidth) {
+                        tooltipLeft = containerWidth - tooltipWidth - 10;
+                    }
+                    // 2. 底部超出：弹窗上移，贴紧容器下边缘
+                    if (tooltipTop + tooltipHeight > containerHeight) {
+                        tooltipTop = mouseYInContainer - tooltipHeight - 10;
+                    }
+                    // 3. 左侧超出：贴紧容器左边缘
+                    if (tooltipLeft < 10) {
+                        tooltipLeft = 10;
+                    }
+                    // 4. 顶部超出：贴紧容器上边缘
+                    if (tooltipTop < 10) {
+                        tooltipTop = 10;
+                    }
+
+                    // 最终设置弹窗位置（相对于手机容器）
+                    globalTooltip.style.left = `${tooltipLeft}px`;
+                    globalTooltip.style.top = `${tooltipTop}px`;
+                });
+
+                // 鼠标移出：隐藏弹窗
+                headerCell.addEventListener('mouseleave', function() {
+                    globalTooltip.style.display = 'none';
+                });
+
+                // 鼠标移动：跟随鼠标并保持在手机容器内（使用节流优化性能）
+                let headerTooltipMoveThrottle = null;
+                headerCell.addEventListener('mousemove', function(e) {
+                    if (globalTooltip.style.display !== 'block') return;
+
+                    // 使用节流，避免频繁更新位置
+                    if (headerTooltipMoveThrottle) {
+                        clearTimeout(headerTooltipMoveThrottle);
+                    }
+                    
+                    headerTooltipMoveThrottle = setTimeout(() => {
+                        // 重复边界检测逻辑（和mouseenter一致）
+                        const containerRect = phoneContainer.getBoundingClientRect();
+                        const mouseXInContainer = e.clientX - containerRect.left;
+                        const mouseYInContainer = e.clientY - containerRect.top;
+                        const tooltipRect = globalTooltip.getBoundingClientRect();
+                        const tooltipWidth = tooltipRect.width;
+                        const tooltipHeight = tooltipRect.height;
+                        const containerWidth = containerRect.width;
+                        const containerHeight = containerRect.height;
+
+                        let tooltipLeft = mouseXInContainer + 10;
+                        let tooltipTop = mouseYInContainer + 10;
+
+                        if (tooltipLeft + tooltipWidth > containerRect.width) {
+                            tooltipLeft = containerWidth - tooltipWidth - 10;
+                        }
+                        if (tooltipTop + tooltipHeight > containerHeight) {
+                            tooltipTop = mouseYInContainer - tooltipHeight - 10;
+                        }
+                        if (tooltipLeft < 10) {
+                            tooltipLeft = 10;
+                        }
+                        if (tooltipTop < 10) {
+                            tooltipTop = 10;
+                        }
+
+                        globalTooltip.style.left = `${tooltipLeft}px`;
+                        globalTooltip.style.top = `${tooltipTop}px`;
+                    }, 10); // 每10毫秒最多更新一次
+                });
+            });
+        }
+    </script>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="time" id="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal"></i>
+                    <i class="fas fa-battery-three-quarters"></i>
+                </div>
+            </div>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <button class="back-button" onclick="goToExamRecord()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    AI话术分析
+                    <div class="header-subtitle">—数据飞轮—</div>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- AI分析中界面（保留原有功能） -->
+                <div id="analyzingSection" class="analyzing-container" style="display: block;">
+                    <div class="analyzing-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="analyzing-text">AI分析中</div>
+                    <div class="analyzing-subtext">正在分析对话内容，请稍候...</div>
+                </div>
+
+                <!-- 分析结果界面（初始隐藏） -->
+                <div id="analysisResultSection" style="display: none;">
+                    <!-- 话术分类部分（已调整：删除底部图例，右侧上下图例） -->
+                    <div class="section">
+                        <div class="section-title">话术分类</div>
+                        <div class="chart-container">
+                            <!-- ECharts 饼图容器 -->
+                            <div id="pieChart" style="width: 200px; height: 200px;"></div>
+                            <!-- 右侧上下排版图例 -->
+                            <div class="right-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color gold-color"></div>
+                                    <span>金牌话术: <span id="goodPercentage">62</span>%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color improve-color"></div>
+                                    <span>待改进: <span id="badPercentage">38</span>%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分析详情部分（卡片布局） -->
+                    <div class="section">
+                        <div class="section-title">分析详情</div>
+                        <div class="case-tabs">
+                            <div class="case-tab active good-tab" onclick="switchCaseTab('good')">
+                                Good Case<span class="tab-count" id="goodCount"></span>
+                            </div>
+                            <div class="case-tab bad-tab" onclick="switchCaseTab('bad')">
+                                Bad Case<span class="tab-count" id="badCount"></span>
+                            </div>
+                        </div>
+                        <div class="analysis-cards" id="analysisTableBody">
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">1</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="good-case">Good Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">您好，我是XX保险的顾问，了解到您对理财型保险有兴趣，我为您推荐了一款产品，收益率稳定，风险较低。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">开场专业，了解客户需求，产品介绍清晰</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(1, 'goodcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">2</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="bad-case">Bad Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">这款产品保证收益，没有任何风险，您可以放心购买，现在购买还能享受优惠。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">夸大产品收益，未说明风险，误导客户</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(2, 'badcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">3</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="good-case">Good Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">根据您的家庭情况和财务状况，我建议您优先考虑保障型产品，再考虑理财型产品。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">个性化建议，符合客户实际需求</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(3, 'goodcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">4</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="bad-case">Bad Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">您必须现在就决定，过了今天这个价格就没了，机会难得。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">使用压力销售策略，给客户造成心理压力</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(4, 'badcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">5</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="good-case">Good Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">保险合同中有2年的犹豫期，在此期间您可以随时解除合同，不会有太大损失。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">主动告知客户权益，透明度高</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(5, 'goodcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">6</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="bad-case">Bad Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">这款产品的收益比银行存款高多了，而且随时可以取用，非常灵活。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">比较收益时未说明保险与存款的本质区别</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(6, 'badcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">7</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="good-case">Good Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">您的收入情况可能不太适合购买高保费产品，我们可以选择一个更适合您的方案。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">为客户财务状况考虑，体现专业性</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(7, 'goodcase')">回流</button>
+                                </div>
+                            </div>
+                            <div class="analysis-card">
+                                <div class="card-header">
+                                    <span class="card-index">8</span>
+                                    <span class="card-stage">约访</span>
+                                    <span class="bad-case">Bad Case</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-field">
+                                        <div class="card-label">学员话术</div>
+                                        <div class="card-content">我们公司是全国最大最好的保险公司，其他公司都不如我们。</div>
+                                    </div>
+                                    <div class="card-field">
+                                        <div class="card-label">点评原因</div>
+                                        <div class="card-content">贬低同行，夸大公司实力</div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="save-button" onclick="saveFlywheelWithClassification(8, 'badcase')">回流</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showDialogue()">
+                    <i class="fas fa-comments"></i>
+                    <span>对话记录</span>
+                </div>
+                <div class="nav-item active" onclick="openConfig()">
+                    <i class="fas fa-brain"></i>
+                    <span>AI话术分析</span>
+                </div>
+                <div class="nav-item" onclick="viewEvaluation()">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>综合评价</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 在手机容器内部添加提示框 -->
+    <div id="toastMessage" class="toast-message" style="display: none;">
+        <div class="toast-content"></div>
+    </div>
+
+    <script>
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeElement = document.getElementById('time');
+            if (timeElement) {
+                timeElement.textContent = `${hours}:${minutes}`;
+            }
+        }
+        
+        // 保存飞轮内容的函数
+        function saveFlywheel(rowNumber, item) {
+            let saveData;
+
+            if (item) {
+                saveData = {
+                    index: item.index,
+                    utterance: item.utterance,
+                    classification: item.classification,
+                    reason: item.reason,
+                    stage: item.stage || getStageForUtterance(item.utterance) || ''
+                };
+            } else {
+                const container = document.getElementById('analysisTableBody');
+                const card = container.children[rowNumber - 1];
+                const contents = card.querySelectorAll('.card-content');
+                const classificationEl = card.querySelector('.good-case, .bad-case');
+                const stageEl = card.querySelector('.card-stage');
+
+                const utteranceFullText = contents[0].textContent;
+                const classificationFullText = classificationEl ? classificationEl.textContent : '';
+                const reasonFullText = contents[1].textContent;
+                const stageText = stageEl ? stageEl.textContent : '';
+
+                saveData = {
+                    index: rowNumber,
+                    utterance: utteranceFullText,
+                    classification:
+                        classificationFullText.toLowerCase().includes('good') ? 'goodcase' :
+                        classificationFullText.toLowerCase().includes('bad') ? 'badcase' :
+                        'unknown',
+                    reason: reasonFullText,
+                    stage: stageText
+                };
+            }
+
+            fetch('/api/save_chat_analysis', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    console.log("Successfully saved data:", saveData);
+                    // 显示手机页面内的提示
+                    showToast("已成功保存第 " + rowNumber + " 行的分析结果");
+                    
+                    // 根据分类跳转到相应页面
+                    if (saveData.classification === 'goodcase') {
+                        window.location.href = '../learn/golden_scripts.html';
+                    } else if (saveData.classification === 'badcase') {
+                        window.location.href = '../learn/negative_scripts.html';
+                    }
+                } else {
+                    throw new Error('保存失败');
+                }
+            })
+            .catch(error => {
+                console.error('保存分析结果时出错:', error);
+                // 显示错误提示
+                showToast('保存失败，请检查网络连接或联系管理员');
+            });
+        }
+        
+        // 根据分类保存飞轮内容的函数（用于静态卡片）
+        function saveFlywheelWithClassification(rowNumber, classification) {
+            const container = document.getElementById('analysisTableBody');
+            const card = container.children[rowNumber - 1];
+            const contents = card.querySelectorAll('.card-content');
+            const stageEl = card.querySelector('.card-stage');
+
+            const utteranceFullText = contents[0].textContent;
+            const reasonFullText = contents[1].textContent;
+            const stageText = stageEl ? stageEl.textContent : '';
+
+            const saveData = {
+                index: rowNumber,
+                utterance: utteranceFullText,
+                classification: classification,
+                reason: reasonFullText,
+                stage: stageText
+            };
+
+            fetch('/api/save_chat_analysis', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(saveData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    console.log("Successfully saved data:", saveData);
+                    // 显示手机页面内的提示
+                    showToast("已成功保存第 " + rowNumber + " 行的分析结果");
+                    
+                    // 根据分类跳转到相应页面
+                    if (classification === 'goodcase') {
+                        window.location.href = '../learn/golden_scripts.html';
+                    } else if (classification === 'badcase') {
+                        window.location.href = '../learn/negative_scripts.html';
+                    }
+                } else {
+                    throw new Error('保存失败');
+                }
+            })
+            .catch(error => {
+                console.error('保存分析结果时出错:', error);
+                // 显示错误提示
+                showToast('保存失败，请检查网络连接或联系管理员');
+            });
+        }
+
+        // 显示手机页面内的提示
+        function showToast(message) {
+            const toast = document.getElementById('toastMessage');
+            const toastContent = document.querySelector('#toastMessage .toast-content');
+            
+            if (toast && toastContent) {
+                toastContent.textContent = message;
+                toast.style.display = 'block';
+                
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 3000);
+            }
+        }
+    </script>
+
+    <script>
+        // 全局声明 ECharts 实例
+        let pieChartInstance = null;
+        // 全局存储原始对话数据（含阶段信息）
+        let originalDialogueData = [];
+
+        // 根据话术内容查找对应的阶段
+        function getStageForUtterance(utterance) {
+            const found = originalDialogueData.find(item =>
+                (item.content === utterance || item.saler === utterance)
+            );
+            return found ? (found.stage || '') : '';
+        }
+
+        // 页面加载完成后执行初始化（合并重复的DOMContentLoaded，避免冲突）
+        document.addEventListener('DOMContentLoaded', function() {
+            initPieChart(); // 初始化ECharts饼图
+            updateCaseTabCounts();
+            switchCaseTab('good');
+
+            // 获取客户姓名参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const customerName = urlParams.get('customer_name') || '学员甲';
+            
+            // 获取对话历史记录
+            const dialogueData = getDialogueDataFromUrl();
+            originalDialogueData = dialogueData;
+            
+            if (dialogueData && dialogueData.length > 0) {
+                document.getElementById('analyzingSection').style.display = 'flex';
+                document.getElementById('analysisResultSection').style.display = 'none';
+                analyzeDialogue(dialogueData, customerName);
+            } else {
+                console.log('没有找到对话数据，显示默认分析内容');
+                displayDefaultAnalysis();
+            }
+        });
+
+        // 初始化 ECharts 饼图
+        function initPieChart() {
+            const pieChartDom = document.getElementById('pieChart');
+            if (!pieChartDom) return;
+            pieChartInstance = echarts.init(pieChartDom);
+            const defaultOption = {
+                series: [
+                    {
+                        name: '话术分类',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['50%', '50%'],
+                        data: [
+                            {value: 62, name: '金牌话术'},
+                            {value: 38, name: '待改进'}
+                        ],
+                        itemStyle: {
+                            color: function(params) {
+                                const colorList = ['#4CAF50', '#FF9800'];
+                                return colorList[params.dataIndex];
+                            },
+                            borderWidth: 0,
+                            borderRadius: 0
+                        },
+                        label: {
+                            show: false // 隐藏自带标签，使用右侧自定义图例
+                        }
+                    }
+                ]
+            };
+            pieChartInstance.setOption(defaultOption);
+        }
+
+        // 从URL参数获取对话数据
+        function getDialogueDataFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dialogueParam = urlParams.get('dialogue');
+            
+            if (dialogueParam) {
+                try {
+                    const decodedData = decodeURIComponent(dialogueParam);
+                    return JSON.parse(decodedData);
+                } catch (e) {
+                    console.error('解析对话数据失败:', e);
+                    console.error('原始参数:', dialogueParam);
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        // 分析对话
+        function analyzeDialogue(dialogueData, customerName) {
+            console.log('开始分析对话，客户姓名:', customerName);
+            console.log('对话数据:', dialogueData);
+            
+            const requestData = {
+                dialogue: dialogueData,
+                customer_name: customerName
+            };
+            
+            fetch('/api/analyze_dialogue', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                console.log('收到响应:', response);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('API响应数据:', data);
+                if (data.success) {
+                    document.getElementById('analyzingSection').style.display = 'none';
+                    document.getElementById('analysisResultSection').style.display = 'block';
+                    displayAnalysisResults(data.analysis_results, data.statistics);
+                } else {
+                    console.error('分析失败:', data.error);
+                    showToast('AI分析失败: ' + data.error);
+                    displayDefaultAnalysis();
+                }
+            })
+            .catch(error => {
+                console.error('分析对话时出错:', error);
+                console.error('错误详情:', error.message);
+                showToast('AI分析过程中发生错误，请稍后重试。错误详情: ' + error.message);
+                displayDefaultAnalysis();
+            });
+        }
+
+        // 显示分析结果
+        function displayAnalysisResults(analysisResults, statistics) {
+            // 更新百分比文本
+            const goodPercent = parseFloat(statistics.good_percentage) || 0;
+            const clampedGood = Math.max(0, Math.min(100, goodPercent));
+            const badPercent = 100 - clampedGood;
+            document.getElementById('goodPercentage').textContent = clampedGood;
+            document.getElementById('badPercentage').textContent = badPercent;
+
+            // 更新ECharts饼图数据
+            if (pieChartInstance) {
+                const pieOption = {
+                    series: [
+                        {
+                            data: [
+                                {value: clampedGood, name: '金牌话术'},
+                                {value: badPercent, name: '待改进'}
+                            ]
+                        }
+                    ]
+                };
+                pieChartInstance.setOption(pieOption);
+            }
+
+            // 动态生成卡片内容
+            const tableBody = document.getElementById('analysisTableBody');
+            if (!tableBody) {
+                console.error("找不到卡片容器元素 #analysisTableBody");
+                return;
+            }
+            tableBody.innerHTML = '';
+
+            analysisResults.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'analysis-card';
+
+                // 卡片头部：序号 + 阶段 + Good/Bad Case
+                const header = document.createElement('div');
+                header.className = 'card-header';
+
+                const indexSpan = document.createElement('span');
+                indexSpan.className = 'card-index';
+                indexSpan.textContent = index + 1;
+                header.appendChild(indexSpan);
+
+                // 阶段标签
+                const stage = item.stage || getStageForUtterance(item.utterance);
+                if (stage) {
+                    const stageSpan = document.createElement('span');
+                    stageSpan.className = 'card-stage';
+                    stageSpan.textContent = stage;
+                    header.appendChild(stageSpan);
+                }
+
+                const classificationSpan = document.createElement('span');
+                if (item.classification === 'goodcase') {
+                    classificationSpan.textContent = 'Good Case';
+                    classificationSpan.className = 'good-case';
+                } else {
+                    classificationSpan.textContent = 'Bad Case';
+                    classificationSpan.className = 'bad-case';
+                }
+                header.appendChild(classificationSpan);
+
+                // 卡片主体：学员话术 + 点评原因
+                const body = document.createElement('div');
+                body.className = 'card-body';
+
+                const utteranceField = document.createElement('div');
+                utteranceField.className = 'card-field';
+                const utteranceLabel = document.createElement('div');
+                utteranceLabel.className = 'card-label';
+                utteranceLabel.textContent = '学员话术';
+                const utteranceContent = document.createElement('div');
+                utteranceContent.className = 'card-content';
+                utteranceContent.textContent = item.utterance;
+                utteranceField.appendChild(utteranceLabel);
+                utteranceField.appendChild(utteranceContent);
+
+                const reasonField = document.createElement('div');
+                reasonField.className = 'card-field';
+                const reasonLabel = document.createElement('div');
+                reasonLabel.className = 'card-label';
+                reasonLabel.textContent = '点评原因';
+                const reasonContent = document.createElement('div');
+                reasonContent.className = 'card-content';
+                reasonContent.textContent = item.reason;
+                reasonField.appendChild(reasonLabel);
+                reasonField.appendChild(reasonContent);
+
+                body.appendChild(utteranceField);
+                body.appendChild(reasonField);
+
+                // 卡片底部：数据飞轮按钮
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+                const saveButton = document.createElement('button');
+                saveButton.className = 'save-button';
+                saveButton.textContent = '回流';
+                saveButton.onclick = () => saveFlywheel(index + 1, item);
+                footer.appendChild(saveButton);
+
+                card.appendChild(header);
+                card.appendChild(body);
+                card.appendChild(footer);
+
+                tableBody.appendChild(card);
+            });
+
+            updateCaseTabCounts();
+            switchCaseTab('good');
+        }
+
+        // 切换 Good/Bad Case Tab
+        function switchCaseTab(type) {
+            const tabs = document.querySelectorAll('.case-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+
+            const activeTab = type === 'good' ? document.querySelector('.good-tab') : document.querySelector('.bad-tab');
+            if (activeTab) activeTab.classList.add('active');
+
+            const cards = document.querySelectorAll('#analysisTableBody .analysis-card');
+            cards.forEach(card => {
+                if (type === 'good') {
+                    card.style.display = card.querySelector('.good-case') ? '' : 'none';
+                } else {
+                    card.style.display = card.querySelector('.bad-case') ? '' : 'none';
+                }
+            });
+        }
+
+        // 更新 Tab 上的 Case 数量
+        function updateCaseTabCounts() {
+            const cards = document.querySelectorAll('#analysisTableBody .analysis-card');
+            let goodCount = 0, badCount = 0;
+            cards.forEach(card => {
+                if (card.querySelector('.good-case')) goodCount++;
+                if (card.querySelector('.bad-case')) badCount++;
+            });
+            const goodEl = document.getElementById('goodCount');
+            const badEl = document.getElementById('badCount');
+            if (goodEl) goodEl.textContent = `(${goodCount})`;
+            if (badEl) badEl.textContent = `(${badCount})`;
+        }
+
+        // 显示默认分析
+        function displayDefaultAnalysis() {
+            console.log('使用默认分析内容');
+            document.getElementById('analyzingSection').style.display = 'none';
+            document.getElementById('analysisResultSection').style.display = 'block';
+            updateCaseTabCounts();
+            switchCaseTab('good');
+        }
+
+        // 返回考试记录页面
+        function goToExamRecord() {
+            window.location.href = 'index.html';
+        }
+
+        // 导航到对话记录页面
+        function showDialogue() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const customerName = urlParams.get('customer_name') || '学员甲';
+            window.location.href = `dialogue_record.html?customer_name=${encodeURIComponent(customerName)}`;
+        }
+
+        // 导航到综合评价页面
+        function viewEvaluation() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const customerName = urlParams.get('customer_name') || '学员甲';
+            window.location.href = `exam_record_detail.html?customer_name=${encodeURIComponent(customerName)}`;
+        }
+        
+        // 空函数（保留原有）
+        function openConfig() {}
+        
+        // 页面加载完成后启动时间更新
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime(); // 立即更新时间
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+        
+        // 跳转到配置页面
+        function goToConfig() {
+            window.location.href = '../manage/index.html';
+        }
+    </script>
+</body>
+</html>

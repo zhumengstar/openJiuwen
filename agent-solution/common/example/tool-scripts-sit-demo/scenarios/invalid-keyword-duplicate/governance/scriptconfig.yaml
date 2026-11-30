@@ -1,0 +1,11 @@
+scriptconfig:
+  query_intent_tool_text:
+    intent_a:
+      tool_start: "INVALID_START"
+      tool_end: "INVALID_END"
+      description_keywords:
+        - keyword: "DUPLICATE"
+          tool_start: "FIRST"
+        - keyword: "DUPLICATE"
+          tool_start: "SECOND"
+

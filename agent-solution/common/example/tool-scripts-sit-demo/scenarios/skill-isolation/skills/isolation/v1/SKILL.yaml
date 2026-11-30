@@ -1,0 +1,6 @@
+name: "tool_scripts_isolation"
+description: "SIT-only script merge isolation fixture"
+version: "1.0"
+scripts:
+  query_intent_tool_text.intent_a.tool_start: "SKILL_FLAT_A_START"
+  legacy_flat_probe: "SKILL_FLAT_VALUE"

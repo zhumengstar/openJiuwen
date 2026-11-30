@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bank-mktrisk-kit · 业务逻辑 Wiki</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { background: #f8f9fa; }
+    .sidebar { position: sticky; top: 1rem; }
+    h2 { border-bottom: 2px solid #dee2e6; padding-bottom: .4rem; margin-top: 2.5rem; }
+    .formula { background: #eef2f7; padding: .6rem 1rem; border-left: 4px solid #0d6efd; font-family: Consolas, monospace; border-radius: 4px; margin: .5rem 0; }
+    .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: .8rem 1rem; border-radius: 4px; }
+    .live { background: #e8f5e9; border-left: 4px solid #198754; padding: .8rem 1rem; border-radius: 4px; margin: .8rem 0; }
+    .live .badge { vertical-align: middle; }
+    .chart-img { max-width: 100%; border: 1px solid #dee2e6; border-radius: 6px; margin: .5rem 0; }
+    table.table { font-size: .9rem; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .breach { color: #dc3545; font-weight: 600; }
+    .ok { color: #198754; }
+  </style>
+</head>
+<body>
+<div class="container-xl py-4">
+  <div class="row">
+    <!-- 目录 -->
+    <div class="col-lg-3">
+      <nav class="sidebar">
+        <div class="card">
+          <div class="card-header fw-bold">📖 目录</div>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action" href="#overview">1. 市场风险概述</a>
+            <a class="list-group-item list-group-item-action" href="#data">2. 模拟数据与校验</a>
+            <a class="list-group-item list-group-item-action" href="#exposure">3. 敞口计量</a>
+            <a class="list-group-item list-group-item-action" href="#irrbb">4. IRRBB 银行账户利率风险</a>
+            <a class="list-group-item list-group-item-action" href="#var">5. VaR / sVaR 与内部模型法资本</a>
+            <a class="list-group-item list-group-item-action" href="#standard">6. 标准法资本</a>
+            <a class="list-group-item list-group-item-action" href="#stress">7. 压力测试</a>
+            <a class="list-group-item list-group-item-action" href="#backtest">8. VaR 回测与限额</a>
+            <a class="list-group-item list-group-item-action" href="#whatif">9. What-If 仿真</a>
+            <a class="list-group-item list-group-item-action" href="#compliance">10. 合规声明</a>
+          </div>
+        </div>
+        <a href="/docs" target="_blank" class="btn btn-outline-secondary btn-sm mt-2 w-100">API 文档</a>
+      </nav>
+    </div>
+
+    <!-- 正文 -->
+    <div class="col-lg-9">
+      <h1 class="mb-3">bank-mktrisk-kit · 市场风险计量业务逻辑</h1>
+      <div class="note mb-4">本文档面向学习、研究、演示，全部系数为 <b>教学示意口径</b>（外置于 <code>agent/mktrisk_engine/config.yaml</code>），不构成任何银行生产合规依据。绿色 <span class="badge bg-success">实时结果</span> 区块展示当前会话的实际计算过程与结果；未运行分析时请先在看板执行「生成模拟数据 → 运行计量分析」。</div>
+
+      <h2 id="overview">1. 市场风险概述</h2>
+      <p>市场风险是指因市场价格（利率 / 汇率 / 股票价格 / 商品价格）不利变动而使银行表内和表外业务发生损失的风险。本引擎覆盖<b>交易账户</b>（利率 / 汇率 / 股票 / 商品）与<b>银行账户利率风险 IRRBB</b>，并按“内部模型法”与“标准法”双轨计量市场风险资本：</p>
+      <ul>
+        <li><b>数据接入</b>：交易头寸（债券 / 利率衍生品 / 外汇敞口 / 股票 / 商品）、银行头寸（存贷款 / HTM 债券 / FTP）、风险因子日收益时序（含两段压力窗口）与市场辅助数据（汇率）；</li>
+        <li><b>风险因子</b>：RATE_3M / RATE_1Y / RATE_5Y、FX_USD / FX_EUR、EQ_INDEX、CMD_GOLD / CMD_COPPER；</li>
+        <li><b>衍生品处理</b>：以 delta 映射底层风险因子，不直接使用名义本金。</li>
+      </ul>
+
+      <h2 id="data">2. 模拟数据与校验</h2>
+      <p>全部数据由固定随机种子驱动合成（可复现），进入引擎前使用 pydantic 契约（<code>schemas.py</code>）逐笔校验头寸字段、币种、方向与风险因子映射合法性；参数版本记录于每次结果（<code>config.yaml: meta.param_version</code>），保证可审计。</p>
+
+      <h2 id="exposure">3. 敞口计量（交易账户）</h2>
+      <div class="formula">
+        净敞口 = Σ 市值(折 CNY) × 多空方向 × delta<br>
+        多头/空头按市值汇总并轧差；衍生品以 delta 映射底层因子。
+      </div>
+      <div class="live" id="live-exp-box" style="display:none">
+        <span class="badge bg-success">实时结果</span> <b>四类净敞口</b>
+        <table class="table table-sm table-bordered bg-white mb-0 mt-2">
+          <thead><tr><th>风险类别</th><th class="num">净敞口（元）</th></tr></thead>
+          <tbody id="live-exp"></tbody>
+        </table>
+      </div>
+
+      <h2 id="irrbb">4. IRRBB 银行账户利率风险</h2>
+      <p>银行账户按 <b>重定价时间桶</b>（1M / 3M / 6M / 1Y / 3Y / 5Y / &gt;5Y）汇总资产 − 负债，形成缺口表；再施加利率冲击：</p>
+      <div class="formula">
+        NII 变动 = Σ 桶缺口 × NII 冲击（1 年期视角）<br>
+        EVE 变动 = Σ 桶缺口 × 折现权重(桶) × EVE 冲击
+      </div>
+      <div class="live" id="live-irrbb-box" style="display:none">
+        <span class="badge bg-success">实时结果</span>
+        <div id="live-irrbb-summary" class="small mt-2 mb-2"></div>
+        <table class="table table-sm table-bordered bg-white mb-0">
+          <thead><tr><th>时间桶</th><th class="num">资产</th><th class="num">负债</th><th class="num">缺口</th><th class="num">累计缺口</th></tr></thead>
+          <tbody id="live-gap"></tbody>
+        </table>
+        <img class="chart-img" id="img-gap" src="/api/charts/gap_bars" alt="重定价缺口柱状图" />
+      </div>
+
+      <h2 id="var">5. VaR / sVaR 与内部模型法资本</h2>
+      <p>三方法计算 99% 置信水平、10 天持有期 VaR：</p>
+      <ul>
+        <li><b>参数法</b>（方差-协方差）：正态假设，1d→10d 采用 √10 平方根缩放；</li>
+        <li><b>历史模拟法</b>：10 日滚动累计损益直接取分位数（不做平方根缩放），监管口径当日 VaR 采用此法；</li>
+        <li><b>蒙特卡洛模拟</b>：多元正态采样 2 万情景取组合损益分位数。</li>
+      </ul>
+      <div class="formula">
+        sVaR = 自动选取对组合损失最大的 60 日历史压力窗口上的压力 VaR<br>
+        资本（内部模型法）= m × max(VaR均值, VaR当日) + m × max(sVaR均值, sVaR当日)，m = 3.0
+      </div>
+      <div class="live" id="live-var-box" style="display:none">
+        <span class="badge bg-success">实时结果</span> <b>VaR / sVaR / 资本</b>
+        <div id="live-var-summary" class="small mt-2 mb-2"></div>
+        <table class="table table-sm table-bordered bg-white mb-0">
+          <thead><tr><th>方法</th><th class="num">1d-VaR</th><th class="num">10d-VaR</th></tr></thead>
+          <tbody id="live-var-methods"></tbody>
+        </table>
+        <img class="chart-img" id="img-pnl" src="/api/charts/pnl_dist" alt="损益分布" />
+      </div>
+
+      <h2 id="standard">6. 标准法资本</h2>
+      <div class="formula">
+        利率 = 三区域（≤1Y / 1~4Y / &gt;4Y）期限加权 + 垂直抵消 10% + 水平抵消（相邻 40% / 跨区 70%）<br>
+        汇率 = 分币种净敞口轧差后总净敞口 × 8%<br>
+        股票 = 特定 4% × 总额 + 一般 8% × 净额；商品 = 15% × 总额 + 3% × 净额
+      </div>
+
+      <h2 id="stress">7. 压力测试</h2>
+      <p>两类情景：<b>历史压力情景</b>（股灾与流动性危机 / 汇率剧烈波动，由因子时序压力窗口驱动）与<b>假设情景</b>（利率平移 / 曲线陡峭与扁平 / 汇率贬值 / 股指暴跌 / 商品暴跌 / 重度混合，参数外置 YAML）。输出各情景 ΔMV / ΔNII / ΔEVE / 资本增幅与是否击穿 VaR 限额。</p>
+      <div class="live" id="live-stress-box" style="display:none">
+        <span class="badge bg-success">实时结果</span> <b>压力测试</b>
+        <div id="live-stress-summary" class="small mt-2 mb-2"></div>
+        <table class="table table-sm table-bordered bg-white mb-0">
+          <thead><tr><th>情景</th><th>类型</th><th class="num">ΔMV</th><th class="num">资本增幅</th><th>击穿限额</th></tr></thead>
+          <tbody id="live-stress"></tbody>
+        </table>
+        <img class="chart-img" id="img-stress" src="/api/charts/stress_mv" alt="压力测试市值变动" />
+        <img class="chart-img" id="img-rate" src="/api/charts/rate_curve" alt="收益率曲线变动" />
+      </div>
+
+      <h2 id="backtest">8. VaR 回测与限额</h2>
+      <p>对比每日实际损益与<b>前一日</b> 1d-VaR 预测值，统计突破次数并按监管框架分区：绿区（≤4 次，附加 0.00）、黄区（5~9 次，附加 +0.40~+0.85）、红区（≥10 次，模型不被接受）。限额监测覆盖 VaR / sVaR / 四类净敞口 / 日损益止损，状态三态（正常 ≤90% 阈值 / 预警 90%~100% / 超限 &gt;100%）。</p>
+      <div class="live" id="live-bt-box" style="display:none">
+        <span class="badge bg-success">实时结果</span> <b>回测与限额</b>
+        <div id="live-bt-summary" class="small mt-2"></div>
+      </div>
+
+      <h2 id="whatif">9. What-If 仿真</h2>
+      <p>动作应用于头寸<b>副本</b>后重算敞口、VaR（历史模拟）、监管资本与限额状态，输出前后对比（原台账不变）：</p>
+      <table class="table table-bordered bg-white">
+        <thead><tr><th>动作</th><th>落账规则（教学简化）</th></tr></thead>
+        <tbody>
+          <tr><td>新增头寸 add_position</td><td>+ 指定风险类别 / 方向 / 金额的头寸（衍生品带 delta）</td></tr>
+          <tr><td>调减头寸 reduce_position</td><td>按风险类别或头寸 ID 等比例调减市值与名义本金</td></tr>
+        </tbody>
+      </table>
+      <p class="small text-muted">在 Streamlit 看板「What-If 仿真」页签可交互执行，或调用 <code>POST /api/whatif</code>。</p>
+
+      <h2 id="compliance">10. 合规声明</h2>
+      <div class="note">
+        <b>本项目（bank-mktrisk-kit）的合规边界：</b>
+        <ol class="mb-0 mt-2">
+          <li>全部使用<b>模拟数据集</b>，不接入真实生产敏感数据；</li>
+          <li><b>不可直接用于银行生产合规与监管报送</b>（不满足生产级内控、审计、数据质量校验）；</li>
+          <li>代码内置监管折算系数（<code>config.yaml</code>）<b>仅做演示</b>，正式计量以国家金融监督管理总局正式文件为准，规则更新需人工同步；</li>
+          <li>VaR 模型存在模型风险，需结合回测与压力测试综合判断；</li>
+          <li>代码库<b>不包含任何真实金融机构敏感数据</b>。</li>
+        </ol>
+      </div>
+      <p class="small text-muted mt-4">bank-mktrisk-kit · 市场风险计量开源课题 · Apache License 2.0</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- 工具函数 ---------- */
+function money(v) {
+  if (v === null || v === undefined) return "—";
+  return Number(v).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function rowsHtml(items, cells) {
+  return items.map(function (r) { return "<tr>" + cells(r) + "</tr>"; }).join("");
+}
+function tdNum(v) { return '<td class="num">' + money(v) + "</td>"; }
+
+/* ---------- 加载实时结果 ---------- */
+async function loadLive() {
+  var session;
+  try {
+    var resp = await fetch("/api/session");
+    session = await resp.json();
+  } catch (e) { return; }
+  if (!session || !session.has_result) return;   // 未分析则只展示静态方法论
+
+  var results = await Promise.all([
+    fetch("/api/exposures").then(function (r) { return r.json(); }),
+    fetch("/api/irrbb").then(function (r) { return r.json(); }),
+    fetch("/api/var").then(function (r) { return r.json(); }),
+    fetch("/api/stress").then(function (r) { return r.json(); }),
+    fetch("/api/backtest").then(function (r) { return r.json(); }),
+    fetch("/api/limits").then(function (r) { return r.json(); }),
+  ]);
+  var exp = results[0], irrbb = results[1], v = results[2],
+      stress = results[3], bt = results[4], lm = results[5];
+
+  /* 敞口 */
+  var emap = [["利率", exp.summary.interest_rate], ["汇率", exp.summary.fx],
+              ["股票", exp.summary.equity], ["商品", exp.summary.commodity]];
+  document.getElementById("live-exp-box").style.display = "";
+  document.getElementById("live-exp").innerHTML = rowsHtml(emap, function (r) {
+    return "<td>" + esc(r[0]) + "</td>" + tdNum(r[1]);
+  });
+
+  /* IRRBB */
+  var ism = irrbb.summary;
+  document.getElementById("live-irrbb-box").style.display = "";
+  document.getElementById("live-irrbb-summary").innerHTML =
+    "NII 变动 <b>" + money(ism.nii_impact) + "</b> 元（" + ism.nii_shock_bp + "bp 冲击）· "
+    + "EVE 变动 <b>" + money(ism.eve_impact) + "</b> 元（" + ism.eve_shock_bp + "bp 冲击）";
+  document.getElementById("live-gap").innerHTML = rowsHtml(irrbb.gap_table, function (r) {
+    return "<td>" + esc(r.bucket) + "</td>" + tdNum(r.assets) + tdNum(r.liabilities)
+      + tdNum(r.gap) + tdNum(r.cumulative_gap);
+  });
+
+  /* VaR */
+  var s = v.summary;
+  document.getElementById("live-var-box").style.display = "";
+  document.getElementById("live-var-summary").innerHTML =
+    "VaR（监管口径，10d）= <b>" + money(s.var_today) + "</b>（均值 " + money(s.var_avg) + "）· "
+    + "sVaR = <b>" + money(s.svar_today) + "</b>（均值 " + money(s.svar_avg) + "）· "
+    + "压力窗口 " + JSON.stringify(s.stress_window) + " · 内部模型法资本 <b>"
+    + money(s.capital) + "</b> 元";
+  var methods = [["参数法", v.parametric], ["历史模拟", v.historical], ["蒙特卡洛", v.montecarlo]];
+  document.getElementById("live-var-methods").innerHTML = rowsHtml(methods, function (r) {
+    return "<td>" + esc(r[0]) + "</td>" + tdNum(r[1].var_1d) + tdNum(r[1].var_10d);
+  });
+
+  /* 压力 */
+  var sm = stress.summary;
+  document.getElementById("live-stress-box").style.display = "";
+  document.getElementById("live-stress-summary").innerHTML =
+    sm.n_scenarios + " 个情景 · 最不利 <b>" + esc(sm.worst_scenario || "—")
+    + "</b>：损失 " + money(sm.worst_loss) + " 元 · 击穿限额 " + sm.n_breached + " 个";
+  document.getElementById("live-stress").innerHTML = rowsHtml(stress.scenarios, function (r) {
+    return "<td>" + esc(r.scenario) + "</td><td>" + esc(r.type) + "</td>"
+      + tdNum(r.delta_mv) + tdNum(r.capital_increase)
+      + '<td class="' + (r.limit_breached ? "breach\">是" : "ok\">否") + "</td>";
+  });
+
+  /* 回测与限额 */
+  var bsm = bt.summary, lsm = lm.summary;
+  document.getElementById("live-bt-box").style.display = "";
+  document.getElementById("live-bt-summary").innerHTML =
+    "回测 <b>" + bsm.zone + "</b>（" + bsm.n_exceptions + " 次突破，附加 +"
+    + bsm.plus_factor.toFixed(2) + (bsm.model_rejected ? "，模型不被接受" : "，模型可接受")
+    + "）· 限额预警 " + lsm.n_warnings + " / 超限 " + lsm.n_breaches;
+}
+loadLive();
+</script>
+</body>
+</html>

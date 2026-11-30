@@ -1,0 +1,446 @@
+/*
+ * Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+ */
+
+package com.openjiuwen.swarm.common.project;
+
+import com.openjiuwen.swarm.common.Json;
+import com.openjiuwen.swarm.common.SwarmException;
+import com.openjiuwen.swarm.common.WorkMode;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+
+/**
+ * Atomic, file-locked implementation of the Python {@code projects.json} registry.
+ *
+ * @since 0.2.5
+ */
+public final class FileProjectStore implements ProjectStore {
+    private static final int VERSION = 1;
+    private static final int MAX_NAME_LENGTH = 200;
+    private static final Pattern PROJECT_ID = Pattern.compile("^proj_[0-9a-f]{8}$");
+    private static final Set<Character> ILLEGAL_NAME_CHARACTERS = Set.of(
+            '<', '>', ':', '"', '/', '\\', '|', '?', '*');
+    private static final Set<String> RESERVED_NAMES = reservedNames();
+    private static final Map<Path, ReentrantLock> JVM_LOCKS = new ConcurrentHashMap<>();
+
+    private final Path dataFile;
+    private final Path lockFile;
+    private final Path workspaceRoot;
+    private final SecureRandom random;
+
+    /** Create a project registry at an explicit data file and workspace root. */
+    public FileProjectStore(Path dataFile, Path workspaceRoot) {
+        this(dataFile, workspaceRoot, new SecureRandom());
+    }
+
+    FileProjectStore(Path dataFile, Path workspaceRoot, SecureRandom random) {
+        try {
+            Path parent = dataFile.toAbsolutePath().normalize().getParent();
+            if (parent == null) {
+                throw new IllegalArgumentException("projects file must have a parent directory");
+            }
+            Files.createDirectories(parent);
+            Path canonicalParent = parent.toRealPath();
+            this.dataFile = canonicalParent.resolve(dataFile.getFileName()).normalize();
+            this.lockFile = canonicalParent.resolve(dataFile.getFileName() + ".lock").normalize();
+            Path normalizedWorkspace = workspaceRoot.toAbsolutePath().normalize();
+            Files.createDirectories(normalizedWorkspace);
+            this.workspaceRoot = normalizedWorkspace.toRealPath();
+            this.random = random;
+            rejectSymbolicLink(this.dataFile);
+            rejectSymbolicLink(this.lockFile);
+        } catch (IOException error) {
+            throw new SwarmException("Failed to initialize project store", error);
+        }
+    }
+
+    @Override
+    public List<ProjectMetadata> list(boolean includeHidden) {
+        return withLock(projects -> projects.stream()
+                .filter(project -> includeHidden || !project.hidden())
+                .sorted(Comparator.comparingInt(ProjectMetadata::pinOrder)
+                        .thenComparing(ProjectMetadata::projectId))
+                .toList());
+    }
+
+    @Override
+    public Optional<ProjectMetadata> get(String projectId) {
+        validateProjectId(projectId);
+        return withLock(projects -> projects.stream()
+                .filter(project -> project.projectId().equals(projectId)).findFirst());
+    }
+
+    @Override
+    public ProjectCreateResult createOrRestore(String name, String projectDir, String workMode) {
+        String normalizedName = validateName(name);
+        String normalizedMode = validateWorkMode(workMode);
+        String normalizedDirectory = resolveProjectDirectory(normalizedName, projectDir, normalizedMode);
+        return mutate(projects -> {
+            ProjectMetadata pathMatch = projects.stream()
+                    .filter(project -> project.workMode().equals(normalizedMode))
+                    .filter(project -> !normalizedDirectory.isEmpty())
+                    .filter(project -> project.projectDir().equals(normalizedDirectory))
+                    .findFirst().orElse(null);
+            boolean duplicateName = projects.stream()
+                    .filter(project -> project != pathMatch)
+                    .anyMatch(project -> project.workMode().equals(normalizedMode)
+                            && project.name().equals(normalizedName));
+            if (duplicateName) {
+                throw new ProjectStoreException("CONFLICT", "project name already exists");
+            }
+            double now = now();
+            if (pathMatch != null) {
+                if (!pathMatch.hidden()) {
+                    throw new ProjectStoreException("CONFLICT", "project_dir already exists");
+                }
+                ProjectMetadata restored = pathMatch.withHidden(false, now).withName(normalizedName, now);
+                replace(projects, restored);
+                return new ProjectCreateResult(restored, true);
+            }
+            ProjectMetadata created = new ProjectMetadata(generateId(projects), normalizedName,
+                    normalizedDirectory, false, 0, false, now, now, normalizedMode, Map.of());
+            projects.add(created);
+            return new ProjectCreateResult(created, false);
+        });
+    }
+
+    @Override
+    public Optional<ProjectMetadata> rename(String projectId, String name) {
+        rejectDefaultProject(projectId, "renamed");
+        validateProjectId(projectId);
+        String normalizedName = validateName(name);
+        return mutate(projects -> {
+            ProjectMetadata current = find(projects, projectId);
+            if (current == null || current.hidden()) {
+                return Optional.empty();
+            }
+            boolean duplicate = projects.stream().anyMatch(project -> !project.projectId().equals(projectId)
+                    && project.workMode().equals(current.workMode()) && project.name().equals(normalizedName));
+            if (duplicate) {
+                throw new ProjectStoreException("CONFLICT", "project name already exists");
+            }
+            ProjectMetadata updated = current.withName(normalizedName, now());
+            replace(projects, updated);
+            return Optional.of(updated);
+        });
+    }
+
+    @Override
+    public Optional<ProjectMetadata> pin(String projectId, boolean pinned) {
+        rejectDefaultProject(projectId, "pinned");
+        validateProjectId(projectId);
+        return mutate(projects -> {
+            ProjectMetadata current = find(projects, projectId);
+            if (current == null || current.hidden()) {
+                return Optional.empty();
+            }
+            double now = now();
+            ProjectMetadata changed = current.withPin(pinned, pinned ? 1 : 0, now);
+            replace(projects, changed);
+            List<ProjectMetadata> pinnedProjects = projects.stream().filter(ProjectMetadata::pinned)
+                    .sorted(Comparator
+                            .comparingInt((ProjectMetadata project) -> project.projectId().equals(projectId)
+                                    && pinned && !current.pinned() ? 0 : project.pinOrder())
+                            .thenComparing(ProjectMetadata::projectId))
+                    .toList();
+            int order = 1;
+            ProjectMetadata result = changed;
+            for (ProjectMetadata project : pinnedProjects) {
+                ProjectMetadata updated = project.withPin(true, order++, now);
+                replace(projects, updated);
+                if (updated.projectId().equals(projectId)) {
+                    result = updated;
+                }
+            }
+            return Optional.of(result);
+        });
+    }
+
+    @Override
+    public Optional<ProjectMetadata> hide(String projectId) {
+        rejectDefaultProject(projectId, "removed");
+        validateProjectId(projectId);
+        return mutate(projects -> {
+            ProjectMetadata current = find(projects, projectId);
+            if (current == null) {
+                return Optional.empty();
+            }
+            if (current.hidden()) {
+                return Optional.of(current);
+            }
+            ProjectMetadata hidden = current.withHidden(true, now());
+            replace(projects, hidden);
+            compactPins(projects);
+            return Optional.of(hidden);
+        });
+    }
+
+    @Override
+    public Optional<ProjectMetadata> restore(String projectId) {
+        rejectDefaultProject(projectId, "restored");
+        validateProjectId(projectId);
+        return mutate(projects -> {
+            ProjectMetadata current = find(projects, projectId);
+            if (current == null) {
+                return Optional.empty();
+            }
+            if (!current.hidden()) {
+                throw new ProjectStoreException("CONFLICT", "project is not hidden");
+            }
+            boolean duplicate = projects.stream().anyMatch(project -> !project.projectId().equals(projectId)
+                    && project.workMode().equals(current.workMode()) && project.name().equals(current.name()));
+            if (duplicate) {
+                throw new ProjectStoreException("CONFLICT", "project name already exists");
+            }
+            ProjectMetadata restored = current.withHidden(false, now());
+            replace(projects, restored);
+            return Optional.of(restored);
+        });
+    }
+
+    @Override
+    public Optional<ProjectMetadata> updateGit(String projectId, Map<String, Object> git) {
+        validateProjectId(projectId);
+        return mutate(projects -> {
+            ProjectMetadata current = find(projects, projectId);
+            if (current == null || current.hidden()) {
+                return Optional.empty();
+            }
+            ProjectMetadata updated = current.withGit(git, now());
+            replace(projects, updated);
+            return Optional.of(updated);
+        });
+    }
+
+    private <T> T mutate(Function<List<ProjectMetadata>, T> operation) {
+        return withLock(projects -> {
+            T result = operation.apply(projects);
+            write(projects);
+            return result;
+        });
+    }
+
+    private <T> T withLock(Function<List<ProjectMetadata>, T> operation) {
+        rejectSymbolicLink(dataFile);
+        rejectSymbolicLink(lockFile);
+        ReentrantLock jvmLock = JVM_LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
+        jvmLock.lock();
+        try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                FileLock ignored = channel.lock()) {
+            return operation.apply(read());
+        } catch (IOException error) {
+            throw new SwarmException("Failed to lock project store", error);
+        } finally {
+            jvmLock.unlock();
+        }
+    }
+
+    private List<ProjectMetadata> read() {
+        if (!Files.exists(dataFile, LinkOption.NOFOLLOW_LINKS)) {
+            return new ArrayList<>();
+        }
+        rejectSymbolicLink(dataFile);
+        try {
+            Map<String, Object> root = Json.parseMap(Files.readString(dataFile, StandardCharsets.UTF_8));
+            Object rawProjects = root.get("projects");
+            if (!(rawProjects instanceof List<?> list)) {
+                throw new SwarmException("Invalid projects.json: projects must be an array");
+            }
+            List<ProjectMetadata> projects = new ArrayList<>();
+            Set<String> ids = new HashSet<>();
+            for (Object item : list) {
+                if (!(item instanceof Map<?, ?> raw)) {
+                    throw new SwarmException("Invalid projects.json: project must be an object");
+                }
+                Map<String, Object> value = new LinkedHashMap<>();
+                raw.forEach((key, field) -> value.put(String.valueOf(key), field));
+                ProjectMetadata project = ProjectMetadata.fromMap(value);
+                validateProjectId(project.projectId());
+                if (!ids.add(project.projectId())) {
+                    throw new SwarmException("Invalid projects.json: duplicate project_id");
+                }
+                projects.add(project);
+            }
+            return projects;
+        } catch (IOException error) {
+            throw new SwarmException("Failed to read projects.json", error);
+        }
+    }
+
+    private void write(List<ProjectMetadata> projects) {
+        Map<String, Object> root = new LinkedHashMap<>();
+        root.put("version", VERSION);
+        root.put("projects", projects.stream().map(ProjectMetadata::toMap).toList());
+        try {
+            Path temporary = Files.createTempFile(dataFile.getParent(), ".projects-", ".tmp");
+            try {
+                byte[] content = (Json.stringifyPretty(root) + "\n").getBytes(StandardCharsets.UTF_8);
+                try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE,
+                        StandardOpenOption.TRUNCATE_EXISTING)) {
+                    channel.write(ByteBuffer.wrap(content));
+                    channel.force(true);
+                }
+                try {
+                    Files.move(temporary, dataFile, StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } catch (AtomicMoveNotSupportedException ignored) {
+                    Files.move(temporary, dataFile, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
+        } catch (IOException error) {
+            throw new SwarmException("Failed to write projects.json", error);
+        }
+    }
+
+    private String resolveProjectDirectory(String name, String projectDir, String workMode) {
+        Path directory;
+        if (projectDir == null || projectDir.isBlank()) {
+            directory = workspaceRoot.resolve(workMode).resolve(name).normalize();
+            if (!directory.startsWith(workspaceRoot)) {
+                throw new ProjectStoreException("BAD_REQUEST", "project directory escapes workspace root");
+            }
+            try {
+                Files.createDirectories(directory);
+            } catch (IOException error) {
+                throw new SwarmException("Failed to create project directory", error);
+            }
+        } else {
+            directory = Path.of(projectDir.strip());
+            if (!directory.isAbsolute()) {
+                throw new ProjectStoreException("BAD_REQUEST", "project_dir must be an absolute path");
+            }
+            if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(directory)) {
+                throw new ProjectStoreException("PROJECT_DIR_MISSING", "project directory does not exist");
+            }
+        }
+        try {
+            return directory.toRealPath().toString();
+        } catch (IOException error) {
+            throw new SwarmException("Failed to resolve project directory", error);
+        }
+    }
+
+    private String generateId(List<ProjectMetadata> projects) {
+        Set<String> ids = projects.stream().map(ProjectMetadata::projectId).collect(java.util.stream.Collectors.toSet());
+        byte[] bytes = new byte[4];
+        String candidate;
+        do {
+            random.nextBytes(bytes);
+            candidate = "proj_" + java.util.HexFormat.of().formatHex(bytes);
+        } while (ids.contains(candidate));
+        return candidate;
+    }
+
+    private static String validateName(String name) {
+        String normalized = name == null ? "" : name.strip();
+        if (normalized.isEmpty()) {
+            throw new ProjectStoreException("BAD_REQUEST", "project name is required");
+        }
+        if (normalized.length() > MAX_NAME_LENGTH) {
+            throw new ProjectStoreException("BAD_REQUEST", "project name is too long (max 200)");
+        }
+        for (char character : normalized.toCharArray()) {
+            if (ILLEGAL_NAME_CHARACTERS.contains(character)) {
+                throw new ProjectStoreException("BAD_REQUEST", "project name contains illegal characters");
+            }
+        }
+        String upper = normalized.toUpperCase(Locale.ROOT).replaceAll("[. ]+$", "");
+        if (upper.isEmpty() || RESERVED_NAMES.contains(upper)) {
+            throw new ProjectStoreException("BAD_REQUEST", "project name is reserved or invalid");
+        }
+        return normalized;
+    }
+
+    private static String validateWorkMode(String workMode) {
+        String normalized = workMode == null ? "" : workMode.strip().toLowerCase(Locale.ROOT);
+        if (!WorkMode.SUPPORTED_WORK_MODES.contains(normalized)) {
+            throw new ProjectStoreException("BAD_REQUEST", "invalid work_mode");
+        }
+        return normalized;
+    }
+
+    private static void validateProjectId(String projectId) {
+        if (projectId == null || !PROJECT_ID.matcher(projectId).matches()) {
+            throw new ProjectStoreException("BAD_REQUEST", "invalid project_id");
+        }
+    }
+
+    private static void rejectDefaultProject(String projectId, String action) {
+        if (WorkMode.isDefaultProjectId(projectId)) {
+            throw new ProjectStoreException("FORBIDDEN", "default project cannot be " + action);
+        }
+    }
+
+    private static ProjectMetadata find(List<ProjectMetadata> projects, String projectId) {
+        return projects.stream().filter(project -> project.projectId().equals(projectId)).findFirst().orElse(null);
+    }
+
+    private static void replace(List<ProjectMetadata> projects, ProjectMetadata replacement) {
+        for (int index = 0; index < projects.size(); index++) {
+            if (projects.get(index).projectId().equals(replacement.projectId())) {
+                projects.set(index, replacement);
+                return;
+            }
+        }
+        projects.add(replacement);
+    }
+
+    private static void compactPins(List<ProjectMetadata> projects) {
+        List<ProjectMetadata> pinned = projects.stream().filter(ProjectMetadata::pinned)
+                .sorted(Comparator.comparingInt(ProjectMetadata::pinOrder)
+                        .thenComparing(ProjectMetadata::projectId))
+                .toList();
+        int order = 1;
+        double now = now();
+        for (ProjectMetadata project : pinned) {
+            replace(projects, project.withPin(true, order++, now));
+        }
+    }
+
+    private static Set<String> reservedNames() {
+        Set<String> names = new HashSet<>(Set.of("CON", "PRN", "AUX", "NUL"));
+        for (int index = 1; index <= 9; index++) {
+            names.add("COM" + index);
+            names.add("LPT" + index);
+        }
+        return Set.copyOf(names);
+    }
+
+    private static double now() {
+        return Instant.now().toEpochMilli() / 1000.0D;
+    }
+
+    private static void rejectSymbolicLink(Path path) {
+        if (Files.exists(path, LinkOption.NOFOLLOW_LINKS) && Files.isSymbolicLink(path)) {
+            throw new ProjectStoreException("BAD_REQUEST", "symbolic links are not allowed in the project store");
+        }
+    }
+}

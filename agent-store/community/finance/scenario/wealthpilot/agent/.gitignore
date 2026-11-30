@@ -1,0 +1,35 @@
+# 凭证（严禁提交）：真实 token 只放 .env
+.env
+
+# 运行时数据与日志
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+
+# 构建产物
+target/
+release/
+
+# 容器构建（deploy/build-image-remote.sh 生成的干净上下文与试部署 token）
+deploy/.build-context/
+deploy/.trial-token
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 前端
+node_modules/
+frontend/dist/
+
+# IDE / 本机
+.idea/
+*.iml
+.vscode/
+.claude/settings.local.json
+
+# 契约快照由 ContractSnapshotTest 首跑自动生成，不入仓库
+docs/

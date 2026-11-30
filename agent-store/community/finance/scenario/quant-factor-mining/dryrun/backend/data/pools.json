@@ -1,0 +1,31 @@
+{
+  "pools": [
+    {
+      "id": "hs300",
+      "name": "沪深300",
+      "index_code": "DEMO000.SH",
+      "desc": "沪深300指数成分股",
+      "source": "builtin",
+      "enabled": true,
+      "deletable": false
+    },
+    {
+      "id": "zz500",
+      "name": "中证500",
+      "index_code": "DEMO001.SH",
+      "desc": "中证500指数成分股",
+      "source": "builtin",
+      "enabled": true,
+      "deletable": false
+    },
+    {
+      "id": "cyb",
+      "name": "创业板指",
+      "index_code": "DEMO002.SZ",
+      "desc": "创业板指成分股",
+      "source": "builtin",
+      "enabled": true,
+      "deletable": false
+    }
+  ]
+}

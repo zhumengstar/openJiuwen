@@ -1,0 +1,121 @@
+# =============================================================================
+# 测试环境容器化编排（bridge 网络，环境无关——换机器只改同目录 .env）
+# 对应方案: doc/plans/测试环境容器化部署流水线方案-2026-09-08.md
+#
+# 与 dev compose(tools/deploy/docker-compose.yml) 的差异:
+#   - bridge 网络(服务名互访)，自带 mysql/minio 基础设施且不发布宿主端口
+#     (避免与宿主已有服务端口冲突；调试走 ssh 隧道)
+#   - JVM 加 -Xmx 约束（小内存宿主友好，按宿主资源调整）
+#   - core 服务集(默认启动): mysql/minio/redis/lead（fin-report-rating 已随 !671 整模块退役、
+#     !679 摘净部署接线——评分能力现由 framework-rating 六域承载）
+#
+# 部署: bash deploy-docker.sh (同目录, 自动构建镜像 + up)
+# 镜像 tag: fin-*:test (滚动) / fin-*:test-prev (回滚保留)
+# =============================================================================
+
+services:
+  # ── 基础设施（不发布宿主端口，QA 通过应用容器访问，调试走 ssh 隧道）──
+  redis:
+    image: redis:7-alpine
+    environment:
+      TZ: Asia/Shanghai
+    restart: unless-stopped
+    # 无 volume：存的是 lead 会话检查点/章节写手状态，测试环境可随时丢（down 即重置）
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${TEST_DB_PASSWORD:?需在 .env 配置 TEST_DB_PASSWORD}
+      MYSQL_DATABASE: fin_framework
+    volumes:
+      - test-mysql-data:/var/lib/mysql
+      - ./delivery/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 90s   # 首次启动含 schema.sql 初始化，慢机可能超 1 分钟
+    restart: unless-stopped
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2023-12-20T01-00-02Z   # 版本锁定，避免 latest 漂移
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${TEST_MINIO_USER:?需在 .env 配置 TEST_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${TEST_MINIO_PASSWORD:?需在 .env 配置 TEST_MINIO_PASSWORD}
+    volumes:
+      - test-minio-data:/data
+    restart: unless-stopped
+
+  # ── core 应用 ──
+  lead-agent:
+    image: fin-lead-agent:test
+    ports:
+      - "8080:8080"          # QA 主入口: admin(/) + user(/user/)
+    environment:
+      TZ: Asia/Shanghai
+      DB_URL: 'jdbc:mysql://mysql:3306/fin_framework?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+      DB_USERNAME: root
+      DB_PASSWORD: ${TEST_DB_PASSWORD}
+      # 溯源/QA/可解释性事件落库（framework-citation RuntimeCitationRecorder+EventLogRecorder 读 REPORT_DB_*，
+      # 旧名 EDD_DB_* 仍兜底兼容；env 优先 -D 次之，连接失败 fire-and-forget 静默 → 溯源面板/质检/可解释性徽标全空。
+      # 缺省复用主库连接；event_log 建表由 schema.sql 负责（Recorder 读写热路径不执行 DDL），
+      # runtime_citation 由 Recorder 在 ALLOW_PROD_WRITE 开启时首写幂等自建。
+      REPORT_DB_URL: 'jdbc:mysql://mysql:3306/fin_framework?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+      REPORT_DB_USER: root
+      REPORT_DB_PASSWORD: ${TEST_DB_PASSWORD}
+      # 运行时写门禁（FCC 第八类）：默认 1=允许 Recorder 落库。置 0=dry-run，溯源/质检/可解释性面板全部无数据。
+      # 注意：变量须在本 environment 段显式引用才会注入容器，仅写进 .env 无效。
+      ALLOW_PROD_WRITE: ${ALLOW_PROD_WRITE:-1}
+      STATIC_DIR: /app/static
+      # 需在 .env 显式提供（同一 compose 网络内用服务名；缺失即启动报错，避免静默连不上）
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:?需在 .env 设置 MINIO_ENDPOINT}
+      MINIO_ACCESS_KEY: ${TEST_MINIO_USER}
+      MINIO_SECRET_KEY: ${TEST_MINIO_PASSWORD}
+      MINIO_BUCKET: skills
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-__YOUR_LLM_PROVIDER__}
+      API_KEY: ${API_KEY:-}
+      API_BASE: ${API_BASE:-}
+      MODEL_NAME: ${MODEL_NAME:-}
+      # 下发给子智能体的 downloadUrl/KB代理/skill下载基址；容器化用服务名(非 localhost)，需在 .env 显式提供
+      LEAD_AGENT_BASE_URL: ${LEAD_AGENT_BASE_URL:?需在 .env 设置 LEAD_AGENT_BASE_URL}
+      # lead 消费的 fin-mcp-server 自身 MCP 端点基址（种子化 web-search 服务用）；同一 compose 网络用服务名，需在 .env 显式提供
+      MCP_SEARCH_BASE_URL: ${MCP_SEARCH_BASE_URL:-__YOUR_MCP_SEARCH_BASE_URL__}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_BASE: ${LLM_API_BASE:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      CRYPTO_AES_KEY: ${CRYPTO_AES_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-8}
+      JWT_DEFAULT_PASSWORD: ${JWT_DEFAULT_PASSWORD:-}
+      REDIS_URL: redis://redis:6379   # CheckpointerConfig：会话检查点/章节写手状态（缺它 pregel 报告写作必挂）
+      JAVA_TOOL_OPTIONS: "-Xmx900m -Dfile.encoding=UTF-8"
+    depends_on:
+      mysql: {condition: service_healthy}
+      minio: {condition: service_started}
+      redis: {condition: service_started}
+    restart: unless-stopped
+
+  # fin-mcp-server：通用 MCP 能力服务容器（能力①搜索：多路 web_search_* provider）
+  # 经 lead McpServiceRegistry 注册 web-search-* 服务，子智能体 def.mcp 勾选下发
+  fin-mcp-server:
+    image: fin-mcp-server:test
+    environment:
+      TZ: Asia/Shanghai
+      SEARCH_PROVIDER: ${SEARCH_PROVIDER:-petal}
+      PETAL_SEARCH_BASE_URL: ${PETAL_SEARCH_BASE_URL:-}
+      PETAL_SEARCH_API_KEY: ${PETAL_SEARCH_API_KEY:-}
+      BOCHA_API_KEY: ${BOCHA_API_KEY:-}
+      # 智能联网搜索服务：端点+appId 配齐即入路由表（request-template 用 yml 内置模板）
+      SMARTNET_BASE_URL: ${SMARTNET_BASE_URL:-}
+      SMARTNET_APP_ID: ${SMARTNET_APP_ID:-}
+      SMARTNET_SEARCH_ID: ${SMARTNET_SEARCH_ID:-}
+      JAVA_TOOL_OPTIONS: "-Xmx512m -Dfile.encoding=UTF-8"
+    restart: unless-stopped
+
+volumes:
+  test-mysql-data:
+  test-minio-data:

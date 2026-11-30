@@ -1,0 +1,10 @@
+# Linux deployment scripts must remain executable by Bash after Windows checkout/edit cycles.
+*.sh text eol=lf
+# The deploy/upgrade entry point has no .sh suffix, so the rule above misses it and a
+# Windows checkout ships a CRLF shebang that the kernel cannot resolve to an interpreter.
+common/knowledge-scaffold/consumer/deploy/opsctl text eol=lf
+
+# Intent's Maven formatter validates LF on every build, including Windows checkouts.
+common/agent-core-ext-java/agent-core-ext-intent-suite/src/**/*.java text eol=lf
+# The sealed benchmark corpus verifies SHA-256 hashes of LF-normalized source files.
+common/agents/loop-forest/src/test/resources/bench/v2/corpus/** text eol=lf

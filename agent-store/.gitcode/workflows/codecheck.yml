@@ -1,0 +1,25 @@
+name: Code Check Pipeline
+
+on:
+  push:
+    branches:
+      - deep-analyze
+      - main
+  pull_request:
+    branches:
+      - deep-analyze
+      - main
+  workflow_dispatch:
+
+jobs:
+  codecheck:
+    name: Code Check
+    runs-on: [ubuntu-latest, x64, small]
+    steps:
+      - name: codecheck-action-task
+        uses: gitcode/codecheck-action@0.0.3
+        with:
+          repo_url: 'https://gitcode.com/deep-analyze/deep-analyze.git'
+          branch: "${{ atomgit.head_ref || atomgit.ref_name }}"
+          rule_sets: '[{"language":"PYTHON"},{"language":"TYPESCRIPT"},{"language":"JAVASCRIPT"},{"language":"SHELL"},{"language":"SQL"}]'
+          access_token: '${{ secrets.GITCODE_TOKEN }}'

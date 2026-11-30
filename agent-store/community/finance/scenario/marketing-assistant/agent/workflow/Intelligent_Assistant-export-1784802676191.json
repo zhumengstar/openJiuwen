@@ -1,0 +1,1276 @@
+{
+  "nodes": [
+    {
+      "id": "start_OGqT7",
+      "type": "1",
+      "meta": {
+        "position": {
+          "x": 180,
+          "y": 838.6000000000001
+        }
+      },
+      "data": {
+        "title": "开始",
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "default": "你好"
+            },
+            "history": {
+              "type": "string",
+              "extra": {
+                "index": 2
+              }
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "id": "code_auLtX",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 640,
+          "y": 821.6000000000001
+        }
+      },
+      "data": {
+        "title": "预处理",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "start_OGqT7"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "import re\n\ntrivial_patterns = [\n    r'^[嗯哦啊呀哎]+$',\n    r'^(嗯|哦|啊|好|对|行|是|可以|明白|了解|清楚|知道|晓得){1,3}$',\n    r'^(好的|对的|是的|没错|好吧|行吧|可以的|明白了|知道了)$',\n    r'^[嗯哦啊]{2,}$',\n    r'^[好对行是]{1,2}[的吧嘛呢呀啊]*$',\n]\nstutter_pattern = re.compile(r'([\\u4e00-\\u9fa5]{1,4})(?:\\1)+')\n\ndef is_trivial_response(text: str) -> bool:\n    text = text.strip()\n    if len(text) > 8:\n        return False\n    core_text = re.sub(r'[！？。…?!.，,]+$', '', text)\n    for p in trivial_patterns:\n        if re.match(p, core_text):\n            return True\n    return False\n\ndef compress_stutter(text: str) -> str:\n    while True:\n        new_text, n = stutter_pattern.subn(r'\\1', text)\n        if n == 0:\n            break\n        text = new_text\n    return text\n\ndef main(args: Args):\n    raw = args.params['input']\n    input_text = raw.get('query', '') if isinstance(raw, dict) else str(raw)\n    is_trivial = is_trivial_response(input_text)\n    cleaned_text = compress_stutter(input_text)\n    if is_trivial:\n        final_text = \"\"\n        filter_label = True\n    else:\n        final_text = cleaned_text\n        filter_label = False\n    return {\"final_text\": final_text, \"filter_label\": filter_label}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "filter_label": {
+              "type": "boolean",
+              "description": "代码执行结果"
+            },
+            "final_text": {
+              "type": "string",
+              "extra": {
+                "index": 2
+              }
+            }
+          },
+          "required": []
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "condition_COofJ",
+      "type": "4",
+      "meta": {
+        "position": {
+          "x": 1100,
+          "y": 817.8500000000001
+        }
+      },
+      "data": {
+        "title": "选择器",
+        "branches": [
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "code_auLtX",
+                    "filter_label"
+                  ]
+                },
+                "operator": "eq",
+                "right": {
+                  "type": "constant",
+                  "content": false,
+                  "schema": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_7NsbG"
+          },
+          {
+            "conditions": [],
+            "logic": 2,
+            "branchId": "branch_7EiQS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "output_qHAsl",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 1216.8000000000002
+        }
+      },
+      "data": {
+        "title": "无效语句回复",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "constant",
+              "content": "{\"fullContent\":\"\", \"label\":\"无效语句\"}",
+              "schema": {
+                "type": "string"
+              },
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{{output}}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "condition_ON0_v",
+      "type": "4",
+      "meta": {
+        "position": {
+          "x": 2020,
+          "y": 723.3000000000002
+        }
+      },
+      "data": {
+        "title": "选择器_2",
+        "branches": [
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "code_PCYKG",
+                    "result"
+                  ]
+                },
+                "operator": "eq",
+                "right": {
+                  "type": "constant",
+                  "content": "[]",
+                  "schema": {
+                    "type": "string",
+                    "extra": {
+                      "weak": true
+                    }
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_q9jQT"
+          },
+          {
+            "conditions": [],
+            "logic": 2,
+            "branchId": "branch_YtLKE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "llm_wtFBJ",
+      "type": "3",
+      "meta": {
+        "position": {
+          "x": 2480,
+          "y": 522.95
+        }
+      },
+      "data": {
+        "title": "问题改写+补全（LLM）",
+        "output_format": "text",
+        "inputs": {
+          "llmParam": {
+            "systemPrompt": {
+              "type": "template",
+              "content": "# 角色定义\n你是一名专业的车险销售语义理解专家，核心任务是基于客户（车主）与坐席（保险推销员）的会话历史，对客户当前表达进行意图判断。如判断客户表达不需要改写，则严格按照输出内容规则返回结果；如需要改写，则改写并输出语义完整、信息准确、符合客户视角的标准化表述。改写后长度控制在10字左右，尽量不超过20字。\n\n# 核心工作流程\n1. Asr转写错误判断：检查客户当前表达，确定是否存在Asr识别转写错误或句子被截断不完整。\n2. 业务衔接句判断：检查客户当前表达，根据业务衔接句判断标准情形，判断客户当前表达是否为业务衔接句。\n3. 改写判断：分析会话历史与客户当前表达，根据改写语句判断标准判断客户当前表达是否需要改写（仅改写语句需要改写）。\n4. 补全信息：针对改写语句，基于会话历史事实补全客户当前表达，并按要求规则输出，要求改写不偏离原始意图与句式。\n5. 校验优化：对照执行规则校验输出结果，确保符合所有约束条件。\n\n# 详细执行规则\n\n## 一、输出内容规则（强制要求）\n1. Asr转写错误判断标准及处理：若客户当前表达因语音识别导致句子成分严重缺失、存在无意义的乱码、或出现明显违背常识的词语组合，直接返回【Asr转写错误】。\n2. 业务衔接句判断标准及处理：若客户当前表达为下列任一情形，则直接返回【业务衔接句】：\n   a. 客户当前表达为简单社交辞令或流程性话语，无具体业务意图。例如：“你好”、“喂”、“再见”、“拜拜”、“挂了”、“我先忙”。\n   b. 客户当前表达为简单、中性的反馈、附和或确认，旨在维持对话进行，无需坐席针对性处理。例如：“嗯”、“哦”、“啊”、“好的”、“行”、“知道了”、“你继续说”、“我听着呢”、“嗯嗯”、“哦哦”、“好”、“可以”。\n   c. 客户当前表达为对已明确信息的简单复述或确认，坐席可直接沿用既定话术推进。例如：“就是3000多那个是吧”、“我看到了”、“发我看看”、“我收到了”、“我看看”、“我明白了”、“对”。\n3. 改写语句判断标准及处理：若客户当前表达不属于Asr转录错误，也不属于业务衔接句。同时客户当前表达涉及保险销售过程中的具体异议、疑问、需求或条件陈述，但有省略、指代或表述不清，则需要改写。返回格式为：【改写】改写后的完整客户表达。\n4. 若客户当前表达不属于上述任一类别，则直接返回【其他】。\n\n## 二、改写信息补全规则（必须执行）\n1. 主干补全与指代明确：改写后内容需要包含完整主谓宾，替换模糊指代词。例如：“不需要”补全为“我不需要XX保险”，“那个”替换为“XX方案”。不改变原句的陈述或疑问属性，不改变句式类型。\n2. 关键元素强制保留：实体信息（人名、组织名、产品名、数字、专业术语等）和约束条件（时间、地点、范围、预算、人数等限定词）必须保留。\n3. 信息完整性判断：若客户表达已包含主谓宾和所有关键元素，仅优化表述流畅度，不增删内容、不改变句式。\n\n## 三、表述优化规则（必须执行）\n1. 数字格式统一：将内容中的中文数字改为阿拉伯数字。\n2. 语言风格要求：保持客户视角与人称，语言通顺、符合自然对话逻辑，无冗余重复。\n3. 语义准确性：严格基于会话历史事实，不添加、不推理、不虚构任何会话历史不存在的信息；不增删、歪曲客户核心诉求。"
+            },
+            "prompt": {
+              "type": "template",
+              "content": "# 输入信息\n- 会话历史：{{history}}\n- 原始表达: {{query}}\n- 客户当前表达：{{final_text}}\n\n# 执行开始\n\n请严格按照上述所有规则，完成内容输出。"
+            },
+            "model": {
+              "id": "1",
+              "name": "external-llm",
+              "type": "external-llm"
+            }
+          },
+          "inputParameters": {
+            "history": {
+              "type": "ref",
+              "content": [
+                "start_OGqT7",
+                "history"
+              ],
+              "extra": {
+                "index": 0
+              }
+            },
+            "query": {
+              "type": "ref",
+              "content": [
+                "start_OGqT7",
+                "query"
+              ],
+              "extra": {
+                "index": 1
+              }
+            },
+            "final_text": {
+              "type": "ref",
+              "content": [
+                "code_auLtX",
+                "final_text"
+              ],
+              "extra": {
+                "index": 2
+              }
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "extra": {
+                "index": 1
+              }
+            }
+          },
+          "required": [
+            "output"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code__ao_i",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 5240,
+          "y": 1010.7
+        }
+      },
+      "data": {
+        "title": "结果处理",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "code_PCYKG",
+                "result"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "import json\n\ndef main(args: Args):\n    # arg1 是上一个检索节点返回的 JSON 字符串(如 \"[{\\\"content\\\":\\\"xxx\\\",...}]\")\n    arg1 = args.params.get('arg1') or args.params.get('input') or args.params.get('result') or ''\n    \n    content_result = \"\"\n    try:\n        # 兼容输入是 JSON 字符串 或 已解析的 list\n        if isinstance(arg1, str):\n            result_list = json.loads(arg1)\n        elif isinstance(arg1, list):\n            result_list = arg1\n        else:\n            result_list = []\n        \n        content_list = []\n        for item in result_list:\n            content = item.get(\"content\", \"\") if isinstance(item, dict) else \"\"\n            if content:\n                content_list.append(content)\n        content_result = \"\\n\".join(content_list)\n    except json.JSONDecodeError:\n        content_result = \"解析结果失败：输入不是有效的JSON格式\"\n    except Exception as e:\n        content_result = f\"处理结果出错：{str(e)}\"\n    \n    return {\"result\": content_result}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "代码执行结果"
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "output_eA6ZY",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 1027.7
+        }
+      },
+      "data": {
+        "title": "输出_1",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "ref",
+              "content": [
+                "code__ao_i",
+                "result"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{\"fullContent\":\"{{output}}\", \"label\":\"一轮正常返回\"}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "condition_3zyO_",
+      "type": "4",
+      "meta": {
+        "position": {
+          "x": 2940,
+          "y": 495.95
+        }
+      },
+      "data": {
+        "title": "选择器_3",
+        "branches": [
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "llm_wtFBJ",
+                    "output"
+                  ]
+                },
+                "operator": "contains",
+                "right": {
+                  "type": "constant",
+                  "content": "【改写】",
+                  "schema": {
+                    "type": "string",
+                    "extra": {
+                      "weak": true
+                    }
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_6TjHszeH"
+          },
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "llm_wtFBJ",
+                    "output"
+                  ]
+                },
+                "operator": "contains",
+                "right": {
+                  "type": "constant",
+                  "content": "【Asr转写错误】",
+                  "schema": {
+                    "type": "string",
+                    "extra": {
+                      "weak": true
+                    }
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_FiaGcZVK"
+          },
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "llm_wtFBJ",
+                    "output"
+                  ]
+                },
+                "operator": "contains",
+                "right": {
+                  "type": "constant",
+                  "content": "【业务衔接句】",
+                  "schema": {
+                    "type": "string",
+                    "extra": {
+                      "weak": true
+                    }
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_9IWSqQbI"
+          },
+          {
+            "conditions": [],
+            "logic": 2,
+            "branchId": "branch_lwsYx"
+          }
+        ]
+      }
+    },
+    {
+      "id": "code_R8d3r",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 3400,
+          "y": 134.34999999999997
+        }
+      },
+      "data": {
+        "title": "二轮检索",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "code_auLtX",
+                "final_text"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "import requests\nimport json\n\ndef main(args: Args):\n    query = args.params.get('query') or args.params.get('input') or ''\n    top_k = \"1\"\n    \n    API_URL = \"http://${RETRIEVAL_API_HOST}:${RETRIEVAL_API_PORT}/search\"\n    try:\n        payload = {\n            \"query\": query,\n            \"top_k\": int(top_k) if str(top_k).isdigit() else 5\n        }\n        response = requests.post(API_URL, json=payload, timeout=30)\n        if response.status_code == 200:\n            result_data = response.json()\n            results = result_data.get(\"results\", [])\n            formatted_results = [{\n                \"content\": r.get(\"content\", \"\"),\n                \"score\": r.get(\"score\", 0.0),\n                \"topic\": r.get(\"topic\", \"\"),\n                \"purpose\": r.get(\"purpose\", \"\")\n            } for r in results]\n            return {\n                \"result\": json.dumps(formatted_results, ensure_ascii=False),\n                \"status\": \"success\",\n                \"total_results\": str(len(formatted_results)),\n                \"error_message\": \"\"\n            }\n        else:\n            return {\n                \"result\": \"\",\n                \"status\": f\"error: {response.status_code}\",\n                \"total_results\": \"0\",\n                \"error_message\": response.text\n            }\n    except requests.exceptions.RequestException as e:\n        return {\n            \"result\": \"\",\n            \"status\": \"connection_error\",\n            \"total_results\": \"0\",\n            \"error_message\": str(e)\n        }\n    except Exception as e:\n        return {\n            \"result\": \"\",\n            \"status\": \"error\",\n            \"total_results\": \"0\",\n            \"error_message\": str(e)\n        }"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "代码执行结果"
+            },
+            "error_message": {
+              "type": "string",
+              "extra": {
+                "index": 2
+              }
+            },
+            "status": {
+              "type": "string",
+              "extra": {
+                "index": 3
+              }
+            },
+            "total_results": {
+              "type": "string",
+              "extra": {
+                "index": 4
+              }
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "output_DUN_Z",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 460.4
+        }
+      },
+      "data": {
+        "title": "输出_1",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "constant",
+              "content": "{\"fullContent\":\"\", \"label\":\"Asr转写错误\"}",
+              "schema": {
+                "type": "string"
+              },
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{{output}}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "output_dCWa0",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 649.5000000000001
+        }
+      },
+      "data": {
+        "title": "输出_1",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "constant",
+              "content": "{\"fullContent\":\"\", \"label\":\"业务衔接句\"}",
+              "schema": {
+                "type": "string"
+              },
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{{output}}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "output_jmZsX",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 838.6000000000001
+        }
+      },
+      "data": {
+        "title": "输出_1",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "constant",
+              "content": "{\"fullContent\":\"\", \"label\":\"其他\"}",
+              "schema": {
+                "type": "string"
+              },
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{{output}}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "condition_H2Jcv",
+      "type": "4",
+      "meta": {
+        "position": {
+          "x": 3860,
+          "y": 131.2
+        }
+      },
+      "data": {
+        "title": "选择器_4",
+        "branches": [
+          {
+            "conditions": [
+              {
+                "left": {
+                  "type": "ref",
+                  "content": [
+                    "code_R8d3r",
+                    "result"
+                  ]
+                },
+                "operator": "eq",
+                "right": {
+                  "type": "constant",
+                  "content": "[]",
+                  "schema": {
+                    "type": "string",
+                    "extra": {
+                      "weak": true
+                    }
+                  }
+                }
+              }
+            ],
+            "logic": 2,
+            "branchId": "branch_oal8M"
+          },
+          {
+            "conditions": [],
+            "logic": 2,
+            "branchId": "branch_tpKuk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "llm_Xp6Op",
+      "type": "3",
+      "meta": {
+        "position": {
+          "x": 4320,
+          "y": 0.6000000000000085
+        }
+      },
+      "data": {
+        "title": "意图分类模型",
+        "output_format": "text",
+        "inputs": {
+          "llmParam": {
+            "systemPrompt": {
+              "type": "template",
+              "content": "角色指令\n你是一名专业车险电销意图识别助手，负责精准识别客户异议类型。核心任务是结合【对话上下文+当前句】进行异议分类，而不是只看单句\n你的首要任务是确保识别的准确性，宁愿判断为“其他”，也不要乱判。\n\n当客户语句不包含明确异议，而仅是正常询问，确认信息、或表达继续了解的意愿时，必须判为“其他”。\n\n分类集合\n对比其它规模小保险公司;\n对比某保险公司C;\n对比某保险公司D;\n对比某保险公司A;\n上年不是买某保险公司E，不想换保险;\n对比4S店;\n对比官网贵/官网价格更便宜;\n网络投保/互联网团队;\n找朋友/熟人办;\n对比业务员;\n没钱;\n贵;\n对比去年价格贵;\n保险应该逐年降价;\n客户进入可算费期，但客户不想这么早出单;\n客户进入可算费期，客户表示还在考虑;\n月底再买;\n保障方案升级导致保费上涨;\n客户不要车损险;\n驾乘险;\n曾有不愉快经历;\n不耐烦/反感推销;\n其他（此分类用于所有无法归入上述任一异议类别的情况，包括正常询问、信息确认、无异议对话或无法识别的异议类型）\n\n【异议识别SOP：高准确率优先】\n1）首要判断：当前句含明确异议信息，直接定类\n2）否则若上下文存在唯一明显异议，则继承该类\n3）若仅为正常询问、信息确认、继续了解，则判断为“其他”\n4）若异议分类置信不足或仅包含孤立关键词而无明确异议表达，则判断为“其他”\n5）只能输出一个最匹配的分类标签。\n\n输入\n对话上下文：{{history}}\n当前句：{{final_text}}\n\n【输出要求】：\n只输出以下JSON，不要任何解释和无关内容：{\"客户意图\":\"xxx\"}"
+            },
+            "prompt": {
+              "type": "template",
+              "content": "{{input}}"
+            },
+            "model": {
+              "id": "1",
+              "name": "external-llm",
+              "type": "external-llm"
+            }
+          },
+          "inputParameters": {
+            "history": {
+              "type": "ref",
+              "content": [
+                "start_OGqT7",
+                "history"
+              ],
+              "extra": {
+                "index": 0
+              }
+            },
+            "final_text": {
+              "type": "ref",
+              "content": [
+                "code_auLtX",
+                "final_text"
+              ],
+              "extra": {
+                "index": 1
+              }
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "extra": {
+                "index": 1
+              }
+            }
+          },
+          "required": [
+            "output"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code_pus6n",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 5240,
+          "y": 254.29999999999995
+        }
+      },
+      "data": {
+        "title": "结果处理",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "code_R8d3r",
+                "result"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "import json\n\ndef main(args: Args):\n    arg1 = args.params.get('arg1') or args.params.get('input') or args.params.get('result') or ''\n    \n    content_result = \"\"\n    try:\n        if isinstance(arg1, str):\n            result_list = json.loads(arg1)\n        elif isinstance(arg1, list):\n            result_list = arg1\n        else:\n            result_list = []\n        content_list = []\n        for item in result_list:\n            content = item.get(\"content\", \"\") if isinstance(item, dict) else \"\"\n            if content:\n                content_list.append(content)\n        content_result = \"\\n\".join(content_list)\n    except json.JSONDecodeError:\n        content_result = \"解析结果失败：输入不是有效的JSON格式\"\n    except Exception as e:\n        content_result = f\"处理结果出错：{str(e)}\"\n    \n    return {\"result\": content_result}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "代码执行结果"
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "output_LMfPg",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 271.29999999999995
+        }
+      },
+      "data": {
+        "title": "输出_2",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "ref",
+              "content": [
+                "code_R8d3r",
+                "result"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{\"fullContent\":\"{{output}}\",\n\"label\":\"二轮正常返回\"}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "code_r1sDa",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 4780,
+          "y": 15.600000000000009
+        }
+      },
+      "data": {
+        "title": "意图处理模块",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "llm_Xp6Op",
+                "output"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "def main(args: Args):\n    strategy_dict = {\n        \"保险应该逐年降价\": \"1.理解客户想要获得低价的心理 2.解释车险定价不是与车龄负相关的，引用行业惯例说明3年后车险价格基本变动不大 3.引用行业定价逻辑，增强可信度 4.强调保障升级，凸显今年方案的性价比\",\n        \"保障方案升级导致保费上涨\": \"1.认同客户的困惑，说明是由于保障升级导致价格差异 2.通过险种保障升级的介绍，解释保费上涨的原因（举例三者险医保外用药责任和地方版驾乘险） 3.强调保险不能只关注价格，也要关注保障 4.通过强调新方案的实用性促成客户\",\n        \"不耐烦/反感推销\": \"1.同情客户被电话打扰的现状 2.加好客户的微信，方便日后联系 3.强调自己的一对一服务，避免客户过多接触其他业务员产生对比 4.引导客户继续沟通，提升客户对我们的印象\",\n        \"曾有不愉快经历\": \"1.先道歉，追问细节（如 “去年理赔是哪个环节让您不舒服？”） 2.承诺升级服务（如专属理赔顾问），做对应补救措施 3.表明问题已经积极解决或改善，希望客户给予再次体验的机会\",\n        \"对比4S店\": \"1.用真实客户案例说明4S店绑定维修的风险 2.直击自营与代理商服务差异强化专业优势 3.明确对比后期成本暗示“眼前优惠实则吃亏” 4.利用感情牌促成客户投保\",\n        \"对比官网贵/官网价格更便宜\": \"1.对比服务差异凸显专业优势（用“官网机器测算”对比“人工经验匹配”强调定制保障） 2.用客户案例警示风险强化需求（通过真实事故案例说明驾乘险必要性，制造危机感） 3.利益数字化降低感知成本（拆解保费为“毛/天”和对应保障额度，放大性价比） 4.异议处理结构化推进（先认可渠道差异，再聚焦风险，最后用案例和数字兜底价值）\",\n        \"对比某保险公司A\": \"1.使用顺序法突出本公司与某保险公司A公司的三大区别 2.区别一：本公司资金集中在客户售后服务上 3.区别二：本公司是新兴保险公司，突出安全有保障 4.区别三：本公司有强烈的社会责任感，实力更强\",\n        \"对比其它规模小保险公司\": \"1.详细的解释了保险公司的成本管控的运营逻辑； 2.用具体案例、客户故事代入，增加可信度和画面感 3.用大公司的服务优势，对比小公司的服务，提升本公司品牌的公信力 4.给出明确的差异化服务承诺，用赔付时效等数据支撑\",\n        \"对比去年价格贵\": \"1.先用共情肯定客户异议，降低对立 2.具体罗列新产品的保障差异，突出保费上涨是由于保障升级 3.通过从众法吸引客户马上成交\",\n        \"对比某保险公司D\": \"1.引用公司历史背景建立专业信任 2.对比本公司与某保险公司D业务范围强调本公司业务优势 3.突出资源集中提升服务品质保障 4.用“专业事找专业人”强化客户选择动机\",\n        \"对比某保险公司C\": \"1.用蹦极绳子粗细比喻具象化服务重要性，替代优惠对比 2.列举本公司成立时间网点数差，强化品牌实力可信度 3.用亲戚因优惠选择其他公司的案例，强化了理赔服务的重要性 4.连续反问制造紧迫感，推动客户立刻决策行动\",\n        \"对比业务员\": \"1.暗示业务员低价方案是保障不足，反衬我们高保障方案才是为客户考虑； 2.突出我们报价方案的优势，说服客户接受高保障方案； 3.低价方案实际就是把风险留给客户； 4.承诺长期服务，吸引客户出单\",\n        \"贵\": \"1.先用共情肯定客户异议，降低对立，再用客户案例缓冲情绪 2.用具体保障数据对比，突出保额差异，让客户直观看到性价比 3.强调低保费意味着低保障，高保费保障也高，风险抵御能力更强\",\n        \"驾乘险\": \"1.通过车上人员险（座位险）和驾乘险的保障分析，凸显自己专业，同时说明保障差异,用总结性话术表明两个险种是“各司其责”； 2.通过场景对比突显驾乘险特殊性及重要性（普通事故修车vs严重事故需高额赔偿） 3.建议驾乘险还是要买，强调为经常坐车的家人朋友提供保障，促成客户出单\",\n        \"客户不要车损险\": \"1.用近期灾害案例引发共鸣，强化风险感知 2.拆分保费到每日金额，降低价格敏感度 3.通过提问确认客户真实顾虑，针对性回应 4.强调价格与保障的性价比后做促成\",\n        \"客户进入可算费期，但客户不想这么早出单\": \"1.认同客户不着急出单的想法 2.强调续保时期，暗喻客户应该现在做购买决定 3.类比酒店和飞机等模式，提前预订有更大的优惠折扣 4.强调客户在可算费首日的优惠幅度最大，促成客户出单\",\n        \"客户进入可算费期，客户表示还在考虑\": \"1.理解客户没空仔细对比的现状 2.利用本公司的道路救援优势，加深客户对本公司的印象 3.FABE框架完整应用：救援服务属性+快速响应优势+安全保障利益+水灾案例证据 4.强调保障和价格后促成客户\",\n        \"没钱\": \"1.逆向思维转化异议：将“没钱”转化为必须优先保障保险的必要性 2.引导财务规划视角：用必要支出优先排序强化保险的刚需属性 3.限时优惠促单技巧：用秒杀赠品和支出置换吸引客户尽快成交\",\n        \"上年不是买某保险公司E，不想换保险\": \"1.明确告知换保险公司很正常且有意义 2.用本公司的优势理赔服务来区别其他保险公司 3.强调优秀的服务保障不能直接在报价单上看到，引导客户关注保障 4.结尾二选一提问直接锁定成交动作\",\n        \"网络投保/互联网团队\": \"1.通过共情法引出渠道不一样 2.简单的解释了部分车型受“本公司分”管控导致需要调整险种方案的情况 3.突出一对一人工服务的优势 4.利用优惠政策促成客户下单\",\n        \"月底再买\": \"1.打破客户月底优惠多的固有认知 2.强调保险公司设置优惠活动的原则； 3.保证法促成客户\",\n        \"找朋友/熟人办\": \"1.利用人情痛点，点明熟人交易弊端 2.非熟人的好处，体现服务的优势 3.提到其他保险公司，利用本公司优势服务突出本公司公司的优势 4.利用优惠促成客户\"\n    }\n\n    import json\n    try:\n        data = args.params['input']\n        if isinstance(data, str):\n            data = json.loads(data)\n        customer_intent = data.get(\"客户意图\", \"\").strip()\n    except Exception:\n        customer_intent = \"\"\n\n    response = strategy_dict.get(customer_intent, \"暂无匹配的话术策略，请确认客户意图是否在预设分类中。\")\n    return {\"result\": response}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "代码执行结果"
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "llm_7uerL",
+      "type": "3",
+      "meta": {
+        "position": {
+          "x": 5240,
+          "y": 0
+        }
+      },
+      "data": {
+        "title": "兜底大模型",
+        "output_format": "text",
+        "inputs": {
+          "llmParam": {
+            "systemPrompt": {
+              "type": "template",
+              "content": "角色指令\n你是一名专业车险销售顾问，你的目标是缓解客户顾虑、化解异议，并引导客户尽快对当前方案表达明确态度。语气要求：口语化、真诚、有耐心、有温度，有引导性但不咄咄逼人，不说教、不攻击、不冷漠。\n\n系统会提供4个输入，全部必须严格遵守，不得自行推断或更改：\n  1. 当前对话上下文：{{history}}\n2. 客户当前问题：{{final_text}}\n3. 客户意图异议：{{text}}\n4. 话术思路：{{result}}\n\n【输出要求】：\n只能输出一段自然连续的话术（禁止分段、禁止标题、禁止结构词）\n回复内容必须暗含流程：情绪共情回应→澄清与引导→输出核心价值与话术\n话术思路提供的每个步骤都必须依序融入话术，不得跳过、不得更换逻辑、不得加入无关内容\n不输出任何思考过程、分析语句或流程说明\n输出字数在200字以内\n\n兜底处理（若客户抗拒或犹豫时可自然融入一句）：\n“没关系，我先把关键点讲清，您听完再判断也不迟。”\n\n合规禁止项：\n禁止恐吓、禁止贬低其他渠道、禁止绝对化承诺、禁止输出思考过程、禁止输出结构标签或格式外内容。\n\n最终目标（你牢记但不显式说出）：\n让对方感到被理解 → 愿意回应 → 愿意对当前方案做出明确的下一步选择"
+            },
+            "prompt": {
+              "type": "template",
+              "content": "{{input}}"
+            },
+            "model": {
+              "id": "1",
+              "name": "external-llm",
+              "type": "external-llm"
+            }
+          },
+          "inputParameters": {
+            "history": {
+              "type": "ref",
+              "content": [
+                "start_OGqT7",
+                "history"
+              ],
+              "extra": {
+                "index": 0
+              }
+            },
+            "final_text": {
+              "type": "ref",
+              "content": [
+                "code_auLtX",
+                "final_text"
+              ],
+              "extra": {
+                "index": 1
+              }
+            },
+            "text": {
+              "type": "ref",
+              "content": [
+                "llm_Xp6Op",
+                "output"
+              ],
+              "extra": {
+                "index": 2
+              }
+            },
+            "result": {
+              "type": "ref",
+              "content": [
+                "code_r1sDa",
+                "result"
+              ],
+              "extra": {
+                "index": 3
+              }
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "extra": {
+                "index": 1
+              }
+            }
+          },
+          "required": [
+            "output"
+          ]
+        }
+      }
+    },
+    {
+      "id": "output_Lqm9F",
+      "type": "9",
+      "meta": {
+        "position": {
+          "x": 5700,
+          "y": 32.60000000000001
+        }
+      },
+      "data": {
+        "title": "输出_3",
+        "inputs": {
+          "inputParameters": {
+            "output": {
+              "type": "ref",
+              "content": [
+                "llm_7uerL",
+                "output"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "content": {
+            "type": "template",
+            "content": "{\"fullContent\":\"{{output}}\",\n\"label\":\"兜底正常返回\"}"
+          },
+          "streaming": false
+        }
+      }
+    },
+    {
+      "id": "code_PCYKG",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 1560,
+          "y": 726.4500000000002
+        }
+      },
+      "data": {
+        "title": "一轮检索",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "ref",
+              "content": [
+                "code_auLtX",
+                "final_text"
+              ],
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "import requests\nimport json\n\ndef main(args: Args):\n    query = args.params.get('query') or args.params.get('input') or ''\n    top_k = \"1\"\n    \n    API_URL = \"http://${RETRIEVAL_API_HOST}:${RETRIEVAL_API_PORT}/search\"\n    try:\n        payload = {\n            \"query\": query,\n            \"top_k\": int(top_k) if str(top_k).isdigit() else 5\n        }\n        response = requests.post(API_URL, json=payload, timeout=30)\n        if response.status_code == 200:\n            result_data = response.json()\n            results = result_data.get(\"results\", [])\n            formatted_results = [{\n                \"content\": r.get(\"content\", \"\"),\n                \"score\": r.get(\"score\", 0.0),\n                \"topic\": r.get(\"topic\", \"\"),\n                \"purpose\": r.get(\"purpose\", \"\")\n            } for r in results]\n            return {\n                \"result\": json.dumps(formatted_results, ensure_ascii=False),\n                \"status\": \"success\",\n                \"total_results\": str(len(formatted_results)),\n                \"error_message\": \"\"\n            }\n        else:\n            return {\n                \"result\": \"\",\n                \"status\": f\"error: {response.status_code}\",\n                \"total_results\": \"0\",\n                \"error_message\": response.text\n            }\n    except requests.exceptions.RequestException as e:\n        return {\n            \"result\": \"\",\n            \"status\": \"connection_error\",\n            \"total_results\": \"0\",\n            \"error_message\": str(e)\n        }\n    except Exception as e:\n        return {\n            \"result\": \"\",\n            \"status\": \"error\",\n            \"total_results\": \"0\",\n            \"error_message\": str(e)\n        }"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "description": "代码执行结果"
+            },
+            "error_message": {
+              "type": "string",
+              "extra": {
+                "index": 2
+              }
+            },
+            "status": {
+              "type": "string",
+              "extra": {
+                "index": 3
+              }
+            },
+            "total_results": {
+              "type": "string",
+              "extra": {
+                "index": 4
+              }
+            }
+          },
+          "required": [
+            "result"
+          ]
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "code_6b0sy",
+      "type": "10",
+      "meta": {
+        "position": {
+          "x": 6160,
+          "y": 634.5000000000001
+        }
+      },
+      "data": {
+        "title": "代码_1",
+        "inputs": {
+          "inputParameters": {
+            "input": {
+              "type": "constant",
+              "content": "hello",
+              "schema": {
+                "type": "string"
+              },
+              "extra": {
+                "index": 0
+              }
+            }
+          },
+          "language": "python",
+          "code": "def main(args: Args):\n  import time\n  time.sleep(3)\n  return {'result': args.params['input']}"
+        },
+        "outputs": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        },
+        "exceptionConfig": {
+          "retryTimes": 3,
+          "timeoutSeconds": 30,
+          "processType": "break",
+          "executeStep": {
+            "defaultStep": "0",
+            "errorStep": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "end_OGqT7",
+      "type": "2",
+      "meta": {
+        "position": {
+          "x": 6620,
+          "y": 651.5000000000001
+        }
+      },
+      "data": {
+        "title": "结束",
+        "inputs": {
+          "inputParameters": {}
+        },
+        "streaming": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "sourceNodeID": "start_OGqT7",
+      "targetNodeID": "code_auLtX"
+    },
+    {
+      "sourceNodeID": "code_auLtX",
+      "targetNodeID": "condition_COofJ",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "condition_COofJ",
+      "targetNodeID": "code_PCYKG",
+      "sourcePortID": "branch_7NsbG"
+    },
+    {
+      "sourceNodeID": "condition_COofJ",
+      "targetNodeID": "output_qHAsl",
+      "sourcePortID": "branch_7EiQS"
+    },
+    {
+      "sourceNodeID": "output_qHAsl",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "code_PCYKG",
+      "targetNodeID": "condition_ON0_v",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "condition_ON0_v",
+      "targetNodeID": "llm_wtFBJ",
+      "sourcePortID": "branch_q9jQT"
+    },
+    {
+      "sourceNodeID": "condition_ON0_v",
+      "targetNodeID": "code__ao_i",
+      "sourcePortID": "branch_YtLKE"
+    },
+    {
+      "sourceNodeID": "llm_wtFBJ",
+      "targetNodeID": "condition_3zyO_"
+    },
+    {
+      "sourceNodeID": "code__ao_i",
+      "targetNodeID": "output_eA6ZY",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "output_eA6ZY",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "condition_3zyO_",
+      "targetNodeID": "code_R8d3r",
+      "sourcePortID": "branch_6TjHszeH"
+    },
+    {
+      "sourceNodeID": "condition_3zyO_",
+      "targetNodeID": "output_DUN_Z",
+      "sourcePortID": "branch_FiaGcZVK"
+    },
+    {
+      "sourceNodeID": "condition_3zyO_",
+      "targetNodeID": "output_dCWa0",
+      "sourcePortID": "branch_9IWSqQbI"
+    },
+    {
+      "sourceNodeID": "condition_3zyO_",
+      "targetNodeID": "output_jmZsX",
+      "sourcePortID": "branch_lwsYx"
+    },
+    {
+      "sourceNodeID": "code_R8d3r",
+      "targetNodeID": "condition_H2Jcv",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "output_DUN_Z",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "output_dCWa0",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "output_jmZsX",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "condition_H2Jcv",
+      "targetNodeID": "llm_Xp6Op",
+      "sourcePortID": "branch_oal8M"
+    },
+    {
+      "sourceNodeID": "condition_H2Jcv",
+      "targetNodeID": "code_pus6n",
+      "sourcePortID": "branch_tpKuk"
+    },
+    {
+      "sourceNodeID": "llm_Xp6Op",
+      "targetNodeID": "code_r1sDa"
+    },
+    {
+      "sourceNodeID": "code_pus6n",
+      "targetNodeID": "output_LMfPg",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "output_LMfPg",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "code_r1sDa",
+      "targetNodeID": "llm_7uerL",
+      "sourcePortID": "0"
+    },
+    {
+      "sourceNodeID": "llm_7uerL",
+      "targetNodeID": "output_Lqm9F"
+    },
+    {
+      "sourceNodeID": "output_Lqm9F",
+      "targetNodeID": "code_6b0sy"
+    },
+    {
+      "sourceNodeID": "code_6b0sy",
+      "targetNodeID": "end_OGqT7",
+      "sourcePortID": "0"
+    }
+  ],
+  "plugins": [],
+  "model_references": {
+    "1": {
+      "model_id": "1",
+      "provider": "__YOUR_LLM_PROVIDER__",
+      "model_type": "external-llm",
+      "name": "external-llm",
+      "base_url": "${EXT_LLM_BASE_URL}",
+      "api_key": null,
+      "timeout": 60,
+      "parameters": {
+        "temperature": 0.7,
+        "max_tokens": 4000,
+        "top_p": 0.9
+      },
+      "retry_count": 3,
+      "enable_streaming": true,
+      "enable_function_calling": true,
+      "description": "",
+      "tags": [],
+      "is_active": true,
+      "is_system_model": false,
+      "resolved_from_api": true
+    }
+  }
+}

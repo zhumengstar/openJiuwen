@@ -1,0 +1,74 @@
+# Modified by 钟河东 — 离线镜像移除 Docling 依赖
+
+FROM oven/bun:1
+
+# Build-time proxy (use --build-arg if needed)
+ARG http_proxy
+ARG https_proxy
+ENV http_proxy=${http_proxy} \
+    https_proxy=${https_proxy} \
+    HTTP_PROXY=${http_proxy} \
+    HTTPS_PROXY=${https_proxy}
+
+WORKDIR /app
+
+# Install Python3 and system libraries
+# libreoffice-writer: required for .doc → .docx conversion (legacy Word format)
+RUN apt-get update -qq && \
+    apt-get install -y -qq --no-install-recommends \
+      python3 python3-pip curl libreoffice-writer && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install Python packages for local ASR and runtime model support.
+# Step 1: Install torch CPU-only first (avoids pulling 2GB+ CUDA libs)
+RUN pip3 install --break-system-packages --no-cache-dir \
+      torch torchvision \
+      --index-url https://download.pytorch.org/whl/cpu && \
+    # Step 2: Install remaining packages from Chinese mirror
+    pip3 install --break-system-packages --no-cache-dir \
+      -i https://mirrors.aliyun.com/pypi/simple/ \
+      --trusted-host mirrors.aliyun.com \
+      opencv-python-headless \
+      onnxruntime \
+      openai-whisper>=20230314 && \
+    # Step 3: Clean up pip cache
+    rm -rf /root/.cache/pip
+
+# Clear proxy env after pip installs (not needed at runtime)
+ENV http_proxy= \
+    https_proxy= \
+    HTTP_PROXY= \
+    HTTPS_PROXY=
+
+# Pre-cache Whisper ASR models (tiny + base) so they're available offline
+# These are downloaded from host's ~/.cache/whisper/ and placed into the container
+RUN mkdir -p /root/.cache/whisper
+COPY whisper-models/tiny.pt /root/.cache/whisper/tiny.pt
+COPY whisper-models/base.pt /root/.cache/whisper/base.pt
+
+COPY package.json bun.lockb* ./
+RUN bun install --frozen-lockfile --production
+
+COPY . .
+
+RUN mkdir -p /app/data
+
+# Air-gapped: no HF downloads
+ENV HF_ENDPOINT=
+ENV NODE_ENV=production
+ENV PORT=21000
+ENV DATA_DIR=/app/data
+
+# In Docker deployment, service hostnames are docker-compose service names.
+# These enable the docker-service-detector to probe and auto-configure module_states (#245).
+ENV EMBEDDING_HOST=embedding
+ENV WHISPER_HOST=whisper
+ENV MINERU_HOST=mineru
+ENV DA_DEPLOYMENT_MODE=docker-compose
+
+EXPOSE 21000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:21000/api/health || exit 1
+
+CMD ["bun", "run", "src/main.ts"]

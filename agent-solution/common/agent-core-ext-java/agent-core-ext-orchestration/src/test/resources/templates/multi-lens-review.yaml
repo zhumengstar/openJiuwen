@@ -1,0 +1,12 @@
+# 模板资产：多视角互审（P0-2 交叉验证完整形态——含互审轮）
+blueprint:
+  id: multi-lens-review
+  type: cross_validation
+  review: true
+  perspectives:
+    - {id: proponent, instruction: 作为方案支持者给出论证}
+    - {id: opponent, instruction: 作为方案反对者给出反驳}
+    - {id: pragmatist, instruction: 作为务实执行者评估落地约束}
+  auditor:
+    id: chief-auditor
+    instruction: 复查全体结论与互审意见，给出最终裁决与置信度说明

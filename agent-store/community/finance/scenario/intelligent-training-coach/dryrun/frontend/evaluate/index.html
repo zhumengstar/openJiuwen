@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险坐席智能教学工具 - 评估</title>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 页眉样式 - 与考试模块保持一致 */
+        .header {
+            height: 50px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 保持与状态栏一致的渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 16px;
+            position: relative;
+            z-index: 5;
+            border-bottom: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .config-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            color: #7B61FF;
+            cursor: pointer;
+        }
+        /* 页面全局样式 */
+        body {
+            margin: 0;
+            padding: 8px 0;
+            background-color: #f0f2f5;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 手机容器（黑色iPhone外观） */
+        .phone-container {
+            width: 390px;
+            height: 780px;
+            background-color: #000;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+        }
+
+        /* 手机屏幕区域 */
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+        .earpiece {
+            width: 60px;
+            height: 5px;
+            background-color: #111;
+            border-radius: 3px;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            height: 30px;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 返回按钮 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        /* 主内容区 */
+        .content {
+            padding: 20px;
+            margin-top: 0px;
+            height: calc(100% - 130px); /* 调整高度，为底部导航栏和Home条留出空间 */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        /* 考试记录列表 */
+        .exam-records {
+            width: 100%;
+        }
+
+        .record-item {
+            background: linear-gradient(135deg, #f5f9ff, #ffffff); /* 添加渐变背景 */
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #dce8f7; /* 改进边框颜色 */
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05); /* 添加轻微阴影 */
+        }
+
+        .record-item:hover {
+            background: linear-gradient(135deg, #eef5ff, #f0f7ff); /* 悬停时的渐变背景 */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(123, 97, 255, 0.15); /* 增强阴影效果 */
+        }
+
+        .record-info-line {
+            font-size: 13px; /* 稍微增大字体 */
+            color: #444; /* 使用更深的颜色提高可读性 */
+            margin-bottom: 5px; /* 增加行间距 */
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .record-info-line:first-child {
+            font-weight: 600; /* 客户姓名加粗 */
+            color: #7B61FF; /* 使用强调主色 */
+            font-size: 14px; /* 客户姓名稍大一点 */
+        }
+
+        .record-info-line:nth-child(2) {
+            color: #666; /* 标签颜色 */
+            /* font-style: italic; 标签使用斜体 */
+        }
+
+        .record-info-line:nth-child(3) {
+            color: #5a5a5a; /* 科目颜色 */
+        }
+
+        .record-info-line:last-child {
+            color: #333; /* 得分颜色 */
+            font-weight: 600; /* 得分加粗 */
+        }
+
+        /* 统计信息 */
+        .stats-summary {
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #C8D8FF; /* 装饰浅色系 */
+        }
+
+        .stats-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #B0A8C8; /* 文本辅助色 */
+        }
+        
+        /* 筛选按钮 */
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-button {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #7B61FF; /* 强调主色 */
+            background-color: #FAFBFF; /* 基底辅助色 */
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+            color: #7B61FF; /* 强调主色 */
+        }
+        
+        .filter-button.active {
+            background: linear-gradient(135deg, #8A75FF, #6C56EE); /* 强调渐变色 */
+            color: white;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #FAFBFF; /* 基底辅助色 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 1px solid #C8D8FF; /* 装饰浅色系 */
+            border-radius: 0;
+            margin: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            cursor: pointer;
+            color: #666666; /* 适中的灰色 */
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            color: #7B61FF; /* 强调主色 */
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        /* 客户信息行样式 */
+        .record-info-line {
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 4px;
+            text-align: left;
+        }
+        
+        /* 客户名片内容容器 */
+        .record-content {
+            display: flex;
+            align-items: center; /* 垂直居中对齐 */
+        }
+        
+        /* 客户头像样式 */
+        .record-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            flex-shrink: 0; /* 防止头像被压缩 */
+        }
+        
+        /* 客户信息区域 */
+        .record-info {
+            flex: 1;
+        }
+        
+        /* 得分颜色样式 */
+        .score-passed {
+            color: #4caf50; /* 绿色，表示通过 */
+            font-weight: bold;
+        }
+        
+        .score-failed {
+            color: #f44336; /* 红色，表示未通过 */
+            font-weight: bold;
+        }
+
+        /* 状态栏样式 */
+        .status-bar {
+            height: 30px;
+            background: linear-gradient(to right, #F0E6FF, #E6F3FF); /* 基底渐变色 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* 返回按钮样式 */
+        .back-button {
+            position: absolute;
+            top: 35px;
+            left: 15px;
+            z-index: 10;
+            background-color: transparent;
+            color: #7B61FF; /* 强调主色 */
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-button:hover {
+            background-color: transparent;
+        }
+
+        .content {
+            padding: 20px;
+            margin-top: 0px; /* 增加顶部间距以适应状态栏和页眉 */
+            height: calc(100% - 130px);
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+         /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C8D8FF;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7B61FF;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div id="time" class="time">--:--</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal-alt"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <!-- 页眉 -->
+            <div class="header">
+                <div class="header-title">评模块</div>
+                <i class="fas fa-cog config-icon" onclick="window.location.href='nlpmodel_config.html'"></i>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- 筛选按钮 -->
+                <div class="filter-buttons">
+                    <div class="filter-button active" onclick="filterRecords('all')">全部</div>
+                    <div class="filter-button" onclick="filterRecords('passed')">已通过</div>
+                    <div class="filter-button" onclick="filterRecords('failed')">未通过</div>
+                </div>
+                
+                <!-- 统计信息 -->
+                <div class="stats-summary">
+                    <div class="stats-title">学习统计</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">总次数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">75.2</div>
+                            <div class="stat-label">平均分</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">通过次数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">84</div>
+                            <div class="stat-label">最高分</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 考试记录列表 -->
+                <div class="exam-records">
+                    <div class="record-item" onclick="viewRecord('客户乙')">
+                        <div class="record-content">
+                            <img src="../images/robot_image.png" alt="客户头像" class="record-avatar">
+                            <div class="record-info">
+                                <div class="record-info-line">客户：客户乙</div>
+                                <div class="record-info-line">标签：40岁-企业主-性格果断、自主决策</div>
+                                <div class="record-info-line">科目：示例保险示例产品A-家庭财产综合保险</div>
+                                <div class="record-info-line">得分：<span class="score-passed">83分</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="record-item" onclick="viewRecord('客户丙')">
+                        <div class="record-content">
+                            <img src="../images/robot_image.png" alt="客户头像" class="record-avatar">
+                            <div class="record-info">
+                                <div class="record-info-line">客户：客户丙</div>
+                                <div class="record-info-line">标签：26岁-IT/金融白领-理性分析、自主决策</div>
+                                <div class="record-info-line">科目：示例产品B_健康险</div>
+                                <div class="record-info-line">得分：<span class="score-passed">72分</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="location.href='../index.html'">
+                    <i class="fas fa-home"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../learn/index.html'">
+                    <i class="fas fa-book"></i>
+                    <span>学</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../exam/index.html'">
+                    <i class="fas fa-pen-alt"></i>
+                    <span>考</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-star"></i>
+                    <span>评</span>
+                </div>
+                <div class="nav-item" onclick="location.href='../manage/index.html'">
+                    <i class="fas fa-cog"></i>
+                    <span>管</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/csrf.js"></script>
+    <script>
+        // 页面加载完成后检查登录状态和API Key
+        window.onload = function() {
+            checkApiKey();
+        };
+
+        // 检查API Key是否已配置
+        function checkApiKey() {
+            fetch('/api/get_nlp_config')
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.apiKey) {
+                        window.location.href = 'nlpmodel_config.html?from=evaluate';
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // 返回首页
+        function goBack() {
+            window.location.href = '/index.html';
+        }
+
+        // 查看综合评价
+        function viewRecord(customerName) {
+            // 跳转到对话记录页面，携带客户信息
+            window.location.href = `dialogue_record.html?customer_name=${encodeURIComponent(customerName)}`;
+        }
+        
+        // 筛选记录
+        function filterRecords(filterType) {
+            // 更新按钮状态
+            document.querySelectorAll('.filter-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 获取所有考试记录项
+            const records = document.querySelectorAll('.record-item');
+            
+            // 根据筛选类型显示/隐藏记录
+            records.forEach(record => {
+                if (filterType === 'all') {
+                    record.style.display = 'block';
+                } else {
+                    const scoreElement = record.querySelector('.record-score');
+                    if (filterType === 'passed' && scoreElement.classList.contains('passed')) {
+                        record.style.display = 'block';
+                    } else if (filterType === 'failed' && scoreElement.classList.contains('failed')) {
+                        record.style.display = 'block';
+                    } else {
+                        record.style.display = 'none';
+                    }
+                }
+            });
+        }
+        // 更新时间函数
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            document.getElementById('time').textContent = timeString;
+        }
+
+        // 页面加载完成后立即更新时间
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            // 每分钟更新一次时间（60000毫秒）
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

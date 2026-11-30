@@ -1,0 +1,29 @@
+{
+  "customer_name": "测试客户E2E",
+  "create": {
+    "request": {
+      "customer": {
+        "name": "测试客户E2E",
+        "age": "35",
+        "occupation": "企业主",
+        "family": "已婚",
+        "assets": "500万",
+        "needs": "资产保全",
+        "risk_preference": "稳健型"
+      }
+    }
+  },
+  "update": {
+    "request": {
+      "customer": {
+        "name": "测试客户E2E",
+        "age": "36",
+        "occupation": "企业主",
+        "family": "已婚",
+        "assets": "600万",
+        "needs": "资产保全",
+        "risk_preference": "稳健型"
+      }
+    }
+  }
+}

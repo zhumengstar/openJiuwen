@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "account_type",
+    "steps"
+  ],
+  "properties": {
+    "account_type": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "array"
+    },
+    "materials": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

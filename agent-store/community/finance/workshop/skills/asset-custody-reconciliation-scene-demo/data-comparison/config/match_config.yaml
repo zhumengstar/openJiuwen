@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+# ================================
+# 数据比对核心匹配项配置
+# ================================
+
+# ==================== 匹配键配置 ====================
+match_keys:
+  # 主匹配键（精确匹配，优先使用）
+  primary:
+    instruction_field: management_name      # 组合名称
+    ai_field: management_name                # AI提取侧字段
+
+    instruction_field: product_name      # 组合名称
+    ai_field: product_name                # AI提取侧字段
+
+  # 辅助匹配键（模糊匹配，主键未命中时使用）
+  fuzzy:
+    instruction_field: security_name      # 指令侧字段
+    ai_field: product_name                # AI提取侧字段
+    threshold: 0.6                        # 相似度阈值（0~1），低于此值不作为候选
+
+# ==================== 字段映射配置 ====================
+# 按业务类型分组，指令字段 -> AI提取字段
+field_mapping:
+  # 申购类
+  subscribe:
+    - { instruction: confirm_amount,  ai: subscription_amount,  display: 确认金额, tolerance: 0.01 }
+    - { instruction: confirm_shares,  ai: subscription_shares,  display: 确认份额, tolerance: 0.01 }
+    - { instruction: commission_fee,  ai: subscription_fee,     display: 手续费,   tolerance: 0.01 }
+  # 赎回类
+  redeem:
+    - { instruction: confirm_amount,  ai: redemption_amount,    display: 确认金额, tolerance: 0.01 }
+    - { instruction: confirm_shares,  ai: redemption_shares,    display: 确认份额, tolerance: 0.01 }
+    - { instruction: commission_fee,  ai: redemption_fee,       display: 手续费,   tolerance: 0.01 }
+
+# ==================== 业务类型识别 ====================
+business_type:
+  # 包含以下关键字判定为赎回，否则按申购处理
+  redeem_keywords: ["redeem", "赎回"]
+  subscribe_keywords: ["subscribe", "申购"]
+
+# ==================== AI 确认配置 ====================
+ai_confirm:
+  enabled: true                          # 是否启用AI确认（关闭则仅用模糊匹配）
+  # 复用 pdf-parser 的 AI 配置（模型 + API Key）
+  config_path: ../pdf-parser/config/ai_config.yaml
+  env_path: ../pdf-parser/config/.env

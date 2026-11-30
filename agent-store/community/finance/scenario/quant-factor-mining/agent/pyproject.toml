@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-factor-mining-agent"
+version = "0.2.0"
+description = "Quant factor mining OpenJiuwen Agent (Skill + LLM, no MCP)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openjiuwen==0.1.12",
+    "python-dotenv>=1.0",
+    "pydantic>=2.7",
+    "requests>=2.31",
+    "pandas>=2.0",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+runtime = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "sse-starlette>=3.3.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["quant_factor_mining*"]
+
+[project.scripts]
+quant-factor-agent-serve = "quant_factor_mining.service_cli:main"

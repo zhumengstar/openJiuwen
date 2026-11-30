@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": [
+    "disclaimer",
+    "section",
+    "present_themes"
+  ],
+  "properties": {
+    "section": {
+      "type": "string"
+    },
+    "present_themes": {
+      "type": "array"
+    },
+    "missing_themes": {
+      "type": "array"
+    },
+    "completeness": {
+      "type": "string"
+    },
+    "review_notes": {
+      "type": "string"
+    },
+    "suggestions": {
+      "type": "array"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

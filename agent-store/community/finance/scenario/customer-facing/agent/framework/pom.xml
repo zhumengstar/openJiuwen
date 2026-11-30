@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        源码连接：社区 MOA 基座 agent-solution v0.1.3。
+        仅通过 Maven 坐标依赖本地仓库中由社区源码安装的产物，不复制、不修改基座源码。
+    -->
+    <parent>
+        <groupId>com.openjiuwen</groupId>
+        <artifactId>agent-solution-parent</artifactId>
+        <version>0.1.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.openjiuwen.finance</groupId>
+    <artifactId>finance-moa-framework</artifactId>
+    <version>0.1.0</version>
+    <packaging>pom</packaging>
+    <name>finance-moa-framework</name>
+    <description>理财场景 MOA Agent 公共依赖与版本管理（对社区 agent-solution v0.1.3 的增量封装）</description>
+
+    <scm>
+        <connection>scm:git:https://gitcode.com/openJiuwen/agent-solution.git</connection>
+        <developerConnection>scm:git:https://gitcode.com/openJiuwen/agent-solution.git</developerConnection>
+        <url>https://gitcode.com/openJiuwen/agent-solution/tags/v0.1.3</url>
+        <tag>v0.1.3</tag>
+    </scm>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <moa-agent.version>0.1.3</moa-agent.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 与社区 agent-solution v0.1.3 保持一致的依赖版本管理 -->
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-runtime-java</artifactId>
+                <version>${agent-runtime-java.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-core-java</artifactId>
+                <version>${agent-core-java.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java-util</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-app</artifactId>
+                <version>${agent-runtime-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-adapters-agentcore</artifactId>
+                <version>${agent-runtime-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-adapters-agentcore-ext</artifactId>
+                <version>${moa-agent.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.openjiuwen</groupId>
+                <artifactId>agent-service-app-custom-rest</artifactId>
+                <version>${moa-agent.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 各业务 Agent（L1/L2）共用的依赖，子工程继承后无需重复声明 -->
+    <dependencies>
+        <!-- MOA Agent 基座：自动装配、意图路由、Skill 引擎、A2A 委派 -->
+        <dependency>
+            <groupId>com.openjiuwen</groupId>
+            <artifactId>moa-agent</artifactId>
+            <version>${moa-agent.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <release>${java.version}</release>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                    <executions>
+                        <execution>
+                            <id>repackage</id>
+                            <goals>
+                                <goal>repackage</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

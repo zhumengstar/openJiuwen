@@ -1,0 +1,9 @@
+{
+  "disclaimer_required": true,
+  "required_keys": [
+    "disclaimer",
+    "outline",
+    "based_on"
+  ],
+  "skill_id": "aml-investigation-outline"
+}

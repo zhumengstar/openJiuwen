@@ -1,0 +1,66 @@
+server:
+  port: ${HOSTED_REACT_PORT:18096}
+
+spring:
+  application:
+    name: multi-react-travel-hosted-demo
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+openjiuwen:
+  demo:
+    remote-response:
+      # Optional policies for remote travel assistants; no additional Spring profile is required.
+      projection-enabled: false
+      show-artifacts: true
+      show-status: true
+      show-delegation: true
+      text-prefix: ""
+      result-enabled: false
+      result-source: artifacts
+      result-artifact-id: ""
+      callback-enabled: false
+    hosted:
+      agent-a-id: ${HOSTED_AGENT_A_ID:agent-a}
+      agent-b-id: ${HOSTED_AGENT_B_ID:agent-b}
+      default-agent: ${HOSTED_DEFAULT_AGENT:}
+      provider: ${LLM_PROVIDER:OpenAI}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      model-name: ${LLM_MODEL:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      max-iterations: ${LLM_MAX_ITERATIONS:4}
+  service:
+    service-id: multi-react-travel-hosted-demo
+    query:
+      webflux:
+        enabled: true
+    a2a:
+      agent-description: "Two travel ReActAgent instances hosted by one Runtime process"
+      provider-organization: "OpenJiuwen"
+      streaming: true
+      default-input-modes: ["text", "text/plain"]
+      default-output-modes: ["text", "text/plain"]
+      agents:
+        agent-a:
+          agent-name: "hosted-travel-agent-a"
+          agent-description: "Hosted travel ReActAgent A"
+          skills:
+            - id: "hosted_travel_a"
+              name: "Hosted Travel A"
+              description: "Answers travel requests as instance A"
+              tags: ["travel", "hosted", "agent-a"]
+        agent-b:
+          agent-name: "hosted-travel-agent-b"
+          agent-description: "Hosted travel ReActAgent B"
+          skills:
+            - id: "hosted_travel_b"
+              name: "Hosted Travel B"
+              description: "Answers travel requests as instance B"
+              tags: ["travel", "hosted", "agent-b"]
+
+logging:
+  file:
+    name: logs/multi-react-travel-hosted-demo.log

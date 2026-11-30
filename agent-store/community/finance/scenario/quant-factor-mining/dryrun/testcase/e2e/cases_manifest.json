@@ -1,0 +1,20 @@
+{
+  "description": "quant-factor-mining dryrun HTTP E2E（demo 模式，无需 Token）",
+  "cases": [
+    {
+      "case_id": "001",
+      "title": "validate-code 合法动量因子",
+      "endpoint": "/api/factor-mining/validate-code"
+    },
+    {
+      "case_id": "002",
+      "title": "validate-code 禁用 eval(",
+      "endpoint": "/api/factor-mining/validate-code"
+    },
+    {
+      "case_id": "003",
+      "title": "run pipeline demo:true",
+      "endpoint": "/api/factor-mining/run"
+    }
+  ]
+}

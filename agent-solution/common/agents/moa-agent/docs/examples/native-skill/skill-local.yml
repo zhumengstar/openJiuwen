@@ -1,0 +1,30 @@
+moa:
+  skill-agent:
+    enabled: true
+    sandbox-server-id: ${MOA_SANDBOX_SERVER_ID:${OPENJIUWEN_SANDBOX_SERVER_ID:default}}
+    root: ${SKILL_ASSET_ROOT}
+    entry: ${SKILL_ENTRY:entry}
+    operations:
+      recommend:
+        type: A2A
+        title: 获取推荐
+        adapter: versatile-venue
+        intent: ${RECOMMEND_WORKFLOW_INTENT}
+        query-template: 推荐场地方案
+        contract-file: contracts/recommend.yml
+        confirmation-required: false
+        terminal: false
+        max-calls: 5
+
+      reserve:
+        type: A2A
+        title: 预订已确认方案
+        adapter: versatile-venue
+        intent: ${RESERVE_WORKFLOW_INTENT}
+        query-template: '预订方案{option_id}，时长{duration}分钟'
+        before-script: scripts/validate_reserve.py
+        result-script: scripts/normalize_reserve.py
+        contract-file: contracts/reserve.yml
+        confirmation-required: true
+        terminal: true
+        max-calls: 1

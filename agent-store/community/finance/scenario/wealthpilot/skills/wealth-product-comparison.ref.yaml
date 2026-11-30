@@ -1,0 +1,5 @@
+# 运行时直接加载：community/finance/workshop/skills/wealthpilot/wealth-product-comparison
+kind: workshop-skill
+name: wealth-product-comparison
+source:
+  path: community/finance/workshop/skills/wealthpilot/wealth-product-comparison

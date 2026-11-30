@@ -1,0 +1,88 @@
+skill_id: "due-diligence-financial-needs"
+chapter_name: "第六章 客户金融需求识别"
+scene: due-diligence
+generation_mode: llm_write
+min_total_words: 800
+ref_density_min: 1.0
+light_check: false
+depends_on_chapters:
+  - due-diligence-industry-profile
+  - due-diligence-shareholder-profile
+  - due-diligence-sentiment-profile
+  - due-diligence-region-profile
+  - due-diligence-credit-risk
+sections:
+  "6.1":
+      title: "需求识别依据"
+      exact_title_match: true
+      word_range:
+        - "300"
+        - "500"
+      required_table: false
+      required_key_points:
+        - "企业基本信息"
+        - "经营模式与行业特征"
+        - "股东背景"
+        - "经营与风险状况"
+      data_rule: "must_annotate_source"
+  "6.2":
+      title: "金融需求识别"
+      exact_title_match: true
+      word_range:
+        - "400"
+        - "800"
+      required_table: false
+      required_key_points:
+        - "需求类型（示例监管机构官方表述）"
+        - "识别依据"
+        - "不列出匹配产品"
+      data_rule: "must_annotate_source"
+global_forbidden:
+  - "禁止杜撰素材未有的数据与事实：正文中的数据与事实必须出自本次检索素材（含 web_search/RAG 检索结果），模型自身记忆与常识不得作为数据来源"
+cross_chapter_check:
+  number_lexicon:
+    净利润:
+      - 净利润
+      - 净利
+      - 归母净利润
+      - 归属于母公司股东的净利润
+    营业收入:
+      - 营业收入
+      - 营收
+      - 销售收入
+    总资产:
+      - 总资产
+      - 资产总额
+    净资产:
+      - 净资产
+      - 所有者权益
+    资产负债率:
+      - 资产负债率
+      - 负债率
+    有息负债:
+      - 有息负债
+      - 带息负债
+    经营现金流:
+      - 经营现金流
+      - 经营活动现金流
+      - 经营性现金流
+  topic_groups:
+    涉诉:
+      - 诉讼
+      - 涉诉
+      - 被诉
+    行政处罚:
+      - 行政处罚
+      - 行政罚款
+    对外担保:
+      - 对外担保
+      - 担保责任
+      - 连带保证
+    失信被执行:
+      - 失信被执行人
+      - 失信被执行
+      - 限制高消费
+      - 限高
+    欠税:
+      - 欠税
+      - 欠缴税款

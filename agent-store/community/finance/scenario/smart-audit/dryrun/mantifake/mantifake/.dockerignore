@@ -1,0 +1,68 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+
+# 核心：忽略大文件模型权重，不要打包进镜像
+models_backup/
+huggingface/
+
+# 忽略运行时生成的目录
+uploads/
+results/
+server/server.log
+
+# 忽略其他隐藏或重复的大型模型文件
+docs/models/
+**/*.pth
+**/*.pt
+**/*.bin
+**/*.safetensors
+**/*.dylib
+
+# 忽略 docker 镜像导出包（否则 COPY . . 会把 3GB+ 的 tar 打进镜像）
+*.tar
+mantifake*.tar
+
+# ===== 本地开发备份目录 =====
+**/_backup_pre_*/
+
+# ===== Docker 构建 wheel 缓存（177MB，离线构建时单独挂载）=====
+wheels/
+
+# ===== 第三方 vendored 源码（镜像内不需要）=====
+external/
+
+# ===== 评测脚本运行时产物 =====
+server/eval/logs/
+server/eval/results/
+server/eval/crops_cache/
+
+# ===== 测试图片与截图 =====
+test_images/
+screenshots/
+
+# ===== 票据模板图（运行时通过 volume 挂载）=====
+server/templates/football/
+
+# ===== 数据集（运行时按需挂载）=====
+datasets/
+
+# ===== 客户运行时配置（含 API key，绝不烤进镜像）=====
+# 镜像里只保留 settings.json.template 作为模板，客户部署时通过 volume 挂载自己的 settings.json
+server/config/settings.json
+server/config/settings.json.bak
+server/config/settings.json.bak.*
+server/config/settings.json.corrupt.*
+# 所有 config 目录下的 .bak / .corrupt 文件（含旧 API key 的历史备份）
+server/config/*.bak
+server/config/*.bak.*
+server/config/*.corrupt.*
+
+# ===== 客户部署包（交付产物，不在镜像）=====
+deploy_package/

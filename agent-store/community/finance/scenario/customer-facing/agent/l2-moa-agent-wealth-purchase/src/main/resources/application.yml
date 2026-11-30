@@ -1,0 +1,96 @@
+# =============================================================================
+# L2 MOA Agent 理财购买场景 —— 本工程配置（覆盖 moa-agent 基座默认值）
+#
+# 分层说明：
+#   1) 本文件：端口、模型（全部走环境变量，禁止写入密钥）、沙箱、编排预算等基座默认项；
+#   2) ./assets/config/skill-local.yml：agent-id、远端 A2A、候选包、Skill 引擎与 8 个 operation。
+#
+# 相对路径（root / candidate-pack）以进程工作目录为基准，请从工程根目录启动
+# （shell/start.ps1 已处理）。
+# =============================================================================
+server:
+  port: ${MOA_AGENT_PORT:18090}
+
+spring:
+  application:
+    name: l2-moa-agent-wealth-purchase
+  config:
+    # 业务覆盖层缺失时启动失败，避免以空 Skill 编排静默运行
+    import: file:./assets/config/skill-local.yml
+
+openjiuwen:
+  service:
+    agentcore:
+      response-metadata:
+        enabled: true
+      request-context:
+        enabled: true
+    # 模型信息脱敏：只保留环境变量占位，真实值由 shell/start.ps1 或部署环境注入
+    llm:
+      provider: ${LLM_PROVIDER:}
+      api-key: ${LLM_API_KEY:}
+      api-base: ${LLM_API_BASE:}
+      ssl-verify: ${LLM_SSL_VERIFY:true}
+      model-name: ${LLM_MODEL:}
+      temperature: 0.0
+      top-p: 0.8
+      timeout: 60s
+    a2a:
+      streaming: true
+      default-input-modes: ["text"]
+      default-output-modes: ["text"]
+      skills:
+        - id: todo_intent_delegate
+          name: 任务规划与委派
+          description: "完整请求意图分流；任务规划与候选绑定；风险确认后冻结计划并串行委派下游服务"
+    external:
+      sandbox:
+        enabled: ${OPENJIUWEN_SANDBOX_ENABLED:true}
+        timeout-ms: ${OPENJIUWEN_SANDBOX_TIMEOUT_MS:30000}
+        servers:
+          - server-id: ${OPENJIUWEN_SANDBOX_SERVER_ID:default}
+            service-url: ${OPENJIUWEN_SANDBOX_SERVICE_URL:http://127.0.0.1:8321}
+            sandbox-type: ${OPENJIUWEN_SANDBOX_TYPE:jiuwenbox}
+            launcher-type: ${OPENJIUWEN_SANDBOX_LAUNCHER_TYPE:pre_deploy}
+            on-stop: ${OPENJIUWEN_SANDBOX_ON_STOP:delete}
+            root-path: ${OPENJIUWEN_SANDBOX_ROOT_PATH:.}
+            container-scope: SESSION
+    a2a-gateway:
+      enabled: ${A2A_GATEWAY_ENABLED:false}
+      base-url: ${A2A_GATEWAY_BASE_URL:}
+      token: ${A2A_GATEWAY_TOKEN:}
+      json-rpc-path: /a2a/{agentCard}
+      userid-source-header: userid
+      call-timeout-seconds: 300
+    custom-rest:
+      query-path: /v1/{project_id}/agents/{agent_id}/conversations/{conversation_id}
+
+moa:
+  narration:
+    enabled: ${MOA_NARRATION_ENABLED:true}
+    max-requests: 256
+    request-lifetime: 5m
+  skill-agent:
+    workspace: ${SKILL_AGENT_WORKSPACE:./target/workspaces/${spring.application.name}/skill}
+    max-iterations: 100
+    script-timeout-seconds: ${MOA_SKILL_SCRIPT_TIMEOUT_SECONDS:30}
+    sandbox-server-id: ${MOA_SANDBOX_SERVER_ID:${OPENJIUWEN_SANDBOX_SERVER_ID:default}}
+  orchestration:
+    workspace: ${MOA_WORKSPACE:./target/workspaces/${spring.application.name}/main}
+    analysis-timeout: ${MOA_ANALYSIS_TIMEOUT:15s}
+    arbitration-timeout: ${MOA_ARBITRATION_TIMEOUT:30s}
+    arbitration-max-tokens: ${MOA_ARBITRATION_MAX_TOKENS:1024}
+    cardinality-max-tokens: ${MOA_CARDINALITY_MAX_TOKENS:1024}
+    arbitration-thinking-enabled: ${MOA_ARBITRATION_THINKING_ENABLED:false}
+    cardinality-thinking-enabled: ${MOA_CARDINALITY_THINKING_ENABLED:false}
+    condition:
+      timeout: ${MOA_CONDITION_TIMEOUT:30s}
+      max-tokens: ${MOA_CONDITION_MAX_TOKENS:1024}
+      max-input-characters: ${MOA_CONDITION_MAX_INPUT_CHARACTERS:65536}
+      thinking-enabled: ${MOA_CONDITION_THINKING_ENABLED:false}
+    max-iterations: ${MOA_MAX_ITERATIONS:100}
+  llm:
+    # 网关使用 userId/token 鉴权时配置（空值不发送）
+    headers:
+      userId: ${LLM_HEADER_USERID:}
+      token: ${LLM_HEADER_TOKEN:}
